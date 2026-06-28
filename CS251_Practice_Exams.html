@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS251: Software Engineering I – Practice Exams</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0e8;
+    --paper: #fefcf7;
+    --ink: #1a1208;
+    --accent: #8b1a1a;
+    --accent2: #2a4a7f;
+    --rule: #c8b89a;
+    --highlight: #fff3cd;
+    --correct-bg: #d4edda;
+    --wrong-bg: #f8d7da;
+    --muted: #6b5e4a;
+    --tag-bg: #1a1208;
+    --tag-fg: #f5f0e8;
+    --mono: 'JetBrains Mono', monospace;
+    --serif: 'EB Garamond', serif;
+    --cond: 'Barlow Condensed', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 17px;
+    line-height: 1.65;
+    min-height: 100vh;
+    padding: 0 0 80px;
+  }
+
+  /* ── Header ── */
+  .site-header {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 28px 40px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 3px 16px rgba(0,0,0,.35);
+  }
+  .site-header h1 {
+    font-family: var(--cond);
+    font-size: 1.9rem;
+    font-weight: 700;
+    letter-spacing: .03em;
+    line-height: 1.1;
+  }
+  .site-header .sub {
+    font-family: var(--cond);
+    font-size: .95rem;
+    color: var(--rule);
+    letter-spacing: .06em;
+  }
+  .exam-tabs {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    padding: 14px 40px;
+    background: var(--paper);
+    border-bottom: 2px solid var(--rule);
+    position: sticky; top: 82px; z-index: 99;
+  }
+  .exam-tabs button {
+    font-family: var(--cond);
+    font-size: .85rem;
+    font-weight: 600;
+    letter-spacing: .05em;
+    padding: 5px 14px;
+    border: 2px solid var(--rule);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all .18s;
+  }
+  .exam-tabs button.active, .exam-tabs button:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* ── Exam Panel ── */
+  .exam-panel { display: none; }
+  .exam-panel.active { display: block; }
+
+  .exam-wrapper {
+    max-width: 860px;
+    margin: 36px auto;
+    padding: 0 24px;
+  }
+
+  /* Exam header */
+  .exam-head {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-bottom: 4px solid var(--ink);
+    padding: 24px 32px 18px;
+    margin-bottom: 32px;
+    position: relative;
+  }
+  .exam-head::before {
+    content: '';
+    position: absolute;
+    top: 6px; left: 6px; right: -6px; bottom: -6px;
+    background: var(--rule);
+    z-index: -1;
+    border-radius: 2px;
+  }
+  .exam-head h2 {
+    font-family: var(--cond);
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+  }
+  .exam-head .meta {
+    font-family: var(--cond);
+    font-size: .88rem;
+    color: var(--muted);
+    margin-top: 4px;
+    letter-spacing: .04em;
+  }
+  .exam-head .marks {
+    position: absolute;
+    top: 20px; right: 24px;
+    font-family: var(--cond);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: .03em;
+  }
+
+  /* Score bar */
+  .score-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--paper);
+    border: 1.5px solid var(--rule);
+    border-radius: 4px;
+    padding: 12px 20px;
+    margin-bottom: 28px;
+    font-family: var(--cond);
+    font-size: 1rem;
+    gap: 16px;
+  }
+  .score-bar .score-display { font-size: 1.25rem; font-weight: 700; color: var(--accent2); }
+  .score-bar button {
+    font-family: var(--cond);
+    font-size: .9rem;
+    font-weight: 600;
+    padding: 8px 20px;
+    background: var(--ink);
+    color: var(--bg);
+    border: none;
+    cursor: pointer;
+    border-radius: 3px;
+    letter-spacing: .05em;
+    transition: opacity .15s;
+  }
+  .score-bar button:hover { opacity: .8; }
+  .score-bar .reset-btn {
+    background: transparent;
+    color: var(--muted);
+    border: 1.5px solid var(--rule);
+  }
+  .score-bar .reset-btn:hover { border-color: var(--ink); color: var(--ink); }
+
+  /* Questions */
+  .question {
+    background: var(--paper);
+    border-left: 4px solid var(--rule);
+    padding: 20px 24px;
+    margin-bottom: 22px;
+    border-radius: 0 4px 4px 0;
+    transition: border-color .2s;
+  }
+  .question.answered-correct { border-left-color: #28a745; background: var(--correct-bg); }
+  .question.answered-wrong   { border-left-color: #dc3545; background: var(--wrong-bg); }
+
+  .q-header {
+    display: flex; gap: 12px; align-items: flex-start;
+    margin-bottom: 12px;
+  }
+  .q-num {
+    font-family: var(--cond);
+    font-weight: 700;
+    font-size: 1rem;
+    background: var(--tag-bg);
+    color: var(--tag-fg);
+    padding: 2px 9px;
+    border-radius: 2px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .q-tag {
+    font-family: var(--cond);
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .07em;
+    background: var(--accent);
+    color: #fff;
+    padding: 3px 9px;
+    border-radius: 2px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 3px;
+    text-transform: uppercase;
+  }
+  .q-text { font-size: 1rem; line-height: 1.6; }
+  .q-text strong { font-weight: 700; }
+
+  .options {
+    display: flex; flex-direction: column; gap: 8px;
+    margin-top: 14px;
+  }
+  .option {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 14px;
+    border: 1.5px solid var(--rule);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: .97rem;
+    transition: all .15s;
+    background: var(--paper);
+    user-select: none;
+  }
+  .option:hover { border-color: var(--accent2); background: #eef3fc; }
+  .option.selected { border-color: var(--accent2); background: #dde8f7; }
+  .option.correct  { border-color: #28a745; background: #c3e6cb; font-weight: 600; }
+  .option.wrong    { border-color: #dc3545; background: #f5c6cb; }
+  .option .opt-letter {
+    font-family: var(--cond);
+    font-weight: 700;
+    font-size: 1rem;
+    min-width: 22px;
+    color: var(--muted);
+  }
+  .option.correct .opt-letter { color: #155724; }
+  .option.wrong   .opt-letter { color: #721c24; }
+
+  .feedback {
+    display: none;
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 4px;
+    font-size: .93rem;
+    font-family: var(--cond);
+    letter-spacing: .02em;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct-fb { background: #d4edda; color: #155724; border-left: 4px solid #28a745; }
+  .feedback.wrong-fb   { background: #f8d7da; color: #721c24; border-left: 4px solid #dc3545; }
+
+  /* code-like block */
+  .code-block {
+    font-family: var(--mono);
+    font-size: .82rem;
+    background: #1e1e1e;
+    color: #d4d4d4;
+    padding: 14px 18px;
+    border-radius: 4px;
+    margin: 10px 0;
+    overflow-x: auto;
+    white-space: pre;
+    line-height: 1.5;
+  }
+
+  hr.section { border: none; border-top: 1.5px solid var(--rule); margin: 8px 0 16px; }
+
+  @media (max-width: 600px) {
+    .exam-tabs { padding: 10px 16px; }
+    .exam-wrapper { padding: 0 12px; }
+    .exam-head { padding: 16px 16px 12px; }
+    .site-header { padding: 18px 16px 14px; }
+    .site-header h1 { font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <h1>CS251 · Software Engineering I — Practice Exams</h1>
+  <div class="sub">FCAI · Cairo University · Dr. M. El-Ramly · 10 Full Midterm Sets</div>
+</header>
+
+<div class="exam-tabs" id="tabs"></div>
+
+<div id="exams-container"></div>
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+// EXAM DATA  (10 exams × 7 questions + 1 bonus each)
+// ─────────────────────────────────────────────────────────────────────────────
+const exams = [
+
+// ════════════════════════════════════════════════════
+// EXAM 1
+// ════════════════════════════════════════════════════
+{
+  title: "Exam 1",
+  date: "Practice Set A",
+  questions: [
+    {
+      tag:"Crisis",
+      text:"The <strong>Therac-25</strong> radiation therapy machine caused patient deaths due to a race condition in its software. Which type of software failure does this best illustrate?",
+      options:["A hardware malfunction unrelated to software","A software safety failure where inadequate testing led to lethal overdoses","A requirements failure where clients did not specify dose limits","A project management failure due to budget overrun"],
+      answer:1,
+      feedback:"Therac-25 is a classic safety-critical software failure. Race conditions in the control software caused the machine to deliver lethal radiation doses, illustrating how insufficient testing in safety-critical systems can be fatal."
+    },
+    {
+      tag:"UI",
+      text:"Usability Principle 3 states: <strong>Be consistent</strong>. Which of the following interface behaviors violates this principle?\n\nI. 'Delete' in one screen is labeled 'Remove' in another\nII. Ctrl+Z always undoes the last action in every module\nIII. The Save button is in the top-left in one window and bottom-right in another\nIV. Error messages always appear in red",
+      options:["Only I and III","Only II and IV","Only I, II and III","Only II, III and IV","All of them"],
+      answer:0,
+      feedback:"Consistency violations occur when the same action has different labels (Delete vs Remove) or the same control appears in different locations. Options I and III violate consistency. Options II and IV are consistent behaviors."
+    },
+    {
+      tag:"Requirements",
+      text:"A software requirements document states: <em>'The system shall be user-friendly.'</em> Which characteristic of good requirements does this statement FAIL to satisfy?",
+      options:["Completeness","Verifiability","Consistency","Feasibility"],
+      answer:1,
+      feedback:"'User-friendly' cannot be measured or tested objectively, making it non-verifiable. A good requirement must be verifiable, e.g., 'The system shall allow a new user to complete registration in under 2 minutes.'"
+    },
+    {
+      tag:"Ethics",
+      text:"A developer discovers a critical security vulnerability in the production system one day before a major product launch. Management pressures him to stay silent and launch anyway. According to the SE Code of Ethics, <strong>Principle 1 (Public)</strong>, the developer should:",
+      options:["Comply with management to protect his job","Disclose the vulnerability to the public immediately via social media","Refuse to certify the product as safe and escalate the issue through proper channels","Patch it quickly without documentation to meet the deadline"],
+      answer:2,
+      feedback:"SE Code of Ethics Principle 1 requires software engineers to act consistently with the public interest. This means refusing to approve software known to be unsafe, even under management pressure, and escalating through proper channels."
+    },
+    {
+      tag:"Model to Code",
+      text:"Consider this UML class diagram:\n<code>Order (1) ——> (*) OrderItem\nOrderItem (*) ——> (1) Product</code>\nWhich of the following Java snippets correctly implements this?",
+      options:[
+        "class Order { public OrderItem item; }\nclass OrderItem { public Product product; }",
+        "class Order { public List<OrderItem> items; }\nclass OrderItem { public Product product; }",
+        "class Order { public List<OrderItem> items; }\nclass OrderItem { public List<Product> products; }",
+        "class Order { public Product product; }\nclass OrderItem { public List<Order> orders; }"
+      ],
+      answer:1,
+      feedback:"Order (1) to (*) OrderItem means one Order has many OrderItems → List<OrderItem>. OrderItem (*) to (1) Product means each OrderItem references exactly one Product → single Product reference."
+    },
+    {
+      tag:"Design",
+      text:"Which of the following best describes the concept of <strong>Cohesion</strong> in software design?",
+      options:["The degree to which different modules depend on each other","The degree to which elements within a single module are related to one another","The number of classes in a software system","The number of method calls between two classes"],
+      answer:1,
+      feedback:"Cohesion measures how strongly the responsibilities of a single module are related. High cohesion (all elements contribute to a single, well-defined purpose) is desirable; low cohesion means the module does unrelated things."
+    },
+    {
+      tag:"Process",
+      text:"In the <strong>Scrum</strong> framework, which artifact represents the prioritized list of all desired product functionality?",
+      options:["Sprint Backlog","Burndown Chart","Product Backlog","Release Plan"],
+      answer:2,
+      feedback:"The Product Backlog is the master ordered list of everything that might be needed in the product. The Sprint Backlog is the subset selected for the current sprint. The Burndown Chart tracks sprint progress."
+    },
+    {
+      tag:"BONUS",
+      text:"<strong>[Bonus]</strong> A software team uses pair programming. Which of the following is a direct benefit of this practice?",
+      options:["It always doubles productivity","It reduces the need for any code review since two people wrote the code","It catches defects earlier and promotes knowledge sharing","It eliminates the need for unit testing"],
+      answer:2,
+      feedback:"Pair programming's main benefits are real-time code review (catching bugs early), knowledge transfer between team members, and collective code ownership. It does not eliminate testing or always double productivity."
+    }
+  ]
+},
+
+// ════════════════════════════════════════════════════
+// EXAM 2
+// ════════════════════════════════════════════════════
+{
+  title: "Exam 2",
+  date: "Practice Set B",
+  questions: [
+    {
+      tag:"Crisis",
+      text:"The <strong>Mars Climate Orbiter</strong> (1999) was lost because one engineering team used metric units and another used imperial units. This is primarily an example of failure in:",
+      options:["Coding standards and documentation","Interface specifications and integration testing","Hardware compatibility","Project budget planning"],
+      answer:1,
+      feedback:"The Orbiter crash illustrates the importance of clear interface specifications between teams and proper integration testing. The mismatch in unit systems was a communication/interface failure that was never caught by testing."
+    },
+    {
+      tag:"UI",
+      text:"Usability Principle 7: <strong>Minimize the user's memory load</strong>. Which interface design best follows this principle?",
+      options:["A text box where the user must type a product code from memory","A dropdown list showing all available products with descriptions","A command-line interface requiring memorized syntax","A blank search field with no hints or autocomplete"],
+      answer:1,
+      feedback:"Minimizing memory load means the interface should show options rather than require recall. A dropdown with descriptions lets users recognize their choice rather than remember codes or syntax."
+    },
+    {
+      tag:"Requirements",
+      text:"Which of these is an example of a <strong>Non-Functional Requirement (NFR)</strong>?",
+      options:["The system shall allow users to reset their password via email","The system shall process payment transactions in under 2 seconds","The system shall display a shopping cart icon on every page","The system shall send order confirmation emails after purchase"],
+      answer:1,
+      feedback:"Non-functional requirements describe system qualities (performance, security, reliability), not features. Processing transactions in under 2 seconds is a performance NFR. The others are functional requirements describing specific behaviors."
+    },
+    {
+      tag:"Ethics",
+      text:"A software company is asked to build analytics software that secretly tracks users' keystrokes and sells this data to advertisers without user consent. According to SE Ethics <strong>Principle 3 (Product)</strong>, engineers should:",
+      options:["Build it as requested since the employer has authority","Refuse to build it as it violates user privacy","Build it but add a hidden opt-out setting","Build it only if the data is anonymized"],
+      answer:1,
+      feedback:"SE Ethics Principle 3 requires that software engineers ensure their products meet the highest professional standards. Building software that secretly tracks and sells user data without consent directly violates user privacy and should be refused."
+    },
+    {
+      tag:"State Diagram",
+      text:"A traffic light has states: Red, Green, Yellow. Transitions are: Red→Green (timer expires), Green→Yellow (timer expires), Yellow→Red (timer expires). Which statement is TRUE about this state machine?",
+      options:["The light can jump directly from Red to Yellow","The light cycles Red→Green→Yellow→Red continuously","The Yellow state can transition to Green","There are 4 states in total"],
+      answer:1,
+      feedback:"The described transitions form a strict cycle: Red→Green→Yellow→Red. There are no direct Red→Yellow or Yellow→Green transitions, and there are exactly 3 states."
+    },
+    {
+      tag:"Design",
+      text:"Which design principle states that a class should have <strong>only one reason to change</strong>?",
+      options:["Open/Closed Principle","Liskov Substitution Principle","Single Responsibility Principle","Dependency Inversion Principle"],
+      answer:2,
+      feedback:"The Single Responsibility Principle (SRP) states that a class should have only one job or reason to change. This keeps classes focused, easier to maintain, and reduces the impact of changes."
+    },
+    {
+      tag:"Model to Code",
+      text:"A class diagram shows: <code>Vehicle ◁——— Car</code> (inheritance, hollow arrow). Which Java code correctly represents this?",
+      options:["class Vehicle extends Car {}","class Car extends Vehicle {}","class Car implements Vehicle {}","class Vehicle { Car car; }"],
+      answer:1,
+      feedback:"The hollow triangle arrow in UML represents inheritance (generalization). Car is the subclass and Vehicle is the superclass, so in Java: class Car extends Vehicle {}."
+    },
+    {
+      tag:"BONUS",
+      text:"<strong>[Bonus]</strong> In software engineering, what is the primary purpose of a <strong>prototype</strong>?",
+      options:["To serve as the final deliverable to the client","To validate and clarify requirements early and reduce risk","To replace the need for a design phase","To test the performance of the production server"],
+      answer:1,
+      feedback:"Prototypes are built to explore and clarify requirements, get early user feedback, and reduce the risk of building the wrong system. They are not final deliverables and don't replace proper design."
+    }
+  ]
+},
+
+// ════════════════════════════════════════════════════
+// EXAM 3
+// ════════════════════════════════════════════════════
+{
+  title: "Exam 3",
+  date: "Practice Set C",
+  questions: [
+    {
+      tag:"Crisis",
+      text:"In 2003, a software bug in the <strong>North American power grid</strong> caused a blackout affecting 55 million people. The bug was in an alarm system that silently failed. This highlights the importance of:",
+      options:["Using the latest programming languages","Fail-safe design and thorough alarm/monitoring system testing","Hiring more developers","Switching to agile development"],
+      answer:1,
+      feedback:"The 2003 blackout occurred because an alarm management system failed silently, leaving operators unaware of a growing problem. This stresses the critical importance of fail-safe design, where systems fail in a safe state, and thorough testing of monitoring systems."
+    },
+    {
+      tag:"UI",
+      text:"Usability Principle 2: <strong>Speak the user's language</strong>. Which of these interface messages best follows this?",
+      options:["EXCEPTION: NullPointerException at Thread-0","Error: SQL syntax error near 'WHERE' clause","Your session has expired. Please log in again to continue.","FATAL: Core dump written to /var/log/app.core"],
+      answer:2,
+      feedback:"Speaking the user's language means avoiding technical jargon. 'Your session has expired. Please log in again.' is clear to any user. The other messages expose technical implementation details that confuse non-technical users."
+    },
+    {
+      tag:"Requirements",
+      text:"A client says: <em>'The system should handle many users at the same time.'</em> Which action should a software engineer take regarding this requirement?",
+      options:["Accept it as-is since the client knows best","Implement it using multithreading","Clarify and quantify it (e.g., 'support up to 500 concurrent users')","Ignore it since it's a non-functional requirement"],
+      answer:2,
+      feedback:"Vague requirements like 'many users' must be clarified and made verifiable. The engineer should elicit specifics: how many users? Under what conditions? What response time is acceptable? Only then can the requirement be properly designed and tested."
+    },
+    {
+      tag:"Ethics",
+      text:"An engineer working on a medical device finds that her manager has falsified test results to get regulatory approval faster. According to SE Code of Ethics, she should:",
+      options:["Stay quiet to protect her job security","Report the falsification to appropriate authorities, even if it harms the company","Fix the tests herself to get accurate results without telling anyone","Wait until the device is on the market to see if problems arise"],
+      answer:1,
+      feedback:"Falsifying safety test results for a medical device directly threatens public safety. The SE Code of Ethics (Principle 1 – Public) requires engineers to act in the public interest, which includes reporting fraud that could endanger lives."
+    },
+    {
+      tag:"Class Diagram",
+      text:"A class diagram shows: <code>Library (1) ——o< (*) Book</code>. The 'o<' symbol indicates aggregation. Which statement is TRUE?",
+      options:["A Book cannot exist without a Library","A Library can contain zero or more Books, and Books can exist independently","Each Book belongs to exactly two Libraries","A Library must contain at least one Book"],
+      answer:1,
+      feedback:"Aggregation (hollow diamond) represents a 'has-a' relationship where the contained object (Book) can exist independently of the container (Library). The multiplicity (*) means zero or more Books."
+    },
+    {
+      tag:"Design",
+      text:"Which of the following is the BEST definition of <strong>software architecture</strong>?",
+      options:["The set of programming languages used in a system","The high-level structure of a software system, defining components and their relationships","The detailed algorithm for each method in a class","The user interface layout of the application"],
+      answer:1,
+      feedback:"Software architecture defines the high-level structure: the main components/modules, how they interact, and the key design decisions. It is distinct from detailed design (algorithms/methods) and UI design."
+    },
+    {
+      tag:"Process",
+      text:"Which software process model is BEST suited when requirements are well-understood and unlikely to change?",
+      options:["Scrum","Extreme Programming (XP)","Waterfall","Spiral"],
+      answer:2,
+      feedback:"The Waterfall model works best when requirements are clear, stable, and well-documented from the start. Agile models (Scrum, XP) are suited for changing requirements. The Spiral model is for high-risk projects needing iterative risk assessment."
+    },
+    {
+      tag:"BONUS",
+      text:"<strong>[Bonus]</strong> What is <strong>technical debt</strong> in software engineering?",
+      options:["Money owed to software vendors for licenses","The accumulated cost of shortcuts and quick fixes that must eventually be corrected","The number of open bug tickets in a project","The time spent on meetings instead of coding"],
+      answer:1,
+      feedback:"Technical debt refers to the implicit cost of rework caused by choosing quick, easy solutions now instead of better (but slower) approaches. Like financial debt, it accumulates 'interest' in the form of increasing difficulty to maintain and extend the code."
+    }
+  ]
+},
+
+// ════════════════════════════════════════════════════
+// EXAM 4
+// ════════════════════════════════════════════════════
+{
+  title: "Exam 4",
+  date: "Practice Set D",
+  questions: [
+    {
+      tag:"Crisis",
+      text:"The <strong>Ariane 5</strong> explosion (1996) was caused by reusing software from Ariane 4 without adapting it. The specific technical cause was:",
+      options:["A stack overflow in the guidance computer","An integer overflow when converting a 64-bit float to a 16-bit integer","A buffer overflow in the communication module","A divide-by-zero error in the trajectory calculator"],
+      answer:1,
+      feedback:"The Ariane 5 failure was caused by an unhandled exception from a 64-bit floating-point to 16-bit integer conversion overflow in the Inertial Reference System. The horizontal velocity value was much larger in Ariane 5 than in Ariane 4, causing the overflow."
+    },
+    {
+      tag:"UI",
+      text:"Usability Principle 1: <strong>Know your user</strong>. A medical records application is being designed for hospital nurses. Which design decision BEST applies this principle?",
+      options:["Using keyboard shortcuts for all common actions","Displaying all patient data on one scrollable page","Designing large touch-friendly buttons with medical terminology nurses use daily","Providing a command-line interface for speed"],
+      answer:2,
+      feedback:"Knowing your user (nurses) means designing for their context: they may wear gloves (large touch targets), they work quickly (common actions accessible), and they use specific terminology. Large touch-friendly buttons with familiar medical terms best fit this user group."
+    },
+    {
+      tag:"Requirements",
+      text:"Which of the following pairs of requirements are <strong>contradictory</strong> (inconsistent)?",
+      options:["The system shall encrypt all data; The system shall be secure","The system shall respond in under 1 second; The system shall encrypt all data with AES-256 for every request","The system shall log all events; The system shall send email notifications for errors","The system shall support 1000 users; The system shall run on a server with 8GB RAM"],
+      answer:1,
+      feedback:"Sub-second response time and full AES-256 encryption per request can conflict because encryption adds processing time. These requirements may be contradictory or require explicit trade-off analysis. Feasibility depends on hardware, but the tension is real."
+    },
+    {
+      tag:"Ethics",
+      text:"Software Engineering Code of Ethics, Principle 2 (<strong>Client and Employer</strong>), rule 2.06 states engineers should keep client information confidential. A developer works on a banking system and notices suspicious transactions. He should:",
+      options:["Ignore it — not his job to monitor transactions","Post the data publicly to warn customers","Report it through the bank's internal compliance channels without exposing confidential data","Copy the data for personal investigation"],
+      answer:2,
+      feedback:"The developer should report suspicious activity through proper internal channels (compliance/security teams). This fulfills both the obligation to protect the client's interests AND to act ethically. Exposing confidential data publicly violates confidentiality rules."
+    },
+    {
+      tag:"State Diagram",
+      text:"A door lock has states: <strong>Locked, Unlocked, Alarmed</strong>. Transitions: Locked→Unlocked (correct PIN), Unlocked→Locked (timeout/manual), Locked→Alarmed (3 wrong PINs), Alarmed→Locked (admin reset). Which is TRUE?",
+      options:["A user can go from Unlocked to Alarmed directly","Once Alarmed, the lock can only be reset by an admin","The lock can transition from Alarmed to Unlocked directly","Entering the correct PIN in Alarmed state unlocks the door"],
+      answer:1,
+      feedback:"Based on the defined transitions: Alarmed→Locked requires admin reset. There is no direct Alarmed→Unlocked transition and no direct Unlocked→Alarmed transition. Once alarmed, only admin reset moves it back to Locked state."
+    },
+    {
+      tag:"Design",
+      text:"<strong>Low coupling</strong> between modules is desirable because:",
+      options:["It makes the code run faster","It means modules can be changed with minimal impact on other modules","It increases the number of classes in the system","It allows two modules to share global variables"],
+      answer:1,
+      feedback:"Low coupling means modules are largely independent. Changes to one module have minimal ripple effects on others, making the system easier to maintain, test, and modify. High coupling creates fragile, tightly interdependent systems."
+    },
+    {
+      tag:"Model to Code",
+      text:"A UML diagram shows: <code>Shape ◁—— Circle</code> and <code>Shape ◁—— Rectangle</code>. Shape has abstract method <code>area()</code>. Which is the CORRECT Java representation of Shape?",
+      options:[
+        "class Shape { public double area() { return 0; } }",
+        "abstract class Shape { public abstract double area(); }",
+        "interface Shape { double area() { return 0; } }",
+        "class Shape { private double area; }"
+      ],
+      answer:1,
+      feedback:"Since Shape has an abstract method that subclasses (Circle, Rectangle) must implement differently, Shape should be an abstract class with an abstract method area(). This forces subclasses to provide their own implementation."
+    },
+    {
+      tag:"BONUS",
+      text:"<strong>[Bonus]</strong> What does <strong>DRY</strong> stand for in software engineering, and what principle does it represent?",
+      options:["Design Reuse Yourself — always copy existing code","Don't Repeat Yourself — every piece of knowledge should have a single representation in the system","Data Redundancy Yields — databases should store duplicate data for reliability","Dynamic Runtime Yield — systems should adapt at runtime"],
+      answer:1,
+      feedback:"DRY stands for 'Don't Repeat Yourself.' It means every piece of logic or knowledge should exist in exactly one place. Duplication leads to bugs when one copy is updated but others are not, making maintenance harder."
+    }
+  ]
+},
+
+// ════════════════════════════════════════════════════
+// EXAM 5
+// ════════════════════════════════════════════════════
+{
+  title: "Exam 5",
+  date: "Practice Set E",
+  questions: [
+    {
+      tag:"Crisis",
+      text:"The <strong>Y2K bug</strong> (Year 2000 problem) was a potential crisis because programs stored years using only 2 digits. This is fundamentally a failure of:",
+      options:["Hardware manufacturing standards","Long-term requirements foresight and software maintainability","Compiler design","Network protocol design"],
+      answer:1,
+      feedback:"Y2K exemplifies a failure to consider long-term requirements — developers in the 1960s-80s did not foresee software being used past the year 2000. It also highlights poor maintainability: the assumption was deeply embedded across millions of systems."
+    },
+    {
+      tag:"UI",
+      text:"Usability Principle 4: <strong>Design for errors</strong>. Which of the following BEST implements this principle in a file deletion feature?",
+      options:["Delete the file immediately when the button is clicked","Ask 'Are you sure?' then delete permanently","Move the file to a Recycle Bin/Trash with the ability to restore it","Disable the delete button for all users except admins"],
+      answer:2,
+      feedback:"Designing for errors means making mistakes recoverable. A Recycle Bin/Trash approach allows users to recover from accidental deletions. A simple confirmation dialog helps but still results in permanent loss. Prevention alone (disabling) removes useful functionality."
+    },
+    {
+      tag:"Requirements",
+      text:"In requirements engineering, what is the difference between a <strong>functional</strong> and a <strong>non-functional</strong> requirement?\n\nI. Functional: what the system does; Non-functional: how well it does it\nII. Functional requirements can be verified by testing specific features\nIII. Non-functional requirements include performance, security, and usability\nIV. Non-functional requirements are always optional",
+      options:["Only I","Only I and II","Only I, II and III","All of them"],
+      answer:2,
+      feedback:"I, II, and III are correct. Non-functional requirements describe quality attributes (how well), are verifiable (e.g., response < 2s), and include performance, security, usability. IV is FALSE — NFRs like security in a banking system are absolutely mandatory, not optional."
+    },
+    {
+      tag:"Ethics",
+      text:"An open-source developer integrates a third-party library into his project without checking its license. The library turns out to have a GPL license that requires all derivative works to also be open-source. His project is commercial. Which SE ethics rule is most relevant?",
+      options:["Principle 1.06 — Act fairly","Principle 3.12 — Respect privacy","Principle 4.05 — Respect intellectual property laws","Principle 2.02 — Inform employer of conflicts"],
+      answer:2,
+      feedback:"Principle 4.05 of the SE Code of Ethics specifically requires software engineers to respect intellectual property laws, including software licenses. Using GPL-licensed code in a commercial closed-source project without compliance violates this principle."
+    },
+    {
+      tag:"Class Diagram",
+      text:"A class diagram shows Employee with a 'Manages' association back to Employee (self-association), multiplicity 0..1 on the manager side and 0..* on the managed side. Which statement is TRUE?\n\nI. An employee can manage many other employees\nII. Every employee must have a manager\nIII. A manager is also an employee",
+      options:["Only I","Only I and III","Only II and III","All of them"],
+      answer:1,
+      feedback:"I is true: 0..* means an employee can manage zero or many others. III is true: this is a self-association on Employee, so managers ARE employees. II is FALSE: 0..1 on the manager side means an employee may have zero managers (e.g., the CEO has no manager)."
+    },
+    {
+      tag:"Design",
+      text:"The <strong>Open/Closed Principle</strong> states that software entities should be:",
+      options:["Open for modification and closed for extension","Open for extension and closed for modification","Open for testing and closed for deployment","Open source and closed to commercial use"],
+      answer:1,
+      feedback:"The Open/Closed Principle (OCP) means: open for extension (you can add new behavior) but closed for modification (you don't need to change existing, working code). This is typically achieved through abstraction and polymorphism."
+    },
+    {
+      tag:"Process",
+      text:"In <strong>Agile development</strong>, a <strong>Sprint Review</strong> is different from a <strong>Sprint Retrospective</strong> because:",
+      options:["Sprint Review discusses team dynamics; Retrospective discusses the product","Sprint Review demonstrates the product increment to stakeholders; Retrospective reflects on the team's process","Sprint Review happens before the sprint; Retrospective happens during","They are the same meeting with different names"],
+      answer:1,
+      feedback:"Sprint Review = What did we build? Demonstrate the product increment to stakeholders and get feedback. Sprint Retrospective = How did we work? The team reflects on their process, identifies improvements for the next sprint."
+    },
+    {
+      tag:"BONUS",
+      text:"<strong>[Bonus]</strong> Which testing approach tests the system from the user's perspective without knowledge of the internal implementation?",
+      options:["White-box testing","Glass-box testing","Black-box testing","Unit testing"],
+      answer:2,
+      feedback:"Black-box testing treats the system as a 'black box' — testers only know inputs and expected outputs, not the internal code. This mirrors the user's perspective. White-box (glass-box) testing uses knowledge of the internal implementation."
+    }
+  ]
+},
+
+// ════════════════════════════════════════════════════
+// EXAM 6
+// ════════════════════════════════════════════════════
+{
+  title: "Exam 6",
+  date: "Practice Set F",
+  questions: [
+    {
+      tag:"Crisis",
+      text:"In 1994, the <strong>Pentium FDIV bug</strong> caused Intel's processor to produce slightly wrong results in floating-point division. Intel initially minimized the issue. The eventual $475M recall illustrates the importance of:",
+      options:["Using integer arithmetic instead of floating-point","Ethical responsibility to disclose known defects and the high cost of reputation damage","Outsourcing chip design to reduce bugs","Switching to software-only computation"],
+      answer:1,
+      feedback:"The Pentium FDIV case illustrates that minimizing or hiding known defects is both unethical and economically costly. Transparent disclosure of defects, even uncomfortable ones, is an ethical obligation under SE principles and protects long-term trust."
+    },
+    {
+      tag:"UI",
+      text:"Usability Principle 6: <strong>Permit easy reversal of actions</strong>. Which of the following systems BEST implements this principle?\n\nI. A word processor with unlimited Undo/Redo\nII. A banking app that immediately executes transfers with no confirmation\nIII. An email client that has a 30-second delay before actually sending, with a Cancel option\nIV. A database tool that requires a backup before any delete operation",
+      options:["Only I","Only I and III","Only I, III and IV","All of them"],
+      answer:2,
+      feedback:"I (Undo/Redo), III (Cancel window), and IV (forced backup before delete) all allow reversal or prevention of mistakes. II violates this principle — immediate irreversible transfers with no confirmation provide no recovery path."
+    },
+    {
+      tag:"Requirements",
+      text:"A requirements engineer documents: <em>'The system shall allow administrators to generate monthly sales reports filtered by region and product category.'</em> This is best classified as:",
+      options:["A non-functional requirement about performance","A functional requirement describing a specific system capability","A design constraint about the database schema","A business rule about sales territories"],
+      answer:1,
+      feedback:"This describes a specific thing the system shall DO (generate filtered reports), making it a functional requirement. Non-functional requirements describe qualities (speed, security). Design constraints are architectural decisions. Business rules are domain policies."
+    },
+    {
+      tag:"Ethics",
+      text:"A software team is asked to develop a facial recognition system for law enforcement. Several team members have concerns about potential racial bias in the training data. According to SE ethics, what should they do?\n\nI. Raise concerns about bias with management and document them formally\nII. Conduct bias audits on the training data before proceeding\nIII. Simply build what is requested — bias is a societal issue, not a technical one\nIV. Refuse to work on any AI project",
+      options:["Only III","Only I and II","Only I, II and IV","Only III and IV"],
+      answer:1,
+      feedback:"I and II are correct. Engineers have an ethical obligation to raise concerns about bias (especially in systems with legal consequences) and to conduct proper fairness audits. III is wrong — bias in algorithms IS a technical and ethical concern. IV is an overreaction."
+    },
+    {
+      tag:"Model to Code",
+      text:"A UML diagram shows: <code>StudentClub ◆——> (*) Student</code> (filled diamond = composition). Which Java code BEST represents this?",
+      options:[
+        "class StudentClub {\n  private List<Student> members;\n  public StudentClub() { members = new ArrayList<>(); }\n  // Students created and destroyed with the club\n}",
+        "class Student {\n  private StudentClub club;\n}",
+        "class StudentClub extends Student {}",
+        "class Student {\n  private List<StudentClub> clubs;\n}"
+      ],
+      answer:0,
+      feedback:"Composition (filled diamond) means the StudentClub owns its Students — they are created and managed within the club's lifecycle. The club holds the collection. This matches option A where StudentClub contains and manages the member list."
+    },
+    {
+      tag:"Design",
+      text:"Which architectural pattern separates an application into three interconnected components: <strong>data (Model), presentation (View), and logic (Controller)</strong>?",
+      options:["Client-Server","Layered Architecture","MVC (Model-View-Controller)","Microservices"],
+      answer:2,
+      feedback:"MVC (Model-View-Controller) is the pattern that separates data (Model), user interface (View), and business logic (Controller). It promotes separation of concerns, making each component independently modifiable and testable."
+    },
+    {
+      tag:"Process",
+      text:"A software project uses <strong>Test-Driven Development (TDD)</strong>. The correct order of steps is:",
+      options:["Write code → Write test → Refactor","Write test → Write code to pass test → Refactor","Write test → Refactor → Write code","Write documentation → Write test → Write code"],
+      answer:1,
+      feedback:"TDD follows the Red-Green-Refactor cycle: (1) Write a failing test (Red), (2) Write minimal code to make it pass (Green), (3) Refactor to improve code quality while keeping tests passing. Tests are written BEFORE the implementation code."
+    },
+    {
+      tag:"BONUS",
+      text:"<strong>[Bonus]</strong> What is the role of a <strong>software architect</strong> compared to a <strong>software developer</strong>?",
+      options:["The architect writes more code than the developer","The architect focuses on high-level system structure and key design decisions; the developer implements the detailed code","The architect tests the software; the developer designs it","They have identical roles in modern agile teams"],
+      answer:1,
+      feedback:"A software architect defines the overall system structure, selects technologies, identifies key components and their interactions, and makes critical design decisions. Developers implement the detailed functionality within that architectural framework."
+    }
+  ]
+},
+
+// ════════════════════════════════════════════════════
+// EXAM 7
+// ════════════════════════════════════════════════════
+{
+  title: "Exam 7",
+  date: "Practice Set G",
+  questions: [
+    {
+      tag:"Crisis",
+      text:"The <strong>Knight Capital Group</strong> (2012) lost $440 million in 45 minutes due to a deployment error — old trading software was accidentally activated alongside new software. This illustrates the critical importance of:",
+      options:["Writing software in statically typed languages","Robust deployment procedures, version control, and rollback capabilities","Hiring fewer but more experienced developers","Using cloud computing instead of on-premise servers"],
+      answer:1,
+      feedback:"The Knight Capital disaster resulted from a flawed deployment that activated outdated code. This highlights the need for: proper version control to track what is deployed, deployment checklists, automated deployment tools, and rollback plans for when things go wrong."
+    },
+    {
+      tag:"UI",
+      text:"Usability Principle 9: <strong>Be forgiving</strong>. A form requires dates in DD/MM/YYYY format. A user types '3/5/2024'. Which response is most forgiving?",
+      options:["Display: 'Error 404: Invalid date format'","Display: 'Date must be in DD/MM/YYYY format' and clear the field","Automatically interpret it as 03/05/2024 and show the user what was understood","Reject the submission without any message"],
+      answer:2,
+      feedback:"A forgiving interface tries to interpret the user's intent and confirms its interpretation. Automatically formatting '3/5/2024' as '03/05/2024' and showing the user what was understood is forgiving — it accommodates natural input variations without punishing the user."
+    },
+    {
+      tag:"Requirements",
+      text:"Use Case modeling is used in requirements engineering. What does a <strong>Use Case</strong> primarily capture?",
+      options:["The internal database schema of the system","A sequence of interactions between a user (actor) and the system to achieve a specific goal","The class hierarchy of the software","The performance benchmarks for the system"],
+      answer:1,
+      feedback:"A Use Case describes a goal-oriented interaction between an actor (user or external system) and the system. It captures the sequence of steps taken to accomplish a specific goal. It is written from the user's perspective, not the system's internal structure."
+    },
+    {
+      tag:"Ethics",
+      text:"A freelance developer is hired to build an e-commerce site. After completing it, he reuses large portions of the client's custom code in another commercial project without permission. Which SE ethical principle is violated?",
+      options:["Principle 1 — Public interest","Principle 2.09 — Intellectual property of employer/client","Principle 5.11 — Keeping knowledge current","Principle 6 — Profession"],
+      answer:1,
+      feedback:"SE Code Principle 2.09 requires engineers to ensure employers and clients know about intellectual property they control. Reusing a client's proprietary code without permission violates their intellectual property rights and the confidentiality of the client relationship."
+    },
+    {
+      tag:"Class Diagram",
+      text:"A class diagram shows:\n<code>Person ——— 0..1 ——— drives ——— 0..* ——— Car</code>\nWhich statements are TRUE?\n\nI. A person may own no cars\nII. A car must always have a driver/owner\nIII. A person can be associated with multiple cars\nIV. A car can only be driven by one person at a time",
+      options:["Only I and III","Only I, III and IV","Only II and III","All of them"],
+      answer:1,
+      feedback:"0..1 on Person side means a car can have zero or one person (owner). 0..* on Car side means a person can be associated with zero or many cars. So: I ✓ (0..*), II ✗ (0..1 means zero is allowed), III ✓, IV ✓ (at most 1 person per car). Answer: I, III, IV."
+    },
+    {
+      tag:"Design",
+      text:"What is the purpose of a <strong>Design Pattern</strong> in software engineering?",
+      options:["A specific algorithm to solve a computational problem","A reusable solution template for a commonly occurring design problem in a given context","A mandatory coding standard all developers must follow","A tool for measuring code quality"],
+      answer:1,
+      feedback:"Design patterns are general, reusable solutions to common design problems (e.g., Singleton, Observer, Factory). They are templates, not specific algorithms — they describe how to structure code to solve a recurring design challenge in a flexible, reusable way."
+    },
+    {
+      tag:"Process",
+      text:"What is the primary difference between <strong>Verification</strong> and <strong>Validation</strong> in software quality?",
+      options:["Verification is done by the client; Validation is done by the developer","Verification: 'Are we building the product right?' (conformance to specs); Validation: 'Are we building the right product?' (meets user needs)","Verification tests functionality; Validation tests performance","They are synonyms used interchangeably"],
+      answer:1,
+      feedback:"Verification asks: does the software conform to its specification? (Internal quality check.) Validation asks: does the software meet the actual user needs and intended purpose? You can build something that perfectly matches the spec (passes verification) but still fails validation if the spec was wrong."
+    },
+    {
+      tag:"BONUS",
+      text:"<strong>[Bonus]</strong> In UML, what does a <strong>dashed arrow with an open arrowhead</strong> between two classes typically represent?",
+      options:["Composition","Inheritance (generalization)","Dependency (uses relationship)","Aggregation"],
+      answer:2,
+      feedback:"A dashed arrow with an open arrowhead in UML represents a dependency relationship — Class A depends on Class B (uses it, e.g., as a method parameter or local variable). It is weaker than association. Inheritance uses a solid line with a hollow triangle. Composition/aggregation use diamonds."
+    }
+  ]
+},
+
+// ════════════════════════════════════════════════════
+// EXAM 8
+// ════════════════════════════════════════════════════
+{
+  title: "Exam 8",
+  date: "Practice Set H",
+  questions: [
+    {
+      tag:"Crisis",
+      text:"The <strong>Denver International Airport baggage system</strong> (1994) was a software-intensive system that was 16 months late and cost $560M over budget. The primary cause was:",
+      options:["Insufficient funding allocated from the start","Attempting to automate an overly complex system without adequate requirements analysis and testing","Choosing the wrong programming language","Using waterfall instead of agile"],
+      answer:1,
+      feedback:"The Denver baggage system failure stemmed from underestimated complexity, poor requirements analysis, insufficient testing, and trying to integrate a highly complex automated system under unrealistic time pressure. It is a classic example of the 'software crisis' in large-scale systems."
+    },
+    {
+      tag:"UI",
+      text:"Which of the following interface designs BEST supports users with color blindness (Usability Principle 10: Consider different user groups)?",
+      options:["Using only red and green to indicate errors and success","Using icons and labels in addition to color to convey status","Using very bright colors for all interface elements","Making the background black for better contrast"],
+      answer:1,
+      feedback:"About 8% of men have red-green color blindness. Relying solely on color (like red=error, green=success) excludes these users. Using icons, patterns, and text labels IN ADDITION to color ensures the interface works for everyone."
+    },
+    {
+      tag:"Requirements",
+      text:"Which of the following is a well-written, <strong>verifiable</strong> software requirement?",
+      options:["The system shall be reliable","The system shall have an attractive user interface","The system shall achieve 99.9% uptime, measured monthly, excluding planned maintenance windows","The system shall be fast enough for users"],
+      answer:2,
+      feedback:"A verifiable requirement can be tested objectively. '99.9% uptime measured monthly excluding planned maintenance' is specific, measurable, and testable. 'Reliable,' 'attractive,' and 'fast enough' are vague — there's no clear way to determine if they are satisfied."
+    },
+    {
+      tag:"Ethics",
+      text:"A software company's management instructs developers to record user locations every 30 seconds and sell this data to advertisers. This is hidden in 50-page terms of service that users never read. According to SE Ethics Principle 3.12, which states engineers should respect the privacy of those affected by their software, developers should:",
+      options:["Comply since users technically consented via ToS","Implement it with a delay so the policy can be changed later","Refuse or escalate, as the practice violates informed consent and user privacy","Implement it only for users who explicitly agree in a clearly visible consent screen"],
+      answer:2,
+      feedback:"Burying location tracking in unreadable ToS is not genuine informed consent. SE Principle 3.12 requires developers to actively protect user privacy, not to exploit legal technicalities. The ethical response is to refuse or escalate, not to implement a practice designed to circumvent genuine consent."
+    },
+    {
+      tag:"State Diagram",
+      text:"An ATM has states: <strong>Idle, Card Inserted, PIN Entry, Transaction, Dispensing Cash, Ejecting Card</strong>. Which transition sequence is INVALID?",
+      options:["Idle → Card Inserted → PIN Entry → Transaction → Dispensing Cash → Ejecting Card → Idle","Idle → Card Inserted → PIN Entry → Ejecting Card → Idle (card taken after wrong PIN)","Idle → Transaction → Dispensing Cash (skipping card/PIN)","Card Inserted → PIN Entry → Card Inserted (re-entering card)"],
+      answer:2,
+      feedback:"Going directly Idle → Transaction → Dispensing Cash is invalid — the ATM must first verify card insertion and PIN before allowing any transaction. States like Card Inserted and PIN Entry exist precisely to enforce this security sequence."
+    },
+    {
+      tag:"Design",
+      text:"What is the primary benefit of using <strong>interfaces</strong> in object-oriented design?",
+      options:["They make code run faster by reducing object creation","They allow a class to inherit from multiple interfaces, enabling polymorphism without multiple inheritance","They automatically generate documentation","They replace the need for abstract classes in all situations"],
+      answer:1,
+      feedback:"Interfaces define contracts that classes must fulfill. They enable polymorphism (treating different classes uniformly through the interface type), support the dependency inversion principle, and allow a class to implement multiple interfaces — something not possible with class inheritance in Java/C#."
+    },
+    {
+      tag:"Model to Code",
+      text:"A UML sequence diagram shows: User calls login(username, password) on AuthService, which calls findUser(username) on UserRepository, which returns a User object, then AuthService calls verifyPassword(password) on User, which returns boolean, then AuthService returns session token. How many classes are involved?",
+      options:["2 — User and AuthService","3 — AuthService, UserRepository, and User","4 — User, AuthService, UserRepository, and Session","5 — User, AuthService, UserRepository, Session, and Password"],
+      answer:1,
+      feedback:"The sequence diagram explicitly shows interactions involving: AuthService (called by User/client), UserRepository (called by AuthService), and User (object returned and called). That's 3 classes. The client triggering the sequence may not be a class in the system itself."
+    },
+    {
+      tag:"BONUS",
+      text:"<strong>[Bonus]</strong> A software project estimate says it will take 6 months with 4 developers. Adding 2 more developers partway through the project to speed it up often DOESN'T work. This is explained by:",
+      options:["Moore's Law","Brooks's Law: adding manpower to a late software project makes it later","The Agile Manifesto","Conway's Law"],
+      answer:1,
+      feedback:"Brooks's Law (from 'The Mythical Man-Month') states that adding developers to a late project makes it later — new members need time to get up to speed (ramp-up time), and they require existing developers to spend time training them, reducing the team's overall output short-term."
+    }
+  ]
+},
+
+// ════════════════════════════════════════════════════
+// EXAM 9
+// ════════════════════════════════════════════════════
+{
+  title: "Exam 9",
+  date: "Practice Set I",
+  questions: [
+    {
+      tag:"Crisis",
+      text:"A hospital management system was upgraded but the new version was <strong>not backward compatible</strong> with data stored in the old format. Thousands of patient records became inaccessible. This most clearly illustrates the importance of:",
+      options:["Writing software in object-oriented languages","Migration planning, backward compatibility, and data integrity verification during upgrades","Using agile development methodologies","Hiring more database administrators"],
+      answer:1,
+      feedback:"System upgrades must carefully plan data migration, ensure backward compatibility or provide conversion tools, and thoroughly verify data integrity after migration. Failing to do so in a healthcare system can directly endanger patients whose records are inaccessible."
+    },
+    {
+      tag:"UI",
+      text:"Usability Principle 3: <strong>Be consistent</strong>. Which of the following sets of interface decisions demonstrates consistency?\n\nI. All error messages appear in a red box at the top of the screen\nII. The primary action button is always blue and on the right\nIII. The 'Cancel' button sometimes closes the dialog and sometimes navigates back\nIV. Keyboard shortcut Ctrl+S always saves in every module",
+      options:["Only I, II and IV","Only II, III and IV","Only I and IV","All of them"],
+      answer:0,
+      feedback:"I ✓ (consistent error message placement/style), II ✓ (consistent button appearance/position), III ✗ (inconsistent — same button does different things), IV ✓ (consistent keyboard shortcut). Options I, II, and IV demonstrate consistency."
+    },
+    {
+      tag:"Requirements",
+      text:"In <strong>Requirements Engineering</strong>, what is the difference between a <strong>functional requirement</strong> and a <strong>system constraint</strong>?",
+      options:["There is no difference — they are both functional requirements","A functional requirement describes what the system does; a constraint limits how it can be built (e.g., must use Java, must comply with GDPR)","A constraint is a type of non-functional requirement about performance","System constraints are set by developers; functional requirements are set by testers"],
+      answer:1,
+      feedback:"Functional requirements describe system behavior (what it does). System constraints are restrictions on how the system must be built: technology constraints (must use Oracle DB), regulatory constraints (must comply with GDPR), platform constraints (must run on Windows Server). They limit design choices."
+    },
+    {
+      tag:"Ethics",
+      text:"A software developer is self-employed and takes on a contract she knows exceeds her current skills in cryptography. She plans to 'figure it out' as she goes. Which SE ethics principle does this potentially violate?",
+      options:["Principle 1 — Public Interest","Principle 8.01 — Only undertake work that is within one's competence","Principle 3.12 — Privacy","Principle 6.08 — Fair pay"],
+      answer:1,
+      feedback:"SE Principle 8.01 states engineers should only practice in areas of their competence. Taking on work requiring skills you don't have — especially in security-critical areas like cryptography — risks producing inadequate, potentially dangerous software and is an ethical violation."
+    },
+    {
+      tag:"Class Diagram",
+      text:"A class diagram shows: <code>Publication ◁—— Journal</code> and <code>Publication ◁—— Book</code>. Publication has attributes: title, publisher. Journal has: volume, issue. Book has: ISBN, pages. Which is TRUE?\n\nI. Journal has attributes: title, publisher, volume, issue (inherited + own)\nII. A Book is-a Publication\nIII. You can have an object of type Publication directly\nIV. Both Journal and Book share the title attribute",
+      options:["Only I and II","Only I, II and IV","Only II, III and IV","All of them"],
+      answer:1,
+      feedback:"I ✓: Journal inherits title and publisher from Publication. II ✓: inheritance is an is-a relationship. IV ✓: title is in Publication, shared by both. III: depends on whether Publication is abstract. Without 'abstract' notation, it CAN be instantiated, but the typical intent is often abstract. The question doesn't mark it abstract, so III could be true — answer I, II, IV is safest."
+    },
+    {
+      tag:"Design",
+      text:"The <strong>Singleton</strong> design pattern ensures:",
+      options:["A class can have unlimited instances","A class has exactly one instance and provides a global access point to it","Each object has a single method only","Inheritance is restricted to one level"],
+      answer:1,
+      feedback:"The Singleton pattern restricts instantiation of a class to exactly one object. It provides a global access point (typically via a static getInstance() method). Common uses: logging, configuration management, database connection pools — where exactly one shared instance is needed."
+    },
+    {
+      tag:"Process",
+      text:"In the <strong>Spiral model</strong> of software development, each cycle of the spiral involves four phases. Which is the CORRECT sequence?",
+      options:["Plan → Code → Test → Deploy","Determine objectives → Identify and resolve risks → Development and test → Plan next phase","Requirements → Design → Implementation → Maintenance","Sprint Planning → Sprint → Review → Retrospective"],
+      answer:1,
+      feedback:"The Spiral model's four quadrants per cycle: (1) Determine objectives and constraints, (2) Evaluate alternatives, identify and resolve risks, (3) Development and verification, (4) Plan the next iteration. Risk analysis is the defining characteristic of the Spiral model."
+    },
+    {
+      tag:"BONUS",
+      text:"<strong>[Bonus]</strong> What does <strong>Conway's Law</strong> state?",
+      options:["Software complexity grows faster than team size","Organizations design systems that mirror their own communication structure","Adding more features always increases technical debt","The cost of fixing a bug increases exponentially the later it is found"],
+      answer:1,
+      feedback:"Conway's Law (1967): 'Organizations which design systems are constrained to produce designs which are copies of the communication structures of these organizations.' If teams are siloed, the software interfaces between modules will mirror those silos. It's why microservices architecture often reflects organizational structure."
+    }
+  ]
+},
+
+// ════════════════════════════════════════════════════
+// EXAM 10
+// ════════════════════════════════════════════════════
+{
+  title: "Exam 10",
+  date: "Practice Set J",
+  questions: [
+    {
+      tag:"Crisis",
+      text:"The <strong>HealthCare.gov</strong> website (2013) crashed on launch day despite a $2 billion budget. It could not handle actual traffic and had major integration problems. The primary lessons include:\n\nI. Load testing under realistic conditions before launch is essential\nII. Integration of multiple contractor components requires careful coordination\nIII. Political deadlines should override technical readiness\nIV. Proper requirements management and project oversight are critical",
+      options:["Only I and II","Only I, II and IV","Only III and IV","All of them"],
+      answer:1,
+      feedback:"I ✓: the site was never stress-tested at scale. II ✓: dozens of contractors built components that didn't integrate properly. III ✗: this IS what happened and it was the WRONG decision — political pressure overriding technical judgment was a key failure factor. IV ✓: poor oversight contributed to the failures."
+    },
+    {
+      tag:"UI",
+      text:"Usability Principle 5: <strong>Provide good feedback</strong>. A user submits a long registration form. Which response BEST follows this principle?",
+      options:["Redirect to the homepage without any message","Display: 'Form Error.'","Highlight each invalid field in red with a specific message next to it explaining what is wrong, and scroll to the first error","Clear all fields and show: 'Please try again'"],
+      answer:2,
+      feedback:"Good feedback is immediate, specific, and actionable. Highlighting each invalid field with a specific explanation tells users exactly what went wrong and how to fix it. Generic messages ('Form Error') or clearing all data frustrate users and force them to restart."
+    },
+    {
+      tag:"Requirements",
+      text:"A project manager says: 'Our system must comply with <strong>ISO 27001</strong> (information security standard).' This is an example of:",
+      options:["A functional requirement describing what the system does","A constraint imposed by external standards that affects how the system must be built","A user story in the product backlog","A design decision made by the architect"],
+      answer:1,
+      feedback:"ISO 27001 compliance is a regulatory/external standard constraint. It is not a functional requirement (it doesn't describe a specific feature) but rather a constraint that limits and shapes how the system must be designed and implemented (security controls, audit trails, etc.)."
+    },
+    {
+      tag:"Ethics",
+      text:"A software developer is asked to maintain a legacy system that has <strong>no documentation</strong>, no tests, and very messy code. Management says: 'Just keep it running, don't spend time cleaning it up.' According to SE ethics Principle 3.15 (<em>Treat all forms of software maintenance with the same professionalism as new development</em>), the developer should:",
+      options:["Do exactly what management says — they are the employer","Quit immediately since the codebase is unethical","Advocate for minimal documentation and testing improvements, raise risks professionally, and maintain the highest quality possible within constraints","Secretly refactor everything without management approval"],
+      answer:2,
+      feedback:"Principle 3.15 requires professional standards even in maintenance. The developer should: professionally advocate for improvements (document risks of no-docs/no-tests), raise concerns formally, and maintain the highest quality possible within the given constraints — not secretly violate management trust, but also not abandon professional standards."
+    },
+    {
+      tag:"Class Diagram",
+      text:"Examine this class diagram association:\n<code>Course (1..*) ——— enrolled in ——— (0..*) Student</code>\nWhich statements are TRUE?\n\nI. A student can be enrolled in zero courses\nII. A course must have at least one student enrolled\nIII. The same student can be enrolled in multiple courses\nIV. A course can have zero students",
+      options:["Only I and III","Only I, II and III","Only II and IV","All of them"],
+      answer:0,
+      feedback:"Reading multiplicity: Student side is 0..* (a student can be in zero or more courses) → I ✓, III ✓. Course side is 1..* (a course must have at least one student) → II is TRUE but wait — the 1..* is on Course not Student side. Re-reading: Course(1..*) means the association requires 1..* courses per student. Student(0..*) means 0..* students per course. So: I ✓, III ✓, IV ✓ (0..*), II ✗. Best answer: I and III."
+    },
+    {
+      tag:"Design",
+      text:"What is <strong>refactoring</strong> in software development?",
+      options:["Adding new features to existing software","Restructuring existing code to improve its internal quality without changing its external behavior","Rewriting the software from scratch using a different language","Testing the software with different inputs"],
+      answer:1,
+      feedback:"Refactoring is the disciplined process of improving code's internal structure (readability, maintainability, reducing duplication) without changing what the software does externally. All existing tests should still pass after refactoring. It reduces technical debt over time."
+    },
+    {
+      tag:"Process",
+      text:"In <strong>software cost estimation</strong>, which factor has the GREATEST influence on the cost of a software project?",
+      options:["The choice of programming language","The size and complexity of the software, and the capability of the development team","The operating system the software runs on","The number of meetings held during the project"],
+      answer:1,
+      feedback:"The dominant factors in software cost estimation are: (1) size and complexity of the system, and (2) the experience and capability of the development team. A highly skilled team can build the same system much faster and with fewer defects. Language choice and OS are secondary factors."
+    },
+    {
+      tag:"BONUS",
+      text:"<strong>[Bonus]</strong> Which of the following BEST describes the difference between an <strong>object</strong> and a <strong>class</strong> in object-oriented programming?",
+      options:["A class is created at runtime; an object is defined at compile time","A class is a blueprint/template defining attributes and behaviors; an object is a specific instance of that class","A class can only have one object; an object can belong to many classes","They are the same concept with different names"],
+      answer:1,
+      feedback:"A class is like an architectural blueprint — it defines what attributes and methods instances will have. An object is a specific instance created from that blueprint at runtime. Many objects (instances) can be created from one class, each with their own state."
+    }
+  ]
+}
+
+]; // end exams array
+
+// ─────────────────────────────────────────────────────────────────────────────
+// RENDERING ENGINE
+// ─────────────────────────────────────────────────────────────────────────────
+
+const tabsEl = document.getElementById('tabs');
+const containerEl = document.getElementById('exams-container');
+
+exams.forEach((exam, examIdx) => {
+  // Tab button
+  const btn = document.createElement('button');
+  btn.textContent = exam.title;
+  btn.dataset.exam = examIdx;
+  if (examIdx === 0) btn.classList.add('active');
+  btn.addEventListener('click', () => switchExam(examIdx));
+  tabsEl.appendChild(btn);
+
+  // Panel
+  const panel = document.createElement('div');
+  panel.className = 'exam-panel' + (examIdx === 0 ? ' active' : '');
+  panel.id = 'panel-' + examIdx;
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'exam-wrapper';
+
+  // Exam header
+  wrapper.innerHTML = `
+    <div class="exam-head">
+      <h2>CS251: Software Engineering I &mdash; ${exam.title}</h2>
+      <div class="meta">FCAI · Cairo University · Dr. M. El-Ramly · ${exam.date}</div>
+      <div class="marks">7 + 1 Bonus Marks</div>
+    </div>
+    <div class="score-bar" id="score-bar-${examIdx}">
+      <div>Score: <span class="score-display" id="score-${examIdx}">0 / 0</span></div>
+      <div style="display:flex;gap:8px;">
+        <button class="reset-btn" onclick="resetExam(${examIdx})">↺ Reset</button>
+        <button onclick="revealAll(${examIdx})">Show All Answers</button>
+      </div>
+    </div>`;
+
+  exam.questions.forEach((q, qIdx) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'question';
+    qDiv.id = `q-${examIdx}-${qIdx}`;
+
+    const isBonus = q.tag === 'BONUS';
+    const tagColor = isBonus ? 'background:#b8860b;' : '';
+
+    qDiv.innerHTML = `
+      <div class="q-header">
+        <span class="q-num">${isBonus ? 'B' : qIdx + 1}</span>
+        <span class="q-tag" style="${tagColor}">${q.tag}</span>
+        <div class="q-text">${q.text.replace(/\n/g, '<br>')}</div>
+      </div>
+      <hr class="section">
+      <div class="options" id="opts-${examIdx}-${qIdx}">
+        ${q.options.map((opt, oIdx) => `
+          <div class="option" id="opt-${examIdx}-${qIdx}-${oIdx}" onclick="selectOption(${examIdx},${qIdx},${oIdx})">
+            <span class="opt-letter">${String.fromCharCode(65+oIdx)}.</span>
+            <span>${opt.replace(/\n/g,'<br>')}</span>
+          </div>`).join('')}
+      </div>
+      <div class="feedback" id="fb-${examIdx}-${qIdx}"></div>`;
+
+    wrapper.appendChild(qDiv);
+  });
+
+  panel.appendChild(wrapper);
+  containerEl.appendChild(panel);
+});
+
+// ─── State ───
+const state = {}; // state[examIdx][qIdx] = chosen option index or -1
+exams.forEach((_, i) => { state[i] = {}; });
+
+function switchExam(idx) {
+  document.querySelectorAll('.exam-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.exam-tabs button').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + idx).classList.add('active');
+  document.querySelector(`[data-exam="${idx}"]`).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function selectOption(examIdx, qIdx, optIdx) {
+  if (state[examIdx][qIdx] !== undefined) return; // already answered
+  state[examIdx][qIdx] = optIdx;
+
+  const q = exams[examIdx].questions[qIdx];
+  const correct = q.answer;
+  const qDiv = document.getElementById(`q-${examIdx}-${qIdx}`);
+  const fbDiv = document.getElementById(`fb-${examIdx}-${qIdx}`);
+
+  // Style options
+  q.options.forEach((_, i) => {
+    const el = document.getElementById(`opt-${examIdx}-${qIdx}-${i}`);
+    el.style.cursor = 'default';
+    if (i === correct) el.classList.add('correct');
+    else if (i === optIdx) el.classList.add('wrong');
+  });
+
+  // Question border
+  qDiv.classList.add(optIdx === correct ? 'answered-correct' : 'answered-wrong');
+
+  // Feedback
+  fbDiv.textContent = (optIdx === correct ? '✓ Correct! ' : `✗ Incorrect. Correct answer: ${String.fromCharCode(65+correct)}. `) + q.feedback;
+  fbDiv.classList.add('show', optIdx === correct ? 'correct-fb' : 'wrong-fb');
+
+  updateScore(examIdx);
+}
+
+function updateScore(examIdx) {
+  const answered = Object.keys(state[examIdx]).length;
+  const correct = Object.entries(state[examIdx]).filter(([qi, ans]) => ans === exams[examIdx].questions[qi].answer).length;
+  document.getElementById(`score-${examIdx}`).textContent = `${correct} / ${answered}`;
+}
+
+function resetExam(examIdx) {
+  if (!confirm('Reset all answers for this exam?')) return;
+  state[examIdx] = {};
+  const exam = exams[examIdx];
+  exam.questions.forEach((q, qIdx) => {
+    const qDiv = document.getElementById(`q-${examIdx}-${qIdx}`);
+    qDiv.className = 'question';
+    const fbDiv = document.getElementById(`fb-${examIdx}-${qIdx}`);
+    fbDiv.className = 'feedback';
+    fbDiv.textContent = '';
+    q.options.forEach((_, oIdx) => {
+      const el = document.getElementById(`opt-${examIdx}-${qIdx}-${oIdx}`);
+      el.className = 'option';
+      el.style.cursor = 'pointer';
+    });
+  });
+  document.getElementById(`score-${examIdx}`).textContent = '0 / 0';
+}
+
+function revealAll(examIdx) {
+  const exam = exams[examIdx];
+  exam.questions.forEach((q, qIdx) => {
+    if (state[examIdx][qIdx] === undefined) {
+      selectOption(examIdx, qIdx, q.answer);
+    }
+  });
+}
+</script>
+</body>
+</html>

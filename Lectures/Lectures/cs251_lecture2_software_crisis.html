@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS251 – Lecture 2: Software Crisis</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f1a;
+    --surface: #13162a;
+    --card: #1a1e35;
+    --border: #252a45;
+    --accent: #4f8ef7;
+    --accent2: #f76f4f;
+    --accent3: #4fd1a0;
+    --accent4: #f7d44f;
+    --text: #e8eaf2;
+    --muted: #8890b0;
+    --danger: #f75f5f;
+    --success: #4fd1a0;
+    --warning: #f7d44f;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    line-height: 1.7;
+    font-size: 16px;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(13,15,26,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; gap: 2rem;
+    overflow-x: auto; white-space: nowrap;
+    height: 56px;
+  }
+  .nav-brand { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1rem; color: var(--accent); flex-shrink: 0; }
+  nav a {
+    color: var(--muted); text-decoration: none; font-size: .85rem;
+    font-weight: 500; transition: color .2s; flex-shrink: 0;
+  }
+  nav a:hover { color: var(--text); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; padding: 4rem 2rem;
+    position: relative; overflow: hidden;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, #1a2a5e44, transparent),
+                radial-gradient(ellipse 60% 40% at 80% 100%, #f76f4f22, transparent);
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle, #ffffff08 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  .hero-tag {
+    font-family: 'DM Mono', monospace; font-size: .75rem;
+    color: var(--accent); letter-spacing: .15em; text-transform: uppercase;
+    background: #4f8ef715; border: 1px solid #4f8ef730;
+    padding: .35rem 1rem; border-radius: 2rem; margin-bottom: 1.5rem;
+    display: inline-block;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+  .hero h1 span { color: var(--accent2); }
+  .hero p { font-size: 1.1rem; color: var(--muted); max-width: 580px; margin-bottom: 2.5rem; }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; }
+  .pill {
+    font-size: .8rem; font-weight: 500;
+    padding: .3rem .9rem; border-radius: 2rem;
+    border: 1px solid var(--border);
+  }
+  .pill-blue { border-color: #4f8ef740; background: #4f8ef715; color: var(--accent); }
+  .pill-orange { border-color: #f76f4f40; background: #f76f4f15; color: var(--accent2); }
+  .pill-green { border-color: #4fd1a040; background: #4fd1a015; color: var(--accent3); }
+
+  /* MAIN LAYOUT */
+  main { max-width: 900px; margin: 0 auto; padding: 3rem 1.5rem 6rem; }
+
+  /* SECTIONS */
+  section { margin-bottom: 5rem; }
+  .section-label {
+    font-family: 'DM Mono', monospace; font-size: .72rem;
+    color: var(--accent); letter-spacing: .12em; text-transform: uppercase;
+    margin-bottom: .6rem;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2;
+    margin-bottom: 1.2rem;
+  }
+  .section-title span { color: var(--accent2); }
+  .section-divider {
+    width: 48px; height: 3px; border-radius: 2px;
+    background: var(--accent); margin-bottom: 1.8rem;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.8rem;
+    margin-bottom: 1.2rem;
+    transition: border-color .2s, transform .2s;
+  }
+  .card:hover { border-color: #4f8ef740; transform: translateY(-2px); }
+  .card-title {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 1.05rem; margin-bottom: .7rem;
+  }
+  .card p { color: var(--muted); font-size: .95rem; }
+
+  /* CALLOUT */
+  .callout {
+    border-radius: 12px; padding: 1.2rem 1.5rem;
+    margin: 1.2rem 0;
+    display: flex; gap: .9rem; align-items: flex-start;
+    font-size: .95rem;
+  }
+  .callout-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: .1rem; }
+  .callout-blue { background: #4f8ef712; border: 1px solid #4f8ef730; }
+  .callout-orange { background: #f76f4f12; border: 1px solid #f76f4f30; }
+  .callout-green { background: #4fd1a012; border: 1px solid #4fd1a030; }
+  .callout-yellow { background: #f7d44f12; border: 1px solid #f7d44f30; }
+  .callout-red { background: #f75f5f12; border: 1px solid #f75f5f30; }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.2rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; }
+
+  /* STAT CARD */
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.4rem 1.2rem;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 2rem; line-height: 1;
+    margin-bottom: .3rem;
+  }
+  .stat-label { font-size: .8rem; color: var(--muted); }
+
+  /* TIMELINE */
+  .timeline { position: relative; padding-left: 2rem; }
+  .timeline::before {
+    content: ''; position: absolute; left: 7px; top: 0; bottom: 0;
+    width: 2px; background: var(--border);
+  }
+  .tl-item { position: relative; margin-bottom: 1.6rem; }
+  .tl-dot {
+    position: absolute; left: -2rem; top: .3rem;
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 2px solid var(--border); background: var(--bg);
+    transition: border-color .2s;
+  }
+  .tl-item:hover .tl-dot { border-color: var(--accent); }
+  .tl-year { font-family: 'DM Mono', monospace; font-size: .75rem; color: var(--accent); margin-bottom: .25rem; }
+  .tl-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: .95rem; margin-bottom: .3rem; }
+  .tl-desc { font-size: .88rem; color: var(--muted); }
+
+  /* TABLE */
+  .styled-table {
+    width: 100%; border-collapse: collapse;
+    font-size: .88rem; border-radius: 12px; overflow: hidden;
+  }
+  .styled-table th {
+    background: var(--accent); color: #fff;
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    padding: .75rem 1rem; text-align: left;
+  }
+  .styled-table td { padding: .7rem 1rem; border-bottom: 1px solid var(--border); }
+  .styled-table tr:last-child td { border-bottom: none; }
+  .styled-table tr:nth-child(even) td { background: #ffffff04; }
+  .styled-table .success { color: var(--success); font-weight: 600; }
+  .styled-table .challenged { color: var(--warning); font-weight: 600; }
+  .styled-table .failed { color: var(--danger); font-weight: 600; }
+
+  /* DONUT VIZ */
+  .donut-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1.5rem; text-align: center; }
+  .donut-wrap { position: relative; width: 120px; height: 120px; margin: 0 auto .8rem; }
+  .donut-wrap svg { transform: rotate(-90deg); }
+  .donut-center {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    font-family: 'Syne', sans-serif;
+  }
+  .donut-pct { font-weight: 800; font-size: 1.3rem; line-height: 1; }
+  .donut-sub { font-size: .65rem; color: var(--muted); margin-top: .1rem; }
+  .donut-label { font-weight: 600; font-size: .85rem; }
+  .donut-desc { font-size: .75rem; color: var(--muted); }
+
+  /* CHARACTERISTICS */
+  .char-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.8rem;
+    position: relative; overflow: hidden;
+    transition: transform .2s;
+  }
+  .char-card:hover { transform: translateY(-3px); }
+  .char-num {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 4rem; color: #ffffff06;
+    position: absolute; top: .5rem; right: 1rem; line-height: 1;
+  }
+  .char-icon { font-size: 2rem; margin-bottom: .8rem; }
+  .char-title {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 1.1rem; margin-bottom: .6rem;
+  }
+  .char-card p { font-size: .9rem; color: var(--muted); }
+
+  /* LESSONS */
+  .lesson-item {
+    display: flex; gap: 1rem; align-items: flex-start;
+    padding: .9rem 1.2rem;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; margin-bottom: .7rem;
+  }
+  .lesson-num {
+    font-family: 'DM Mono', monospace; font-size: .75rem;
+    color: var(--accent); background: #4f8ef715;
+    border: 1px solid #4f8ef730; border-radius: .4rem;
+    padding: .2rem .5rem; flex-shrink: 0; margin-top: .1rem;
+  }
+  .lesson-item p { font-size: .9rem; }
+
+  /* QUIZ */
+  .quiz-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px; padding: 2rem;
+    margin-top: 2.5rem;
+  }
+  .quiz-box-title {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 1.1rem; margin-bottom: .4rem;
+    display: flex; align-items: center; gap: .6rem;
+  }
+  .quiz-badge {
+    font-size: .65rem; font-family: 'DM Mono', monospace;
+    letter-spacing: .1em; text-transform: uppercase;
+    background: var(--accent2); color: #fff;
+    padding: .2rem .6rem; border-radius: .4rem;
+  }
+  .quiz-box p.quiz-intro { font-size: .88rem; color: var(--muted); margin-bottom: 1.5rem; }
+  .question-block { margin-bottom: 1.8rem; }
+  .question-text { font-weight: 500; margin-bottom: .8rem; font-size: .95rem; }
+  .options { display: flex; flex-direction: column; gap: .5rem; }
+  .option-btn {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: .7rem 1rem;
+    text-align: left; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: .88rem; color: var(--text);
+    transition: background .15s, border-color .15s;
+  }
+  .option-btn:hover:not(:disabled) { background: #4f8ef715; border-color: #4f8ef740; }
+  .option-btn.correct { background: #4fd1a015; border-color: var(--success); color: var(--success); }
+  .option-btn.wrong { background: #f75f5f15; border-color: var(--danger); color: var(--danger); }
+  .option-btn:disabled { cursor: default; }
+  .feedback { font-size: .82rem; margin-top: .5rem; padding: .4rem .8rem; border-radius: .4rem; display: none; }
+  .feedback.show { display: block; }
+  .feedback.correct-fb { background: #4fd1a015; color: var(--success); }
+  .feedback.wrong-fb { background: #f75f5f15; color: var(--danger); }
+
+  .essay-question { margin-bottom: 1rem; }
+  .essay-question .question-text { margin-bottom: .5rem; }
+  .essay-area {
+    width: 100%; min-height: 100px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: .8rem 1rem;
+    color: var(--text); font-family: 'DM Sans', sans-serif;
+    font-size: .88rem; resize: vertical;
+    transition: border-color .2s;
+  }
+  .essay-area:focus { outline: none; border-color: var(--accent); }
+  .show-answer-btn {
+    margin-top: .6rem;
+    background: transparent; border: 1px solid var(--border);
+    border-radius: 8px; padding: .5rem 1rem;
+    color: var(--muted); cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: .83rem;
+    transition: border-color .2s, color .2s;
+  }
+  .show-answer-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .sample-answer {
+    margin-top: .7rem; padding: .9rem 1.1rem;
+    background: #4f8ef710; border: 1px solid #4f8ef730;
+    border-radius: 8px; font-size: .85rem;
+    color: var(--muted); display: none;
+    line-height: 1.65;
+  }
+  .sample-answer.show { display: block; }
+
+  /* LOC VIZ */
+  .loc-bar { margin-bottom: .8rem; }
+  .loc-label { display: flex; justify-content: space-between; font-size: .82rem; margin-bottom: .3rem; }
+  .loc-label .sys { color: var(--text); font-weight: 500; }
+  .loc-label .num { font-family: 'DM Mono', monospace; color: var(--accent); }
+  .loc-track { background: var(--border); border-radius: 4px; height: 8px; overflow: hidden; }
+  .loc-fill { height: 100%; border-radius: 4px; transition: width 1.2s ease; }
+
+  /* FINAL EXAM */
+  #final-exam {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px; padding: 2.5rem;
+    margin-top: 3rem;
+  }
+  .exam-header { margin-bottom: 2rem; }
+  .exam-header h2 {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 1.6rem; margin-bottom: .4rem;
+  }
+  .exam-header p { color: var(--muted); font-size: .9rem; }
+  .exam-section-title {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 1rem; margin-bottom: 1.2rem;
+    padding: .5rem 1rem; border-left: 3px solid var(--accent);
+    background: #4f8ef708;
+  }
+  .exam-q-block { margin-bottom: 2rem; }
+  .exam-q-num {
+    font-family: 'DM Mono', monospace; font-size: .72rem;
+    color: var(--accent); margin-bottom: .4rem;
+  }
+  .exam-q-text { font-weight: 500; margin-bottom: .8rem; font-size: .95rem; }
+  .exam-option {
+    display: flex; align-items: flex-start; gap: .7rem;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: .7rem 1rem;
+    cursor: pointer; margin-bottom: .45rem;
+    transition: background .15s, border-color .15s;
+    font-size: .88rem;
+  }
+  .exam-option:hover { background: #4f8ef710; border-color: #4f8ef730; }
+  .exam-option.selected { background: #4f8ef718; border-color: var(--accent); }
+  .exam-option.correct { background: #4fd1a015; border-color: var(--success); }
+  .exam-option.wrong { background: #f75f5f15; border-color: var(--danger); }
+  .exam-option input[type="radio"] { accent-color: var(--accent); margin-top: .15rem; flex-shrink: 0; }
+  .exam-essay-area {
+    width: 100%; min-height: 120px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: .9rem 1rem;
+    color: var(--text); font-family: 'DM Sans', sans-serif; font-size: .9rem;
+    resize: vertical;
+  }
+  .exam-essay-area:focus { outline: none; border-color: var(--accent); }
+  .exam-essay-fb { margin-top: .6rem; display: none; }
+  .exam-essay-fb.show { display: block; }
+  .submit-exam-btn, .reset-exam-btn {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    padding: .9rem 2.5rem; border-radius: 10px;
+    font-size: 1rem; cursor: pointer;
+    transition: opacity .2s, transform .15s;
+    border: none;
+  }
+  .submit-exam-btn { background: var(--accent); color: #fff; }
+  .submit-exam-btn:hover { opacity: .9; transform: translateY(-1px); }
+  .reset-exam-btn { background: var(--border); color: var(--text); margin-left: 1rem; }
+  .reset-exam-btn:hover { background: var(--card); }
+
+  .score-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 2rem;
+    text-align: center; margin-top: 2rem; display: none;
+  }
+  .score-card.show { display: block; }
+  .score-big {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 3.5rem; line-height: 1;
+    margin-bottom: .3rem;
+  }
+  .score-pct { font-size: 1.1rem; color: var(--muted); margin-bottom: 1.2rem; }
+  .score-breakdown { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .score-part { text-align: center; }
+  .score-part-num { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.4rem; }
+  .score-part-label { font-size: .78rem; color: var(--muted); }
+  .review-toggle {
+    background: transparent; border: 1px solid var(--border);
+    border-radius: 8px; padding: .5rem 1.2rem;
+    color: var(--muted); cursor: pointer; font-size: .85rem;
+    transition: border-color .2s, color .2s; margin-top: .5rem;
+  }
+  .review-toggle:hover { border-color: var(--accent); color: var(--accent); }
+  .review-panel { margin-top: 1.5rem; text-align: left; display: none; }
+  .review-panel.show { display: block; }
+  .review-item {
+    padding: .7rem 1rem;
+    border-radius: 8px; margin-bottom: .5rem;
+    font-size: .86rem;
+    display: flex; gap: .7rem; align-items: flex-start;
+  }
+  .review-item.right-ans { background: #4fd1a010; border: 1px solid #4fd1a030; }
+  .review-item.wrong-ans { background: #f75f5f10; border: 1px solid #f75f5f30; }
+  .review-icon { flex-shrink: 0; }
+
+  /* PROGRESS BAR */
+  .chaos-chart { margin: 1.5rem 0; }
+  .chaos-row { display: flex; align-items: center; gap: 1rem; margin-bottom: .9rem; }
+  .chaos-year { font-family: 'DM Mono', monospace; font-size: .75rem; color: var(--muted); width: 40px; flex-shrink: 0; }
+  .chaos-bars { flex: 1; display: flex; height: 20px; border-radius: 6px; overflow: hidden; }
+  .chaos-segment { height: 100%; display: flex; align-items: center; justify-content: center; font-size: .65rem; font-weight: 600; }
+  .chaos-success { background: #4fd1a0; }
+  .chaos-challenged { background: #f7d44f; }
+  .chaos-failed { background: #f75f5f; }
+  .chaos-legend { display: flex; gap: 1.2rem; margin-bottom: .8rem; flex-wrap: wrap; }
+  .chaos-leg-item { display: flex; align-items: center; gap: .4rem; font-size: .78rem; }
+  .chaos-leg-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .donut-grid { grid-template-columns: repeat(2, 1fr); }
+    nav { gap: 1.2rem; }
+    #final-exam { padding: 1.5rem 1rem; }
+    .score-breakdown { gap: 1rem; }
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .animate { opacity: 0; }
+  .animate.visible { animation: fadeUp .5s ease forwards; }
+
+  hr.divider { border: none; border-top: 1px solid var(--border); margin: 3rem 0; }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-brand">CS251 L2</span>
+  <a href="#intro">Introduction</a>
+  <a href="#crisis">Software Crisis</a>
+  <a href="#examples">Real Cases</a>
+  <a href="#stats">Statistics</a>
+  <a href="#ariane">Ariane 5</a>
+  <a href="#therac">Therac-25</a>
+  <a href="#characteristics">Characteristics</a>
+  <a href="#final-exam">Final Exam</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Cairo University · Faculty of Computers and AI · CS251</div>
+  <h1>Lecture 2: <span>Software Crisis</span></h1>
+  <p>Why do software projects fail — and what catastrophic disasters have software bugs caused? An in-depth study guide.</p>
+  <div class="hero-pills">
+    <span class="pill pill-blue">Software Engineering</span>
+    <span class="pill pill-orange">Case Studies</span>
+    <span class="pill pill-green">Winter 2025</span>
+  </div>
+</div>
+
+<main>
+
+<!-- ========== SECTION 1: INTRO ========== -->
+<section id="intro" class="animate">
+  <div class="section-label">Section 01</div>
+  <h2 class="section-title">What Is the <span>Software Crisis?</span></h2>
+  <div class="section-divider"></div>
+
+  <p style="color:var(--muted); margin-bottom:1.2rem;">Software is not just code — it's in your car, your hospital, your power grid, and your phone. As software grew, so did the cost of getting it wrong. The <strong style="color:var(--text)">Software Crisis</strong> describes the ongoing problem of building software that is reliable, on time, and on budget.</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">📖 "Chronic" Defined</div>
+      <p><strong style="color:var(--text)">Chronic</strong> means something of long duration that keeps recurring. The software crisis isn't a one-time event — it's a persistent pattern that has repeated for decades across every industry.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">⚡ "Crisis" Defined</div>
+      <p><strong style="color:var(--text)">Crisis</strong> means a crucial state of affairs where a decisive change is about to happen — often with the possibility of a very bad outcome. Software projects regularly hit such points.</p>
+    </div>
+  </div>
+
+  <div class="callout callout-orange" style="margin-top:1.2rem;">
+    <span class="callout-icon">⚠️</span>
+    <div>
+      <strong>Key insight:</strong> Software is <em>unique</em> in that its license agreements literally tell you the product is provided "AS IS" with no warranty. No other engineering discipline would be allowed to operate this way. Would you buy a bridge built "as is, no warranty"?
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1.2rem;">
+    <div class="card-title">Common symptoms of the Software Crisis</div>
+    <div class="grid-4" style="margin-top:.8rem;">
+      <div class="stat-card"><div class="stat-num" style="color:var(--accent2)">⏰</div><div class="stat-label">Schedule Delays</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--accent2)">💸</div><div class="stat-label">Cost Overruns</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--accent2)">🔧</div><div class="stat-label">Missing Features</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--accent2)">❌</div><div class="stat-label">Project Cancellations</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- QUICK CHECK 1 -->
+<div class="quiz-box animate">
+  <div class="quiz-box-title">Quick Check <span class="quiz-badge">Section 1</span></div>
+  <p class="quiz-intro">Test your understanding of the Software Crisis basics.</p>
+
+  <div class="question-block">
+    <div class="question-text">Q1. The term "chronic" in "Software's Chronic Crisis" means:</div>
+    <div class="options" data-correct="b">
+      <button class="option-btn" data-val="a" onclick="checkMCQ(this)">A) A one-time catastrophic failure</button>
+      <button class="option-btn" data-val="b" onclick="checkMCQ(this)">B) A long-lasting, recurring problem</button>
+      <button class="option-btn" data-val="c" onclick="checkMCQ(this)">C) A minor and easily fixable issue</button>
+      <button class="option-btn" data-val="d" onclick="checkMCQ(this)">D) A problem unique to large projects</button>
+    </div>
+    <div class="feedback correct-fb">✅ Correct! "Chronic" means of long duration and frequently recurring — exactly what the software crisis is.</div>
+    <div class="feedback wrong-fb">❌ Not quite. "Chronic" specifically means long-lasting and recurring, not a one-time event.</div>
+  </div>
+
+  <div class="question-block">
+    <div class="question-text">Q2. Which of the following is NOT a typical symptom of the software crisis?</div>
+    <div class="options" data-correct="d">
+      <button class="option-btn" data-val="a" onclick="checkMCQ(this)">A) Projects being cancelled before completion</button>
+      <button class="option-btn" data-val="b" onclick="checkMCQ(this)">B) Cost overruns beyond the original budget</button>
+      <button class="option-btn" data-val="c" onclick="checkMCQ(this)">C) Software causing harm to users or organizations</button>
+      <button class="option-btn" data-val="d" onclick="checkMCQ(this)">D) Software always being delivered exactly on schedule</button>
+    </div>
+    <div class="feedback correct-fb">✅ Exactly right! On-time delivery is the ideal goal, not a symptom of the crisis.</div>
+    <div class="feedback wrong-fb">❌ Try again. The odd one out is what does NOT represent the crisis — which is on-time delivery.</div>
+  </div>
+
+  <div class="essay-question">
+    <div class="question-text">Essay: Why is software uniquely risky compared to other engineering products? Use the "AS IS" license concept in your answer.</div>
+    <textarea class="essay-area" placeholder="Write your answer here..."></textarea>
+    <button class="show-answer-btn" onclick="toggleSample(this)">Show Sample Answer</button>
+    <div class="sample-answer">
+      Software is uniquely risky because, unlike a bridge or an airplane, it has no physical presence — its failures are invisible until they occur. The "AS IS" license concept reveals that the software industry is the <em>only</em> engineering field that openly sells products without any warranty of fitness or reliability. A civil engineer cannot build a bridge "as is, no warranty," but software companies routinely do so. This exists because software complexity is enormous, testing can never cover all states, and bugs are often only discovered in real-world use. The consequence is that users bear the risk of failures, which in safety-critical systems (hospitals, aircraft, power grids) can cost lives and money.
+    </div>
+  </div>
+</div>
+
+<!-- ========== SECTION 2: SOFTWARE IS EVERYWHERE ========== -->
+<section id="crisis" class="animate" style="margin-top:4rem;">
+  <div class="section-label">Section 02</div>
+  <h2 class="section-title">Software Is <span>Everywhere</span></h2>
+  <div class="section-divider"></div>
+  <p style="color:var(--muted);margin-bottom:1.5rem;">Software has infiltrated every corner of modern life. This ubiquity means that when software fails, the consequences ripple across society.</p>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title">🖥️ System Software</div>
+      <p>Programs that serve other programs. Heavily interacts with hardware. Examples: operating systems, device drivers, telecommunications systems.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">📊 Application Software</div>
+      <p>Standalone programs solving specific business or technical needs. Examples: office suites, accounting tools, business management platforms (MIS, ERP).</p>
+    </div>
+    <div class="card">
+      <div class="card-title">🌐 Web-Based Software</div>
+      <p>E-commerce, social networks, and cloud services. Accessed via browsers, serving millions of users simultaneously.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">⏱️ Real-Time Software</div>
+      <p>Monitors and controls real-world events as they happen. Response time: 1ms–1 second. Examples: autopilot systems, automotive control units.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">🔬 Engineering & Scientific</div>
+      <p>Numerical simulations, estimations, and modeling. Examples: weather prediction, structural analysis, physics simulations.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">🤖 AI Software</div>
+      <p>Uses non-numerical algorithms for complex problems. Examples: robotics, pattern recognition, game-playing AI, decision systems.</p>
+    </div>
+  </div>
+
+  <div class="callout callout-yellow" style="margin-top:1.2rem;">
+    <span class="callout-icon">💡</span>
+    <div>A modern car contains <strong>more lines of code</strong> than were needed to land Apollo astronauts on the moon. Software permeates safety-critical systems including cars, airplanes, and nuclear power plants — making software quality a matter of life and death.</div>
+  </div>
+
+  <div class="callout callout-red" style="margin-top:.8rem;">
+    <span class="callout-icon">⚠️</span>
+    <div>Software failure can result in loss of <strong>time</strong>, <strong>money</strong>, <strong>user satisfaction</strong>, and most critically — <strong>human lives</strong>.</div>
+  </div>
+</section>
+
+<!-- ========== SECTION 3: REAL CASES ========== -->
+<section id="examples" class="animate">
+  <div class="section-label">Section 03</div>
+  <h2 class="section-title">Real <span>Disaster Cases</span></h2>
+  <div class="section-divider"></div>
+  <p style="color:var(--muted);margin-bottom:1.5rem;">These are real software failures — not fictional scenarios. Each cost enormous amounts of money, and some cost human lives.</p>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">1985–1987</div>
+      <div class="tl-title">Therac-25 Radiation Machine</div>
+      <div class="tl-desc">A race condition bug in medical radiation therapy software delivered lethal overdoses to patients. 3 deaths and 3 serious injuries. The company denied any fault for two years before the bug was found.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">1990</div>
+      <div class="tl-title">AT&T Long Distance Network Crash</div>
+      <div class="tl-desc">A missing <code>break</code> statement in a C switch case (in 106 lines of code) brought down AT&T's entire US long-distance network for hours. 70 million calls failed. AT&T lost $1 billion as customers fled to competitors.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">1991</div>
+      <div class="tl-title">Patriot Missile System Failure</div>
+      <div class="tl-desc">Clock drift accumulation due to a software timing error caused the Patriot missile to fail to intercept an incoming Scud missile. 28 US soldiers were killed in the resulting attack.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">1996</div>
+      <div class="tl-title">Ariane 5 Rocket Explosion</div>
+      <div class="tl-desc">A data type overflow (64-bit float converted to 16-bit integer) in the inertial reference system caused the rocket to self-destruct 37 seconds after launch. $500M+ in satellites destroyed.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">1999</div>
+      <div class="tl-title">Mars Climate Orbiter Crash</div>
+      <div class="tl-desc">The spacecraft was lost because one team used metric units and another used imperial (English) units. A $125M mission failed due to a unit conversion mismatch in software.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">2003</div>
+      <div class="tl-title">Northeast North America Blackout</div>
+      <div class="tl-desc">An alarm system failure due to a software bug left power grid operators unaware of an overload. Result: 50 million people lost power across 8 US states and Ontario, Canada. Financial losses: $6 billion USD.</div>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif;font-weight:700;margin:2rem 0 1rem;">Financial Disasters in Business Software</h3>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">🏦 Bank of America – MasterNet</div>
+      <p>Spent $23M on an accounting system, then $600M trying to fix it. Project was cancelled. Lost billions in customer accounts.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">🏢 Allstate Insurance (1982)</div>
+      <p>$8M system planned for 5 years. Continued for 10 years until 1993. Final cost approached $100M.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">💊 Blue Cross/Blue Shield (1983)</div>
+      <p>$200M system delivered on time but didn't work — issued $60M in duplicate payments. Lost 35,000 policyholders.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">✈️ CONFIRM Reservation System</div>
+      <p>Budget-Rent-A-Car, Marriott & Hilton invested $55M, which grew to $125M. Never delivered anything working. Cancelled in 1992. Court settlements cost $160M.</p>
+    </div>
+  </div>
+</section>
+
+<!-- QUICK CHECK 2 -->
+<div class="quiz-box animate">
+  <div class="quiz-box-title">Quick Check <span class="quiz-badge">Section 3</span></div>
+  <p class="quiz-intro">Test your knowledge of real software failure cases.</p>
+
+  <div class="question-block">
+    <div class="question-text">Q1. What caused the Ariane 5 rocket to self-destruct on its first flight?</div>
+    <div class="options" data-correct="c">
+      <button class="option-btn" data-val="a" onclick="checkMCQ(this)">A) A missing break statement in a switch case</button>
+      <button class="option-btn" data-val="b" onclick="checkMCQ(this)">B) A metric/imperial unit conversion mismatch in navigation</button>
+      <button class="option-btn" data-val="c" onclick="checkMCQ(this)">C) A 64-bit floating point number overflowing a 16-bit integer variable</button>
+      <button class="option-btn" data-val="d" onclick="checkMCQ(this)">D) A race condition in the flight control user interface</button>
+    </div>
+    <div class="feedback correct-fb">✅ Correct! The overflow occurred when converting a 64-bit horizontal velocity value to a signed 16-bit integer in the inertial reference system.</div>
+    <div class="feedback wrong-fb">❌ Close! The Ariane 5 failed due to a data type overflow — a 64-bit float number too large to fit in a 16-bit integer, causing the system to shut down.</div>
+  </div>
+
+  <div class="question-block">
+    <div class="question-text">Q2. The Northeast Blackout of 2003 caused financial losses of approximately:</div>
+    <div class="options" data-correct="b">
+      <button class="option-btn" data-val="a" onclick="checkMCQ(this)">A) $600 million USD</button>
+      <button class="option-btn" data-val="b" onclick="checkMCQ(this)">B) $6 billion USD</button>
+      <button class="option-btn" data-val="c" onclick="checkMCQ(this)">C) $60 billion USD</button>
+      <button class="option-btn" data-val="d" onclick="checkMCQ(this)">D) $1 billion USD</button>
+    </div>
+    <div class="feedback correct-fb">✅ Correct! The blackout caused approximately $6 billion in financial losses and affected 50 million people.</div>
+    <div class="feedback wrong-fb">❌ The blackout caused $6 billion USD in losses — a massive consequence of a simple software alarm failure.</div>
+  </div>
+
+  <div class="essay-question">
+    <div class="question-text">Essay: Choose one software failure from the timeline above and explain: (1) what went wrong technically, (2) what could have prevented it, and (3) what lessons the software engineering community learned from it.</div>
+    <textarea class="essay-area" placeholder="Write your answer here..."></textarea>
+    <button class="show-answer-btn" onclick="toggleSample(this)">Show Sample Answer</button>
+    <div class="sample-answer">
+      <strong>Example: Ariane 5 (1996)</strong><br><br>
+      <strong>1. What went wrong technically:</strong> The inertial reference system software was reused from Ariane 4. It included a computation that converted a 64-bit floating point number (horizontal velocity) into a signed 16-bit integer. On Ariane 5, this value was much larger due to the rocket's faster velocity. The conversion caused an integer overflow. There was no exception handler for this specific error, so the system shut down. The backup system ran identical code and failed identically.<br><br>
+      <strong>2. Prevention:</strong> Engineers could have: (a) retested reused code in the new environment, (b) added overflow exception handlers, (c) not assumed Ariane 4 software was safe for Ariane 5, and (d) used real hardware simulators instead of software simulators during testing.<br><br>
+      <strong>3. Lessons learned:</strong> Never run code in a critical system unless it is actually needed for that system. Always handle exceptions gracefully — don't default to system shutdown. Reused code must be retested in the new environment. Backup systems must not run identical code to primary systems.
+    </div>
+  </div>
+</div>
+
+<!-- ========== SECTION 4: STATISTICS ========== -->
+<section id="stats" class="animate">
+  <div class="section-label">Section 04</div>
+  <h2 class="section-title">The Numbers: <span>CHAOS Reports</span></h2>
+  <div class="section-divider"></div>
+  <p style="color:var(--muted);margin-bottom:1.5rem;">The Standish Group has been tracking software project outcomes since 1994 through their CHAOS Report series. The data is sobering.</p>
+
+  <h3 style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:1rem;">1994 CHAOS Report (Baseline)</h3>
+  <div class="grid-4" style="margin-bottom:1.5rem;">
+    <div class="stat-card"><div class="stat-num" style="color:var(--danger)">31.3%</div><div class="stat-label">Projects Cancelled</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--warning)">52.7%</div><div class="stat-label">Over Budget / Late</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--success)">16%</div><div class="stat-label">Fully Successful</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--accent2)">$140B</div><div class="stat-label">Annual Project Waste</div></div>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:1rem;">2004 CHAOS Update — Improvement Visible</h3>
+  <div class="grid-4" style="margin-bottom:1.5rem;">
+    <div class="stat-card"><div class="stat-num" style="color:var(--success)">34%</div><div class="stat-label">Success Rate (up from 16%)</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--danger)">15%</div><div class="stat-label">Failure Rate (down from 31%)</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--warning)">43%</div><div class="stat-label">Average Cost Overrun</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--accent)">$55B</div><div class="stat-label">Project Waste (down from $140B)</div></div>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:1rem;">2011–2015 CHAOS Report — Modern Resolution</h3>
+  <div class="chaos-chart">
+    <div class="chaos-legend">
+      <div class="chaos-leg-item"><div class="chaos-leg-dot" style="background:#4fd1a0"></div>Successful</div>
+      <div class="chaos-leg-item"><div class="chaos-leg-dot" style="background:#f7d44f"></div>Challenged</div>
+      <div class="chaos-leg-item"><div class="chaos-leg-dot" style="background:#f75f5f"></div>Failed</div>
+    </div>
+    <div class="chaos-row">
+      <div class="chaos-year">2011</div>
+      <div class="chaos-bars">
+        <div class="chaos-segment chaos-success" style="width:29%">29%</div>
+        <div class="chaos-segment chaos-challenged" style="width:49%">49%</div>
+        <div class="chaos-segment chaos-failed" style="width:22%">22%</div>
+      </div>
+    </div>
+    <div class="chaos-row">
+      <div class="chaos-year">2012</div>
+      <div class="chaos-bars">
+        <div class="chaos-segment chaos-success" style="width:27%">27%</div>
+        <div class="chaos-segment chaos-challenged" style="width:56%">56%</div>
+        <div class="chaos-segment chaos-failed" style="width:17%">17%</div>
+      </div>
+    </div>
+    <div class="chaos-row">
+      <div class="chaos-year">2013</div>
+      <div class="chaos-bars">
+        <div class="chaos-segment chaos-success" style="width:31%">31%</div>
+        <div class="chaos-segment chaos-challenged" style="width:50%">50%</div>
+        <div class="chaos-segment chaos-failed" style="width:19%">19%</div>
+      </div>
+    </div>
+    <div class="chaos-row">
+      <div class="chaos-year">2014</div>
+      <div class="chaos-bars">
+        <div class="chaos-segment chaos-success" style="width:28%">28%</div>
+        <div class="chaos-segment chaos-challenged" style="width:55%">55%</div>
+        <div class="chaos-segment chaos-failed" style="width:17%">17%</div>
+      </div>
+    </div>
+    <div class="chaos-row">
+      <div class="chaos-year">2015</div>
+      <div class="chaos-bars">
+        <div class="chaos-segment chaos-success" style="width:29%">29%</div>
+        <div class="chaos-segment chaos-challenged" style="width:52%">52%</div>
+        <div class="chaos-segment chaos-failed" style="width:19%">19%</div>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif;font-weight:700;margin:1.5rem 0 1rem;">Project Size vs. Success Rate (2015)</h3>
+  <div style="overflow-x:auto;">
+    <table class="styled-table">
+      <thead>
+        <tr><th>Project Size</th><th>Successful</th><th>Challenged</th><th>Failed</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Grand (Very Large)</td><td class="success">6%</td><td class="challenged">51%</td><td class="failed">43%</td></tr>
+        <tr><td>Large</td><td class="success">11%</td><td class="challenged">59%</td><td class="failed">30%</td></tr>
+        <tr><td>Medium</td><td class="success">12%</td><td class="challenged">62%</td><td class="failed">26%</td></tr>
+        <tr><td>Moderate</td><td class="success">24%</td><td class="challenged">64%</td><td class="failed">12%</td></tr>
+        <tr><td>Small</td><td class="success">61%</td><td class="challenged">32%</td><td class="failed">7%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout callout-green" style="margin-top:1.2rem;">
+    <span class="callout-icon">💡</span>
+    <div><strong>Key pattern:</strong> Smaller projects succeed far more often (61% success) than very large ones (only 6% success). Breaking large systems into smaller pieces is one of the key strategies of modern software engineering.</div>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif;font-weight:700;margin:1.5rem 0 1rem;">What Makes a SW Project Successful?</h3>
+  <div class="grid-2">
+    <div class="callout callout-blue" style="margin:0;padding:1.2rem 1.5rem;">
+      <span class="callout-icon">📋</span>
+      <div>
+        <strong>Management Perspective</strong>
+        <ul style="margin-top:.5rem;padding-left:1.2rem;color:var(--muted);font-size:.88rem;">
+          <li>On Budget (only 44% are)</li>
+          <li>On Time (only 40% are)</li>
+          <li>On Target — right scope (56% are)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout callout-green" style="margin:0;padding:1.2rem 1.5rem;">
+      <span class="callout-icon">👤</span>
+      <div>
+        <strong>Customer Perspective</strong>
+        <ul style="margin-top:.5rem;padding-left:1.2rem;color:var(--muted);font-size:.88rem;">
+          <li>Valuable (59% say yes)</li>
+          <li>On Goal — meets objectives (62%)</li>
+          <li>Satisfactory (56% satisfied)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SECTION 5: ARIANE 5 DEEP DIVE ========== -->
+<section id="ariane" class="animate">
+  <div class="section-label">Section 05 — Case Study</div>
+  <h2 class="section-title">Ariane 5: <span>A $500M Bug</span></h2>
+  <div class="section-divider"></div>
+
+  <div class="callout callout-red">
+    <span class="callout-icon">🚀</span>
+    <div><strong>June 4, 1996:</strong> The Ariane 5 rocket, on its very first flight, self-destructed 37 seconds after liftoff. It was carrying four scientific satellites worth hundreds of millions of dollars. The cause? A single software bug.</div>
+  </div>
+
+  <div style="margin:1.5rem 0;">
+    <h3 style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:1rem;">What Was Ariane 5?</h3>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">The Rocket</div>
+        <p>A European rocket designed to carry commercial payloads (satellites) into Earth orbit. It was the successor to the very successful Ariane 4, which had been launched 100 times.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">The Cargo</div>
+        <p>4 satellites of the Cluster Scientific Program, weighing 2,600 lbs total. These studied solar radiation and Earth's magnetic field interaction. They took years and enormous resources to build.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif;font-weight:700;margin:1.5rem 0 1rem;">How the Failure Happened — Step by Step</h3>
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot" style="border-color:var(--accent)"></div>
+      <div class="tl-year">Step 1</div>
+      <div class="tl-title">Reused Software</div>
+      <div class="tl-desc">Engineers reused the Inertial Reference System (IRS) software from Ariane 4 without retesting it for the new rocket's different flight profile.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot" style="border-color:var(--warning)"></div>
+      <div class="tl-year">Step 2</div>
+      <div class="tl-title">Different Physics</div>
+      <div class="tl-desc">Ariane 5 is larger and faster than Ariane 4. Its horizontal velocity value grew much faster, reaching values that Ariane 4 never experienced during its launch phase.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot" style="border-color:var(--accent2)"></div>
+      <div class="tl-year">Step 3</div>
+      <div class="tl-title">The Overflow Bug</div>
+      <div class="tl-desc">The software tried to convert a 64-bit floating point number (horizontal velocity) into a 16-bit signed integer. The number was too large to fit — an integer overflow occurred.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot" style="border-color:var(--danger)"></div>
+      <div class="tl-year">Step 4</div>
+      <div class="tl-title">No Exception Handler</div>
+      <div class="tl-desc">There was no exception handler for this overflow. The system's default response was to shut down entirely. The IRS sent incorrect data to the engines just before shutting down.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot" style="border-color:var(--danger)"></div>
+      <div class="tl-year">Step 5</div>
+      <div class="tl-title">Backup Fails Too</div>
+      <div class="tl-desc">The backup IRS ran the exact same software. It failed in exactly the same way. Both primary and backup systems were down.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot" style="border-color:var(--danger)"></div>
+      <div class="tl-year">Step 6</div>
+      <div class="tl-title">Self-Destruct</div>
+      <div class="tl-desc">With incorrect engine signals, the rocket began breaking apart. The automated self-destruct system activated. 37 seconds and $500M+ gone.</div>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif;font-weight:700;margin:1.5rem 0 1rem;">Why Wasn't It Caught?</h3>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">No Requirements → No Tests</div>
+      <p>The overflowing computation was not needed by Ariane 5. Because there was no requirement for it, no tests were written for it. No tests = no chance to discover the bug.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Software Simulators Used</div>
+      <p>During testing, simulations of the IRS were used instead of real hardware. The simulation did not generate the error because there was no requirement specifying this behavior.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Review Process Failed</div>
+      <p>Software reviews should have caught this. Either the IRS software was not reviewed (because it was reused), or the review failed to surface the problem.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">False Trust in Reused Code</div>
+      <p>Teams assumed that code which worked in Ariane 4 was safe for Ariane 5. This is a dangerous assumption — the environment had fundamentally changed.</p>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif;font-weight:700;margin:1.5rem 0 1rem;">Lessons from Ariane 5</h3>
+  <div class="lesson-item"><span class="lesson-num">L1</span><p>Never run software in a critical system unless it is actually needed for that system. Remove unused code.</p></div>
+  <div class="lesson-item"><span class="lesson-num">L2</span><p>Test not only what the system SHOULD do, but also what it SHOULD NOT do (negative testing).</p></div>
+  <div class="lesson-item"><span class="lesson-num">L3</span><p>Never default to complete system shutdown as the only exception response in safety-critical systems.</p></div>
+  <div class="lesson-item"><span class="lesson-num">L4</span><p>In critical computations, always return best-effort values even if exact computation fails.</p></div>
+  <div class="lesson-item"><span class="lesson-num">L5</span><p>Use real hardware for testing when possible, not only software simulations.</p></div>
+  <div class="lesson-item"><span class="lesson-num">L6</span><p>Have external reviewers check all assumptions in the code — especially for reused components.</p></div>
+  <div class="lesson-item"><span class="lesson-num">L7</span><p>Backup systems must not be identical copies of primary systems — they will fail identically.</p></div>
+</section>
+
+<!-- QUICK CHECK 3 -->
+<div class="quiz-box animate">
+  <div class="quiz-box-title">Quick Check <span class="quiz-badge">Section 5</span></div>
+  <p class="quiz-intro">Test your understanding of the Ariane 5 case.</p>
+
+  <div class="question-block">
+    <div class="question-text">Q1. Why did the backup Inertial Reference System on Ariane 5 also fail?</div>
+    <div class="options" data-correct="a">
+      <button class="option-btn" data-val="a" onclick="checkMCQ(this)">A) It ran the same software and had the identical bug as the primary system</button>
+      <button class="option-btn" data-val="b" onclick="checkMCQ(this)">B) A separate hardware defect caused it to overheat and shut down</button>
+      <button class="option-btn" data-val="c" onclick="checkMCQ(this)">C) The backup was disabled by the primary system's shutdown signal</button>
+      <button class="option-btn" data-val="d" onclick="checkMCQ(this)">D) The backup used different software but had a different kind of overflow</button>
+    </div>
+    <div class="feedback correct-fb">✅ Correct! The backup system ran the exact same code and encountered the exact same overflow, making it completely useless as a safety measure.</div>
+    <div class="feedback wrong-fb">❌ The backup failed because it was running identical software — it had exactly the same bug and behaved identically.</div>
+  </div>
+
+  <div class="question-block">
+    <div class="question-text">Q2. The Ariane 5 failure is BEST described as a failure of:</div>
+    <div class="options" data-correct="d">
+      <button class="option-btn" data-val="a" onclick="checkMCQ(this)">A) Hardware manufacturing quality control</button>
+      <button class="option-btn" data-val="b" onclick="checkMCQ(this)">B) Rocket propulsion and fuel management</button>
+      <button class="option-btn" data-val="c" onclick="checkMCQ(this)">C) Communication between the ground station and the rocket</button>
+      <button class="option-btn" data-val="d" onclick="checkMCQ(this)">D) Software reuse, validation, and exception handling practices</button>
+    </div>
+    <div class="feedback correct-fb">✅ Exactly! The failure was rooted in poor reuse practices (not retesting), no validation for new conditions, and no exception handlers.</div>
+    <div class="feedback wrong-fb">❌ Think about it — the rocket's hardware was fine. The entire failure was caused by software decisions: reuse without retesting, missing tests, and no exception handlers.</div>
+  </div>
+
+  <div class="essay-question">
+    <div class="question-text">Essay: A software team argues "we can reuse our old code — it worked before, so it must be safe." Using the Ariane 5 case, explain why this reasoning is dangerous and what they should do instead.</div>
+    <textarea class="essay-area" placeholder="Write your answer here..."></textarea>
+    <button class="show-answer-btn" onclick="toggleSample(this)">Show Sample Answer</button>
+    <div class="sample-answer">
+      This reasoning is fundamentally flawed. The Ariane 5 case perfectly illustrates why: the IRS software worked perfectly in Ariane 4, but when reused in Ariane 5 without adaptation or retesting, it caused a catastrophic failure.<br><br>
+      <strong>Why past success doesn't guarantee future safety:</strong> Software behavior depends heavily on the environment in which it runs. Ariane 4 had a smaller, slower rocket body, so the horizontal velocity variable never exceeded the 16-bit integer limit. Ariane 5's faster profile produced values the old code had never seen. The software was "safe" only within Ariane 4's specific operational envelope.<br><br>
+      <strong>What the team should do instead:</strong><br>
+      1. <strong>Analyze assumptions</strong>: Document every assumption the old code makes about its inputs, environment, and operating conditions.<br>
+      2. <strong>Verify against new context</strong>: Check whether those assumptions still hold in the new system.<br>
+      3. <strong>Retest thoroughly</strong>: Run all existing tests AND new tests designed for the new environment.<br>
+      4. <strong>Remove unnecessary code</strong>: If a module is not needed in the new system, remove it rather than keeping it "just in case."<br>
+      5. <strong>Add exception handling</strong>: Ensure all computations handle edge cases gracefully rather than crashing the system.
+    </div>
+  </div>
+</div>
+
+<!-- ========== SECTION 6: THERAC-25 ========== -->
+<section id="therac" class="animate">
+  <div class="section-label">Section 06 — Case Study</div>
+  <h2 class="section-title">Therac-25: <span>When Software Kills</span></h2>
+  <div class="section-divider"></div>
+
+  <div class="callout callout-red">
+    <span class="callout-icon">☢️</span>
+    <div><strong>1985–1987:</strong> A radiation therapy machine delivered massive radiation overdoses to cancer patients due to a software race condition. At least 6 people died or were seriously injured. It took 2 years to find the bug.</div>
+  </div>
+
+  <div class="grid-2" style="margin-top:1.2rem;">
+    <div class="card">
+      <div class="card-title">The Machine</div>
+      <p>The Therac-25 was a medical linear accelerator that could deliver two types of radiation: a low-power electron beam (beta particles) for shallow tumors, or high-power X-rays for deeper tissues. X-rays required a metal target plate to be inserted between the beam and the patient.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">The Bug: Race Condition</div>
+      <p>A race condition occurs when two processes compete for a shared resource in ways that produce unpredictable outcomes. A fast-typing operator could accidentally configure the machine to fire a <em>high-power electron beam</em> while the <em>metal target plate was out of position</em> — delivering an unshielded lethal dose directly to the patient.</p>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif;font-weight:700;margin:1.5rem 0 1rem;">Why Was It So Hard to Find?</h3>
+  <div class="lesson-item"><span class="lesson-num">🕵️</span><p>The bug required a very specific typing speed and sequence to trigger. Slower typists never caused it. It was intermittent and hard to reproduce.</p></div>
+  <div class="lesson-item"><span class="lesson-num">🚫</span><p>AECL (the manufacturer) initially denied that the software or hardware could be at fault, delaying the investigation by nearly two years.</p></div>
+  <div class="lesson-item"><span class="lesson-num">📋</span><p>The machine had no independent safety interlock to physically verify the target plate position before firing — the software was trusted completely.</p></div>
+
+  <h3 style="font-family:'Syne',sans-serif;font-weight:700;margin:1.5rem 0 1rem;">Lessons from Therac-25</h3>
+  <div class="lesson-item"><span class="lesson-num">L1</span><p><strong>Safety ≠ Reliability:</strong> AECL confused a system that rarely crashes (reliable) with one that is safe. A system can be highly reliable and still deliver lethal doses if designed incorrectly.</p></div>
+  <div class="lesson-item"><span class="lesson-num">L2</span><p><strong>Defensive design:</strong> Never trust software alone to control safety-critical hardware. Physical interlocks must verify conditions independently of software.</p></div>
+  <div class="lesson-item"><span class="lesson-num">L3</span><p><strong>Incident reporting:</strong> Establish clear processes for reporting and investigating every adverse event, even if the cause is unclear. Never dismiss reports without investigation.</p></div>
+  <div class="lesson-item"><span class="lesson-num">L4</span><p><strong>Complete testing:</strong> Test edge cases and atypical operator behaviors (fast typing, unusual sequences). Race conditions only appear under specific timing conditions.</p></div>
+  <div class="lesson-item"><span class="lesson-num">L5</span><p><strong>Proper HCI design:</strong> The user interface contributed to the bug — it did not make dangerous configurations obvious or impossible. UI design is a safety concern.</p></div>
+</section>
+
+<!-- ========== SECTION 7: CHARACTERISTICS ========== -->
+<section id="characteristics" class="animate">
+  <div class="section-label">Section 07</div>
+  <h2 class="section-title">Why Is Software <span>So Hard?</span></h2>
+  <div class="section-divider"></div>
+  <p style="color:var(--muted);margin-bottom:1.5rem;">In 1987, Frederick P. Brooks wrote the influential paper <em>"No Silver Bullet: Essence and Accidents of Software Engineering"</em>. He argued that software has inherent properties that make it fundamentally harder to build than other engineered systems — and there is no magic solution (no "silver bullet") to fix this.</p>
+
+  <div class="callout callout-blue" style="margin-bottom:1.5rem;">
+    <span class="callout-icon">🐺</span>
+    <div><strong>The Werewolf Metaphor:</strong> Software is like a werewolf — it looks perfectly normal and calm, until the "moon comes out" (stress, edge case, production load) and it turns into a monster: missed deadlines, blown budgets, and hidden bugs emerge.</div>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:1.2rem;">The 4 Inherent Difficulties</h3>
+  <div class="grid-2">
+    <div class="char-card">
+      <div class="char-num">01</div>
+      <div class="char-icon">🧩</div>
+      <div class="char-title">Complexity</div>
+      <p>Software has no regular, repeating structure like hardware. A memory chip repeats the same circuit millions of times; software doesn't. The number of possible states in a software system is astronomically large — and complexity grows <em>worse</em> than linearly with size.</p>
+    </div>
+    <div class="char-card">
+      <div class="char-num">02</div>
+      <div class="char-icon">🔗</div>
+      <div class="char-title">Conformity</div>
+      <p>Software must conform to its environment — not the other way around. Software must adapt to existing hardware, operating systems, databases, and user expectations. It cannot demand that the world changes to suit it.</p>
+    </div>
+    <div class="char-card">
+      <div class="char-num">03</div>
+      <div class="char-icon">🔄</div>
+      <div class="char-title">Changeability</div>
+      <p>Software is easy to change (unlike hardware — a CPU bug can cost half a billion dollars to fix). This sounds good, but it creates <em>pressure</em> to change software constantly — adding features, adapting to new hardware — causing it to deviate from its original clean design over time.</p>
+    </div>
+    <div class="char-card">
+      <div class="char-num">04</div>
+      <div class="char-icon">👻</div>
+      <div class="char-title">Invisibility</div>
+      <p>Software has no physical form. You can't walk through it, measure it with a ruler, or hold it. An architect can show a client a floor plan; a software engineer cannot show a client a meaningful "map" of millions of lines of code. Software has no inherent geometric representation.</p>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif;font-weight:700;margin:2rem 0 1rem;">Software Complexity in Numbers: Lines of Code</h3>
+  <div class="card">
+    <div class="loc-bar">
+      <div class="loc-label"><span class="sys">Windows XP</span><span class="num">40,000,000 LOC</span></div>
+      <div class="loc-track"><div class="loc-fill" style="width:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))"></div></div>
+    </div>
+    <div class="loc-bar">
+      <div class="loc-label"><span class="sys">Netscape</span><span class="num">17,000,000 LOC</span></div>
+      <div class="loc-track"><div class="loc-fill" style="width:42%;background:linear-gradient(90deg,var(--accent),var(--accent3))"></div></div>
+    </div>
+    <div class="loc-bar">
+      <div class="loc-label"><span class="sys">Space Shuttle</span><span class="num">10,000,000 LOC</span></div>
+      <div class="loc-track"><div class="loc-fill" style="width:25%;background:var(--accent)"></div></div>
+    </div>
+    <div class="loc-bar">
+      <div class="loc-label"><span class="sys">Boeing 777</span><span class="num">7,000,000 LOC</span></div>
+      <div class="loc-track"><div class="loc-fill" style="width:17%;background:var(--accent3)"></div></div>
+    </div>
+    <div class="loc-bar">
+      <div class="loc-label"><span class="sys">Linux Kernel</span><span class="num">1,500,000 LOC</span></div>
+      <div class="loc-track"><div class="loc-fill" style="width:4%;background:var(--accent4)"></div></div>
+    </div>
+    <div style="margin-top:.8rem;font-size:.8rem;color:var(--muted);">💡 A modern car contains more lines of code than were needed to land Apollo astronauts on the moon.</div>
+  </div>
+</section>
+
+<!-- QUICK CHECK 4 -->
+<div class="quiz-box animate">
+  <div class="quiz-box-title">Quick Check <span class="quiz-badge">Section 7</span></div>
+  <p class="quiz-intro">Test your understanding of software characteristics.</p>
+
+  <div class="question-block">
+    <div class="question-text">Q1. Frederick Brooks' paper "No Silver Bullet" argues that:</div>
+    <div class="options" data-correct="b">
+      <button class="option-btn" data-val="a" onclick="checkMCQ(this)">A) Better programming languages will eliminate all software bugs</button>
+      <button class="option-btn" data-val="b" onclick="checkMCQ(this)">B) There is no single technique that will dramatically solve software's inherent difficulties</button>
+      <button class="option-btn" data-val="c" onclick="checkMCQ(this)">C) Object-oriented programming is the solution to software complexity</button>
+      <button class="option-btn" data-val="d" onclick="checkMCQ(this)">D) Artificial intelligence will eventually automate software engineering completely</button>
+    </div>
+    <div class="feedback correct-fb">✅ Correct! Brooks argued that software's inherent properties (complexity, conformity, changeability, invisibility) mean no single "silver bullet" can slay the werewolf.</div>
+    <div class="feedback wrong-fb">❌ Brooks' core argument is that software has inherent properties that no single technique, language, or methodology can fully overcome.</div>
+  </div>
+
+  <div class="question-block">
+    <div class="question-text">Q2. The "changeability" property of software is considered a difficulty because:</div>
+    <div class="options" data-correct="c">
+      <button class="option-btn" data-val="a" onclick="checkMCQ(this)">A) Software changes require rewriting all code from scratch each time</button>
+      <button class="option-btn" data-val="b" onclick="checkMCQ(this)">B) Software cannot be updated after it is deployed to production</button>
+      <button class="option-btn" data-val="c" onclick="checkMCQ(this)">C) The ease of change creates constant pressure to modify software, causing it to deviate from its original design</button>
+      <button class="option-btn" data-val="d" onclick="checkMCQ(this)">D) Hardware manufacturers refuse to support software that changes frequently</button>
+    </div>
+    <div class="feedback correct-fb">✅ Exactly! Easy changeability sounds like a benefit, but it means software is under constant pressure to change, accumulating complexity over time.</div>
+    <div class="feedback wrong-fb">❌ The problem isn't that change is hard — it's that change is too <em>easy</em>, creating constant pressure and gradual design erosion.</div>
+  </div>
+
+  <div class="essay-question">
+    <div class="question-text">Essay: Compare building a software system to building a physical bridge. What are the key differences that make software engineering uniquely challenging? Address at least three of Brooks' four inherent software properties in your answer.</div>
+    <textarea class="essay-area" placeholder="Write your answer here..."></textarea>
+    <button class="show-answer-btn" onclick="toggleSample(this)">Show Sample Answer</button>
+    <div class="sample-answer">
+      Building a software system and a physical bridge share the goal of creating something reliable and functional, but differ fundamentally in ways that make software engineering uniquely challenging.<br><br>
+      <strong>Complexity:</strong> A bridge has predictable, repeating physical structures (beams, cables, supports) that engineers fully understand. Software has no such regularity — no two functions are identical, and the possible states of a large software system are effectively infinite. A bridge can be fully modeled; software cannot.<br><br>
+      <strong>Invisibility:</strong> A bridge can be viewed, walked through, and physically inspected. An architect's floor plan lets non-engineers evaluate the design. Software has no geometric form — you cannot see it. When a bug exists deep in millions of lines of code, there is no physical location to inspect. This makes design review, quality control, and communication with clients extremely difficult.<br><br>
+      <strong>Changeability:</strong> If a bridge is found to need a structural change after construction, the cost is enormous — you may need to partially demolish it. This means bridge engineers are extremely conservative about design changes. Software can be changed with a text editor and redeployed, which sounds helpful, but this ease creates constant pressure to change it — adding features, adapting to new devices, fixing bugs — which accumulates technical debt and causes design degradation that a bridge would never experience.<br><br>
+      <strong>Conformity:</strong> A bridge is designed and its environment (soil, load, traffic) is measured and accommodated. In software, the environment (operating systems, APIs, hardware, user expectations) is constantly changing, and the software must adapt. Software teams often have to reverse-engineer undocumented systems or work with APIs that change with no warning.
+    </div>
+  </div>
+</div>
+
+<!-- ========== FINAL EXAM ========== -->
+<section id="final-exam" class="animate">
+  <div id="final-exam-inner">
+    <div class="exam-header">
+      <h2>🎓 Final Exam</h2>
+      <p>Covers all topics from Lecture 2. 15 MCQ (15 pts) + 2 Essay questions (15 pts) = 30 total points.</p>
+    </div>
+
+    <div class="exam-section-title">Part A: Multiple Choice Questions (15 points — 1 pt each)</div>
+
+    <!-- MCQ 1 -->
+    <div class="exam-q-block" id="eq1">
+      <div class="exam-q-num">Question 1 of 15</div>
+      <div class="exam-q-text">The software crisis is described as "chronic" primarily because:</div>
+      <label class="exam-option"><input type="radio" name="eq1" value="a"> It began with the invention of computers and will never end under any circumstances</label>
+      <label class="exam-option"><input type="radio" name="eq1" value="b"> It is a long-lasting, recurring pattern of project failures across decades</label>
+      <label class="exam-option"><input type="radio" name="eq1" value="c"> It only affects very large software projects in government agencies</label>
+      <label class="exam-option"><input type="radio" name="eq1" value="d"> It has been completely solved by modern agile development methods</label>
+    </div>
+
+    <!-- MCQ 2 -->
+    <div class="exam-q-block" id="eq2">
+      <div class="exam-q-num">Question 2 of 15</div>
+      <div class="exam-q-text">Which type of software monitors and controls real-world events with response times typically between 1ms and 1 second?</div>
+      <label class="exam-option"><input type="radio" name="eq2" value="a"> Application software for business processing</label>
+      <label class="exam-option"><input type="radio" name="eq2" value="b"> System software like operating systems</label>
+      <label class="exam-option"><input type="radio" name="eq2" value="c"> Real-time software like automotive control systems</label>
+      <label class="exam-option"><input type="radio" name="eq2" value="d"> Embedded AI software for pattern recognition</label>
+    </div>
+
+    <!-- MCQ 3 -->
+    <div class="exam-q-block" id="eq3">
+      <div class="exam-q-num">Question 3 of 15</div>
+      <div class="exam-q-text">According to the 1994 Standish CHAOS report, approximately what percentage of IT projects were fully successful?</div>
+      <label class="exam-option"><input type="radio" name="eq3" value="a"> 34% — about one in three projects succeeded fully</label>
+      <label class="exam-option"><input type="radio" name="eq3" value="b"> 52% — slightly more than half succeeded fully</label>
+      <label class="exam-option"><input type="radio" name="eq3" value="c"> 16% — only about one in six succeeded fully</label>
+      <label class="exam-option"><input type="radio" name="eq3" value="d"> 29% — roughly one in four succeeded fully</label>
+    </div>
+
+    <!-- MCQ 4 -->
+    <div class="exam-q-block" id="eq4">
+      <div class="exam-q-num">Question 4 of 15</div>
+      <div class="exam-q-text">The Ariane 5 rocket exploded because of a data type conversion error. Specifically, what happened?</div>
+      <label class="exam-option"><input type="radio" name="eq4" value="a"> A 16-bit integer was incorrectly widened to a 64-bit float, losing precision</label>
+      <label class="exam-option"><input type="radio" name="eq4" value="b"> A 64-bit floating point number overflowed when converted to a 16-bit integer</label>
+      <label class="exam-option"><input type="radio" name="eq4" value="c"> A string value was accidentally used in a numeric calculation causing a crash</label>
+      <label class="exam-option"><input type="radio" name="eq4" value="d"> A division by zero occurred in the navigation system's altitude calculation</label>
+    </div>
+
+    <!-- MCQ 5 -->
+    <div class="exam-q-block" id="eq5">
+      <div class="exam-q-num">Question 5 of 15</div>
+      <div class="exam-q-text">Why didn't the same overflow bug occur on the Ariane 4 rocket?</div>
+      <label class="exam-option"><input type="radio" name="eq5" value="a"> Ariane 4 had a different programming language that handled overflows automatically</label>
+      <label class="exam-option"><input type="radio" name="eq5" value="b"> Ariane 4 used 32-bit integers instead of 16-bit, providing more range</label>
+      <label class="exam-option"><input type="radio" name="eq5" value="c"> Ariane 4's lower velocity meant the value never grew large enough to overflow</label>
+      <label class="exam-option"><input type="radio" name="eq5" value="d"> Ariane 4 did not use a navigation computer — it was manually controlled</label>
+    </div>
+
+    <!-- MCQ 6 -->
+    <div class="exam-q-block" id="eq6">
+      <div class="exam-q-num">Question 6 of 15</div>
+      <div class="exam-q-text">The Therac-25 bug was classified as a "race condition." What does this mean?</div>
+      <label class="exam-option"><input type="radio" name="eq6" value="a"> The software would crash only when processing was under heavy CPU load</label>
+      <label class="exam-option"><input type="radio" name="eq6" value="b"> Two concurrent processes competed for a shared resource in ways that produced dangerous outcomes</label>
+      <label class="exam-option"><input type="radio" name="eq6" value="c"> The machine's radiation timer was set to a value shorter than the hardware could achieve</label>
+      <label class="exam-option"><input type="radio" name="eq6" value="d"> The software ran faster than the operating system could schedule it, causing priority inversion</label>
+    </div>
+
+    <!-- MCQ 7 -->
+    <div class="exam-q-block" id="eq7">
+      <div class="exam-q-num">Question 7 of 15</div>
+      <div class="exam-q-text">The Northeast Blackout of 2003 ultimately resulted from:</div>
+      <label class="exam-option"><input type="radio" name="eq7" value="a"> A cyberattack on the power grid's central control system by foreign hackers</label>
+      <label class="exam-option"><input type="radio" name="eq7" value="b"> A software bug that silenced the alarm system, leaving operators unaware of overload</label>
+      <label class="exam-option"><input type="radio" name="eq7" value="c"> An extreme weather event that overloaded transmission lines beyond their capacity</label>
+      <label class="exam-option"><input type="radio" name="eq7" value="d"> A hardware failure in a key transformer that cascaded across the network</label>
+    </div>
+
+    <!-- MCQ 8 -->
+    <div class="exam-q-block" id="eq8">
+      <div class="exam-q-num">Question 8 of 15</div>
+      <div class="exam-q-text">According to the CHAOS 2015 report, which project size had the highest success rate?</div>
+      <label class="exam-option"><input type="radio" name="eq8" value="a"> Grand (very large) projects with success rate of 43%</label>
+      <label class="exam-option"><input type="radio" name="eq8" value="b"> Large projects with success rate of 30%</label>
+      <label class="exam-option"><input type="radio" name="eq8" value="c"> Medium projects with success rate of 26%</label>
+      <label class="exam-option"><input type="radio" name="eq8" value="d"> Small projects with success rate of 61%</label>
+    </div>
+
+    <!-- MCQ 9 -->
+    <div class="exam-q-block" id="eq9">
+      <div class="exam-q-num">Question 9 of 15</div>
+      <div class="exam-q-text">Which of the following is NOT one of Frederick Brooks' four inherent properties of software?</div>
+      <label class="exam-option"><input type="radio" name="eq9" value="a"> Complexity — no two parts are identical and state space is enormous</label>
+      <label class="exam-option"><input type="radio" name="eq9" value="b"> Conformity — software must adapt to its environment, not vice versa</label>
+      <label class="exam-option"><input type="radio" name="eq9" value="c"> Portability — software must run identically on all hardware platforms</label>
+      <label class="exam-option"><input type="radio" name="eq9" value="d"> Invisibility — software has no geometric or physical representation</label>
+    </div>
+
+    <!-- MCQ 10 -->
+    <div class="exam-q-block" id="eq10">
+      <div class="exam-q-num">Question 10 of 15</div>
+      <div class="exam-q-text">The AT&T long-distance network crash of January 15, 1990 was caused by:</div>
+      <label class="exam-option"><input type="radio" name="eq10" value="a"> A security breach that disabled authentication on all 114 switching centers</label>
+      <label class="exam-option"><input type="radio" name="eq10" value="b"> A missing break statement in a C switch case causing 70 million call failures</label>
+      <label class="exam-option"><input type="radio" name="eq10" value="c"> An integer overflow in the billing system spreading to the call routing software</label>
+      <label class="exam-option"><input type="radio" name="eq10" value="d"> A database deadlock when too many users tried to make calls simultaneously</label>
+    </div>
+
+    <!-- MCQ 11 -->
+    <div class="exam-q-block" id="eq11">
+      <div class="exam-q-num">Question 11 of 15</div>
+      <div class="exam-q-text">A key lesson from the Ariane 5 failure regarding exception handling is:</div>
+      <label class="exam-option"><input type="radio" name="eq11" value="a"> All exceptions should immediately terminate the entire system for safety</label>
+      <label class="exam-option"><input type="radio" name="eq11" value="b"> Exceptions should be hidden from operators to prevent unnecessary panic</label>
+      <label class="exam-option"><input type="radio" name="eq11" value="c"> In critical systems, best-effort values should be returned even if exact computation fails</label>
+      <label class="exam-option"><input type="radio" name="eq11" value="d"> Exception handling code should only be added after the system fails once in production</label>
+    </div>
+
+    <!-- MCQ 12 -->
+    <div class="exam-q-block" id="eq12">
+      <div class="exam-q-num">Question 12 of 15</div>
+      <div class="exam-q-text">The "changeability" property of software, as described by Brooks, is a difficulty because:</div>
+      <label class="exam-option"><input type="radio" name="eq12" value="a"> Changing software requires purchasing new hardware licenses for testing</label>
+      <label class="exam-option"><input type="radio" name="eq12" value="b"> Regulatory agencies require software to remain unchanged for safety certification</label>
+      <label class="exam-option"><input type="radio" name="eq12" value="c"> Software's easy modifiability creates constant pressure to change it, eroding the original design over time</label>
+      <label class="exam-option"><input type="radio" name="eq12" value="d"> Users always resist software changes, making deployments difficult and costly</label>
+    </div>
+
+    <!-- MCQ 13 -->
+    <div class="exam-q-block" id="eq13">
+      <div class="exam-q-num">Question 13 of 15</div>
+      <div class="exam-q-text">The Mars Climate Orbiter (1999) was lost because:</div>
+      <label class="exam-option"><input type="radio" name="eq13" value="a"> Its solar panels failed to deploy, cutting power to navigation systems</label>
+      <label class="exam-option"><input type="radio" name="eq13" value="b"> One software team used metric units while another used imperial units</label>
+      <label class="exam-option"><input type="radio" name="eq13" value="c"> A buffer overflow in the communication stack corrupted navigation commands</label>
+      <label class="exam-option"><input type="radio" name="eq13" value="d"> Ground operators sent incorrect commands due to a 24-minute communication delay</label>
+    </div>
+
+    <!-- MCQ 14 -->
+    <div class="exam-q-block" id="eq14">
+      <div class="exam-q-num">Question 14 of 15</div>
+      <div class="exam-q-text">One of the key validation failures in the Ariane 5 case was that no tests were run for the overflowing module because:</div>
+      <label class="exam-option"><input type="radio" name="eq14" value="a"> The test environment lacked the computing power to simulate the navigation system</label>
+      <label class="exam-option"><input type="radio" name="eq14" value="b"> The module had no associated requirement for Ariane 5, so no tests were written</label>
+      <label class="exam-option"><input type="radio" name="eq14" value="c"> Budget cuts eliminated all integration testing from the project schedule</label>
+      <label class="exam-option"><input type="radio" name="eq14" value="d"> The module was classified as top secret and exempt from standard testing procedures</label>
+    </div>
+
+    <!-- MCQ 15 -->
+    <div class="exam-q-block" id="eq15">
+      <div class="exam-q-num">Question 15 of 15</div>
+      <div class="exam-q-text">A successful software project is best defined as one that is:</div>
+      <label class="exam-option"><input type="radio" name="eq15" value="a"> Written in a modern programming language with a large developer community</label>
+      <label class="exam-option"><input type="radio" name="eq15" value="b"> On time, on budget, on target, and with a satisfied customer</label>
+      <label class="exam-option"><input type="radio" name="eq15" value="c"> Completed with the minimum possible lines of code</label>
+      <label class="exam-option"><input type="radio" name="eq15" value="d"> Deployed without any bugs reported in the first six months</label>
+    </div>
+
+    <div class="exam-section-title" style="margin-top:2rem;">Part B: Essay Questions (15 points — 7.5 pts each)</div>
+
+    <!-- ESSAY 1 -->
+    <div class="exam-q-block">
+      <div class="exam-q-num">Essay Question 1 (7.5 points)</div>
+      <div class="exam-q-text">The CHAOS Report data shows that software project success rates have improved from 16% in 1994 to approximately 29% in 2015, yet still only about one-third of projects succeed. Using what you have learned about the software crisis, explain: (a) what factors likely drove the improvement, (b) why the crisis persists despite improvements, and (c) what strategies the field should prioritize going forward.</div>
+      <textarea class="exam-essay-area" id="essay1" placeholder="Write your essay answer here (aim for 3-5 paragraphs)..."></textarea>
+      <div class="exam-essay-fb" id="essay1-fb">
+        <div class="callout callout-blue" style="margin:0;">
+          <span class="callout-icon">📝</span>
+          <div style="font-size:.85rem;">
+            <strong>Sample Answer:</strong><br><br>
+            <strong>(a) Factors driving improvement:</strong> The improvement from 16% to ~29% success likely resulted from: adoption of iterative/agile methodologies that break large projects into smaller deliverables; better project management practices and estimation techniques; improved tooling, version control, and automated testing; growing recognition that smaller scope projects succeed more often (61% for small vs 6% for grand-scale); and better requirements engineering reducing scope creep.<br><br>
+            <strong>(b) Why the crisis persists:</strong> The four inherent properties Brooks identified — complexity, conformity, changeability, and invisibility — are not solvable by methodology alone. Software complexity grows faster than our ability to manage it. As hardware becomes more powerful, software takes on ever-more-ambitious tasks. The percentage of complex large projects remains high, and those projects still fail at 43% rates. Business pressures continue to force unrealistic schedules and budgets. Human communication failures in requirements gathering remain a persistent challenge.<br><br>
+            <strong>(c) Strategies to prioritize:</strong> First, always prefer breaking large projects into smaller, independently deployable components (microservices, agile sprints). Second, invest in requirements engineering — most project failures trace back to misunderstood requirements. Third, adopt formal safety review processes for safety-critical software. Fourth, build a culture of learning from failures through detailed post-mortems. Fifth, invest in better software measurement and estimation so that plans are realistic from the start.
+          </div>
+        </div>
+      </div>
+      <button class="show-answer-btn" onclick="toggleExamSample('essay1-fb', this)" style="margin-top:.7rem;">Show Sample Answer</button>
+    </div>
+
+    <!-- ESSAY 2 -->
+    <div class="exam-q-block">
+      <div class="exam-q-num">Essay Question 2 (7.5 points)</div>
+      <div class="exam-q-text">Both the Ariane 5 and Therac-25 cases involved software being reused or trusted without sufficient verification. Compare these two cases by addressing: (a) the specific technical failure in each, (b) the organizational/process failures that allowed it to happen, (c) the human consequences, and (d) the common software engineering lessons that both cases teach.</div>
+      <textarea class="exam-essay-area" id="essay2" placeholder="Write your essay answer here (aim for 4-6 paragraphs)..."></textarea>
+      <div class="exam-essay-fb" id="essay2-fb">
+        <div class="callout callout-blue" style="margin:0;">
+          <span class="callout-icon">📝</span>
+          <div style="font-size:.85rem;">
+            <strong>Sample Answer:</strong><br><br>
+            <strong>(a) Technical failures:</strong> Ariane 5 suffered a data type overflow — a 64-bit horizontal velocity value exceeded the range of the 16-bit integer it was being stored in, causing the navigation computer to crash and send incorrect signals to the engines. Therac-25 suffered a race condition — when an operator typed quickly in a specific sequence, the machine's concurrent processes could reach a dangerous state where a high-power electron beam fired without the protective metal target plate in position, delivering a lethal unshielded dose.<br><br>
+            <strong>(b) Process failures:</strong> In Ariane 5, the software was reused from Ariane 4 without retesting in the new environment. No requirements existed for the overflowing module, so no tests were written. Simulators (not real hardware) were used during testing. Reviews either skipped the reused code or failed to find the issue. In Therac-25, AECL had inadequate safety requirements for the software, confused reliability with safety, had no independent hardware interlock, conducted insufficient testing of edge cases (fast typing sequences), and failed to properly investigate early incident reports, initially denying any software involvement.<br><br>
+            <strong>(c) Human consequences:</strong> Ariane 5 resulted in the destruction of four Cluster scientific satellites worth hundreds of millions of dollars and years of scientific work, but no human deaths. Therac-25 directly caused at least 3 deaths and 3 severe injuries — patients receiving cancer therapy received lethal radiation overdoses instead.<br><br>
+            <strong>(d) Common lessons:</strong> Both cases teach that: (1) Reused code must be validated in its new operating environment — past success is not a guarantee of future safety; (2) Requirements drive testing — code without requirements is code without tests; (3) Backup/redundant systems provide no safety if they run identical code; (4) Safety-critical systems need physical interlocks, not just software checks; (5) Organizations must investigate every anomaly promptly — early Therac incidents were dismissed, just as the Ariane problem was undetected; (6) Exception handling must provide graceful degradation, not system shutdown.
+          </div>
+        </div>
+      </div>
+      <button class="show-answer-btn" onclick="toggleExamSample('essay2-fb', this)" style="margin-top:.7rem;">Show Sample Answer</button>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;margin-top:2rem;">
+      <button class="submit-exam-btn" onclick="submitExam()">Submit & Grade Exam</button>
+      <button class="reset-exam-btn" onclick="resetExam()">Reset Exam</button>
+    </div>
+
+    <!-- SCORE CARD -->
+    <div class="score-card" id="score-card">
+      <div class="score-big" id="score-display">0 / 30</div>
+      <div class="score-pct" id="score-pct">0%</div>
+      <div class="score-breakdown">
+        <div class="score-part"><div class="score-part-num" id="mcq-score">0/15</div><div class="score-part-label">MCQ Score</div></div>
+        <div class="score-part"><div class="score-part-num" style="color:var(--warning)">See below</div><div class="score-part-label">Essay (self-grade)</div></div>
+      </div>
+      <div id="score-grade" style="font-size:1.2rem;font-weight:700;margin-bottom:.8rem;"></div>
+      <button class="review-toggle" onclick="toggleReview()">▼ Show Correct Answers</button>
+      <div class="review-panel" id="review-panel"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+// =================== MCQ QUICK CHECK ===================
+function checkMCQ(btn) {
+  const block = btn.closest('.question-block');
+  const opts = block.querySelectorAll('.option-btn');
+  const correct = block.querySelector('.options').dataset.correct;
+  const selected = btn.dataset.val;
+  opts.forEach(o => o.disabled = true);
+  const correctFb = block.querySelector('.feedback.correct-fb');
+  const wrongFb = block.querySelector('.feedback.wrong-fb');
+  if (selected === correct) {
+    btn.classList.add('correct');
+    correctFb.classList.add('show');
+  } else {
+    btn.classList.add('wrong');
+    wrongFb.classList.add('show');
+    opts.forEach(o => { if (o.dataset.val === correct) o.classList.add('correct'); });
+  }
+}
+
+// =================== SAMPLE ANSWER TOGGLE ===================
+function toggleSample(btn) {
+  const sa = btn.nextElementSibling;
+  sa.classList.toggle('show');
+  btn.textContent = sa.classList.contains('show') ? 'Hide Sample Answer' : 'Show Sample Answer';
+}
+
+function toggleExamSample(id, btn) {
+  const el = document.getElementById(id);
+  el.classList.toggle('show');
+  btn.textContent = el.classList.contains('show') ? 'Hide Sample Answer' : 'Show Sample Answer';
+}
+
+// =================== EXAM ANSWERS ===================
+const examAnswers = {
+  eq1: 'b', eq2: 'c', eq3: 'c', eq4: 'b', eq5: 'c',
+  eq6: 'b', eq7: 'b', eq8: 'd', eq9: 'c', eq10: 'b',
+  eq11: 'c', eq12: 'c', eq13: 'b', eq14: 'b', eq15: 'b'
+};
+
+const examQText = {
+  eq1: 'The software crisis is described as "chronic" primarily because:',
+  eq2: 'Which type of software monitors and controls real-world events with response times between 1ms–1 second?',
+  eq3: 'According to the 1994 CHAOS report, what percentage of IT projects were fully successful?',
+  eq4: 'The Ariane 5 rocket exploded because of what kind of data type conversion error?',
+  eq5: "Why didn't the same overflow bug occur on Ariane 4?",
+  eq6: 'The Therac-25 bug was classified as a "race condition." What does this mean?',
+  eq7: 'The Northeast Blackout of 2003 ultimately resulted from:',
+  eq8: 'According to CHAOS 2015, which project size had the highest success rate?',
+  eq9: "Which is NOT one of Brooks' four inherent properties of software?",
+  eq10: 'The AT&T long-distance network crash of 1990 was caused by:',
+  eq11: 'A key lesson from Ariane 5 regarding exception handling is:',
+  eq12: "The 'changeability' property of software is a difficulty because:",
+  eq13: 'The Mars Climate Orbiter (1999) was lost because:',
+  eq14: 'No tests were run for the Ariane 5 overflowing module because:',
+  eq15: 'A successful software project is best defined as one that is:'
+};
+
+const correctLabels = {
+  eq1: 'It is a long-lasting, recurring pattern of project failures across decades',
+  eq2: 'Real-time software like automotive control systems',
+  eq3: '16% — only about one in six succeeded fully',
+  eq4: 'A 64-bit floating point number overflowed when converted to a 16-bit integer',
+  eq5: "Ariane 4's lower velocity meant the value never grew large enough to overflow",
+  eq6: 'Two concurrent processes competed for a shared resource in ways that produced dangerous outcomes',
+  eq7: 'A software bug that silenced the alarm system, leaving operators unaware of overload',
+  eq8: 'Small projects with success rate of 61%',
+  eq9: 'Portability — software must run identically on all hardware platforms',
+  eq10: 'A missing break statement in a C switch case causing 70 million call failures',
+  eq11: 'In critical systems, best-effort values should be returned even if exact computation fails',
+  eq12: "Software's easy modifiability creates constant pressure to change it, eroding the original design over time",
+  eq13: 'One software team used metric units while another used imperial units',
+  eq14: 'The module had no associated requirement for Ariane 5, so no tests were written',
+  eq15: 'On time, on budget, on target, and with a satisfied customer'
+};
+
+function submitExam() {
+  let mcqScore = 0;
+  const reviewItems = [];
+
+  Object.keys(examAnswers).forEach(qid => {
+    const selected = document.querySelector(`input[name="${qid}"]:checked`);
+    const block = document.getElementById(qid);
+    const options = block.querySelectorAll('.exam-option');
+
+    options.forEach(opt => {
+      const inp = opt.querySelector('input');
+      if (inp.value === examAnswers[qid]) opt.classList.add('correct');
+      if (selected && inp.value === selected.value && selected.value !== examAnswers[qid]) {
+        opt.classList.add('wrong');
+      }
+      inp.disabled = true;
+    });
+
+    const isCorrect = selected && selected.value === examAnswers[qid];
+    if (isCorrect) mcqScore++;
+
+    reviewItems.push({
+      qid, isCorrect,
+      question: examQText[qid],
+      correctLabel: correctLabels[qid]
+    });
+  });
+
+  const total = mcqScore; // essays are self-graded (7.5 each = 15)
+  const pct = Math.round((total / 15) * 100);
+
+  document.getElementById('score-display').textContent = `${mcqScore} / 15 MCQ`;
+  document.getElementById('score-pct').textContent = `MCQ: ${pct}% — Add your self-graded essay score (up to 15 pts) for total out of 30`;
+  document.getElementById('mcq-score').textContent = `${mcqScore}/15`;
+
+  let grade = '', color = '';
+  if (pct >= 90) { grade = '🏆 Excellent!'; color = 'var(--success)'; }
+  else if (pct >= 75) { grade = '✅ Good Job!'; color = 'var(--accent)'; }
+  else if (pct >= 60) { grade = '📚 Keep Studying'; color = 'var(--warning)'; }
+  else { grade = '🔄 Review the Material'; color = 'var(--danger)'; }
+
+  const gradeEl = document.getElementById('score-grade');
+  gradeEl.textContent = grade; gradeEl.style.color = color;
+
+  const panel = document.getElementById('review-panel');
+  panel.innerHTML = reviewItems.map(r =>
+    `<div class="review-item ${r.isCorrect ? 'right-ans' : 'wrong-ans'}">
+      <span class="review-icon">${r.isCorrect ? '✅' : '❌'}</span>
+      <div>
+        <div style="font-weight:500;margin-bottom:.2rem;font-size:.85rem;">${r.question}</div>
+        ${!r.isCorrect ? `<div style="color:var(--success);font-size:.82rem;">✓ Correct: ${r.correctLabel}</div>` : ''}
+      </div>
+    </div>`
+  ).join('');
+
+  const scoreCard = document.getElementById('score-card');
+  scoreCard.classList.add('show');
+  scoreCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function toggleReview() {
+  const p = document.getElementById('review-panel');
+  p.classList.toggle('show');
+  document.querySelector('.review-toggle').textContent = p.classList.contains('show') ? '▲ Hide Correct Answers' : '▼ Show Correct Answers';
+}
+
+function resetExam() {
+  // Reset radio buttons
+  document.querySelectorAll('.exam-option input[type="radio"]').forEach(inp => {
+    inp.checked = false; inp.disabled = false;
+  });
+  document.querySelectorAll('.exam-option').forEach(opt => {
+    opt.classList.remove('correct', 'wrong', 'selected');
+  });
+  document.querySelectorAll('.exam-essay-area').forEach(ta => ta.value = '');
+  document.querySelectorAll('.exam-essay-fb').forEach(fb => fb.classList.remove('show'));
+  document.getElementById('score-card').classList.remove('show');
+  document.getElementById('review-panel').classList.remove('show');
+  window.scrollTo({ top: document.getElementById('final-exam').offsetTop - 70, behavior: 'smooth' });
+}
+
+// =================== EXAM OPTION CLICK ===================
+document.querySelectorAll('.exam-option').forEach(opt => {
+  opt.addEventListener('click', function() {
+    const name = this.querySelector('input').name;
+    document.querySelectorAll(`input[name="${name}"]`).forEach(i => {
+      i.closest('.exam-option').classList.remove('selected');
+    });
+    this.classList.add('selected');
+    this.querySelector('input').checked = true;
+  });
+});
+
+// =================== SCROLL ANIMATIONS ===================
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.08 });
+
+document.querySelectorAll('.animate').forEach(el => observer.observe(el));
+
+// Stagger child animations
+document.querySelectorAll('.animate').forEach((el, i) => {
+  el.style.animationDelay = (i * 0.05) + 's';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,2198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS251 — Lecture 8: State Diagrams</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Fraunces:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0d0f;
+    --surface: #14161a;
+    --surface2: #1c1f26;
+    --border: rgba(255,255,255,0.07);
+    --accent: #e8c547;
+    --accent2: #4fc3a1;
+    --accent3: #e07b5a;
+    --accent4: #8b7cf8;
+    --text: #e8e6df;
+    --muted: #7a7870;
+    --red: #e05a5a;
+    --green: #4fc3a1;
+    --blue: #5a9ce0;
+    --amber: #e8c547;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 16px;
+    line-height: 1.75;
+    min-height: 100vh;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 80px 40px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 600px 400px at 80% 50%, rgba(232,197,71,0.06) 0%, transparent 70%),
+                radial-gradient(ellipse 400px 300px at 20% 80%, rgba(79,195,161,0.05) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .hero-inner { max-width: 900px; margin: 0 auto; position: relative; }
+
+  .tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(232,197,71,0.3);
+    padding: 4px 12px;
+    border-radius: 2px;
+    margin-bottom: 24px;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(36px, 6vw, 72px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+    color: #fff;
+  }
+
+  .hero h1 span { color: var(--accent); }
+
+  .hero p {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 560px;
+    margin-bottom: 40px;
+  }
+
+  .hero-meta {
+    display: flex; gap: 32px; flex-wrap: wrap;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+  .hero-meta span { color: var(--text); }
+
+  /* ── NAV PILLS ── */
+  .nav-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(12,13,15,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+  }
+
+  .nav-bar a {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 14px 18px;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
+    letter-spacing: 0.05em;
+  }
+  .nav-bar a:hover { color: var(--text); border-bottom-color: var(--accent); }
+
+  /* ── LAYOUT ── */
+  .main { max-width: 900px; margin: 0 auto; padding: 60px 40px 120px; }
+
+  /* ── SECTIONS ── */
+  .section { margin-bottom: 80px; }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 30px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 20px;
+    letter-spacing: -0.01em;
+  }
+
+  h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 32px 0 12px;
+    letter-spacing: -0.01em;
+  }
+
+  p { color: var(--muted); margin-bottom: 16px; }
+  p strong { color: var(--text); font-style: normal; }
+
+  /* ── DEFINITION BLOCK ── */
+  .definition {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 24px 28px;
+    margin: 24px 0;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: 17px;
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  /* ── CONCEPT GRID ── */
+  .concept-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin: 28px 0;
+  }
+
+  .concept-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: default;
+  }
+  .concept-card:hover { border-color: rgba(255,255,255,0.2); transform: translateY(-2px); }
+
+  .concept-card .icon {
+    font-size: 22px;
+    margin-bottom: 10px;
+  }
+  .concept-card .label {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .concept-card .desc {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* ── DIAGRAM CONTAINERS ── */
+  .diagram-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    margin: 28px 0;
+    overflow-x: auto;
+  }
+
+  .diagram-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .diagram-title::before { content: '◆'; font-size: 8px; color: var(--accent); }
+
+  /* ── SVG STATE BOXES ── */
+  .state-box {
+    fill: var(--surface2);
+    stroke: rgba(255,255,255,0.15);
+    stroke-width: 1;
+    rx: 10;
+  }
+
+  /* ── INFO CARDS ── */
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 24px 0;
+  }
+  @media (max-width: 600px) { .info-grid { grid-template-columns: 1fr; } }
+
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+  }
+  .info-card h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .info-card p { font-size: 14px; margin: 0; }
+
+  .card-blue { border-top: 2px solid var(--blue); }
+  .card-blue h4 { color: var(--blue); }
+  .card-green { border-top: 2px solid var(--green); }
+  .card-green h4 { color: var(--green); }
+  .card-amber { border-top: 2px solid var(--amber); }
+  .card-amber h4 { color: var(--amber); }
+  .card-red { border-top: 2px solid var(--red); }
+  .card-red h4 { color: var(--red); }
+  .card-purple { border-top: 2px solid var(--accent4); }
+  .card-purple h4 { color: var(--accent4); }
+  .card-coral { border-top: 2px solid var(--accent3); }
+  .card-coral h4 { color: var(--accent3); }
+
+  /* ── EVENT TYPES ── */
+  .event-list { display: flex; flex-direction: column; gap: 14px; margin: 24px 0; }
+  .event-item {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+  .event-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+    margin-top: 2px;
+  }
+  .badge-ext { background: rgba(79,195,161,0.15); color: var(--green); }
+  .badge-int { background: rgba(139,124,248,0.15); color: var(--accent4); }
+  .badge-tmp { background: rgba(232,197,71,0.15); color: var(--amber); }
+  .event-content h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .event-content p { font-size: 14px; margin: 0; }
+
+  /* ── COMPARE ROW ── */
+  .compare-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 24px 0;
+  }
+  @media (max-width: 600px) { .compare-row { grid-template-columns: 1fr; } }
+
+  .compare-card {
+    border-radius: 10px;
+    padding: 22px;
+    border: 1px solid var(--border);
+  }
+  .compare-card.activity { background: rgba(79,195,161,0.07); border-color: rgba(79,195,161,0.25); }
+  .compare-card.action   { background: rgba(139,124,248,0.07); border-color: rgba(139,124,248,0.25); }
+  .compare-card h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .compare-card.activity h4 { color: var(--green); }
+  .compare-card.action h4   { color: var(--accent4); }
+  .compare-card ul { padding-left: 18px; }
+  .compare-card li { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+  /* ── CODE TAG ── */
+  code {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 4px;
+    color: var(--accent);
+  }
+
+  /* ── EXAMPLE TABS ── */
+  .tab-bar {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 12px 18px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-content { display: none; padding-top: 28px; }
+  .tab-content.active { display: block; }
+
+  /* ── HIGHLIGHT BOX ── */
+  .highlight {
+    background: rgba(232,197,71,0.06);
+    border: 1px solid rgba(232,197,71,0.2);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 24px 0;
+    font-size: 15px;
+    color: var(--text);
+  }
+
+  /* ── SUBSTATE VISUAL ── */
+  .substate-legend {
+    display: flex; gap: 20px; flex-wrap: wrap;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin: 16px 0 4px;
+  }
+  .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
+
+  /* ── SUMMARY TABLE ── */
+  .summary-table { width: 100%; border-collapse: collapse; margin: 24px 0; }
+  .summary-table th {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .summary-table td {
+    padding: 12px 14px;
+    font-size: 14px;
+    color: var(--muted);
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .summary-table td:first-child { color: var(--text); font-family: 'Syne', sans-serif; font-weight: 600; }
+  .summary-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* ── FOOTER ── */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 40px;
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ── QUIZ / EXAM STYLES ── */
+  .quiz-block {
+    background: var(--surface);
+    border: 1px solid rgba(232,197,71,0.25);
+    border-radius: 14px;
+    padding: 32px 36px;
+    margin: 48px 0 0;
+  }
+  .quiz-block .quiz-header {
+    display: flex; align-items: center; gap: 14px; margin-bottom: 24px;
+  }
+  .quiz-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    padding: 5px 13px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+  .badge-mini   { background: rgba(139,124,248,0.2); color: var(--accent4); border: 1px solid rgba(139,124,248,0.3); }
+  .badge-section{ background: rgba(232,197,71,0.12); color: var(--amber);   border: 1px solid rgba(232,197,71,0.25); }
+  .badge-final  { background: rgba(224,90,90,0.15);  color: var(--red);     border: 1px solid rgba(224,90,90,0.3);  }
+  .badge-essay  { background: rgba(79,195,161,0.12); color: var(--green);   border: 1px solid rgba(79,195,161,0.3); }
+
+  .quiz-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px; font-weight: 700; color: #fff;
+  }
+  .quiz-subtitle {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: var(--muted); margin-top: 2px;
+  }
+
+  .quiz-diagram-wrap {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px 22px 16px;
+    margin: 0 0 24px;
+  }
+  .quiz-diagram-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--accent);
+    margin-bottom: 14px;
+  }
+
+  .question-block { margin-bottom: 26px; }
+  .question-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px; font-weight: 600; color: var(--text);
+    margin-bottom: 12px;
+    display: flex; gap: 10px;
+  }
+  .q-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px; color: var(--accent);
+    background: rgba(232,197,71,0.1);
+    border: 1px solid rgba(232,197,71,0.2);
+    padding: 2px 8px; border-radius: 3px;
+    flex-shrink: 0; height: fit-content; margin-top: 1px;
+  }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt-btn {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.2s, background 0.2s;
+    font-family: 'Fraunces', serif;
+    font-size: 14px; color: var(--muted);
+    width: 100%;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: rgba(232,197,71,0.35); color: var(--text); }
+  .opt-btn .opt-letter {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: var(--accent);
+    background: rgba(232,197,71,0.08);
+    border: 1px solid rgba(232,197,71,0.2);
+    border-radius: 3px; padding: 1px 7px;
+    flex-shrink: 0;
+  }
+  .opt-btn.correct  { border-color: rgba(79,195,161,0.6);  background: rgba(79,195,161,0.07);  color: var(--green); }
+  .opt-btn.wrong    { border-color: rgba(224,90,90,0.5);   background: rgba(224,90,90,0.07);   color: var(--red);   }
+  .opt-btn.revealed { border-color: rgba(79,195,161,0.4);  background: rgba(79,195,161,0.05);  color: var(--green); }
+  .opt-btn:disabled { cursor: default; }
+
+  .feedback {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px; border-radius: 6px;
+    padding: 8px 14px; margin-top: 8px; display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct { background: rgba(79,195,161,0.1);  color: var(--green); border: 1px solid rgba(79,195,161,0.25); }
+  .feedback.wrong   { background: rgba(224,90,90,0.08);  color: var(--red);   border: 1px solid rgba(224,90,90,0.2);  }
+
+  .quiz-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 28px; padding-top: 20px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap; gap: 12px;
+  }
+  .score-display {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px; color: var(--muted);
+  }
+  .score-display strong { color: var(--accent); font-size: 16px; }
+
+  .btn-submit, .btn-reset {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 10px 22px; border-radius: 6px; border: none; cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .btn-submit { background: var(--accent); color: #0c0d0f; }
+  .btn-submit:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn-reset  { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); margin-left: 8px; }
+  .btn-reset:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+
+  .progress-bar-wrap {
+    height: 4px; background: var(--border); border-radius: 2px; margin-bottom: 24px;
+  }
+  .progress-bar-fill {
+    height: 100%; background: var(--accent); border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  /* Final exam special */
+  .exam-block {
+    background: linear-gradient(135deg, rgba(224,90,90,0.05) 0%, var(--surface) 60%);
+    border: 1px solid rgba(224,90,90,0.25);
+  }
+  .essay-block {
+    background: linear-gradient(135deg, rgba(79,195,161,0.05) 0%, var(--surface) 60%);
+    border: 1px solid rgba(79,195,161,0.25);
+  }
+  .essay-prompt {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--green);
+    border-radius: 0 8px 8px 0;
+    padding: 20px 22px;
+    margin: 16px 0 20px;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 16px;
+    color: var(--text);
+    line-height: 1.7;
+  }
+  .essay-criteria {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 14px 0;
+  }
+  .essay-criteria h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px; font-weight: 600;
+    color: var(--green); margin-bottom: 10px;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .essay-criteria li {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px; color: var(--muted);
+    line-height: 1.9; list-style: none; padding-left: 0;
+  }
+  .essay-criteria li::before { content: '▸ '; color: var(--accent); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .section { animation: fadeInUp 0.5s ease both; }
+  .section:nth-child(2) { animation-delay: 0.1s; }
+  .section:nth-child(3) { animation-delay: 0.15s; }
+  .section:nth-child(4) { animation-delay: 0.2s; }
+
+  /* SVG shared */
+  svg { display: block; max-width: 100%; height: auto; }
+  .arr { stroke: rgba(255,255,255,0.45); stroke-width: 1.5; fill: none; }
+  .t  { font-family: 'Syne', sans-serif; fill: #e8e6df; font-size: 14px; font-weight: 600; }
+  .ts { font-family: 'DM Mono', monospace; fill: #7a7870; font-size: 11px; }
+  .th { font-family: 'DM Mono', monospace; fill: #e8c547; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="tag">CS251 · Software Engineering · Lecture 8</div>
+    <h1>State <span>Diagrams</span></h1>
+    <p>Modelling dynamic behaviour — states, transitions, events, activities, and actions.</p>
+    <div class="hero-meta">
+      Instructor: <span>Mohammad El-Ramly, PhD</span> &nbsp;·&nbsp;
+      Term: <span>Winter 2026</span> &nbsp;·&nbsp;
+      Chapter: <span>8.2 OOSE</span>
+    </div>
+  </div>
+</div>
+
+<!-- STICKY NAV -->
+<nav class="nav-bar">
+  <a href="#intro">Introduction</a>
+  <a href="#notation">Notation</a>
+  <a href="#events">Events</a>
+  <a href="#activities">Activities & Actions</a>
+  <a href="#examples">Examples</a>
+  <a href="#substates">Substates</a>
+  <a href="#summary">Summary</a>
+</nav>
+
+<main class="main">
+
+  <!-- ─── SECTION 1: INTRO ─── -->
+  <section class="section" id="intro">
+    <div class="section-label">01 — Introduction</div>
+    <h2>What Is a State Diagram?</h2>
+
+    <div class="definition">
+      A state diagram describes the <strong>behavior</strong> of a <em>system</em>, some <em>part</em> of a system, or an <em>individual object</em> — showing how it moves between states in response to events.
+    </div>
+
+    <p>Also known as a <strong>state machine diagram</strong> or <strong>statechart</strong>, it is one of the core UML behavioural diagrams. It gives us a <em>dynamic view</em> of the system, complementing sequence diagrams.</p>
+
+    <div class="concept-grid">
+      <div class="concept-card">
+        <div class="icon">⬤</div>
+        <div class="label">State</div>
+        <div class="desc">A condition the object is in at a given moment in time</div>
+      </div>
+      <div class="concept-card">
+        <div class="icon">→</div>
+        <div class="label">Transition</div>
+        <div class="desc">A change from one state to another, triggered by an event</div>
+      </div>
+      <div class="concept-card">
+        <div class="icon">⚡</div>
+        <div class="label">Event</div>
+        <div class="desc">Something that causes a transition to fire</div>
+      </div>
+      <div class="concept-card">
+        <div class="icon">⏳</div>
+        <div class="label">Activity</div>
+        <div class="desc">Ongoing work done while inside a state (takes time)</div>
+      </div>
+      <div class="concept-card">
+        <div class="icon">⚙</div>
+        <div class="label">Action</div>
+        <div class="desc">Instantaneous operation on entry, exit, or a transition</div>
+      </div>
+    </div>
+
+    <div class="highlight">
+      A state diagram is a <strong>directed graph</strong> — nodes are states, arcs are transitions. At any moment the system occupies exactly <strong>one</strong> state. It stays there until an event triggers a transition to a new state, where it may behave differently.
+    </div>
+  </section>
+
+  <!-- ─── SECTION 2: NOTATION ─── -->
+  <section class="section" id="notation">
+    <div class="section-label">02 — Notation</div>
+    <h2>States & Special Nodes</h2>
+
+    <p>Each state is drawn as a <strong>rounded rectangle</strong> labelled with its name. Two special pseudo-states mark the lifecycle:</p>
+
+    <div class="info-grid">
+      <div class="info-card card-amber">
+        <h4>Start State ●</h4>
+        <p>A solid black circle. There is exactly one. An unlabelled arrow from it shows the initial state entered when the object is created.</p>
+      </div>
+      <div class="info-card card-blue">
+        <h4>End State ◎</h4>
+        <p>A circle with a ring around it. Reaching it terminates the object's lifecycle. There may be multiple end states.</p>
+      </div>
+    </div>
+
+    <!-- Phone notation SVG -->
+    <div class="diagram-wrap">
+      <div class="diagram-title">State diagram — telephone (basic)</div>
+      <svg viewBox="0 0 680 160">
+        <defs>
+          <marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+
+        <!-- start -->
+        <circle cx="50" cy="80" r="14" fill="#e8e6df"/>
+        <line x1="64" y1="80" x2="128" y2="80" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" marker-end="url(#a1)"/>
+
+        <!-- Idle -->
+        <rect x="130" y="54" width="110" height="52" rx="10" fill="#1c1f26" stroke="rgba(232,197,71,0.4)" stroke-width="1"/>
+        <text x="185" y="77" class="t" text-anchor="middle" dominant-baseline="central" font-size="15">Idle</text>
+        <text x="185" y="96" class="ts" text-anchor="middle">initial state</text>
+
+        <!-- off hook arrow -->
+        <line x1="240" y1="72" x2="330" y2="72" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" marker-end="url(#a1)"/>
+        <text x="285" y="64" class="ts" text-anchor="middle" fill="#e8c547">off hook</text>
+
+        <!-- on hook arrow back -->
+        <line x1="330" y1="90" x2="240" y2="90" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" marker-end="url(#a1)"/>
+        <text x="285" y="108" class="ts" text-anchor="middle">on hook</text>
+
+        <!-- Dial Tone -->
+        <rect x="332" y="54" width="120" height="52" rx="10" fill="#1c1f26" stroke="rgba(79,195,161,0.4)" stroke-width="1"/>
+        <text x="392" y="77" class="t" text-anchor="middle" dominant-baseline="central">Dial Tone</text>
+        <text x="392" y="96" class="ts" text-anchor="middle">active state</text>
+
+        <!-- digit(n) arrow -->
+        <line x1="452" y1="72" x2="540" y2="72" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" marker-end="url(#a1)"/>
+        <text x="496" y="64" class="ts" text-anchor="middle" fill="#e8c547">digit(n)</text>
+
+        <!-- Dialing -->
+        <rect x="542" y="54" width="110" height="52" rx="10" fill="#1c1f26" stroke="rgba(139,124,248,0.4)" stroke-width="1"/>
+        <text x="597" y="77" class="t" text-anchor="middle" dominant-baseline="central">Dialing</text>
+        <text x="597" y="96" class="ts" text-anchor="middle">digits entered</text>
+
+        <!-- self loop on dialing -->
+        <path d="M620 54 Q650 28 630 54" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.2" marker-end="url(#a1)"/>
+        <text x="650" y="40" class="ts">digit(n)</text>
+
+        <!-- on hook from dialing back to idle -->
+        <path d="M597 106 Q597 136 185 136 L185 108" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1" marker-end="url(#a1)"/>
+        <text x="390" y="148" class="ts" text-anchor="middle">on hook</text>
+      </svg>
+    </div>
+
+    <h3>Transition Labels</h3>
+    <p>The arrow label has the form: <code>event [ guard ] / action</code></p>
+    <div class="info-grid">
+      <div class="info-card card-green">
+        <h4>Event</h4>
+        <p>What triggers the transition — a signal, a method call, or a timer expiry.</p>
+      </div>
+      <div class="info-card card-blue">
+        <h4>Guard [ condition ]</h4>
+        <p>A boolean expression in square brackets. The transition only fires if the guard is true.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── SECTION 3: EVENTS ─── -->
+  <section class="section" id="events">
+    <div class="section-label">03 — Events</div>
+    <h2>Types of Events</h2>
+    <p>An event is anything that triggers a transition. There are three categories:</p>
+
+    <div class="event-list">
+      <div class="event-item">
+        <span class="event-badge badge-ext">External</span>
+        <div class="event-content">
+          <h4>External Event (System Event)</h4>
+          <p>Caused by something <strong>outside</strong> the system boundary. Example: a cashier presses the "Enter Item" button on a Point-of-Sale terminal — that user interaction is an external event.</p>
+        </div>
+      </div>
+      <div class="event-item">
+        <span class="event-badge badge-int">Internal</span>
+        <div class="event-content">
+          <h4>Internal Event</h4>
+          <p>Caused by something <strong>inside</strong> the system boundary. Arises when an operation is invoked via a message sent from another internal object.</p>
+        </div>
+      </div>
+      <div class="event-item">
+        <span class="event-badge badge-tmp">Temporal</span>
+        <div class="event-content">
+          <h4>Temporal Event</h4>
+          <p>Caused by the passage of time or a specific date/time. Written as <code>after(30s)</code> or <code>when(date = Dec 31)</code>. The traffic light example uses temporal events exclusively.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── SECTION 4: ACTIVITIES & ACTIONS ─── -->
+  <section class="section" id="activities">
+    <div class="section-label">04 — Activities & Actions</div>
+    <h2>Activities vs. Actions</h2>
+
+    <div class="compare-row">
+      <div class="compare-card activity">
+        <h4>Activity (do /)</h4>
+        <ul>
+          <li>Takes place <strong>while</strong> the system is in a state</li>
+          <li>Takes a <strong>period of time</strong></li>
+          <li>Written as <code>do / play chosen selection</code></li>
+          <li>Can be interrupted by another outgoing transition</li>
+          <li>A completion transition fires when the activity finishes</li>
+        </ul>
+      </div>
+      <div class="compare-card action">
+        <h4>Action (entry / exit /)</h4>
+        <ul>
+          <li>Takes place <strong>instantaneously</strong></li>
+          <li>Consumes <strong>no noticeable time</strong></li>
+          <li><code>entry / stop motor</code> — on entering the state</li>
+          <li><code>exit / eject card</code> — on leaving the state</li>
+          <li>Can also be attached to a transition arrow</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Garage door example with actions -->
+    <div class="diagram-wrap">
+      <div class="diagram-title">Garage door — entry actions on every state</div>
+      <svg viewBox="0 0 680 260">
+        <defs>
+          <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+
+        <!-- Closed -->
+        <rect x="30" y="30" width="150" height="64" rx="10" fill="#1c1f26" stroke="rgba(79,195,161,0.4)" stroke-width="1"/>
+        <text x="105" y="52" class="t" text-anchor="middle" dominant-baseline="central">Closed</text>
+        <text x="105" y="70" class="ts" text-anchor="middle">entry / stop motor</text>
+        <text x="105" y="82" class="ts" text-anchor="middle" fill="#e8c547">──────────────</text>
+
+        <!-- Opening -->
+        <rect x="500" y="30" width="160" height="64" rx="10" fill="#1c1f26" stroke="rgba(232,197,71,0.4)" stroke-width="1"/>
+        <text x="580" y="52" class="t" text-anchor="middle" dominant-baseline="central">Opening</text>
+        <text x="580" y="70" class="ts" text-anchor="middle">entry / run forwards</text>
+
+        <!-- Open -->
+        <rect x="500" y="168" width="160" height="64" rx="10" fill="#1c1f26" stroke="rgba(79,195,161,0.4)" stroke-width="1"/>
+        <text x="580" y="190" class="t" text-anchor="middle" dominant-baseline="central">Open</text>
+        <text x="580" y="208" class="ts" text-anchor="middle">entry / stop motor</text>
+
+        <!-- Closing -->
+        <rect x="30" y="168" width="160" height="64" rx="10" fill="#1c1f26" stroke="rgba(224,123,90,0.4)" stroke-width="1"/>
+        <text x="110" y="190" class="t" text-anchor="middle" dominant-baseline="central">Closing</text>
+        <text x="110" y="208" class="ts" text-anchor="middle">entry / run in reverse</text>
+
+        <!-- Arrows: Closed → Opening -->
+        <line x1="180" y1="58" x2="498" y2="58" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" marker-end="url(#a2)"/>
+        <text x="340" y="50" class="ts" text-anchor="middle" fill="#e8c547">pressButton</text>
+
+        <!-- Opening → Open -->
+        <line x1="580" y1="94" x2="580" y2="166" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" marker-end="url(#a2)"/>
+        <text x="618" y="134" class="ts">opening­Completed</text>
+
+        <!-- Open → Closing -->
+        <line x1="500" y1="200" x2="192" y2="200" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" marker-end="url(#a2)"/>
+        <text x="346" y="218" class="ts" text-anchor="middle" fill="#e8c547">pressButton</text>
+
+        <!-- Closing → Closed -->
+        <line x1="110" y1="168" x2="110" y2="96" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" marker-end="url(#a2)"/>
+        <text x="68" y="134" class="ts">closing­Completed</text>
+
+        <!-- Closing → Opening (pressButton mid-close) -->
+        <path d="M192 178 Q340 140 498 68" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#a2)"/>
+        <text x="340" y="138" class="ts" text-anchor="middle">pressButton</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ─── SECTION 5: EXAMPLES ─── -->
+  <section class="section" id="examples">
+    <div class="section-label">05 — Examples</div>
+    <h2>Worked Examples</h2>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab(this,'ex-traffic')">Traffic Light</button>
+      <button class="tab-btn" onclick="switchTab(this,'ex-chess')">Online Chess</button>
+      <button class="tab-btn" onclick="switchTab(this,'ex-course')">Course Section</button>
+      <button class="tab-btn" onclick="switchTab(this,'ex-atm')">Bank ATM</button>
+    </div>
+
+    <!-- TRAFFIC LIGHT -->
+    <div class="tab-content active" id="ex-traffic">
+      <p>A simple traffic light driven entirely by <strong>temporal events</strong>. The cycle starts at <em>RedLight</em>. After 30 seconds it turns Green, after 25 more seconds it turns Yellow, and after 5 seconds it returns to Red.</p>
+
+      <div class="diagram-wrap">
+        <div class="diagram-title">Traffic light — temporal events only</div>
+        <svg viewBox="0 0 680 240">
+          <defs>
+            <marker id="at" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M2 1L8 5L2 9" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </marker>
+          </defs>
+
+          <!-- start -->
+          <circle cx="50" cy="120" r="13" fill="#e8e6df"/>
+          <line x1="63" y1="120" x2="128" y2="120" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" marker-end="url(#at)"/>
+
+          <!-- Red -->
+          <rect x="130" y="90" width="130" height="60" rx="10" fill="#1c1f26" stroke="rgba(224,90,90,0.5)" stroke-width="1.5"/>
+          <circle cx="168" cy="120" r="9" fill="#e05a5a" opacity="0.9"/>
+          <text x="226" y="120" class="t" text-anchor="middle" dominant-baseline="central">Red Light</text>
+
+          <!-- Red→Green arc top -->
+          <path d="M260 95 Q340 38 410 95" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" marker-end="url(#at)"/>
+          <text x="335" y="52" class="ts" text-anchor="middle" fill="#e8c547">after(30s)</text>
+
+          <!-- Green -->
+          <rect x="412" y="90" width="140" height="60" rx="10" fill="#1c1f26" stroke="rgba(79,195,161,0.5)" stroke-width="1.5"/>
+          <circle cx="452" cy="120" r="9" fill="#4fc3a1" opacity="0.9"/>
+          <text x="528" y="120" class="t" text-anchor="middle" dominant-baseline="central">Green Light</text>
+
+          <!-- Green→Yellow arc down -->
+          <path d="M482 150 Q482 200 340 200 L340 185" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" marker-end="url(#at)"/>
+          <text x="440" y="208" class="ts" text-anchor="middle" fill="#e8c547">after(25s)</text>
+
+          <!-- Yellow -->
+          <rect x="270" y="158" width="135" height="60" rx="10" fill="#1c1f26" stroke="rgba(232,197,71,0.5)" stroke-width="1.5"/>
+          <circle cx="305" cy="188" r="9" fill="#e8c547" opacity="0.9"/>
+          <text x="360" y="188" class="t" text-anchor="middle" dominant-baseline="central">Yellow Light</text>
+
+          <!-- Yellow→Red arc -->
+          <path d="M270 178 L195 178 L195 152" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" marker-end="url(#at)"/>
+          <text x="188" y="192" class="ts" text-anchor="end">after(5s)</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- ONLINE CHESS -->
+    <div class="tab-content" id="ex-chess">
+      <p>An online chess application's screens form a straightforward state machine. From the <em>Welcome Screen</em> a player can log in, register, play, and eventually exit.</p>
+      <div class="diagram-wrap">
+        <div class="diagram-title">Online chess — screen flow</div>
+        <svg viewBox="0 0 680 360">
+          <defs>
+            <marker id="ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M2 1L8 5L2 9" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </marker>
+          </defs>
+
+          <!-- start -->
+          <circle cx="340" cy="26" r="13" fill="#e8e6df"/>
+          <line x1="340" y1="39" x2="340" y2="68" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" marker-end="url(#ac)"/>
+          <text x="360" y="30" class="ts">Enter</text>
+
+          <!-- Welcome -->
+          <rect x="214" y="70" width="252" height="52" rx="10" fill="#1c1f26" stroke="rgba(139,124,248,0.5)" stroke-width="1.5"/>
+          <text x="340" y="96" class="t" text-anchor="middle" dominant-baseline="central">Welcome Screen</text>
+
+          <!-- exit end state -->
+          <circle cx="610" cy="96" r="14" fill="none" stroke="#e8e6df" stroke-width="2"/>
+          <circle cx="610" cy="96" r="9"  fill="#e8e6df"/>
+          <line x1="466" y1="96" x2="594" y2="96" stroke="rgba(255,255,255,0.3)" stroke-width="1.2" marker-end="url(#ac)"/>
+          <text x="530" y="88" class="ts" text-anchor="middle">Exit</text>
+
+          <!-- Create New Account -->
+          <rect x="30" y="168" width="165" height="52" rx="10" fill="#1c1f26" stroke="rgba(224,123,90,0.4)" stroke-width="1"/>
+          <text x="112" y="194" class="t" text-anchor="middle" dominant-baseline="central" font-size="13">New Account Screen</text>
+
+          <!-- Welcome → NewAccount -->
+          <path d="M214 110 L112 110 L112 166" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.2" marker-end="url(#ac)"/>
+          <text x="148" y="104" class="ts" text-anchor="middle">Create New Account</text>
+
+          <!-- Standings Screen -->
+          <rect x="257" y="168" width="166" height="52" rx="10" fill="#1c1f26" stroke="rgba(79,195,161,0.5)" stroke-width="1.5"/>
+          <text x="340" y="194" class="t" text-anchor="middle" dominant-baseline="central">Standings Screen</text>
+
+          <!-- Welcome → Standings -->
+          <line x1="340" y1="122" x2="340" y2="166" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" marker-end="url(#ac)"/>
+          <text x="362" y="150" class="ts">Login</text>
+
+          <!-- NewAccount → Standings -->
+          <line x1="195" y1="194" x2="255" y2="194" stroke="rgba(255,255,255,0.25)" stroke-width="1.2" marker-end="url(#ac)"/>
+
+          <!-- Standings → Logout → Welcome -->
+          <path d="M423 186 L520 186 L520 96 L468 96" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1" marker-end="url(#ac)"/>
+          <text x="498" y="178" class="ts">Logout</text>
+
+          <!-- Play Screen -->
+          <rect x="257" y="262" width="166" height="52" rx="10" fill="#1c1f26" stroke="rgba(232,197,71,0.4)" stroke-width="1"/>
+          <text x="340" y="288" class="t" text-anchor="middle" dominant-baseline="central">Play Screen</text>
+
+          <!-- Standings → Play -->
+          <line x1="340" y1="220" x2="340" y2="260" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" marker-end="url(#ac)"/>
+          <text x="366" y="244" class="ts">Choose Opponent</text>
+
+          <!-- Results Screen -->
+          <rect x="257" y="332" width="166" height="52" rx="10" fill="#1c1f26" stroke="rgba(139,124,248,0.4)" stroke-width="1"/>
+          <text x="340" y="358" class="t" text-anchor="middle" dominant-baseline="central">Results Screen</text>
+
+          <!-- Play → Results -->
+          <line x1="340" y1="314" x2="340" y2="330" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" marker-end="url(#ac)"/>
+          <text x="366" y="325" class="ts">Finish Game</text>
+
+          <!-- Results → Standings -->
+          <path d="M257 358 L112 358 L112 220 L257 220" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#ac)"/>
+          <text x="112" y="298" class="ts" text-anchor="middle">Continue</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- COURSE SECTION -->
+    <div class="tab-content" id="ex-course">
+      <p>A course section lifecycle with <strong>guard conditions</strong>, <strong>actions</strong> on transitions, and a substate. A course can be cancelled from any state except <em>In Teaching</em>.</p>
+      <div class="diagram-wrap">
+        <div class="diagram-title">Course section — conditional transitions</div>
+        <svg viewBox="0 0 680 380">
+          <defs>
+            <marker id="acs" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M2 1L8 5L2 9" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </marker>
+          </defs>
+
+          <!-- Start -->
+          <circle cx="340" cy="26" r="12" fill="#e8e6df"/>
+          <line x1="340" y1="38" x2="340" y2="62" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" marker-end="url(#acs)"/>
+
+          <!-- Planned -->
+          <rect x="260" y="64" width="160" height="52" rx="10" fill="#1c1f26" stroke="rgba(139,124,248,0.5)" stroke-width="1.5"/>
+          <text x="340" y="90" class="t" text-anchor="middle" dominant-baseline="central">Planned</text>
+
+          <!-- openRegistration -->
+          <line x1="340" y1="116" x2="340" y2="148" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" marker-end="url(#acs)"/>
+          <text x="368" y="136" class="ts">openRegistration</text>
+
+          <!-- OpenNotEnoughStudents -->
+          <rect x="195" y="150" width="205" height="56" rx="10" fill="#1c1f26" stroke="rgba(232,197,71,0.4)" stroke-width="1"/>
+          <text x="297" y="172" class="t" text-anchor="middle" dominant-baseline="central" font-size="13">OpenNotEnoughStudents</text>
+          <!-- self-loop -->
+          <path d="M400 164 Q440 138 402 160" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1" marker-end="url(#acs)"/>
+          <text x="448" y="148" class="ts">requestToRegister</text>
+          <text x="448" y="160" class="ts" fill="#e8c547">/ createRegistration</text>
+
+          <!-- classSize ≥ minimum -->
+          <line x1="297" y1="206" x2="297" y2="246" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" marker-end="url(#acs)"/>
+          <text x="340" y="230" class="ts">classSize ≥ minimum</text>
+
+          <!-- OpenEnoughStudents -->
+          <rect x="195" y="248" width="205" height="56" rx="10" fill="#1c1f26" stroke="rgba(79,195,161,0.5)" stroke-width="1.5"/>
+          <text x="297" y="270" class="t" text-anchor="middle" dominant-baseline="central" font-size="13">OpenEnoughStudents</text>
+          <path d="M400 262 Q440 238 402 258" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1" marker-end="url(#acs)"/>
+          <text x="448" y="248" class="ts">requestToRegister</text>
+          <text x="448" y="260" class="ts" fill="#e8c547">/ createRegistration</text>
+
+          <!-- Cancelled (left) -->
+          <rect x="30" y="190" width="120" height="52" rx="10" fill="#1c1f26" stroke="rgba(224,90,90,0.5)" stroke-width="1.5"/>
+          <text x="90" y="216" class="t" text-anchor="middle" dominant-baseline="central">Cancelled</text>
+
+          <!-- cancel from OpenNot -->
+          <line x1="195" y1="168" x2="152" y2="200" stroke="rgba(224,90,90,0.5)" stroke-width="1.2" marker-end="url(#acs)"/>
+          <text x="148" y="180" class="ts" text-anchor="end" fill="#e05a5a">cancel</text>
+
+          <!-- cancel from OpenEnough -->
+          <line x1="195" y1="276" x2="152" y2="228" stroke="rgba(224,90,90,0.5)" stroke-width="1.2" marker-end="url(#acs)"/>
+          <text x="140" y="260" class="ts" text-anchor="end" fill="#e05a5a">cancel</text>
+
+          <!-- Closed -->
+          <rect x="30" y="295" width="120" height="52" rx="10" fill="#1c1f26" stroke="rgba(224,123,90,0.4)" stroke-width="1"/>
+          <text x="90" y="321" class="t" text-anchor="middle" dominant-baseline="central">Closed</text>
+
+          <!-- closeRegistration from OpenEnough -->
+          <line x1="195" y1="295" x2="152" y2="318" stroke="rgba(255,255,255,0.3)" stroke-width="1.2" marker-end="url(#acs)"/>
+          <text x="120" y="306" class="ts" text-anchor="end">closeReg.</text>
+
+          <!-- classSize ≥ max from OpenEnough -->
+          <path d="M195 290 L90 290 L90 295" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1" marker-end="url(#acs)"/>
+          <text x="100" y="285" class="ts" text-anchor="middle" font-size="10">classSize ≥ max</text>
+
+          <!-- In Teaching -->
+          <rect x="30" y="355" width="130" height="52" rx="10" fill="#1c1f26" stroke="rgba(79,195,161,0.35)" stroke-width="1"/>
+          <text x="95" y="381" class="t" text-anchor="middle" dominant-baseline="central">In Teaching</text>
+
+          <!-- Closed → InTeaching -->
+          <line x1="90" y1="347" x2="90" y2="353" stroke="rgba(255,255,255,0.3)" stroke-width="1.2" marker-end="url(#acs)"/>
+          <text x="116" y="352" class="ts">FCIOpen</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- BANK ATM -->
+    <div class="tab-content" id="ex-atm">
+      <p>A Bank ATM with nested substates inside <em>Serving Customer</em>. Entry/exit <strong>actions</strong> read and eject the card automatically.</p>
+      <div class="diagram-wrap">
+        <div class="diagram-title">Bank ATM — with substates & entry/exit actions</div>
+        <svg viewBox="0 0 680 400">
+          <defs>
+            <marker id="aa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M2 1L8 5L2 9" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </marker>
+          </defs>
+
+          <!-- start -->
+          <circle cx="40" cy="68" r="12" fill="#e8e6df"/>
+          <line x1="52" y1="68" x2="105" y2="68" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" marker-end="url(#aa)"/>
+
+          <!-- Off -->
+          <rect x="107" y="44" width="100" height="48" rx="10" fill="#1c1f26" stroke="rgba(224,90,90,0.4)" stroke-width="1"/>
+          <text x="157" y="68" class="t" text-anchor="middle" dominant-baseline="central">Off</text>
+
+          <!-- turn on → Self Test -->
+          <line x1="207" y1="58" x2="278" y2="58" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" marker-end="url(#aa)"/>
+          <text x="243" y="50" class="ts" text-anchor="middle" fill="#e8c547">turn on</text>
+          <text x="243" y="62" class="ts" text-anchor="middle" fill="#e8c547">/ startup</text>
+
+          <!-- Self Test -->
+          <rect x="280" y="44" width="120" height="48" rx="10" fill="#1c1f26" stroke="rgba(232,197,71,0.4)" stroke-width="1.5"/>
+          <text x="340" y="68" class="t" text-anchor="middle" dominant-baseline="central">Self Test</text>
+
+          <!-- Self Test → Idle (success) -->
+          <line x1="340" y1="92" x2="340" y2="130" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" marker-end="url(#aa)"/>
+          <text x="368" y="114" class="ts">pass</text>
+
+          <!-- Self Test → OutOfService (fail) -->
+          <line x1="400" y1="64" x2="520" y2="64" stroke="rgba(224,90,90,0.4)" stroke-width="1.2" marker-end="url(#aa)"/>
+          <text x="460" y="56" class="ts" text-anchor="middle" fill="#e05a5a">failure</text>
+
+          <!-- Idle -->
+          <rect x="268" y="132" width="145" height="52" rx="10" fill="#1c1f26" stroke="rgba(79,195,161,0.5)" stroke-width="1.5"/>
+          <text x="340" y="158" class="t" text-anchor="middle" dominant-baseline="central">Idle</text>
+
+          <!-- Idle → Maintenance -->
+          <line x1="413" y1="148" x2="480" y2="148" stroke="rgba(255,255,255,0.3)" stroke-width="1.2" marker-end="url(#aa)"/>
+          <text x="446" y="140" class="ts" text-anchor="middle">service</text>
+
+          <!-- Maintenance -->
+          <rect x="482" y="124" width="140" height="52" rx="10" fill="#1c1f26" stroke="rgba(232,197,71,0.35)" stroke-width="1"/>
+          <text x="552" y="150" class="t" text-anchor="middle" dominant-baseline="central">Maintenance</text>
+
+          <!-- Maintenance → OutOfService (fail) -->
+          <line x1="622" y1="140" x2="650" y2="100" stroke="rgba(224,90,90,0.4)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#aa)"/>
+
+          <!-- OutOfService -->
+          <rect x="522" y="40" width="140" height="52" rx="10" fill="#1c1f26" stroke="rgba(224,90,90,0.5)" stroke-width="1.5"/>
+          <text x="592" y="66" class="t" text-anchor="middle" dominant-baseline="central">Out of Service</text>
+
+          <!-- OutOfService → Maintenance (service) -->
+          <line x1="622" y1="92" x2="622" y2="122" stroke="rgba(255,255,255,0.25)" stroke-width="1" marker-end="url(#aa)"/>
+          <text x="642" y="110" class="ts">service</text>
+
+          <!-- OutOfService → Off (turn off) -->
+          <path d="M522 56 Q340 20 209 44" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#aa)"/>
+          <text x="340" y="22" class="ts" text-anchor="middle">turn off / shutDown</text>
+
+          <!-- Serving Customer outer box -->
+          <rect x="40" y="210" width="620" height="180" rx="14" fill="rgba(79,195,161,0.05)" stroke="rgba(79,195,161,0.3)" stroke-width="1" stroke-dasharray="5 3"/>
+          <text x="60" y="230" class="ts" fill="#4fc3a1">Serving Customer</text>
+          <text x="60" y="244" class="ts">entry / readCard</text>
+          <text x="60" y="256" class="ts">exit / ejectCard</text>
+
+          <!-- Serving customer substate start -->
+          <circle cx="80" cy="300" r="10" fill="#e8e6df"/>
+          <line x1="90" y1="300" x2="125" y2="300" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" marker-end="url(#aa)"/>
+
+          <!-- Customer Authentication -->
+          <rect x="127" y="274" width="160" height="52" rx="8" fill="#1c1f26" stroke="rgba(139,124,248,0.45)" stroke-width="1"/>
+          <text x="207" y="296" class="t" text-anchor="middle" dominant-baseline="central" font-size="13">Customer Auth.</text>
+          <text x="207" y="312" class="ts" text-anchor="middle">verify PIN</text>
+
+          <!-- Auth → Selecting -->
+          <line x1="287" y1="300" x2="355" y2="300" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" marker-end="url(#aa)"/>
+          <text x="321" y="292" class="ts" text-anchor="middle">verified</text>
+
+          <!-- Selecting Transaction -->
+          <rect x="357" y="274" width="155" height="52" rx="8" fill="#1c1f26" stroke="rgba(232,197,71,0.4)" stroke-width="1"/>
+          <text x="434" y="300" class="t" text-anchor="middle" dominant-baseline="central" font-size="13">Select Transaction</text>
+
+          <!-- Select → Transaction -->
+          <line x1="512" y1="300" x2="562" y2="300" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" marker-end="url(#aa)"/>
+
+          <!-- Transaction -->
+          <rect x="564" y="274" width="80" height="52" rx="8" fill="#1c1f26" stroke="rgba(79,195,161,0.45)" stroke-width="1"/>
+          <text x="604" y="300" class="t" text-anchor="middle" dominant-baseline="central" font-size="13">Transaction</text>
+
+          <!-- Transaction → end -->
+          <circle cx="618" cy="358" r="14" fill="none" stroke="#e8e6df" stroke-width="2"/>
+          <circle cx="618" cy="358" r="9" fill="#e8e6df"/>
+          <line x1="604" y1="326" x2="614" y2="342" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" marker-end="url(#aa)"/>
+
+          <!-- cardInserted (Idle → Serving) -->
+          <line x1="310" y1="184" x2="240" y2="208" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" marker-end="url(#aa)"/>
+          <text x="240" y="200" class="ts" text-anchor="middle" fill="#e8c547">cardInserted</text>
+
+          <!-- cancel (Serving → Idle) -->
+          <line x1="350" y1="208" x2="370" y2="186" stroke="rgba(255,255,255,0.2)" stroke-width="1.2" marker-end="url(#aa)"/>
+          <text x="396" y="198" class="ts">cancel</text>
+
+          <!-- failure (Serving → OutOfService) -->
+          <line x1="620" y1="210" x2="620" y2="94" stroke="rgba(224,90,90,0.35)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#aa)"/>
+          <text x="642" y="160" class="ts" fill="#e05a5a">failure</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── SECTION 6: SUBSTATES ─── -->
+  <section class="section" id="substates">
+    <div class="section-label">06 — Advanced Topics</div>
+    <h2>Nested Substates & Guard Conditions</h2>
+
+    <p>A state diagram can be <strong>nested inside a state</strong> to show finer-grained behaviour. The inner states are called <strong>substates</strong>. A transition from outside the containing state applies to all substates at once — avoiding repetition.</p>
+
+    <div class="highlight">
+      <strong>Guard conditions</strong> are boolean expressions written in square brackets: <code>[ driveSelected ]</code>. A transition only fires if both the event occurs <em>and</em> the guard evaluates to true.
+    </div>
+
+    <div class="info-grid">
+      <div class="info-card card-purple">
+        <h4>Why substates?</h4>
+        <p>When a state has complex internal behaviour, substates reduce clutter. A single external transition (e.g. <em>cancel</em>) can exit all substates without drawing N identical arrows.</p>
+      </div>
+      <div class="info-card card-coral">
+        <h4>Why guards?</h4>
+        <p>Guards express conditional logic directly on the diagram — no hidden code. The same event (e.g. <em>reachSecondSpeed</em>) can trigger different transitions depending on whether drive is selected.</p>
+      </div>
+    </div>
+
+    <p>The car gearbox diagram from the lecture shows this clearly: <em>First → Second → Third</em> are substates within the drive region. Transitions between them are guarded by <code>[ driveSelected ]</code>. External events (<em>selectNeutral</em>, <em>selectReverse</em>) exit the entire composite state.</p>
+  </section>
+
+  <!-- ─── SECTION 7: SUMMARY ─── -->
+  <section class="section" id="summary">
+    <div class="section-label">07 — Summary</div>
+    <h2>Quick Reference</h2>
+
+    <table class="summary-table">
+      <thead>
+        <tr>
+          <th>Element</th>
+          <th>Notation</th>
+          <th>Meaning</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>State</td>
+          <td><code>Rounded rect</code></td>
+          <td>Condition the object is in; persists until an event fires</td>
+        </tr>
+        <tr>
+          <td>Start state</td>
+          <td><code>● Solid circle</code></td>
+          <td>Entry point when the object is created</td>
+        </tr>
+        <tr>
+          <td>End state</td>
+          <td><code>◎ Circle with ring</code></td>
+          <td>Object lifecycle terminates</td>
+        </tr>
+        <tr>
+          <td>Transition</td>
+          <td><code>Labelled arrow →</code></td>
+          <td>Change of state triggered by an event</td>
+        </tr>
+        <tr>
+          <td>Event</td>
+          <td><code>Label on arrow</code></td>
+          <td>External, internal, or temporal trigger</td>
+        </tr>
+        <tr>
+          <td>Guard</td>
+          <td><code>[ condition ]</code></td>
+          <td>Boolean that must be true for transition to fire</td>
+        </tr>
+        <tr>
+          <td>Activity</td>
+          <td><code>do / verb</code></td>
+          <td>Ongoing work inside a state (interruptible)</td>
+        </tr>
+        <tr>
+          <td>Entry action</td>
+          <td><code>entry / verb</code></td>
+          <td>Instantaneous action executed on entering a state</td>
+        </tr>
+        <tr>
+          <td>Exit action</td>
+          <td><code>exit / verb</code></td>
+          <td>Instantaneous action executed on leaving a state</td>
+        </tr>
+        <tr>
+          <td>Transition action</td>
+          <td><code>event / verb</code></td>
+          <td>Instantaneous action on the transition arrow</td>
+        </tr>
+        <tr>
+          <td>Substate</td>
+          <td>Nested diagram inside a state</td>
+          <td>Refines behaviour; reduces arrow repetition</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="highlight">
+      <strong>This week:</strong> Read Readings 8 and 9 · Watch old lecture videos 11 (State) and 14 (UI)<br>
+      <strong>Next week:</strong> Model-to-Code + SOLID principles — Read Readings 10 and 11
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  CS251 Software Engineering &nbsp;·&nbsp; State Diagrams &nbsp;·&nbsp; Mohammad El-Ramly PhD &nbsp;·&nbsp; Winter 2026
+</footer>
+
+<script>
+  function switchTab(btn, id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(id).classList.add('active');
+  }
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     QUIZ DATA & ENGINE
+════════════════════════════════════════════════════════════════ -->
+<script>
+const QUIZZES = {
+
+  // ── MINI QUIZ 1 — Introduction ──────────────────────────────────
+  q1: {
+    id:'q1', badge:'mini', title:'Mini Quiz — Section 01: Introduction',
+    subtitle:'5 questions · ~3 min',
+    diagram: {
+      label:'Diagram A — Simple object lifecycle',
+      svg:`<svg viewBox="0 0 520 110" style="max-width:100%">
+        <defs>
+          <marker id="qm1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <!-- Start -->
+        <circle cx="38" cy="55" r="13" fill="#e8e6df"/>
+        <line x1="51" y1="55" x2="105" y2="55" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" marker-end="url(#qm1)"/>
+        <!-- State A -->
+        <rect x="107" y="28" width="110" height="54" rx="10" fill="#1c1f26" stroke="rgba(232,197,71,0.5)" stroke-width="1.5"/>
+        <text x="162" y="52" font-family="Syne,sans-serif" fill="#e8e6df" font-size="14" font-weight="600" text-anchor="middle" dominant-baseline="central">State A</text>
+        <text x="162" y="70" font-family="DM Mono,monospace" fill="#7a7870" font-size="10" text-anchor="middle">entry / init()</text>
+        <!-- A→B -->
+        <line x1="217" y1="55" x2="295" y2="55" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" marker-end="url(#qm1)"/>
+        <text x="256" y="46" font-family="DM Mono,monospace" fill="#e8c547" font-size="11" text-anchor="middle">eventX</text>
+        <!-- State B -->
+        <rect x="297" y="28" width="110" height="54" rx="10" fill="#1c1f26" stroke="rgba(79,195,161,0.5)" stroke-width="1.5"/>
+        <text x="352" y="52" font-family="Syne,sans-serif" fill="#e8e6df" font-size="14" font-weight="600" text-anchor="middle" dominant-baseline="central">State B</text>
+        <text x="352" y="70" font-family="DM Mono,monospace" fill="#7a7870" font-size="10" text-anchor="middle">do / process()</text>
+        <!-- B→End -->
+        <line x1="407" y1="55" x2="462" y2="55" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" marker-end="url(#qm1)"/>
+        <text x="434" y="46" font-family="DM Mono,monospace" fill="#7a7870" font-size="11" text-anchor="middle">done</text>
+        <!-- End -->
+        <circle cx="478" cy="55" r="14" fill="none" stroke="#e8e6df" stroke-width="2"/>
+        <circle cx="478" cy="55" r="9" fill="#e8e6df"/>
+      </svg>`
+    },
+    questions:[
+      { text:'In Diagram A, what does the solid black circle on the far left represent?',
+        options:['The end state of the object','The start state showing the initial entry point','A decision point between two states','A composite state containing substates'],
+        correct:1, explain:'The solid black circle (●) is the start/initial pseudo-state — it shows where the object begins its lifecycle.' },
+      { text:'In Diagram A, what is the role of the double-circle symbol on the far right?',
+        options:['It triggers the "done" event','It shows a self-transition loop','It marks the end state — the object\'s lifecycle terminates here','It represents an activity being performed'],
+        correct:2, explain:'The bull\'s-eye symbol (◎) is the end pseudo-state — reaching it terminates the object\'s lifecycle.' },
+      { text:'According to Diagram A, what happens when "eventX" fires while the object is in State A?',
+        options:['The object loops back to State A','The object transitions to State B','The end state is reached immediately','The entry action init() is called again'],
+        correct:1, explain:'The labelled arrow "eventX" goes from State A to State B — it is a transition triggered by that event.' },
+      { text:'A state diagram is best described as which kind of mathematical structure?',
+        options:['A tree with parent and child nodes','A directed graph where nodes are states and arcs are transitions','An undirected graph of use-case relationships','A table mapping events to outputs'],
+        correct:1, explain:'A state diagram is a directed graph: nodes = states, directed arcs = transitions.' },
+      { text:'The notation "do / process()" inside State B (Diagram A) means:',
+        options:['process() is called instantaneously when leaving State B','process() runs continuously while the object is in State B','process() is called before entering State B','process() is a guard condition for the outgoing transition'],
+        correct:1, explain:'"do / verb" denotes an Activity — ongoing work that takes time while the object remains in that state.' }
+    ]
+  },
+
+  // ── MINI QUIZ 2 — Notation ──────────────────────────────────────
+  q2: {
+    id:'q2', badge:'mini', title:'Mini Quiz — Section 02: Notation',
+    subtitle:'5 questions · ~4 min',
+    diagram: {
+      label:'Diagram B — Telephone with transition labels',
+      svg:`<svg viewBox="0 0 620 160" style="max-width:100%">
+        <defs>
+          <marker id="qm2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <!-- Start -->
+        <circle cx="38" cy="80" r="13" fill="#e8e6df"/>
+        <line x1="51" y1="80" x2="108" y2="80" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" marker-end="url(#qm2)"/>
+        <!-- Idle -->
+        <rect x="110" y="54" width="115" height="52" rx="10" fill="#1c1f26" stroke="rgba(232,197,71,0.5)" stroke-width="1.5"/>
+        <text x="167" y="78" font-family="Syne,sans-serif" fill="#e8e6df" font-size="14" font-weight="600" text-anchor="middle" dominant-baseline="central">Idle</text>
+        <!-- off hook -->
+        <line x1="225" y1="72" x2="315" y2="72" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" marker-end="url(#qm2)"/>
+        <text x="270" y="62" font-family="DM Mono,monospace" fill="#e8c547" font-size="11" text-anchor="middle">off hook</text>
+        <!-- on hook back -->
+        <line x1="315" y1="90" x2="225" y2="90" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" marker-end="url(#qm2)"/>
+        <text x="270" y="108" font-family="DM Mono,monospace" fill="#7a7870" font-size="11" text-anchor="middle">on hook</text>
+        <!-- Dial Tone -->
+        <rect x="317" y="54" width="130" height="52" rx="10" fill="#1c1f26" stroke="rgba(79,195,161,0.5)" stroke-width="1.5"/>
+        <text x="382" y="78" font-family="Syne,sans-serif" fill="#e8e6df" font-size="14" font-weight="600" text-anchor="middle" dominant-baseline="central">Dial Tone</text>
+        <!-- digit(n) [valid] / beep -->
+        <line x1="447" y1="72" x2="540" y2="72" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" marker-end="url(#qm2)"/>
+        <text x="493" y="58" font-family="DM Mono,monospace" fill="#e8c547" font-size="10" text-anchor="middle">digit(n) [valid]</text>
+        <text x="493" y="70" font-family="DM Mono,monospace" fill="#4fc3a1" font-size="10" text-anchor="middle">/ beep</text>
+        <!-- Dialing -->
+        <rect x="542" y="54" width="60" height="52" rx="10" fill="#1c1f26" stroke="rgba(139,124,248,0.5)" stroke-width="1.5"/>
+        <text x="572" y="80" font-family="Syne,sans-serif" fill="#e8e6df" font-size="13" font-weight="600" text-anchor="middle" dominant-baseline="central">Dialing</text>
+      </svg>`
+    },
+    questions:[
+      { text:'On the arrow from "Dial Tone" to "Dialing" in Diagram B, the label reads:\ndigit(n) [valid] / beep\nWhat does "digit(n)" represent?',
+        options:['A guard condition','A transition action','The event that triggers the transition','An activity inside the Dialing state'],
+        correct:2, explain:'"digit(n)" is the event — the trigger that causes the transition to fire. It follows the pattern: event [guard] / action.' },
+      { text:'In the same label "digit(n) [valid] / beep", what is the role of "[valid]"?',
+        options:['It names the target state','It is a guard condition — the transition only fires if this boolean is true','It specifies the entry action for Dialing','It describes an ongoing activity'],
+        correct:1, explain:'"[valid]" is a guard condition written in square brackets. The transition fires only if "valid" evaluates to true.' },
+      { text:'What does "/ beep" in the transition label mean?',
+        options:['An activity that runs for the duration of the Dialing state','An entry action for the Idle state','A transition action — an instantaneous operation that executes as the transition fires','A temporal event triggered after a timer'],
+        correct:2, explain:'"/ beep" is a transition action — it executes instantaneously at the moment the transition fires, not inside any state.' },
+      { text:'In Diagram B, can an object be in both "Idle" and "Dial Tone" at the same time?',
+        options:['Yes, if both states are active concurrently','No — a standard state diagram has the object in exactly one state at a time','Yes, but only if a guard condition allows it','Only if a composite state contains them both'],
+        correct:1, explain:'In a standard (non-concurrent) state diagram the object occupies exactly one state at any given moment.' },
+      { text:'The diagram shows two arrows between "Idle" and "Dial Tone" going in opposite directions. What is this pattern called?',
+        options:['A self-transition','A bidirectional transition pair (two separate transitions)','A guard loop','A composite state'],
+        correct:1, explain:'These are two separate, directed transitions: one labelled "off hook" going from Idle→Dial Tone, and one labelled "on hook" going back. They are independent transitions, not one bidirectional arrow.' }
+    ]
+  },
+
+  // ── MINI QUIZ 3 — Events ────────────────────────────────────────
+  q3: {
+    id:'q3', badge:'mini', title:'Mini Quiz — Section 03: Events',
+    subtitle:'5 questions · ~4 min',
+    diagram: {
+      label:'Diagram C — Traffic light (temporal events)',
+      svg:`<svg viewBox="0 0 620 210" style="max-width:100%">
+        <defs>
+          <marker id="qm3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <!-- Start -->
+        <circle cx="40" cy="110" r="13" fill="#e8e6df"/>
+        <line x1="53" y1="110" x2="110" y2="110" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" marker-end="url(#qm3)"/>
+        <!-- Red -->
+        <rect x="112" y="82" width="130" height="56" rx="10" fill="#1c1f26" stroke="rgba(224,90,90,0.6)" stroke-width="1.5"/>
+        <circle cx="148" cy="110" r="9" fill="#e05a5a"/>
+        <text x="208" y="110" font-family="Syne,sans-serif" fill="#e8e6df" font-size="14" font-weight="600" text-anchor="middle" dominant-baseline="central">Red Light</text>
+        <!-- Red→Green -->
+        <path d="M242 88 Q340 30 424 88" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" marker-end="url(#qm3)"/>
+        <text x="333" y="44" font-family="DM Mono,monospace" fill="#e8c547" font-size="11" text-anchor="middle">after(30s)</text>
+        <!-- Green -->
+        <rect x="426" y="82" width="140" height="56" rx="10" fill="#1c1f26" stroke="rgba(79,195,161,0.6)" stroke-width="1.5"/>
+        <circle cx="462" cy="110" r="9" fill="#4fc3a1"/>
+        <text x="532" y="110" font-family="Syne,sans-serif" fill="#e8e6df" font-size="14" font-weight="600" text-anchor="middle" dominant-baseline="central">Green Light</text>
+        <!-- Green→Yellow -->
+        <path d="M496 138 Q496 185 340 185 L340 172" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" marker-end="url(#qm3)"/>
+        <text x="440" y="192" font-family="DM Mono,monospace" fill="#e8c547" font-size="11" text-anchor="middle">after(25s)</text>
+        <!-- Yellow -->
+        <rect x="272" y="148" width="136" height="56" rx="10" fill="#1c1f26" stroke="rgba(232,197,71,0.6)" stroke-width="1.5"/>
+        <circle cx="307" cy="176" r="9" fill="#e8c547"/>
+        <text x="360" y="176" font-family="Syne,sans-serif" fill="#e8e6df" font-size="14" font-weight="600" text-anchor="middle" dominant-baseline="central">Yellow Light</text>
+        <!-- Yellow→Red -->
+        <path d="M272 168 L195 168 L195 140" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" marker-end="url(#qm3)"/>
+        <text x="186" y="182" font-family="DM Mono,monospace" fill="#7a7870" font-size="11" text-anchor="end">after(5s)</text>
+      </svg>`
+    },
+    questions:[
+      { text:'All transitions in Diagram C are labelled "after(Xs)". What category of event is this?',
+        options:['External event','Internal event','Temporal event','Guard condition'],
+        correct:2, explain:'"after(Xs)" is a temporal event — it fires based on the passage of time, not on a user or system action.' },
+      { text:'A cashier presses "Enter Item" on a POS terminal. What type of event is this?',
+        options:['Temporal event','Internal event','External event','Completion event'],
+        correct:2, explain:'This is an external event — it originates outside the system boundary (the cashier is an actor).' },
+      { text:'Looking at Diagram C, how long does the traffic light stay Green before transitioning?',
+        options:['5 seconds','30 seconds','25 seconds','60 seconds'],
+        correct:2, explain:'The arrow from Green Light is labelled "after(25s)", so the light stays green for 25 seconds.' },
+      { text:'An internal event occurs when…',
+        options:['A timer expires','A user clicks a button on the UI','An object inside the system sends a message to another internal object','A scheduled date is reached'],
+        correct:2, explain:'Internal events arise from messages sent between objects within the system boundary.' },
+      { text:'In Diagram C, after Yellow Light, the traffic light transitions back to Red after:',
+        options:['30 seconds','25 seconds','5 seconds','10 seconds'],
+        correct:2, explain:'The arrow from Yellow Light back to Red Light is labelled "after(5s)".' }
+    ]
+  },
+
+  // ── MINI QUIZ 4 — Activities & Actions ─────────────────────────
+  q4: {
+    id:'q4', badge:'mini', title:'Mini Quiz — Section 04: Activities & Actions',
+    subtitle:'5 questions · ~4 min',
+    diagram: {
+      label:'Diagram D — Garage door with entry actions',
+      svg:`<svg viewBox="0 0 620 220" style="max-width:100%">
+        <defs>
+          <marker id="qm4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <!-- Closed -->
+        <rect x="20" y="20" width="150" height="64" rx="10" fill="#1c1f26" stroke="rgba(79,195,161,0.5)" stroke-width="1.5"/>
+        <text x="95" y="44" font-family="Syne,sans-serif" fill="#e8e6df" font-size="14" font-weight="600" text-anchor="middle" dominant-baseline="central">Closed</text>
+        <text x="95" y="62" font-family="DM Mono,monospace" fill="#7a7870" font-size="11" text-anchor="middle">entry / stopMotor</text>
+        <!-- Opening -->
+        <rect x="460" y="20" width="150" height="64" rx="10" fill="#1c1f26" stroke="rgba(232,197,71,0.5)" stroke-width="1.5"/>
+        <text x="535" y="44" font-family="Syne,sans-serif" fill="#e8e6df" font-size="14" font-weight="600" text-anchor="middle" dominant-baseline="central">Opening</text>
+        <text x="535" y="62" font-family="DM Mono,monospace" fill="#7a7870" font-size="11" text-anchor="middle">entry / runForward</text>
+        <!-- Open -->
+        <rect x="460" y="148" width="150" height="64" rx="10" fill="#1c1f26" stroke="rgba(79,195,161,0.5)" stroke-width="1.5"/>
+        <text x="535" y="172" font-family="Syne,sans-serif" fill="#e8e6df" font-size="14" font-weight="600" text-anchor="middle" dominant-baseline="central">Open</text>
+        <text x="535" y="190" font-family="DM Mono,monospace" fill="#7a7870" font-size="11" text-anchor="middle">entry / stopMotor</text>
+        <!-- Closing -->
+        <rect x="20" y="148" width="150" height="64" rx="10" fill="#1c1f26" stroke="rgba(224,123,90,0.5)" stroke-width="1.5"/>
+        <text x="95" y="172" font-family="Syne,sans-serif" fill="#e8e6df" font-size="14" font-weight="600" text-anchor="middle" dominant-baseline="central">Closing</text>
+        <text x="95" y="190" font-family="DM Mono,monospace" fill="#7a7870" font-size="11" text-anchor="middle">entry / runReverse</text>
+        <!-- Closed→Opening -->
+        <line x1="170" y1="48" x2="458" y2="48" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" marker-end="url(#qm4)"/>
+        <text x="314" y="40" font-family="DM Mono,monospace" fill="#e8c547" font-size="11" text-anchor="middle">pressButton</text>
+        <!-- Opening→Open -->
+        <line x1="535" y1="84" x2="535" y2="146" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" marker-end="url(#qm4)"/>
+        <text x="580" y="118" font-family="DM Mono,monospace" fill="#7a7870" font-size="11">openCompleted</text>
+        <!-- Open→Closing -->
+        <line x1="460" y1="180" x2="172" y2="180" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" marker-end="url(#qm4)"/>
+        <text x="316" y="196" font-family="DM Mono,monospace" fill="#e8c547" font-size="11" text-anchor="middle">pressButton</text>
+        <!-- Closing→Closed -->
+        <line x1="95" y1="148" x2="95" y2="86" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" marker-end="url(#qm4)"/>
+        <text x="50" y="120" font-family="DM Mono,monospace" fill="#7a7870" font-size="11">closingCompleted</text>
+      </svg>`
+    },
+    questions:[
+      { text:'In Diagram D, every state has "entry / stopMotor" or "entry / runForward" etc. What does this notation mean?',
+        options:['An activity that runs throughout the entire state duration','An action that executes instantaneously when the object enters that state','A guard condition for the outgoing transition','A temporal event timer'],
+        correct:1, explain:'"entry / verb" is an entry action — it fires instantaneously at the moment the object enters the state.' },
+      { text:'What is the fundamental difference between an Activity (do /) and an Action (entry /)?',
+        options:['Activities are on transitions; actions are inside states','Activities take time and can be interrupted; actions are instantaneous','Actions are only allowed on exit; activities only on entry','There is no difference — they are synonyms'],
+        correct:1, explain:'Activities (do /) take a period of time and can be interrupted. Actions (entry /, exit /, transition /) are instantaneous.' },
+      { text:'In Diagram D, pressing the button while the door is Closed causes:',
+        options:['The door goes directly to Open','The door enters the Opening state and "runForward" is executed immediately','The door loops back to Closed','The motor stops immediately'],
+        correct:1, explain:'"pressButton" from Closed transitions to Opening, where "entry / runForward" fires instantly.' },
+      { text:'A "completion transition" fires when:',
+        options:['A guard condition becomes false','An activity inside a state finishes naturally','The object reaches the end state','An external actor sends an event'],
+        correct:1, explain:'A completion transition fires automatically when the activity inside a state completes — no explicit event label is needed on the arrow.' },
+      { text:'Which notation would you use for an action that should run when leaving a state?',
+        options:['do / action','entry / action','exit / action','after(t) / action'],
+        correct:2, explain:'"exit / verb" is the exit action — it fires instantaneously just before the object leaves that state.' }
+    ]
+  },
+
+  // ── MINI QUIZ 5 — Examples ──────────────────────────────────────
+  q5: {
+    id:'q5', badge:'mini', title:'Mini Quiz — Section 05: Worked Examples',
+    subtitle:'5 questions · ~5 min',
+    diagram: {
+      label:'Diagram E — Bank ATM top-level states',
+      svg:`<svg viewBox="0 0 680 260" style="max-width:100%">
+        <defs>
+          <marker id="qm5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <!-- start -->
+        <circle cx="40" cy="60" r="12" fill="#e8e6df"/>
+        <line x1="52" y1="60" x2="108" y2="60" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" marker-end="url(#qm5)"/>
+        <!-- Off -->
+        <rect x="110" y="36" width="100" height="48" rx="10" fill="#1c1f26" stroke="rgba(224,90,90,0.45)" stroke-width="1.5"/>
+        <text x="160" y="60" font-family="Syne,sans-serif" fill="#e8e6df" font-size="14" font-weight="600" text-anchor="middle" dominant-baseline="central">Off</text>
+        <!-- Off→SelfTest -->
+        <line x1="210" y1="54" x2="290" y2="54" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" marker-end="url(#qm5)"/>
+        <text x="250" y="44" font-family="DM Mono,monospace" fill="#e8c547" font-size="10" text-anchor="middle">turn on</text>
+        <!-- Self Test -->
+        <rect x="292" y="36" width="120" height="48" rx="10" fill="#1c1f26" stroke="rgba(232,197,71,0.45)" stroke-width="1.5"/>
+        <text x="352" y="60" font-family="Syne,sans-serif" fill="#e8e6df" font-size="13" font-weight="600" text-anchor="middle" dominant-baseline="central">Self Test</text>
+        <!-- SelfTest→Idle pass -->
+        <line x1="352" y1="84" x2="352" y2="122" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" marker-end="url(#qm5)"/>
+        <text x="376" y="106" font-family="DM Mono,monospace" fill="#4fc3a1" font-size="11">pass</text>
+        <!-- SelfTest→OOS fail -->
+        <line x1="412" y1="56" x2="530" y2="56" stroke="rgba(224,90,90,0.5)" stroke-width="1.5" marker-end="url(#qm5)"/>
+        <text x="471" y="46" font-family="DM Mono,monospace" fill="#e05a5a" font-size="11" text-anchor="middle">failure</text>
+        <!-- Out of Service -->
+        <rect x="532" y="32" width="140" height="52" rx="10" fill="#1c1f26" stroke="rgba(224,90,90,0.6)" stroke-width="1.5"/>
+        <text x="602" y="58" font-family="Syne,sans-serif" fill="#e8e6df" font-size="13" font-weight="600" text-anchor="middle" dominant-baseline="central">Out of Service</text>
+        <!-- Idle -->
+        <rect x="274" y="124" width="156" height="52" rx="10" fill="#1c1f26" stroke="rgba(79,195,161,0.6)" stroke-width="1.5"/>
+        <text x="352" y="150" font-family="Syne,sans-serif" fill="#e8e6df" font-size="14" font-weight="600" text-anchor="middle" dominant-baseline="central">Idle</text>
+        <!-- Idle→ServingCustomer -->
+        <line x1="310" y1="176" x2="230" y2="210" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" marker-end="url(#qm5)"/>
+        <text x="230" y="196" font-family="DM Mono,monospace" fill="#e8c547" font-size="10" text-anchor="middle">cardInserted</text>
+        <!-- ServingCustomer composite -->
+        <rect x="40" y="200" width="620" height="50" rx="10" fill="rgba(79,195,161,0.05)" stroke="rgba(79,195,161,0.35)" stroke-width="1" stroke-dasharray="5 3"/>
+        <text x="60" y="222" font-family="DM Mono,monospace" fill="#4fc3a1" font-size="11">Serving Customer</text>
+        <text x="60" y="238" font-family="DM Mono,monospace" fill="#7a7870" font-size="10">entry / readCard · exit / ejectCard · [ substates inside ]</text>
+      </svg>`
+    },
+    questions:[
+      { text:'In Diagram E, what happens if the ATM fails its Self Test?',
+        options:['It transitions to Idle and waits','It transitions to Out of Service','It tries the Self Test again (self-loop)','It goes directly to Serving Customer'],
+        correct:1, explain:'The "failure" transition from Self Test leads to Out of Service.' },
+      { text:'The "Serving Customer" state in Diagram E has "entry / readCard" and "exit / ejectCard". These are:',
+        options:['Activities (do /) that take time while serving','Entry and exit actions that fire instantaneously on entering and leaving the state','Guard conditions for the cardInserted event','Temporal events'],
+        correct:1, explain:'"entry /" and "exit /" are instantaneous actions. readCard fires on entering, ejectCard fires on leaving.' },
+      { text:'In the Online Chess example (covered in lecture), which event causes a transition from the Standings Screen back to the Welcome Screen?',
+        options:['Choose Opponent','Finish Game','Logout','Continue'],
+        correct:2, explain:'"Logout" causes the transition from Standings Screen back to the Welcome Screen.' },
+      { text:'In the Course Section diagram, what event transitions a course from "OpenNotEnoughStudents" to "OpenEnoughStudents"?',
+        options:['openRegistration','cancel','classSize ≥ minimum','FCIOpen'],
+        correct:2, explain:'"classSize ≥ minimum" is the guard/event that fires the transition to OpenEnoughStudents.' },
+      { text:'In Diagram E, which state does the ATM start in after being powered on and completing a successful Self Test?',
+        options:['Off','Out of Service','Serving Customer','Idle'],
+        correct:3, explain:'A "pass" result from Self Test transitions the ATM to Idle.' }
+    ]
+  },
+
+  // ── MINI QUIZ 6 — Substates & Guards ───────────────────────────
+  q6: {
+    id:'q6', badge:'mini', title:'Mini Quiz — Section 06: Substates & Guard Conditions',
+    subtitle:'5 questions · ~4 min',
+    diagram: {
+      label:'Diagram F — Car gearbox (composite state with substates)',
+      svg:`<svg viewBox="0 0 640 280" style="max-width:100%">
+        <defs>
+          <marker id="qm6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <!-- Neutral -->
+        <rect x="20" y="114" width="110" height="52" rx="10" fill="#1c1f26" stroke="rgba(232,197,71,0.5)" stroke-width="1.5"/>
+        <text x="75" y="140" font-family="Syne,sans-serif" fill="#e8e6df" font-size="14" font-weight="600" text-anchor="middle" dominant-baseline="central">Neutral</text>
+        <!-- Reverse -->
+        <rect x="20" y="214" width="110" height="52" rx="10" fill="#1c1f26" stroke="rgba(224,90,90,0.5)" stroke-width="1.5"/>
+        <text x="75" y="240" font-family="Syne,sans-serif" fill="#e8e6df" font-size="14" font-weight="600" text-anchor="middle" dominant-baseline="central">Reverse</text>
+        <!-- Drive composite -->
+        <rect x="165" y="20" width="460" height="240" rx="14" fill="rgba(79,195,161,0.04)" stroke="rgba(79,195,161,0.4)" stroke-width="1.5" stroke-dasharray="5 3"/>
+        <text x="182" y="44" font-family="DM Mono,monospace" fill="#4fc3a1" font-size="12">Drive</text>
+        <!-- substate start -->
+        <circle cx="202" cy="130" r="10" fill="#e8e6df"/>
+        <line x1="212" y1="130" x2="245" y2="130" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" marker-end="url(#qm6)"/>
+        <!-- First -->
+        <rect x="247" y="104" width="90" height="52" rx="8" fill="#1c1f26" stroke="rgba(139,124,248,0.5)" stroke-width="1.5"/>
+        <text x="292" y="130" font-family="Syne,sans-serif" fill="#e8e6df" font-size="13" font-weight="600" text-anchor="middle" dominant-baseline="central">First</text>
+        <!-- First→Second -->
+        <line x1="337" y1="122" x2="393" y2="122" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" marker-end="url(#qm6)"/>
+        <text x="365" y="110" font-family="DM Mono,monospace" fill="#7a7870" font-size="10" text-anchor="middle">reachSpeed2</text>
+        <text x="365" y="122" font-family="DM Mono,monospace" fill="#e8c547" font-size="10" text-anchor="middle">[driveSelected]</text>
+        <!-- Second -->
+        <rect x="395" y="104" width="90" height="52" rx="8" fill="#1c1f26" stroke="rgba(139,124,248,0.5)" stroke-width="1.5"/>
+        <text x="440" y="130" font-family="Syne,sans-serif" fill="#e8e6df" font-size="13" font-weight="600" text-anchor="middle" dominant-baseline="central">Second</text>
+        <!-- Second→Third -->
+        <line x1="485" y1="122" x2="538" y2="122" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" marker-end="url(#qm6)"/>
+        <text x="511" y="110" font-family="DM Mono,monospace" fill="#7a7870" font-size="10" text-anchor="middle">reachSpeed3</text>
+        <text x="511" y="122" font-family="DM Mono,monospace" fill="#e8c547" font-size="10" text-anchor="middle">[driveSelected]</text>
+        <!-- Third -->
+        <rect x="540" y="104" width="70" height="52" rx="8" fill="#1c1f26" stroke="rgba(139,124,248,0.5)" stroke-width="1.5"/>
+        <text x="575" y="130" font-family="Syne,sans-serif" fill="#e8e6df" font-size="13" font-weight="600" text-anchor="middle" dominant-baseline="central">Third</text>
+        <!-- selectNeutral from Drive -->
+        <line x1="165" y1="140" x2="132" y2="140" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" marker-end="url(#qm6)"/>
+        <text x="148" y="130" font-family="DM Mono,monospace" fill="#7a7870" font-size="10" text-anchor="middle">selectNeutral</text>
+        <!-- selectReverse from Drive -->
+        <line x1="165" y1="195" x2="132" y2="230" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" marker-end="url(#qm6)"/>
+        <text x="115" y="208" font-family="DM Mono,monospace" fill="#7a7870" font-size="10" text-anchor="end">selectReverse</text>
+        <!-- Neutral→Drive -->
+        <line x1="130" y1="128" x2="163" y2="128" stroke="rgba(255,255,255,0.3)" stroke-width="1.2" marker-end="url(#qm6)"/>
+        <text x="146" y="118" font-family="DM Mono,monospace" fill="#7a7870" font-size="10" text-anchor="middle">selectDrive</text>
+      </svg>`
+    },
+    questions:[
+      { text:'In Diagram F, what is "Drive" in relation to First, Second, and Third?',
+        options:['Drive is a transition','Drive is a composite state (containing the substates First, Second, Third)','Drive is a guard condition','Drive is a temporal event'],
+        correct:1, explain:'"Drive" is a composite state — it contains the substates First, Second, and Third inside it.' },
+      { text:'The guard "[driveSelected]" on the First→Second transition means:',
+        options:['The event "driveSelected" triggers the transition','The transition fires only if the boolean "driveSelected" evaluates to true','"driveSelected" is an activity inside First','The car must be in Second before entering First'],
+        correct:1, explain:'Text in square brackets is a guard condition — a boolean that must be true for the transition to fire.' },
+      { text:'If the car is in the "Third" substate and the driver selects "selectNeutral", what happens?',
+        options:['The car moves from Third to Second','Third transitions to First','The entire composite Drive state exits and the car goes to Neutral','Nothing — selectNeutral only works from First'],
+        correct:2, explain:'An external transition on a composite state applies to all substates. "selectNeutral" exits the Drive composite regardless of which substate is active.' },
+      { text:'What is the main benefit of using substates (composite states)?',
+        options:['They allow two states to be active simultaneously','They reduce repetition — a single external transition covers all substates without drawing N identical arrows','They replace guard conditions','They convert temporal events to external events'],
+        correct:1, explain:'Substates reduce clutter: instead of drawing "selectNeutral" from First, Second, and Third separately, one arrow from the composite handles all.' },
+      { text:'Looking at Diagram F, how many arrows would be needed if we did NOT use the composite Drive state and instead wanted to handle both "selectNeutral" and "selectReverse" from all three substates?',
+        options:['2 arrows','3 arrows','6 arrows','1 arrow'],
+        correct:2, explain:'Without composites: 3 substates × 2 external events = 6 separate arrows. The composite reduces this to 2.' }
+    ]
+  },
+
+  // ── SECTION EXAM (comprehensive, mixed) ─────────────────────────
+  sectionExam: {
+    id:'sectionExam', badge:'section', title:'Section Exam — All Topics',
+    subtitle:'10 questions · diagrams + theory · ~15 min',
+    diagram: {
+      label:'Diagram G — Order processing system',
+      svg:`<svg viewBox="0 0 660 340" style="max-width:100%">
+        <defs>
+          <marker id="qmG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <!-- Start -->
+        <circle cx="40" cy="60" r="13" fill="#e8e6df"/>
+        <line x1="53" y1="60" x2="108" y2="60" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" marker-end="url(#qmG)"/>
+        <!-- Pending -->
+        <rect x="110" y="36" width="120" height="52" rx="10" fill="#1c1f26" stroke="rgba(139,124,248,0.5)" stroke-width="1.5"/>
+        <text x="170" y="62" font-family="Syne,sans-serif" fill="#e8e6df" font-size="14" font-weight="600" text-anchor="middle" dominant-baseline="central">Pending</text>
+        <!-- Pending→Processing -->
+        <line x1="230" y1="60" x2="310" y2="60" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" marker-end="url(#qmG)"/>
+        <text x="270" y="48" font-family="DM Mono,monospace" fill="#e8c547" font-size="11" text-anchor="middle">confirm</text>
+        <!-- Processing composite -->
+        <rect x="312" y="20" width="320" height="210" rx="12" fill="rgba(232,197,71,0.04)" stroke="rgba(232,197,71,0.35)" stroke-width="1.5" stroke-dasharray="5 3"/>
+        <text x="328" y="42" font-family="DM Mono,monospace" fill="#e8c547" font-size="11">Processing</text>
+        <text x="328" y="56" font-family="DM Mono,monospace" fill="#7a7870" font-size="10">do / notifyWarehouse</text>
+        <!-- substate start -->
+        <circle cx="342" cy="100" r="9" fill="#e8e6df"/>
+        <line x1="351" y1="100" x2="378" y2="100" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" marker-end="url(#qmG)"/>
+        <!-- Packing -->
+        <rect x="380" y="76" width="100" height="48" rx="8" fill="#1c1f26" stroke="rgba(79,195,161,0.5)" stroke-width="1"/>
+        <text x="430" y="100" font-family="Syne,sans-serif" fill="#e8e6df" font-size="13" font-weight="600" text-anchor="middle" dominant-baseline="central">Packing</text>
+        <!-- Packing→Shipping -->
+        <line x1="480" y1="96" x2="530" y2="96" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" marker-end="url(#qmG)"/>
+        <text x="505" y="84" font-family="DM Mono,monospace" fill="#7a7870" font-size="10" text-anchor="middle">packed</text>
+        <!-- Shipping -->
+        <rect x="532" y="76" width="90" height="48" rx="8" fill="#1c1f26" stroke="rgba(79,195,161,0.5)" stroke-width="1"/>
+        <text x="577" y="100" font-family="Syne,sans-serif" fill="#e8e6df" font-size="13" font-weight="600" text-anchor="middle" dominant-baseline="central">Shipping</text>
+        <!-- Processing→Delivered -->
+        <line x1="460" y1="230" x2="460" y2="270" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" marker-end="url(#qmG)"/>
+        <text x="494" y="254" font-family="DM Mono,monospace" fill="#4fc3a1" font-size="11">delivered</text>
+        <!-- Delivered -->
+        <rect x="380" y="272" width="160" height="52" rx="10" fill="#1c1f26" stroke="rgba(79,195,161,0.6)" stroke-width="1.5"/>
+        <text x="460" y="298" font-family="Syne,sans-serif" fill="#e8e6df" font-size="14" font-weight="600" text-anchor="middle" dominant-baseline="central">Delivered</text>
+        <!-- Cancelled (left) -->
+        <rect x="30" y="188" width="120" height="52" rx="10" fill="#1c1f26" stroke="rgba(224,90,90,0.6)" stroke-width="1.5"/>
+        <text x="90" y="214" font-family="Syne,sans-serif" fill="#e8e6df" font-size="14" font-weight="600" text-anchor="middle" dominant-baseline="central">Cancelled</text>
+        <!-- cancel from Pending -->
+        <line x1="130" y1="88" x2="90" y2="186" stroke="rgba(224,90,90,0.5)" stroke-width="1.5" marker-end="url(#qmG)"/>
+        <text x="80" y="134" font-family="DM Mono,monospace" fill="#e05a5a" font-size="11" text-anchor="end">cancel</text>
+        <!-- cancel from Processing -->
+        <line x1="312" y1="160" x2="152" y2="200" stroke="rgba(224,90,90,0.5)" stroke-width="1.5" marker-end="url(#qmG)"/>
+        <text x="220" y="172" font-family="DM Mono,monospace" fill="#e05a5a" font-size="11">cancel</text>
+        <!-- End state -->
+        <circle cx="90" cy="298" r="14" fill="none" stroke="#e8e6df" stroke-width="2"/>
+        <circle cx="90" cy="298" r="9" fill="#e8e6df"/>
+        <line x1="90" y1="242" x2="90" y2="282" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" marker-end="url(#qmG)"/>
+        <!-- Delivered→End -->
+        <path d="M380 298 L90 298" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#qmG)"/>
+      </svg>`
+    },
+    questions:[
+      { text:'In Diagram G, an order starts in which state?',
+        options:['Processing','Packing','Pending','Cancelled'],
+        correct:2, explain:'The start symbol (●) leads directly to Pending — that is the initial state.' },
+      { text:'What does "do / notifyWarehouse" inside the Processing composite state mean?',
+        options:['notifyWarehouse is called instantaneously on entering Processing','notifyWarehouse is a guard condition','notifyWarehouse is an ongoing activity — it runs throughout the time the order is in the Processing state','notifyWarehouse is an exit action'],
+        correct:2, explain:'"do /" marks an Activity — it runs continuously while the object is in that state.' },
+      { text:'Looking at Diagram G, from which states can an order be Cancelled?',
+        options:['Only from Pending','Only from Processing','From both Pending and Processing','From Delivered only'],
+        correct:2, explain:'There are "cancel" arrows from both Pending and from the Processing composite state.' },
+      { text:'In Diagram G, "Packing" and "Shipping" are substates of "Processing". If the event "cancel" fires while the order is in "Shipping", what happens?',
+        options:['The order moves to Packing','The order stays in Shipping','The entire Processing composite exits and the order moves to Cancelled','cancel is ignored inside Shipping'],
+        correct:2, explain:'"cancel" is an external transition on the Processing composite. It applies to all substates — including Shipping.' },
+      { text:'The transition from "Shipping" to the final "Delivered" state is labelled "delivered". What type of notation is this?',
+        options:['A guard condition in square brackets','An event label on a transition','A temporal event','An entry action'],
+        correct:1, explain:'"delivered" is the event label on the transition arrow — it triggers the move from Shipping (inside Processing) to Delivered.' },
+      { text:'Why is a state diagram considered a "dynamic view" of a system?',
+        options:['Because it uses animated graphics','Because it shows how an object changes its condition over time in response to events','Because it runs on a web server','Because it models database schema'],
+        correct:1, explain:'State diagrams capture behaviour over time — how the object moves through conditions — unlike class diagrams which are static.' },
+      { text:'How many end states (◎) does Diagram G have?',
+        options:['Zero','One','Two','Three'],
+        correct:1, explain:'There is exactly one bull\'s-eye end state symbol, at the bottom left after Cancelled/Delivered converge.' },
+      { text:'Which of the following is a valid full transition label format in UML state diagrams?',
+        options:['state → state','event [ guard ] / action','do / action','entry : event'],
+        correct:1, explain:'The standard UML format is: event [ guard ] / action — all three parts are optional but the order is fixed.' },
+      { text:'If the Processing composite state has "entry / notifyWarehouse" instead of "do / notifyWarehouse", how would the behaviour differ?',
+        options:['No difference — they are interchangeable','entry/ fires instantaneously once when entering Processing; do/ runs continuously throughout','entry/ runs on exit, do/ runs on entry','They differ only in syntax, not semantics'],
+        correct:1, explain:'"entry /" fires once, instantaneously, when the state is entered. "do /" runs continuously (takes time) while inside.' },
+      { text:'In Diagram G, what is the purpose of the dashed rectangle around Packing and Shipping?',
+        options:['It marks them as optional states','It shows they are concurrent parallel states','It indicates they are substates inside the Processing composite state','It means they are abstract states'],
+        correct:2, explain:'The dashed border marks the composite (containing) state boundary. Packing and Shipping are substates inside Processing.' }
+    ]
+  }
+};
+
+// ── FINAL EXAM (30 questions in English) ───────────────────────────
+const FINAL_EXAM = {
+  id:'final', badge:'final', title:'Final Exam — State Diagrams (30 Questions)',
+  subtitle:'30 questions · English · mixed diagrams + theory · ~35 min',
+  diagram: {
+    label:'Diagram H — Smart home door lock',
+    svg:`<svg viewBox="0 0 660 310" style="max-width:100%">
+      <defs>
+        <marker id="qmH" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <!-- Start -->
+      <circle cx="40" cy="60" r="12" fill="#e8e6df"/>
+      <line x1="52" y1="60" x2="106" y2="60" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" marker-end="url(#qmH)"/>
+      <!-- Locked -->
+      <rect x="108" y="36" width="130" height="52" rx="10" fill="#1c1f26" stroke="rgba(232,197,71,0.6)" stroke-width="1.5"/>
+      <text x="173" y="56" font-family="Syne,sans-serif" fill="#e8e6df" font-size="14" font-weight="600" text-anchor="middle" dominant-baseline="central">Locked</text>
+      <text x="173" y="74" font-family="DM Mono,monospace" fill="#7a7870" font-size="10" text-anchor="middle">entry / armAlarm</text>
+      <!-- Locked→Unlocked -->
+      <line x1="238" y1="56" x2="328" y2="56" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" marker-end="url(#qmH)"/>
+      <text x="283" y="44" font-family="DM Mono,monospace" fill="#e8c547" font-size="10" text-anchor="middle">authCode [valid]</text>
+      <!-- Unlocked -->
+      <rect x="330" y="36" width="130" height="52" rx="10" fill="#1c1f26" stroke="rgba(79,195,161,0.6)" stroke-width="1.5"/>
+      <text x="395" y="56" font-family="Syne,sans-serif" fill="#e8e6df" font-size="14" font-weight="600" text-anchor="middle" dominant-baseline="central">Unlocked</text>
+      <text x="395" y="74" font-family="DM Mono,monospace" fill="#7a7870" font-size="10" text-anchor="middle">entry / disarmAlarm</text>
+      <!-- Unlocked→Open -->
+      <line x1="460" y1="60" x2="550" y2="60" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" marker-end="url(#qmH)"/>
+      <text x="505" y="48" font-family="DM Mono,monospace" fill="#7a7870" font-size="11" text-anchor="middle">doorOpened</text>
+      <!-- Open -->
+      <rect x="552" y="36" width="90" height="52" rx="10" fill="#1c1f26" stroke="rgba(79,195,161,0.5)" stroke-width="1.5"/>
+      <text x="597" y="62" font-family="Syne,sans-serif" fill="#e8e6df" font-size="14" font-weight="600" text-anchor="middle" dominant-baseline="central">Open</text>
+      <!-- Open→Locked -->
+      <path d="M597 88 Q597 155 173 155 L173 90" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.2" marker-end="url(#qmH)"/>
+      <text x="390" y="170" font-family="DM Mono,monospace" fill="#7a7870" font-size="11" text-anchor="middle">doorClosed / lock()</text>
+      <!-- Unlocked→Locked auto -->
+      <path d="M395 88 Q395 130 280 130 L280 90" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#qmH)"/>
+      <text x="336" y="144" font-family="DM Mono,monospace" fill="#7a7870" font-size="10" text-anchor="middle">after(30s)</text>
+      <!-- Locked→Alarm -->
+      <line x1="173" y1="90" x2="173" y2="186" stroke="rgba(224,90,90,0.6)" stroke-width="1.5" marker-end="url(#qmH)"/>
+      <text x="126" y="140" font-family="DM Mono,monospace" fill="#e05a5a" font-size="11" text-anchor="end">wrongCode×3</text>
+      <!-- Alarm composite -->
+      <rect x="60" y="188" width="460" height="100" rx="12" fill="rgba(224,90,90,0.05)" stroke="rgba(224,90,90,0.4)" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <text x="78" y="208" font-family="DM Mono,monospace" fill="#e05a5a" font-size="11">Alarm Active</text>
+      <!-- Sounding substate -->
+      <rect x="90" y="218" width="110" height="48" rx="8" fill="#1c1f26" stroke="rgba(224,90,90,0.5)" stroke-width="1"/>
+      <text x="145" y="242" font-family="Syne,sans-serif" fill="#e8e6df" font-size="12" font-weight="600" text-anchor="middle" dominant-baseline="central">Sounding</text>
+      <!-- Sounding→Notifying -->
+      <line x1="200" y1="242" x2="258" y2="242" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" marker-end="url(#qmH)"/>
+      <text x="229" y="230" font-family="DM Mono,monospace" fill="#7a7870" font-size="10" text-anchor="middle">after(5s)</text>
+      <!-- Notifying substate -->
+      <rect x="260" y="218" width="110" height="48" rx="8" fill="#1c1f26" stroke="rgba(224,90,90,0.5)" stroke-width="1"/>
+      <text x="315" y="242" font-family="Syne,sans-serif" fill="#e8e6df" font-size="12" font-weight="600" text-anchor="middle" dominant-baseline="central">Notifying</text>
+      <!-- reset from Alarm -->
+      <line x1="290" y1="288" x2="200" y2="310" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" marker-end="url(#qmH)"/>
+      <!-- Locked after reset -->
+      <rect x="60" y="290" width="130" height="10" rx="0" fill="none"/>
+      <text x="202" y="308" font-family="DM Mono,monospace" fill="#7a7870" font-size="11">adminReset → Locked</text>
+    </svg>`
+  },
+  questions:[
+    // Diagram-based
+    { text:'[Diagram H] What is the initial state of the door lock when it is first activated?',
+      options:['Open','Unlocked','Locked','Alarm Active'],
+      correct:2, explain:'The start symbol (●) leads directly to Locked.' },
+    { text:'[Diagram H] The transition from Locked to Unlocked has the label "authCode [valid]". What does "[valid]" represent?',
+      options:['The name of the target state','An activity inside Unlocked','A guard condition — the transition fires only if valid is true','A temporal event'],
+      correct:2, explain:'"[valid]" in square brackets is a guard condition.' },
+    { text:'[Diagram H] What action executes the moment the door enters the Locked state?',
+      options:['disarmAlarm','doorClosed','armAlarm','lock()'],
+      correct:2, explain:'"entry / armAlarm" fires instantaneously on entering Locked.' },
+    { text:'[Diagram H] If the Unlocked state receives no input for 30 seconds, what happens?',
+      options:['The door opens automatically','The door transitions back to Locked','The alarm activates','Nothing — the door stays Unlocked indefinitely'],
+      correct:1, explain:'The dashed arrow labelled "after(30s)" transitions from Unlocked back to Locked — a temporal auto-lock feature.' },
+    { text:'[Diagram H] "Sounding" and "Notifying" are substates of which composite state?',
+      options:['Locked','Unlocked','Alarm Active','Open'],
+      correct:2, explain:'The dashed rectangle labelled "Alarm Active" contains Sounding and Notifying as substates.' },
+    { text:'[Diagram H] What event causes the door to transition from Locked into the Alarm Active composite?',
+      options:['authCode [valid]','doorOpened','wrongCode×3','after(30s)'],
+      correct:2, explain:'"wrongCode×3" is the event that fires the transition from Locked to Alarm Active.' },
+    { text:'[Diagram H] The transition from Open back to Locked is labelled "doorClosed / lock()". What is "lock()" here?',
+      options:['A guard condition','An activity inside Locked','A transition action — it executes instantaneously as the transition fires','An entry action for Open'],
+      correct:2, explain:'"/ lock()" is a transition action — instantaneous, executed on the arrow itself.' },
+    // Theory questions
+    { text:'Which UML diagram type is used to show the dynamic behaviour of a single object over its lifecycle?',
+      options:['Class Diagram','Sequence Diagram','State Diagram','Activity Diagram'],
+      correct:2, explain:'The State Diagram (statechart) captures an object\'s lifecycle — how it moves through states.' },
+    { text:'What notation marks the start pseudo-state in a UML state diagram?',
+      options:['A rectangle with rounded corners','A bull\'s-eye (circle with ring)','A solid filled circle','A diamond shape'],
+      correct:2, explain:'The solid filled circle (●) is the start pseudo-state.' },
+    { text:'What notation marks the end pseudo-state?',
+      options:['A solid filled circle','A bull\'s-eye (circle with an outer ring)','A dashed rectangle','A diamond'],
+      correct:1, explain:'The bull\'s-eye (◎) is the end pseudo-state — the object\'s lifecycle terminates here.' },
+    { text:'Which of the following is an example of a temporal event?',
+      options:['userClicksButton','orderPlaced','after(60s)','[balanceEnough]'],
+      correct:2, explain:'"after(60s)" is a temporal event — triggered by the passage of time.' },
+    { text:'What is the maximum number of states an object can occupy simultaneously in a basic (non-concurrent) state diagram?',
+      options:['Unlimited','Two','One','It depends on the number of transitions'],
+      correct:2, explain:'In a standard state machine the object occupies exactly ONE state at any given moment.' },
+    { text:'An activity written as "do / checkBalance" inside a state means:',
+      options:['checkBalance executes once on entering the state','checkBalance runs continuously throughout the state duration and takes time','checkBalance fires on every outgoing transition','checkBalance is a guard condition'],
+      correct:1, explain:'"do / verb" = Activity — ongoing, takes time, can be interrupted.' },
+    { text:'Which notation is used for an action that fires when the object LEAVES a state?',
+      options:['do / action','entry / action','exit / action','after(t) / action'],
+      correct:2, explain:'"exit / verb" is the exit action — fires instantaneously just before leaving.' },
+    { text:'A guard condition is enclosed in:',
+      options:['Parentheses ( )','Curly braces { }','Square brackets [ ]','Angle brackets < >'],
+      correct:2, explain:'UML guard conditions are written in square brackets: [ condition ].' },
+    { text:'A self-transition is:',
+      options:['A transition to a different state of the same class','A transition that loops back to the same state','A recursive method call inside a state','A guard evaluating to false'],
+      correct:1, explain:'A self-transition starts and ends at the same state — useful for updating internal values without leaving the state.' },
+    { text:'Which type of event is triggered by a message sent from one object inside the system to another?',
+      options:['External event','Temporal event','Internal event','Completion event'],
+      correct:2, explain:'Internal events arise from inter-object communication within the system boundary.' },
+    { text:'A completion transition fires when:',
+      options:['The guard evaluates to false','The do-activity inside the state finishes naturally','The object reaches the end state','An external actor sends a signal'],
+      correct:1, explain:'A completion transition has no event label — it fires automatically when the activity completes.' },
+    { text:'In the full transition label format "event [ guard ] / action", which part is OPTIONAL?',
+      options:['Only guard','Only action','All three parts — event, guard, and action — are each optional','Only event'],
+      correct:2, explain:'All three parts are optional. A bare arrow with no label is a valid completion transition.' },
+    { text:'How many start states (●) can a single state diagram have?',
+      options:['Zero','Exactly one','As many as needed','One per composite state'],
+      correct:1, explain:'A state diagram has exactly one top-level start state.' },
+    { text:'What is the primary advantage of using composite states (substates)?',
+      options:['They allow parallel execution','They reduce repetition by letting a single external transition apply to all contained substates','They convert external events to internal events','They replace guard conditions'],
+      correct:1, explain:'Composite states reduce clutter — one external transition covers all substates without repeating N arrows.' },
+    { text:'In the Course Section diagram from the lecture, what event transitions "OpenNotEnoughStudents" → "OpenEnoughStudents"?',
+      options:['cancel','openRegistration','classSize ≥ minimum','FCIOpen'],
+      correct:2, explain:'"classSize ≥ minimum" is the guard/event on that transition.' },
+    { text:'What does the dashed border of a composite state (like "Serving Customer" in the ATM) indicate?',
+      options:['The state is optional','The state contains substates','The state is a pseudo-state','The state has no entry action'],
+      correct:1, explain:'A dashed border marks the boundary of a composite (containing) state.' },
+    { text:'In a traffic light state machine, which type of events drive ALL transitions?',
+      options:['External events (user presses button)','Internal events (system messages)','Temporal events (timers)','Completion events (activity done)'],
+      correct:2, explain:'The traffic light uses only temporal events: after(30s), after(25s), after(5s).' },
+    { text:'If a state has both "entry / A" and "exit / B" and "do / C", in what order do they execute when the state is entered and then exited?',
+      options:['C → A → B','A → C → B','B → C → A','A → B → C'],
+      correct:1, explain:'On entering: entry action A fires, then activity C runs. On leaving: exit action B fires.' },
+    { text:'The Bank ATM\'s "Serving Customer" composite state has "entry / readCard" and "exit / ejectCard". If the customer cancels, which action runs?',
+      options:['Only readCard','Only ejectCard','Both readCard then ejectCard','Neither — cancel bypasses actions'],
+      correct:1, explain:'"exit / ejectCard" fires whenever the object leaves the "Serving Customer" state, including on cancel.' },
+    { text:'Which of these is NOT a valid type of event in UML state diagrams?',
+      options:['External event','Temporal event','Boolean event','Internal event'],
+      correct:2, explain:'"Boolean event" is not a category. The three types are external, internal, and temporal.' },
+    { text:'An object is in a substate "Second" inside composite "Drive". The event "selectNeutral" is defined on the composite. What is the result?',
+      options:['selectNeutral is ignored inside substates','The object moves to "First" first, then to Neutral','The composite Drive exits and the object moves to Neutral','The object stays in Second'],
+      correct:2, explain:'External transitions on a composite apply to all substates — the composite exits directly to Neutral.' },
+    { text:'Which diagram type in UML is the state diagram MOST closely related to in terms of being a "dynamic" view?',
+      options:['Class Diagram','Component Diagram','Sequence Diagram','Deployment Diagram'],
+      correct:2, explain:'Both state and sequence diagrams show dynamic behaviour over time; class/component/deployment are structural (static).' },
+    { text:'A state diagram can be drawn for:',
+      options:['Only entire systems','Only individual objects','Only use cases','A system, a subsystem, or an individual object — all are valid'],
+      correct:3, explain:'State diagrams can model behaviour at any level: system, subsystem, or individual object.' }
+  ]
+};
+
+// ── ESSAY QUESTION ─────────────────────────────────────────────────
+const ESSAY = {
+  title:'Essay Question — Draw & Analyse a State Diagram',
+  prompt:`A university library management system has a physical book that can be in the following conditions:
+  Available on shelf → Borrowed by a student → Returned → (optionally) In Maintenance → Available again.
+  In addition, any book can be marked as Lost at any point while it is Borrowed.
+  A book that is Lost can be replaced and become Available again.
+  
+  Task: Draw a complete UML state diagram for the Book object including:
+  (a) All states and their names
+  (b) All transitions with correct event labels
+  (c) At least one guard condition
+  (d) At least one entry or exit action
+  (e) Correct start and end pseudo-states (if applicable)
+  Then answer: Why might you choose to model this as a composite state? Which state(s) would you nest, and what external transition would benefit most from the composite?`,
+  criteria:[
+    'Correct use of start state (●) and appropriate end state (◎) if the book lifecycle terminates',
+    'All 4+ states present: Available, Borrowed, Returned / In Maintenance, Lost',
+    'Named transition events (e.g. borrow, return, reportLost, replace, sendToMaintenance)',
+    'At least one guard condition in [ ] on a transition',
+    'At least one entry / or exit / action inside a state',
+    'Justification for composite state use — which transitions benefit from grouping',
+    'No orphan states (every state reachable; no dead ends unless intentional)',
+    'Answer addresses why composite reduces repeated arrows'
+  ]
+};
+
+// ══════════════════════════════════════════════════════════════════
+// ENGINE
+// ══════════════════════════════════════════════════════════════════
+
+function renderQuiz(quizData, containerId) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const q = quizData;
+  const state = { answers: new Array(q.questions.length).fill(null), submitted: false };
+
+  function html() {
+    const badgeClass = { mini:'badge-mini', section:'badge-section', final:'badge-final' }[q.badge] || 'badge-mini';
+    let out = `
+      <div class="quiz-header">
+        <span class="quiz-badge ${badgeClass}">${q.badge === 'mini' ? '⬡ Mini Quiz' : q.badge === 'section' ? '◈ Section Exam' : '⬛ Final Exam'}</span>
+        <div>
+          <div class="quiz-title">${q.title}</div>
+          <div class="quiz-subtitle">${q.subtitle}</div>
+        </div>
+      </div>`;
+
+    if (q.diagram) {
+      out += `<div class="quiz-diagram-wrap">
+        <div class="quiz-diagram-label">◆ ${q.diagram.label}</div>
+        ${q.diagram.svg}
+      </div>`;
+    }
+
+    // progress bar
+    const answered = state.answers.filter(a => a !== null).length;
+    const pct = Math.round((answered / q.questions.length) * 100);
+    out += `<div class="progress-bar-wrap"><div class="progress-bar-fill" id="${containerId}-prog" style="width:${pct}%"></div></div>`;
+
+    q.questions.forEach((qItem, qi) => {
+      const letters = ['A','B','C','D'];
+      out += `<div class="question-block" id="${containerId}-qb-${qi}">
+        <div class="question-text"><span class="q-num">Q${qi+1}</span>${qItem.text.replace(/\n/g,'<br>')}</div>
+        <div class="options">`;
+      qItem.options.forEach((opt, oi) => {
+        let cls = '';
+        if (state.submitted) {
+          if (oi === qItem.correct) cls = 'correct';
+          else if (state.answers[qi] === oi && oi !== qItem.correct) cls = 'wrong';
+        } else if (state.answers[qi] === oi) cls = 'selected';
+        out += `<button class="opt-btn ${cls}" 
+          ${state.submitted ? 'disabled' : ''}
+          onclick="quizAnswer('${containerId}',${qi},${oi})">
+          <span class="opt-letter">${letters[oi]}</span>${opt}
+        </button>`;
+      });
+      out += `</div>`;
+      if (state.submitted) {
+        const correct = state.answers[qi] === qItem.correct;
+        out += `<div class="feedback show ${correct?'correct':'wrong'}">${correct ? '✓ Correct' : '✗ Incorrect'} — ${qItem.explain}</div>`;
+      }
+      out += `</div>`;
+    });
+
+    const score = state.submitted ? state.answers.filter((a,i) => a === q.questions[i].correct).length : null;
+    out += `<div class="quiz-footer">
+      <div class="score-display">${state.submitted ? `Score: <strong>${score} / ${q.questions.length}</strong> (${Math.round(score/q.questions.length*100)}%)` : `${answered} of ${q.questions.length} answered`}</div>
+      <div>
+        ${!state.submitted ? `<button class="btn-submit" onclick="quizSubmit('${containerId}')" ${answered < q.questions.length ? 'style="opacity:0.5"' : ''}>Submit Answers</button>` : ''}
+        ${state.submitted ? `<button class="btn-reset" onclick="quizReset('${containerId}')">↺ Retry</button>` : ''}
+      </div>
+    </div>`;
+    return out;
+  }
+
+  el.innerHTML = html();
+  window[`_quizState_${containerId}`] = state;
+  window[`_quizData_${containerId}`] = q;
+  window[`_quizRender_${containerId}`] = () => { el.innerHTML = html(); };
+}
+
+window.quizAnswer = function(cid, qi, oi) {
+  const state = window[`_quizState_${cid}`];
+  if (state.submitted) return;
+  state.answers[qi] = oi;
+  window[`_quizRender_${cid}`]();
+};
+
+window.quizSubmit = function(cid) {
+  const state = window[`_quizState_${cid}`];
+  const data  = window[`_quizData_${cid}`];
+  if (state.answers.some(a => a === null)) {
+    if (!confirm('Some questions are unanswered. Submit anyway?')) return;
+  }
+  state.submitted = true;
+  window[`_quizRender_${cid}`]();
+  document.getElementById(cid).scrollIntoView({ behavior:'smooth', block:'start' });
+};
+
+window.quizReset = function(cid) {
+  const data = window[`_quizData_${cid}`];
+  window[`_quizState_${cid}`] = { answers: new Array(data.questions.length).fill(null), submitted: false };
+  window[`_quizRender_${cid}`]();
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  Object.entries(QUIZZES).forEach(([key, data]) => {
+    const el = document.getElementById(`quiz-${key}`);
+    if (el) renderQuiz(data, `quiz-${key}`);
+  });
+  const fe = document.getElementById('quiz-final');
+  if (fe) renderQuiz(FINAL_EXAM, 'quiz-final');
+});
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     QUIZ HTML INSERTION POINTS (injected after each section)
+     These sit inside a wrapper that scrolls with the page.
+════════════════════════════════════════════════════════════════ -->
+<style>
+  /* Ensure quiz blocks render correctly in the page flow */
+  .quiz-section-wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .quiz-insert {
+    margin: -20px 0 80px;
+  }
+</style>
+
+<!-- ─── QUIZ INSERTION SCRIPT — rewrites DOM after sections ─── -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Map of section IDs → quiz keys
+  const sectionQuizMap = [
+    { sectionId: 'intro',       quizKey: 'q1' },
+    { sectionId: 'notation',    quizKey: 'q2' },
+    { sectionId: 'events',      quizKey: 'q3' },
+    { sectionId: 'activities',  quizKey: 'q4' },
+    { sectionId: 'examples',    quizKey: 'q5' },
+    { sectionId: 'substates',   quizKey: 'q6' },
+  ];
+
+  sectionQuizMap.forEach(({ sectionId, quizKey }) => {
+    const section = document.getElementById(sectionId);
+    if (!section) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'quiz-block';
+    wrap.id = `quiz-${quizKey}`;
+    section.appendChild(wrap);
+    renderQuiz(QUIZZES[quizKey], `quiz-${quizKey}`);
+  });
+
+  // Summary section → Section Exam
+  const summarySection = document.getElementById('summary');
+  if (summarySection) {
+    const examWrap = document.createElement('div');
+    examWrap.className = 'quiz-block';
+    examWrap.id = 'quiz-sectionExam';
+    summarySection.appendChild(examWrap);
+    renderQuiz(QUIZZES['sectionExam'], 'quiz-sectionExam');
+  }
+
+  // Final Exam + Essay — appended to main
+  const mainEl = document.querySelector('main.main');
+  if (mainEl) {
+    // Final Exam section
+    const finalSection = document.createElement('section');
+    finalSection.className = 'section';
+    finalSection.id = 'final-exam';
+    finalSection.innerHTML = `
+      <div class="section-label">08 — Final Exam <span style="color:var(--muted);font-size:10px;margin-left:8px">Optional · 30 Questions · English</span></div>
+      <h2>Final Examination</h2>
+      <p>This comprehensive exam covers all lecture topics. Questions mix <strong>diagram analysis</strong> with <strong>theoretical concepts</strong>. Answer all 30 questions then submit for instant grading.</p>
+      <div class="quiz-block exam-block" id="quiz-final"></div>`;
+    mainEl.appendChild(finalSection);
+    renderQuiz(FINAL_EXAM, 'quiz-final');
+
+    // Essay section
+    const essaySection = document.createElement('section');
+    essaySection.className = 'section';
+    essaySection.id = 'essay';
+    essaySection.innerHTML = `
+      <div class="section-label">09 — Essay Question</div>
+      <h2>Open-Ended Drawing Task</h2>
+      <div class="quiz-block essay-block">
+        <div class="quiz-header">
+          <span class="quiz-badge badge-essay">✎ Essay + Diagram</span>
+          <div>
+            <div class="quiz-title">${ESSAY.title}</div>
+            <div class="quiz-subtitle">Draw on paper or a tool of your choice · No auto-grade</div>
+          </div>
+        </div>
+        <div class="essay-prompt">${ESSAY.prompt.replace(/\n/g,'<br>')}</div>
+        <div class="essay-criteria">
+          <h4>Marking Criteria</h4>
+          <ul>${ESSAY.criteria.map(c => `<li>${c}</li>`).join('')}</ul>
+        </div>
+      </div>`;
+    mainEl.appendChild(essaySection);
+  }
+
+  // Update nav bar
+  const nav = document.querySelector('.nav-bar');
+  if (nav) {
+    const finalLink = document.createElement('a');
+    finalLink.href = '#final-exam';
+    finalLink.textContent = 'Final Exam';
+    nav.appendChild(finalLink);
+    const essayLink = document.createElement('a');
+    essayLink.href = '#essay';
+    essayLink.textContent = 'Essay';
+    nav.appendChild(essayLink);
+  }
+});
+</script>
+
+</body>
+</html>

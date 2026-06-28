@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS251 – Lecture 12: Design Patterns, Java GUI & Strategy Pattern</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Mono:wght@400;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #D4A017;
+    --gold-light: #F5C842;
+    --dark: #0f0f0f;
+    --card-bg: #161616;
+    --card-border: #2a2a2a;
+    --text: #e8e8e8;
+    --muted: #888;
+    --accent: #4ECDC4;
+    --accent2: #FF6B6B;
+    --green: #5CDB95;
+    --red: #FF6B6B;
+    --purple: #C77DFF;
+    --blue: #48CAE4;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1.7;
+    font-size: 16px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #0f0f0f 0%, #1a1200 50%, #0f0f0f 100%);
+    border-bottom: 2px solid var(--gold);
+    padding: 60px 40px 50px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(212,160,23,0.12) 0%, transparent 70%);
+  }
+  .hero .badge {
+    display: inline-block;
+    background: rgba(212,160,23,0.15);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 3px;
+    padding: 6px 18px;
+    border-radius: 2px;
+    margin-bottom: 24px;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.15;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero p {
+    color: var(--muted);
+    font-size: 15px;
+    font-family: 'IBM Plex Mono', monospace;
+    position: relative;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap {
+    position: sticky; top: 0; z-index: 100;
+    background: #111;
+    border-bottom: 1px solid #222;
+    padding: 10px 40px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .progress-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    white-space: nowrap;
+    letter-spacing: 1px;
+  }
+  .progress-bar-bg {
+    flex: 1;
+    height: 4px;
+    background: #2a2a2a;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+  .progress-score {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 900px; margin: 0 auto; padding: 0 24px; }
+
+  /* ── SECTION ── */
+  .section {
+    padding: 60px 0 20px;
+    animation: fadeUp 0.5s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-number {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #2a2a2a;
+  }
+  .section h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--gold-light);
+    margin: 28px 0 12px;
+  }
+  .section p { color: #ccc; margin-bottom: 14px; }
+
+  /* ── CONCEPT CARDS ── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+  }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 20px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .card-icon { font-size: 28px; margin-bottom: 10px; }
+  .card h4 { font-size: 0.95rem; font-weight: 600; color: #fff; margin-bottom: 6px; }
+  .card p { font-size: 0.88rem; color: var(--muted); margin: 0; }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: #0a0a0a;
+    border: 1px solid #2a2a2a;
+    border-left: 3px solid var(--gold);
+    border-radius: 6px;
+    padding: 20px 24px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: #a8e6cf;
+    overflow-x: auto;
+    margin: 16px 0 24px;
+    white-space: pre;
+    line-height: 1.6;
+  }
+  .code-block .kw { color: var(--purple); }
+  .code-block .cm { color: #555; font-style: italic; }
+  .code-block .st { color: var(--gold-light); }
+  .code-block .cl { color: var(--accent); }
+
+  /* ── CALLOUT ── */
+  .callout {
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin: 20px 0;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .callout.info  { background: rgba(78,205,196,0.08); border: 1px solid rgba(78,205,196,0.3); }
+  .callout.warn  { background: rgba(255,107,107,0.08); border: 1px solid rgba(255,107,107,0.3); }
+  .callout.tip   { background: rgba(212,160,23,0.08);  border: 1px solid rgba(212,160,23,0.3); }
+  .callout.solid { background: rgba(92,219,149,0.08); border: 1px solid rgba(92,219,149,0.3); }
+  .callout-icon { font-size: 22px; flex-shrink: 0; }
+  .callout-body h4 { font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; color: #fff; }
+  .callout-body p  { font-size: 0.88rem; color: #bbb; margin: 0; }
+
+  /* ── UML DIAGRAM ── */
+  .uml {
+    background: #0d0d0d;
+    border: 1px solid #2a2a2a;
+    border-radius: 8px;
+    padding: 30px 20px;
+    margin: 20px 0;
+    overflow-x: auto;
+  }
+  .uml-title {
+    text-align: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .uml-diagram {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  .uml-box {
+    background: #1a1a1a;
+    border: 1px solid #444;
+    border-radius: 4px;
+    padding: 10px 22px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    text-align: center;
+    min-width: 150px;
+  }
+  .uml-box.abstract { border-color: var(--gold); color: var(--gold-light); font-style: italic; }
+  .uml-box.concrete { border-color: var(--accent); color: var(--accent); }
+  .uml-box.context  { border-color: var(--purple); color: var(--purple); }
+  .uml-box span { display: block; font-size: 11px; color: #555; font-style: normal; margin-top: 3px; }
+  .uml-arrow {
+    color: #555;
+    font-size: 20px;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .uml-row {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  /* ── HORIZONTAL RULE ── */
+  .divider {
+    border: none;
+    border-top: 1px solid #222;
+    margin: 40px 0;
+  }
+
+  /* ── TABLE ── */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: 14px;
+  }
+  .compare-table th {
+    background: rgba(212,160,23,0.15);
+    color: var(--gold);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 12px 16px;
+    text-align: left;
+    border: 1px solid #2a2a2a;
+  }
+  .compare-table td {
+    padding: 10px 16px;
+    border: 1px solid #222;
+    color: #ccc;
+    vertical-align: top;
+  }
+  .compare-table tr:nth-child(even) td { background: #111; }
+  .compare-table .highlight { color: var(--accent); font-weight: 600; }
+
+  /* ── QUIZ ── */
+  .quiz-section {
+    background: linear-gradient(135deg, #111 0%, #161008 100%);
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    padding: 30px;
+    margin: 40px 0;
+  }
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #2a2a2a;
+  }
+  .quiz-header .quiz-icon { font-size: 28px; }
+  .quiz-header h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--gold-light);
+    margin: 0;
+  }
+  .quiz-header p {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin: 2px 0 0;
+  }
+
+  .question-block { margin-bottom: 28px; }
+  .question-text {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #fff;
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+  .question-num {
+    display: inline-block;
+    background: var(--gold);
+    color: #000;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 2px;
+    margin-right: 8px;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-radius: 6px;
+    padding: 12px 16px;
+    color: #ccc;
+    font-size: 14px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--gold);
+    background: rgba(212,160,23,0.08);
+    color: #fff;
+    transform: translateX(4px);
+  }
+  .option-btn .opt-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px; height: 26px;
+    background: #222;
+    border-radius: 50%;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .option-btn.correct {
+    border-color: var(--green);
+    background: rgba(92,219,149,0.1);
+    color: var(--green);
+  }
+  .option-btn.correct .opt-letter { background: var(--green); color: #000; }
+  .option-btn.wrong {
+    border-color: var(--red);
+    background: rgba(255,107,107,0.1);
+    color: var(--red);
+  }
+  .option-btn.wrong .opt-letter { background: var(--red); color: #fff; }
+  .option-btn:disabled { cursor: default; }
+
+  .feedback-msg {
+    margin-top: 12px;
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    display: none;
+    animation: fadeUp 0.3s ease;
+  }
+  .feedback-msg.correct { background: rgba(92,219,149,0.12); border: 1px solid var(--green); color: var(--green); }
+  .feedback-msg.wrong   { background: rgba(255,107,107,0.12); border: 1px solid var(--red); color: #ff9999; }
+
+  .quiz-score-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #2a2a2a;
+  }
+  .quiz-score-text {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .quiz-score-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--gold);
+    margin-left: auto;
+  }
+
+  /* ── FINAL EXAM ── */
+  .final-exam {
+    background: linear-gradient(135deg, #0d0d0d 0%, #100800 100%);
+    border: 2px solid var(--gold);
+    border-radius: 16px;
+    padding: 40px;
+    margin: 60px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .final-exam::before {
+    content: 'FINAL';
+    position: absolute;
+    top: -10px; right: 30px;
+    font-family: 'Playfair Display', serif;
+    font-size: 80px;
+    font-weight: 900;
+    color: rgba(212,160,23,0.05);
+    line-height: 1;
+    pointer-events: none;
+  }
+  .final-header {
+    text-align: center;
+    margin-bottom: 36px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #2a2a2a;
+  }
+  .final-header .crown { font-size: 40px; margin-bottom: 12px; }
+  .final-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--gold-light);
+    margin-bottom: 6px;
+    border: none;
+    padding: 0;
+  }
+  .final-header p {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 1px;
+    margin-top: 30px;
+    transition: all 0.2s;
+  }
+  .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(212,160,23,0.3); }
+  .submit-btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+
+  .result-panel {
+    background: #111;
+    border: 1px solid #2a2a2a;
+    border-radius: 12px;
+    padding: 32px;
+    text-align: center;
+    margin-top: 30px;
+    display: none;
+    animation: fadeUp 0.5s ease;
+  }
+  .result-panel .result-emoji { font-size: 60px; margin-bottom: 12px; }
+  .result-panel .result-score {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .result-panel .result-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin: 8px 0 20px;
+  }
+  .result-panel .result-message {
+    font-size: 1rem;
+    color: #bbb;
+    max-width: 500px;
+    margin: 0 auto 24px;
+  }
+  .result-breakdown {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #222;
+  }
+  .breakdown-item { text-align: center; }
+  .breakdown-item .num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    display: block;
+  }
+  .breakdown-item .lbl {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .breakdown-item.c .num { color: var(--green); }
+  .breakdown-item.w .num { color: var(--red); }
+  .breakdown-item.p .num { color: var(--gold); }
+
+  .retry-btn {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 12px 30px;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: all 0.2s;
+  }
+  .retry-btn:hover { background: rgba(212,160,23,0.1); }
+
+  /* ── TAG ── */
+  .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 3px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-right: 6px;
+    margin-bottom: 6px;
+  }
+  .tag.gold   { background: rgba(212,160,23,0.15); color: var(--gold); border: 1px solid rgba(212,160,23,0.3); }
+  .tag.teal   { background: rgba(78,205,196,0.15); color: var(--accent); border: 1px solid rgba(78,205,196,0.3); }
+  .tag.purple { background: rgba(199,125,255,0.15); color: var(--purple); border: 1px solid rgba(199,125,255,0.3); }
+  .tag.red    { background: rgba(255,107,107,0.15); color: var(--red); border: 1px solid rgba(255,107,107,0.3); }
+
+  /* ── LIST ── */
+  .fancy-list { list-style: none; margin: 12px 0 20px; }
+  .fancy-list li {
+    padding: 8px 0 8px 24px;
+    color: #ccc;
+    font-size: 15px;
+    border-bottom: 1px solid #1a1a1a;
+    position: relative;
+  }
+  .fancy-list li::before {
+    content: '▸';
+    position: absolute; left: 0;
+    color: var(--gold);
+    font-size: 12px;
+    top: 10px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 40px 20px;
+    border-top: 1px solid #222;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .hero { padding: 40px 20px 36px; }
+    .final-exam { padding: 24px 20px; }
+    .quiz-section { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="badge">CS251 · Lecture 12 · Winter 2026</div>
+  <h1>Design Patterns, <span>Java GUI</span> &amp; the Strategy Pattern</h1>
+  <p>Mohammad El-Ramly, PhD &nbsp;·&nbsp; Interactive Study Guide</p>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-wrap">
+  <span class="progress-label">PROGRESS</span>
+  <div class="progress-bar-bg"><div class="progress-bar-fill" id="globalProgress" style="width:0%"></div></div>
+  <span class="progress-score" id="globalScore">0 / 0 answered</span>
+</div>
+
+<div class="container">
+
+<!-- ════════════════════════════════════════════
+     PART 1 – INTRODUCTION TO DESIGN PATTERNS
+═════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-number">Part 01 — Background</div>
+  <h2>Introduction to Design Patterns</h2>
+
+  <p>Software engineering is full of recurring problems. Instead of solving each one from scratch, experienced engineers noticed patterns — solutions that worked repeatedly across different projects. These are called <strong>Design Patterns</strong>.</p>
+
+  <div class="callout info">
+    <div class="callout-icon">📖</div>
+    <div class="callout-body">
+      <h4>Historical Roots</h4>
+      <p>The idea was borrowed from architect <strong>Christopher Alexander</strong>, who described recurring solutions in city planning and building design. Gamma, Helm, Johnson &amp; Vlissides (1995) — the "Gang of Four" — applied this to software and published 23 classic patterns.</p>
+    </div>
+  </div>
+
+  <h3>What Is a Design Pattern?</h3>
+  <p>A design pattern describes a <em>problem–solution pair within a given context</em>. It is <strong>not</strong> a finished piece of code, but an abstract blueprint you can apply. Every pattern has four essential elements:</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">🏷️</div>
+      <h4>Pattern Name</h4>
+      <p>A meaningful label that increases design vocabulary and enables higher-level discussion.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎯</div>
+      <h4>Problem</h4>
+      <p>When to apply the pattern — the context, constraints, and preconditions.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔧</div>
+      <h4>Solution</h4>
+      <p>Abstract description of design elements, their relationships and responsibilities.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚖️</div>
+      <h4>Consequences</h4>
+      <p>Trade-offs and results of applying the pattern — what you gain and what you sacrifice.</p>
+    </div>
+  </div>
+
+  <h3>The Gang of Four (GoF) Catalogue</h3>
+  <p>The GoF catalogued 23 patterns in three categories:</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">🏗️</div>
+      <h4>Creational</h4>
+      <p>Abstract Factory, Builder, Factory Method, Prototype, <strong>Singleton</strong></p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🏛️</div>
+      <h4>Structural</h4>
+      <p>Adapter, Bridge, Composite, Decorator, Façade, Flyweight, Proxy</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚡</div>
+      <h4>Behavioral</h4>
+      <p>Command, Iterator, Observer, State, <strong>Strategy</strong>, Template Method, Visitor…</p>
+    </div>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-icon">💡</div>
+    <div class="callout-body">
+      <h4>Famous Interview Question</h4>
+      <p>"Can you tell me a design pattern you have used recently, <em>except Singleton</em>?" — This is one of the most common questions in Java interviews. Make sure you can name and explain at least one other pattern!</p>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ 1 -->
+<div class="quiz-section" id="quiz1">
+  <div class="quiz-header">
+    <div class="quiz-icon">🧠</div>
+    <div>
+      <h3>Mini Quiz – Design Pattern Basics</h3>
+      <p>3 QUESTIONS · PART 1 CHECK</p>
+    </div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="question-block">
+    <p class="question-text"><span class="question-num">Q1</span>Who originally introduced the concept of patterns, later adopted by software engineering?</p>
+    <div class="options" id="q1_opts">
+      <button class="option-btn" onclick="answer(this,'q1','A','C')" data-qid="q1"><span class="opt-letter">A</span>Gang of Four (GoF)</button>
+      <button class="option-btn" onclick="answer(this,'q1','B','C')" data-qid="q1"><span class="opt-letter">B</span>Robert C. Martin (Uncle Bob)</button>
+      <button class="option-btn" onclick="answer(this,'q1','C','C')" data-qid="q1"><span class="opt-letter">C</span>Christopher Alexander</button>
+      <button class="option-btn" onclick="answer(this,'q1','D','C')" data-qid="q1"><span class="opt-letter">D</span>Erich Gamma</button>
+    </div>
+    <div class="feedback-msg" id="q1_fb"></div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="question-block">
+    <p class="question-text"><span class="question-num">Q2</span>Which of the following is NOT one of the four essential elements of a design pattern?</p>
+    <div class="options" id="q2_opts">
+      <button class="option-btn" onclick="answer(this,'q2','A','D')" data-qid="q2"><span class="opt-letter">A</span>Pattern Name</button>
+      <button class="option-btn" onclick="answer(this,'q2','B','D')" data-qid="q2"><span class="opt-letter">B</span>Problem</button>
+      <button class="option-btn" onclick="answer(this,'q2','C','D')" data-qid="q2"><span class="opt-letter">C</span>Solution</button>
+      <button class="option-btn" onclick="answer(this,'q2','D','D')" data-qid="q2"><span class="opt-letter">D</span>Implementation Code</button>
+    </div>
+    <div class="feedback-msg" id="q2_fb"></div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="question-block">
+    <p class="question-text"><span class="question-num">Q3</span>The Strategy Pattern belongs to which GoF category?</p>
+    <div class="options" id="q3_opts">
+      <button class="option-btn" onclick="answer(this,'q3','A','C')" data-qid="q3"><span class="opt-letter">A</span>Creational</button>
+      <button class="option-btn" onclick="answer(this,'q3','B','C')" data-qid="q3"><span class="opt-letter">B</span>Structural</button>
+      <button class="option-btn" onclick="answer(this,'q3','C','C')" data-qid="q3"><span class="opt-letter">C</span>Behavioral</button>
+      <button class="option-btn" onclick="answer(this,'q3','D','C')" data-qid="q3"><span class="opt-letter">D</span>Functional</button>
+    </div>
+    <div class="feedback-msg" id="q3_fb"></div>
+  </div>
+
+  <div class="quiz-score-bar">
+    <span class="quiz-score-text">Mini Quiz Score:</span>
+    <span class="quiz-score-num" id="quiz1Score">0 / 3</span>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ════════════════════════════════════════════
+     PART 2 – MOTIVATING PROBLEM & SOLID
+═════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-number">Part 02 — Motivating Problem</div>
+  <h2>Why Do We Need Design Patterns?</h2>
+
+  <p>Consider an <code>ArrayList</code> class that needs a <code>sort()</code> method. Starting with bubble sort seems fine — until requirements change.</p>
+
+  <h3>Evolution of a Bad Solution</h3>
+
+  <div class="code-block"><span class="cm">// Step 1: Bubble sort hardcoded</span>
+<span class="kw">public class</span> <span class="cl">ArrayList</span>&lt;T&gt; {
+    <span class="kw">private</span> T[] data;
+    <span class="kw">public void</span> sort() { <span class="cm">/* bubble sort */</span> }
+}
+
+<span class="cm">// Step 2: Switch to merge sort — breaks existing users!</span>
+<span class="kw">public void</span> sort() { <span class="cm">/* merge sort */</span> }
+
+<span class="cm">// Step 3: Both? Add a parameter — gets ugly fast.</span>
+<span class="kw">public void</span> sort(<span class="kw">int</span> sortChoice) {
+    <span class="kw">if</span> (sortChoice == 1) { <span class="cm">/* merge sort */</span> }
+    <span class="kw">if</span> (sortChoice == 2) { <span class="cm">/* bubble sort */</span> }
+    <span class="cm">// What about insertion sort? Quick sort? ...</span>
+}</div>
+
+  <div class="callout warn">
+    <div class="callout-icon">⚠️</div>
+    <div class="callout-body">
+      <h4>Problem: Violates the Open-Closed Principle</h4>
+      <p>Every time a new sorting algorithm is needed, you must <strong>open and modify</strong> the existing class AND update all clients. This creates fragile, hard-to-maintain code.</p>
+    </div>
+  </div>
+
+  <h3>The Open-Closed Principle (OCP)</h3>
+  <div class="callout solid">
+    <div class="callout-icon">🔓</div>
+    <div class="callout-body">
+      <h4>"Open for Extension, Closed for Modification"</h4>
+      <p>Software entities (classes, modules, functions) should be <strong>extendable without modifying their source code</strong>. Like a mixer with swappable attachments — you change the attachment, not the engine.</p>
+    </div>
+  </div>
+
+  <p>OCP is one of the five <strong>SOLID</strong> principles (Uncle Bob):</p>
+  <div class="card-grid">
+    <div class="card"><div class="card-icon">🔤</div><h4>S — Single Responsibility</h4><p>A class should have only one reason to change.</p></div>
+    <div class="card"><div class="card-icon">🔓</div><h4>O — Open/Closed</h4><p>Open for extension, closed for modification.</p></div>
+    <div class="card"><div class="card-icon">🔄</div><h4>L — Liskov Substitution</h4><p>Subtypes must be substitutable for their base types.</p></div>
+    <div class="card"><div class="card-icon">🧩</div><h4>I — Interface Segregation</h4><p>Many specific interfaces beat one general-purpose interface.</p></div>
+    <div class="card"><div class="card-icon">🔌</div><h4>D — Dependency Inversion</h4><p>Depend on abstractions, not concretions.</p></div>
+  </div>
+</div>
+
+<!-- QUIZ 2 -->
+<div class="quiz-section" id="quiz2">
+  <div class="quiz-header">
+    <div class="quiz-icon">🧠</div>
+    <div>
+      <h3>Mini Quiz – OCP &amp; Motivating Problem</h3>
+      <p>3 QUESTIONS · PART 2 CHECK</p>
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question-text"><span class="question-num">Q4</span>What principle does adding an <code>if (sortChoice == …)</code> parameter violate?</p>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q4','A','B')"><span class="opt-letter">A</span>Single Responsibility Principle</button>
+      <button class="option-btn" onclick="answer(this,'q4','B','B')"><span class="opt-letter">B</span>Open-Closed Principle</button>
+      <button class="option-btn" onclick="answer(this,'q4','C','B')"><span class="opt-letter">C</span>Liskov Substitution Principle</button>
+      <button class="option-btn" onclick="answer(this,'q4','D','B')"><span class="opt-letter">D</span>Dependency Inversion Principle</button>
+    </div>
+    <div class="feedback-msg" id="q4_fb"></div>
+  </div>
+
+  <div class="question-block">
+    <p class="question-text"><span class="question-num">Q5</span>According to the Open-Closed Principle, what should happen when you want to add new behavior to a class?</p>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q5','A','C')"><span class="opt-letter">A</span>Modify the existing class directly</button>
+      <button class="option-btn" onclick="answer(this,'q5','B','C')"><span class="opt-letter">B</span>Add more if-else conditions</button>
+      <button class="option-btn" onclick="answer(this,'q5','C','C')"><span class="opt-letter">C</span>Extend the class without modifying it</button>
+      <button class="option-btn" onclick="answer(this,'q5','D','C')"><span class="opt-letter">D</span>Delete the old behavior first</button>
+    </div>
+    <div class="feedback-msg" id="q5_fb"></div>
+  </div>
+
+  <div class="question-block">
+    <p class="question-text"><span class="question-num">Q6</span>What does "SOLID" stand for? Which letter represents "Open-Closed Principle"?</p>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q6','A','B')"><span class="opt-letter">A</span>S</button>
+      <button class="option-btn" onclick="answer(this,'q6','B','B')"><span class="opt-letter">B</span>O</button>
+      <button class="option-btn" onclick="answer(this,'q6','C','B')"><span class="opt-letter">C</span>L</button>
+      <button class="option-btn" onclick="answer(this,'q6','D','B')"><span class="opt-letter">D</span>D</button>
+    </div>
+    <div class="feedback-msg" id="q6_fb"></div>
+  </div>
+
+  <div class="quiz-score-bar">
+    <span class="quiz-score-text">Mini Quiz Score:</span>
+    <span class="quiz-score-num" id="quiz2Score">0 / 3</span>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ════════════════════════════════════════════
+     PART 3 – JAVA GUI MODEL
+═════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-number">Part 03 — Java GUI Model</div>
+  <h2>Java GUI: AWT &amp; Swing</h2>
+
+  <p>Java provides two libraries for building Graphical User Interfaces. Understanding their hierarchy is essential before seeing how the Strategy Pattern is used within them.</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">🪟</div>
+      <h4>AWT (Abstract Window Toolkit)</h4>
+      <p>The older library. Provides <code>Frame</code>, <code>Panel</code>, <code>Button</code>, <code>Label</code>, and basic layout managers. Uses native OS components.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">☕</div>
+      <h4>Swing (javax.swing)</h4>
+      <p>The modern library. All components start with <strong>J</strong> (JFrame, JPanel, JButton…). Fully cross-platform with pluggable "look and feel".</p>
+    </div>
+  </div>
+
+  <h3>Component Hierarchy</h3>
+  <ul class="fancy-list">
+    <li><strong>Component</strong> — base class for everything visible</li>
+    <li><strong>Container</strong> — a Component that can hold other Components</li>
+    <li><strong>Panel</strong> — a Container inside another Container (used inside JFrames)</li>
+    <li><strong>Window → Frame → JFrame</strong> — the top-level window of your application</li>
+    <li><strong>JComponent</strong> — parent of all Swing widgets (JButton, JLabel, JPanel, JComboBox…)</li>
+  </ul>
+
+  <h3>Layout Managers</h3>
+  <p>A <strong>Layout Manager</strong> decides how components are arranged (size &amp; position) inside a container. You assign one to a container at construction time.</p>
+
+  <table class="compare-table">
+    <thead>
+      <tr><th>Layout Manager</th><th>Behavior</th><th>Origin</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="highlight">FlowLayout</td><td>Places components left-to-right, wraps on new line</td><td>AWT</td></tr>
+      <tr><td class="highlight">GridLayout</td><td>Equal-sized cells in a grid — fills row by row</td><td>AWT</td></tr>
+      <tr><td class="highlight">BorderLayout</td><td>5 regions: North, South, East, West, Center</td><td>AWT</td></tr>
+      <tr><td class="highlight">BoxLayout</td><td>Single row or column</td><td>Swing</td></tr>
+      <tr><td class="highlight">OverlayLayout</td><td>Stacks components on top of each other</td><td>Swing</td></tr>
+    </tbody>
+  </table>
+
+  <div class="code-block"><span class="cm">// Creating a JPanel with GridLayout (3×3 grid)</span>
+JPanel gamePanel = <span class="kw">new</span> <span class="cl">JPanel</span>(<span class="kw">new</span> <span class="cl">GridLayout</span>(3, 3));
+
+<span class="cm">// Creating the top-level window</span>
+<span class="kw">public class</span> <span class="cl">TicTacToe1</span> <span class="kw">extends</span> <span class="cl">JFrame</span> {
+    <span class="kw">public</span> TicTacToe1() {
+        setTitle(<span class="st">"Tic Tac Toe"</span>);
+        setSize(310, 210);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLayout(<span class="kw">new</span> <span class="cl">GridLayout</span>(2, 1));  <span class="cm">// 2 rows</span>
+        add(msgPanel);
+        add(gamePanel);
+        setVisible(<span class="kw">true</span>);
+    }
+}</div>
+
+  <h3>Event Handling</h3>
+  <p>Java uses an <strong>Event Listener</strong> model (publish–subscribe). Components <em>publish</em> events; your listener objects <em>subscribe</em> to handle them.</p>
+
+  <table class="compare-table">
+    <thead>
+      <tr><th>Component</th><th>Event</th><th>Listener Interface</th><th>Method</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>JButton</td><td>ActionEvent</td><td>ActionListener</td><td>actionPerformed()</td></tr>
+      <tr><td>Any JComponent</td><td>MouseEvent</td><td>MouseListener</td><td>mouseClicked(), mousePressed()…</td></tr>
+      <tr><td>Any JComponent</td><td>KeyEvent</td><td>KeyListener</td><td>keyPressed(), keyTyped()…</td></tr>
+    </tbody>
+  </table>
+
+  <div class="code-block"><span class="cm">// Anonymous inner class as ActionListener</span>
+JButton again = <span class="kw">new</span> <span class="cl">JButton</span>(<span class="st">"New game"</span>);
+again.addActionListener(<span class="kw">new</span> <span class="cl">ActionListener</span>() {
+    <span class="kw">public void</span> actionPerformed(<span class="cl">ActionEvent</span> e) {
+        newGame();
+    }
+});
+
+<span class="cm">// Modern JavaFX equivalent uses a Lambda</span>
+switchButton.setOnAction(e -&gt; toggleLayout());</div>
+
+  <h3>Swing vs. JavaFX (Modern)</h3>
+  <table class="compare-table">
+    <thead>
+      <tr><th>Feature</th><th>Swing (Legacy)</th><th>JavaFX (Modern)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Top-Level Container</td><td>JFrame</td><td>Stage</td></tr>
+      <tr><td>Content Container</td><td>JPanel / ContentPane</td><td>Scene</td></tr>
+      <tr><td>Rendering Engine</td><td>CPU Software</td><td class="highlight">GPU Accelerated</td></tr>
+      <tr><td>Styling</td><td>Java Code</td><td class="highlight">CSS</td></tr>
+      <tr><td>Event Handling</td><td>Anonymous Inner Classes</td><td class="highlight">Lambda Expressions</td></tr>
+      <tr><td>Layout</td><td>Layout Managers</td><td class="highlight">Layout Panes (HBox, VBox…)</td></tr>
+      <tr><td>Visual Design</td><td>Code-only</td><td class="highlight">FXML + Scene Builder (drag&amp;drop)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- QUIZ 3 -->
+<div class="quiz-section" id="quiz3">
+  <div class="quiz-header">
+    <div class="quiz-icon">🧠</div>
+    <div>
+      <h3>Mini Quiz – Java GUI Model</h3>
+      <p>4 QUESTIONS · PART 3 CHECK</p>
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question-text"><span class="question-num">Q7</span>Which layout manager places components in equal-sized grid cells?</p>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q7','A','C')"><span class="opt-letter">A</span>FlowLayout</button>
+      <button class="option-btn" onclick="answer(this,'q7','B','C')"><span class="opt-letter">B</span>BorderLayout</button>
+      <button class="option-btn" onclick="answer(this,'q7','C','C')"><span class="opt-letter">C</span>GridLayout</button>
+      <button class="option-btn" onclick="answer(this,'q7','D','C')"><span class="opt-letter">D</span>BoxLayout</button>
+    </div>
+    <div class="feedback-msg" id="q7_fb"></div>
+  </div>
+
+  <div class="question-block">
+    <p class="question-text"><span class="question-num">Q8</span>In Java Swing, what interface must you implement to handle button click events?</p>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q8','A','B')"><span class="opt-letter">A</span>MouseListener</button>
+      <button class="option-btn" onclick="answer(this,'q8','B','B')"><span class="opt-letter">B</span>ActionListener</button>
+      <button class="option-btn" onclick="answer(this,'q8','C','B')"><span class="opt-letter">C</span>KeyListener</button>
+      <button class="option-btn" onclick="answer(this,'q8','D','B')"><span class="opt-letter">D</span>EventListener</button>
+    </div>
+    <div class="feedback-msg" id="q8_fb"></div>
+  </div>
+
+  <div class="question-block">
+    <p class="question-text"><span class="question-num">Q9</span>What is the top-level window class in JavaFX (equivalent to JFrame in Swing)?</p>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q9','A','B')"><span class="opt-letter">A</span>Scene</button>
+      <button class="option-btn" onclick="answer(this,'q9','B','B')"><span class="opt-letter">B</span>Stage</button>
+      <button class="option-btn" onclick="answer(this,'q9','C','B')"><span class="opt-letter">C</span>Node</button>
+      <button class="option-btn" onclick="answer(this,'q9','D','B')"><span class="opt-letter">D</span>Pane</button>
+    </div>
+    <div class="feedback-msg" id="q9_fb"></div>
+  </div>
+
+  <div class="question-block">
+    <p class="question-text"><span class="question-num">Q10</span>All Swing component class names start with which letter?</p>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q10','A','B')"><span class="opt-letter">A</span>S</button>
+      <button class="option-btn" onclick="answer(this,'q10','B','B')"><span class="opt-letter">B</span>J</button>
+      <button class="option-btn" onclick="answer(this,'q10','C','B')"><span class="opt-letter">C</span>A</button>
+      <button class="option-btn" onclick="answer(this,'q10','D','B')"><span class="opt-letter">D</span>G</button>
+    </div>
+    <div class="feedback-msg" id="q10_fb"></div>
+  </div>
+
+  <div class="quiz-score-bar">
+    <span class="quiz-score-text">Mini Quiz Score:</span>
+    <span class="quiz-score-num" id="quiz3Score">0 / 4</span>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ════════════════════════════════════════════
+     PART 4 – STRATEGY PATTERN
+═════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-number">Part 04 — Design Pattern</div>
+  <h2>The Strategy Pattern</h2>
+
+  <h3>Intent (Context)</h3>
+  <div class="callout info">
+    <div class="callout-icon">🎯</div>
+    <div class="callout-body">
+      <h4>Official Definition</h4>
+      <p>Define a <strong>family of algorithms</strong>, encapsulate each one, and make them interchangeable. Strategy lets the algorithm vary <em>independently</em> from clients that use it.</p>
+    </div>
+  </div>
+
+  <h3>When to Use It (Applicability)</h3>
+  <ul class="fancy-list">
+    <li>Many related classes differ only in their <strong>behavior</strong></li>
+    <li>You need <strong>different variants</strong> of an algorithm</li>
+    <li>An algorithm uses data the client shouldn't know about</li>
+    <li>A class has <strong>many conditional statements</strong> selecting between behaviors</li>
+    <li>You want to be able to <strong>swap algorithms at runtime</strong></li>
+  </ul>
+
+  <h3>Structure (UML)</h3>
+  <div class="uml">
+    <div class="uml-title">Strategy Pattern — Class Diagram</div>
+    <div class="uml-diagram">
+      <div class="uml-row">
+        <div class="uml-box context">Context<span>ContextInterface()</span></div>
+        <div style="padding:0 10px;color:#555;font-size:22px;align-self:center;">◇────▶</div>
+        <div class="uml-box abstract">«interface»<br>Strategy<span>AlgorithmInterface()</span></div>
+      </div>
+      <div class="uml-arrow" style="margin-top:4px;">△</div>
+      <div class="uml-row" style="margin-top:4px;">
+        <div class="uml-box concrete">ConcreteStrategyA<span>AlgorithmInterface()</span></div>
+        <div class="uml-box concrete">ConcreteStrategyB<span>AlgorithmInterface()</span></div>
+        <div class="uml-box concrete">ConcreteStrategyC<span>AlgorithmInterface()</span></div>
+      </div>
+    </div>
+  </div>
+
+  <p>The <strong>Context</strong> holds a reference to a Strategy object. At runtime, you can swap which concrete strategy is used without changing the Context class at all.</p>
+
+  <h3>Sorting Example</h3>
+  <div class="uml">
+    <div class="uml-title">Sorting with Strategy Pattern</div>
+    <div class="uml-diagram">
+      <div class="uml-row">
+        <div class="uml-box context">SortArray<span>sort()</span></div>
+        <div style="padding:0 10px;color:#555;font-size:22px;align-self:center;">◇────▶</div>
+        <div class="uml-box abstract">«interface»<br>SortStrategy<span>sort()</span></div>
+      </div>
+      <div class="uml-arrow">△</div>
+      <div class="uml-row">
+        <div class="uml-box concrete">BubbleSort<span>sort()</span></div>
+        <div class="uml-box concrete">QuickSort<span>sort()</span></div>
+        <div class="uml-box concrete">InsertionSort<span>sort()</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="code-block"><span class="cm">// Step 1: Define the Strategy interface</span>
+<span class="kw">public interface</span> <span class="cl">SortStrategy</span> {
+    <span class="kw">void</span> sort(int[] data);
+}
+
+<span class="cm">// Step 2: Concrete strategies</span>
+<span class="kw">public class</span> <span class="cl">BubbleSort</span> <span class="kw">implements</span> <span class="cl">SortStrategy</span> {
+    <span class="kw">public void</span> sort(int[] data) { <span class="cm">/* bubble sort logic */</span> }
+}
+<span class="kw">public class</span> <span class="cl">QuickSort</span> <span class="kw">implements</span> <span class="cl">SortStrategy</span> {
+    <span class="kw">public void</span> sort(int[] data) { <span class="cm">/* quick sort logic */</span> }
+}
+
+<span class="cm">// Step 3: Context uses a strategy</span>
+<span class="kw">public class</span> <span class="cl">SortArray</span> {
+    <span class="kw">private</span> <span class="cl">SortStrategy</span> strategy;
+
+    <span class="kw">public</span> SortArray(<span class="cl">SortStrategy</span> s) { <span class="kw">this</span>.strategy = s; }
+
+    <span class="kw">public void</span> setStrategy(<span class="cl">SortStrategy</span> s) { strategy = s; }
+
+    <span class="kw">public void</span> sort(int[] data) { strategy.sort(data); }
+}
+
+<span class="cm">// Step 4: Client swaps strategies at runtime — no modification!</span>
+<span class="cl">SortArray</span> arr = <span class="kw">new</span> <span class="cl">SortArray</span>(<span class="kw">new</span> <span class="cl">BubbleSort</span>());
+arr.sort(myData);
+arr.setStrategy(<span class="kw">new</span> <span class="cl">QuickSort</span>());  <span class="cm">// swap!</span>
+arr.sort(myData);</div>
+
+  <h3>Real-World Example: Java Layout Managers</h3>
+  <p>Java's own GUI library uses the Strategy Pattern! The <strong>Container</strong> is the Context, and <strong>LayoutManager</strong> is the Strategy interface.</p>
+
+  <div class="uml">
+    <div class="uml-title">Layout Manager — Strategy in Java AWT</div>
+    <div class="uml-diagram">
+      <div class="uml-row">
+        <div class="uml-box context">Container<span>layoutManager</span></div>
+        <div style="padding:0 10px;color:#555;font-size:22px;align-self:center;">◇────▶</div>
+        <div class="uml-box abstract">«interface»<br>LayoutManager</div>
+      </div>
+      <div class="uml-arrow">△</div>
+      <div class="uml-row">
+        <div class="uml-box concrete">FlowLayout</div>
+        <div class="uml-box concrete">BorderLayout</div>
+        <div class="uml-box concrete">CardLayout</div>
+        <div class="uml-box concrete">GridLayout</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="code-block"><span class="cm">// You can swap strategies (layouts) at any time!</span>
+Frame f = <span class="kw">new</span> <span class="cl">Frame</span>();
+f.setLayout(<span class="kw">new</span> <span class="cl">FlowLayout</span>());   <span class="cm">// Strategy 1</span>
+f.setLayout(<span class="kw">new</span> <span class="cl">GridLayout</span>(3,3)); <span class="cm">// Strategy 2 — no other change needed</span>
+f.add(<span class="kw">new</span> <span class="cl">Button</span>(<span class="st">"Press"</span>));</div>
+
+  <div class="callout solid">
+    <div class="callout-icon">✅</div>
+    <div class="callout-body">
+      <h4>Key Benefit</h4>
+      <p>Adding a new sorting algorithm (or layout manager) requires <strong>only</strong> creating a new class implementing the interface. The Context class and all existing strategies are untouched. This perfectly satisfies the Open-Closed Principle.</p>
+    </div>
+  </div>
+
+  <h3>Summary of Strategy Pattern Roles</h3>
+  <table class="compare-table">
+    <thead><tr><th>Role</th><th>Sorting Example</th><th>GUI Example</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Context</strong></td><td>SortArray</td><td>Container</td></tr>
+      <tr><td><strong>Strategy (interface)</strong></td><td>SortStrategy</td><td>LayoutManager</td></tr>
+      <tr><td><strong>ConcreteStrategy A</strong></td><td>BubbleSort</td><td>FlowLayout</td></tr>
+      <tr><td><strong>ConcreteStrategy B</strong></td><td>QuickSort</td><td>BorderLayout</td></tr>
+      <tr><td><strong>ConcreteStrategy C</strong></td><td>InsertionSort</td><td>GridLayout</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- QUIZ 4 -->
+<div class="quiz-section" id="quiz4">
+  <div class="quiz-header">
+    <div class="quiz-icon">🧠</div>
+    <div>
+      <h3>Mini Quiz – Strategy Pattern</h3>
+      <p>4 QUESTIONS · PART 4 CHECK</p>
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question-text"><span class="question-num">Q11</span>In the Strategy Pattern, what is the role of the class that holds a reference to the strategy interface?</p>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q11','A','D')"><span class="opt-letter">A</span>Strategy</button>
+      <button class="option-btn" onclick="answer(this,'q11','B','D')"><span class="opt-letter">B</span>ConcreteStrategy</button>
+      <button class="option-btn" onclick="answer(this,'q11','C','D')"><span class="opt-letter">C</span>Observer</button>
+      <button class="option-btn" onclick="answer(this,'q11','D','D')"><span class="opt-letter">D</span>Context</button>
+    </div>
+    <div class="feedback-msg" id="q11_fb"></div>
+  </div>
+
+  <div class="question-block">
+    <p class="question-text"><span class="question-num">Q12</span>In Java's AWT, which class acts as the "Context" in the Strategy Pattern for layout management?</p>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q12','A','C')"><span class="opt-letter">A</span>LayoutManager</button>
+      <button class="option-btn" onclick="answer(this,'q12','B','C')"><span class="opt-letter">B</span>FlowLayout</button>
+      <button class="option-btn" onclick="answer(this,'q12','C','C')"><span class="opt-letter">C</span>Container</button>
+      <button class="option-btn" onclick="answer(this,'q12','D','C')"><span class="opt-letter">D</span>JFrame</button>
+    </div>
+    <div class="feedback-msg" id="q12_fb"></div>
+  </div>
+
+  <div class="question-block">
+    <p class="question-text"><span class="question-num">Q13</span>Which statement best describes the Strategy Pattern?</p>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q13','A','B')"><span class="opt-letter">A</span>It ensures only one instance of a class is created</button>
+      <button class="option-btn" onclick="answer(this,'q13','B','B')"><span class="opt-letter">B</span>It encapsulates a family of algorithms and makes them interchangeable</button>
+      <button class="option-btn" onclick="answer(this,'q13','C','B')"><span class="opt-letter">C</span>It defines a one-to-many dependency between objects</button>
+      <button class="option-btn" onclick="answer(this,'q13','D','B')"><span class="opt-letter">D</span>It provides a simplified interface to a complex subsystem</button>
+    </div>
+    <div class="feedback-msg" id="q13_fb"></div>
+  </div>
+
+  <div class="question-block">
+    <p class="question-text"><span class="question-num">Q14</span>What must you do to add a new sorting algorithm using the Strategy Pattern?</p>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q14','A','B')"><span class="opt-letter">A</span>Modify the SortArray (Context) class</button>
+      <button class="option-btn" onclick="answer(this,'q14','B','B')"><span class="opt-letter">B</span>Create a new class implementing the SortStrategy interface</button>
+      <button class="option-btn" onclick="answer(this,'q14','C','B')"><span class="opt-letter">C</span>Add another if-else branch in the existing sort() method</button>
+      <button class="option-btn" onclick="answer(this,'q14','D','B')"><span class="opt-letter">D</span>Delete the old strategy class first</button>
+    </div>
+    <div class="feedback-msg" id="q14_fb"></div>
+  </div>
+
+  <div class="quiz-score-bar">
+    <span class="quiz-score-text">Mini Quiz Score:</span>
+    <span class="quiz-score-num" id="quiz4Score">0 / 4</span>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ════════════════════════════════════════════
+     FINAL EXAM — 30 QUESTIONS
+═════════════════════════════════════════════ -->
+<div class="final-exam" id="finalExam">
+  <div class="final-header">
+    <div class="crown">👑</div>
+    <h2>Final Lecture Exam</h2>
+    <p>30 Questions · Comprehensive · All Topics</p>
+  </div>
+
+  <!-- Questions container -->
+  <div id="finalQs"></div>
+
+  <button class="submit-btn" id="submitBtn" onclick="submitFinal()">Submit Exam &amp; See Results</button>
+
+  <div class="result-panel" id="resultPanel">
+    <div class="result-emoji" id="resultEmoji"></div>
+    <div class="result-score" id="resultScore"></div>
+    <div class="result-label">out of 30</div>
+    <div class="result-message" id="resultMessage"></div>
+    <div class="result-breakdown">
+      <div class="breakdown-item c"><span class="num" id="resCorrect">0</span><span class="lbl">Correct</span></div>
+      <div class="breakdown-item w"><span class="num" id="resWrong">0</span><span class="lbl">Wrong</span></div>
+      <div class="breakdown-item p"><span class="num" id="resPct">0%</span><span class="lbl">Score</span></div>
+    </div>
+    <br>
+    <button class="retry-btn" onclick="retryFinal()">🔄 Retry Exam</button>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<footer>CS251 – Intro Software Engineering &nbsp;·&nbsp; Lecture 12 &nbsp;·&nbsp; Winter 2026 &nbsp;·&nbsp; Interactive Study Guide</footer>
+
+<script>
+// ── GLOBAL STATE ──
+const totalMiniQuestions = 14;
+let miniAnswered = 0;
+let miniCorrect = 0;
+
+const feedbackTexts = {
+  q1: { C: "✅ Correct! Christopher Alexander, an architect, pioneered the concept of patterns in city planning (1977). The GoF later adapted it for software." },
+  q2: { D: "✅ Correct! A design pattern describes a reusable solution — it does NOT include specific implementation code. That is left to the developer." },
+  q3: { C: "✅ Correct! Strategy is a Behavioral pattern (deals with algorithms and communication between objects)." },
+  q4: { B: "✅ Correct! Adding if-else for each new algorithm means you keep modifying the class — violating Open-Closed (open for extension, closed for modification)." },
+  q5: { C: "✅ Correct! OCP says: extend through new subclasses or implementations, never by editing existing code." },
+  q6: { B: "✅ Correct! O = Open-Closed Principle. SOLID: S=Single Responsibility, O=Open-Closed, L=Liskov, I=Interface Segregation, D=Dependency Inversion." },
+  q7: { C: "✅ Correct! GridLayout divides the container into equal-sized rows×columns and places components cell by cell." },
+  q8: { B: "✅ Correct! For button clicks you implement ActionListener and override actionPerformed(ActionEvent e)." },
+  q9: { B: "✅ Correct! In JavaFX, Stage is the top-level window (theater stage metaphor). JFrame is its Swing equivalent." },
+  q10:{ B: "✅ Correct! All Swing components start with J: JButton, JLabel, JPanel, JFrame, JTextField…" },
+  q11:{ D: "✅ Correct! The Context class holds a reference to the Strategy interface and delegates algorithm calls to it." },
+  q12:{ C: "✅ Correct! Container is the Context — it holds a layoutManager (the strategy) and delegates layout decisions to it." },
+  q13:{ B: "✅ Correct! That's the textbook definition: a family of algorithms, each encapsulated and interchangeable." },
+  q14:{ B: "✅ Correct! Just create a new class implementing SortStrategy. No changes needed to SortArray or existing strategies." },
+};
+
+function answer(btn, qid, chosen, correct) {
+  const opts = btn.parentElement.querySelectorAll('.option-btn');
+  opts.forEach(b => b.disabled = true);
+
+  const fb = document.getElementById(qid + '_fb');
+  if (!fb) return;
+  if (fb.dataset.answered) return;
+  fb.dataset.answered = '1';
+
+  miniAnswered++;
+
+  if (chosen === correct) {
+    btn.classList.add('correct');
+    fb.className = 'feedback-msg correct';
+    fb.textContent = feedbackTexts[qid]?.[correct] || '✅ Correct!';
+    miniCorrect++;
+  } else {
+    btn.classList.add('wrong');
+    fb.className = 'feedback-msg wrong';
+    fb.textContent = '❌ Incorrect. The correct answer is ' + correct + '. ' + (feedbackTexts[qid]?.[correct] || '');
+    // Highlight correct
+    opts.forEach(b => {
+      if (b.querySelector('.opt-letter').textContent === correct) b.classList.add('correct');
+    });
+  }
+  fb.style.display = 'block';
+
+  updateProgress();
+  updateQuizScore(qid);
+}
+
+function updateProgress() {
+  const total = totalMiniQuestions + 30;
+  const answered = miniAnswered + finalAnswered;
+  const pct = Math.round((answered / total) * 100);
+  document.getElementById('globalProgress').style.width = pct + '%';
+  document.getElementById('globalScore').textContent = answered + ' / ' + total + ' answered';
+}
+
+const quizMap = {
+  q1:'quiz1',q2:'quiz1',q3:'quiz1',
+  q4:'quiz2',q5:'quiz2',q6:'quiz2',
+  q7:'quiz3',q8:'quiz3',q9:'quiz3',q10:'quiz3',
+  q11:'quiz4',q12:'quiz4',q13:'quiz4',q14:'quiz4',
+};
+const quizCounts = { quiz1: 3, quiz2: 3, quiz3: 4, quiz4: 4 };
+const quizScores = { quiz1: 0, quiz2: 0, quiz3: 0, quiz4: 0 };
+
+function updateQuizScore(qid) {
+  const quiz = quizMap[qid];
+  if (!quiz) return;
+  const fb = document.getElementById(qid + '_fb');
+  if (fb && fb.className.includes('correct')) quizScores[quiz]++;
+  // Recount
+  // We track per-question, simpler: count correct feedbacks
+  let c = 0;
+  const ids = Object.entries(quizMap).filter(([k,v]) => v===quiz).map(([k])=>k);
+  ids.forEach(id => {
+    const el = document.getElementById(id + '_fb');
+    if (el && el.className.includes('correct')) c++;
+  });
+  document.getElementById(quiz + 'Score').textContent = c + ' / ' + quizCounts[quiz];
+}
+
+// ── FINAL EXAM DATA ──
+const finalQuestions = [
+  // Design Patterns Background (1–6)
+  { q: "Design patterns were first introduced in software engineering by:", opts:["A. Christopher Alexander","B. Erich Gamma et al. (GoF)","C. Robert Martin","D. Bjarne Stroustrup"], ans:"B", exp:"The Gang of Four (Gamma, Helm, Johnson, Vlissides) published 'Design Patterns' in 1995, adapting Alexander's concept to software." },
+  { q: "Which type of reuse do design patterns provide?", opts:["A. Code reuse (copy-paste)","B. Library reuse","C. High-level design reuse","D. Database reuse"], ans:"C", exp:"Patterns offer high-level design reuse — reusing proven solutions and architectures, not specific code." },
+  { q: "What does a design pattern's 'Consequences' element describe?", opts:["A. The algorithm steps","B. The author of the pattern","C. Trade-offs and results of applying the pattern","D. The implementation language"], ans:"C", exp:"Consequences describe what you gain and what you sacrifice when applying the pattern." },
+  { q: "How many patterns are in the original Gang of Four catalogue?", opts:["A. 10","B. 15","C. 20","D. 23"], ans:"D", exp:"The GoF catalogued exactly 23 patterns divided into Creational, Structural, and Behavioral categories." },
+  { q: "Which category does the Singleton pattern belong to?", opts:["A. Behavioral","B. Structural","C. Creational","D. Functional"], ans:"C", exp:"Singleton is Creational — it controls how instances are created (ensuring only one exists)." },
+  { q: "Design patterns facilitate reuse of:", opts:["A. Source code only","B. Successful software architectures and designs","C. Database schemas","D. Hardware configurations"], ans:"B", exp:"Patterns capture successful design structures that can be reused across different projects." },
+
+  // Open-Closed Principle (7–9)
+  { q: "The 'O' in SOLID stands for:", opts:["A. Object-Oriented","B. Open-Closed Principle","C. Observer Pattern","D. Optimization Rule"], ans:"B", exp:"O = Open-Closed Principle: open for extension, closed for modification." },
+  { q: "Which analogy best illustrates the Open-Closed Principle?", opts:["A. Replacing the engine of a car","B. Rewiring a house","C. Swapping mixer attachments without changing the engine","D. Painting a wall a new color"], ans:"C", exp:"Changing attachments (extending behavior) without modifying the mixer's engine = OCP." },
+  { q: "Adding multiple if-else branches for new algorithms in one method violates OCP because:", opts:["A. It makes the code run slower","B. You must modify the existing class every time","C. It uses too much memory","D. It breaks inheritance"], ans:"B", exp:"Every new algorithm forces you to open and change the class — that's the violation." },
+
+  // Java GUI (10–18)
+  { q: "What is the main difference between AWT and Swing?", opts:["A. AWT uses GPU rendering; Swing does not","B. Swing components start with J and are fully cross-platform","C. AWT has more components than Swing","D. Swing is older than AWT"], ans:"B", exp:"Swing (javax.swing) components start with J (JButton, JFrame…) and provide consistent cross-platform look-and-feel." },
+  { q: "A JFrame is:", opts:["A. A layout manager","B. An event listener","C. The top-level window of a Swing application","D. A type of JPanel"], ans:"C", exp:"JFrame extends Frame (AWT) and is the top-level container — the application window." },
+  { q: "What does a Layout Manager control?", opts:["A. Event handling","B. The visual look-and-feel theme","C. The size and position of components inside a container","D. Network connections"], ans:"C", exp:"Layout Managers determine how components are arranged (sized and positioned) within a Container." },
+  { q: "Which layout manager is used to create a Tic-Tac-Toe 3×3 board?", opts:["A. FlowLayout(3)","B. BorderLayout","C. BoxLayout","D. GridLayout(3,3)"], ans:"D", exp:"GridLayout(3,3) creates 9 equal cells — perfect for a Tic-Tac-Toe grid." },
+  { q: "The method called when a JButton is clicked (via ActionListener) is:", opts:["A. onClick()","B. buttonPressed()","C. actionPerformed()","D. handleEvent()"], ans:"C", exp:"ActionListener requires implementing actionPerformed(ActionEvent e)." },
+  { q: "In JavaFX, event handling uses __________ instead of anonymous inner classes:", opts:["A. Reflection","B. Lambda expressions","C. Abstract classes","D. Observers"], ans:"B", exp:"JavaFX uses concise lambda expressions: button.setOnAction(e -> doSomething());" },
+  { q: "Which JavaFX class is equivalent to AWT's Container + Scene metaphor (what is currently displayed)?", opts:["A. Stage","B. Node","C. Scene","D. Pane"], ans:"C", exp:"Scene represents the current 'set' displayed on the Stage. Changing layout = swapping the Scene's root node." },
+  { q: "BorderLayout divides a container into how many regions?", opts:["A. 3","B. 4","C. 5","D. 9"], ans:"C", exp:"BorderLayout has 5 regions: North, South, East, West, and Center." },
+  { q: "The Swing Event Dispatch Thread is responsible for:", opts:["A. Drawing network sockets","B. Loading images from disk","C. Event handling and UI updates","D. Compiling Java code"], ans:"C", exp:"The EDT (Event Dispatch Thread) handles all GUI events to keep the UI responsive and thread-safe." },
+
+  // Strategy Pattern (19–28)
+  { q: "In the Strategy Pattern, which element defines the common interface for all algorithms?", opts:["A. Context","B. ConcreteStrategy","C. Strategy (interface/abstract class)","D. Client"], ans:"C", exp:"The Strategy interface/abstract class defines AlgorithmInterface() — implemented by all ConcreteStrategies." },
+  { q: "What is the key advantage of the Strategy Pattern over multiple if-else branches?", opts:["A. Faster execution","B. Algorithms can be swapped at runtime without modifying the Context","C. Uses less memory","D. Requires no interfaces"], ans:"B", exp:"Strategy allows swapping algorithms at runtime and adding new ones without touching the Context class." },
+  { q: "In Java's AWT, FlowLayout, BorderLayout, and GridLayout are all examples of:", opts:["A. Context classes","B. ConcreteStrategy classes","C. Abstract base classes","D. Event listeners"], ans:"B", exp:"Each layout manager is a ConcreteStrategy implementing the LayoutManager (Strategy) interface." },
+  { q: "Which Java statement correctly swaps a layout strategy at runtime?", opts:["A. container.addLayout(new FlowLayout())","B. container.setLayout(new GridLayout(3,3))","C. container.changeStrategy(FlowLayout.class)","D. container.layout = new BorderLayout()"], ans:"B", exp:"setLayout(LayoutManager) is exactly the Strategy Pattern setter — swapping the concrete layout strategy." },
+  { q: "The Strategy Pattern belongs to which GoF category?", opts:["A. Creational","B. Structural","C. Behavioral","D. Functional"], ans:"C", exp:"Strategy is Behavioral — it defines how objects communicate and how algorithms are assigned to objects." },
+  { q: "To add a new sorting algorithm using the Strategy Pattern, you need to:", opts:["A. Modify SortArray and add a new parameter","B. Create a new class implementing SortStrategy","C. Delete the old algorithm class first","D. Add a new if-else to the existing sort() method"], ans:"B", exp:"Only create a new ConcreteStrategy. The Context (SortArray) and other strategies remain unchanged." },
+  { q: "Which of the following is NOT a benefit of the Strategy Pattern?", opts:["A. Eliminates conditional statements","B. Makes algorithms interchangeable","C. Guarantees only one instance of each strategy","D. Supports Open-Closed Principle"], ans:"C", exp:"Guaranteeing a single instance is the Singleton pattern's job, not Strategy's." },
+  { q: "The Strategy Pattern solves the problem where:", opts:["A. Objects need to notify each other of state changes","B. A class defines many behaviors that appear as multiple conditionals","C. A system needs exactly one global instance","D. Objects need to be created without specifying their exact class"], ans:"B", exp:"Strategy replaces multiple conditionals with clean, swappable algorithm objects." },
+  { q: "In the Strategy Pattern, what kind of relationship does the Context have with the Strategy interface?", opts:["A. Inheritance (IS-A)","B. Aggregation / Composition (HAS-A)","C. Implementation","D. No relationship"], ans:"B", exp:"Context HAS-A strategy (aggregation/composition with a diamond arrow in UML) — it holds a reference to it." },
+  { q: "Which principle does the Strategy Pattern directly support?", opts:["A. Single Responsibility only","B. Open-Closed Principle","C. Liskov Substitution only","D. Interface Segregation only"], ans:"B", exp:"Strategy directly supports OCP: adding new algorithms extends behavior without modifying existing classes." },
+
+  // Mixed / Applied (29–30)
+  { q: "In a GameGUI (Tic-Tac-Toe), the game board uses GridLayout(3,3). Which component type fills each cell?", opts:["A. JLabel","B. JTextField","C. JButton","D. JComboBox"], ans:"C", exp:"Each of the 9 squares in the Tic-Tac-Toe board is a JButton. Clicking it triggers the ActionListener." },
+  { q: "A student says: 'I'll add a new sort algorithm by editing the sort() method with another if-else.' What is wrong?", opts:["A. Nothing — this is fine and clean","B. This violates the Open-Closed Principle and makes the class harder to maintain","C. This is the correct way to extend behavior","D. This only works with Swing"], ans:"B", exp:"Editing the existing class violates OCP. The correct approach is the Strategy Pattern — add a new ConcreteStrategy class." },
+];
+
+let finalAnswered = 0;
+let finalCorrect = 0;
+const finalSelections = {};
+
+function buildFinal() {
+  const container = document.getElementById('finalQs');
+  container.innerHTML = '';
+  finalQuestions.forEach((q, i) => {
+    const num = i + 1;
+    const block = document.createElement('div');
+    block.className = 'question-block';
+    block.id = 'fq_' + num;
+    let optsHtml = q.opts.map((opt, oi) => {
+      const letter = ['A','B','C','D'][oi];
+      return `<button class="option-btn" onclick="finalAnswer(this,${num},'${letter}','${q.ans}')" data-letter="${letter}">
+        <span class="opt-letter">${letter}</span>${opt.replace(/^[A-D]\.\s*/,'')}
+      </button>`;
+    }).join('');
+    block.innerHTML = `
+      <p class="question-text"><span class="question-num">Q${num}</span>${q.q}</p>
+      <div class="options" id="fopts_${num}">${optsHtml}</div>
+      <div class="feedback-msg" id="ffb_${num}"></div>`;
+    container.appendChild(block);
+  });
+}
+
+function finalAnswer(btn, num, chosen, correct) {
+  if (finalSelections[num] !== undefined) return;
+  finalSelections[num] = chosen;
+  finalAnswered++;
+  updateProgress();
+
+  const opts = document.getElementById('fopts_' + num).querySelectorAll('.option-btn');
+  opts.forEach(b => {
+    b.disabled = true;
+    if (b.dataset.letter === correct) b.classList.add('correct');
+    else if (b.dataset.letter === chosen && chosen !== correct) b.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('ffb_' + num);
+  const q = finalQuestions[num - 1];
+  if (chosen === correct) {
+    fb.className = 'feedback-msg correct';
+    fb.textContent = '✅ Correct! ' + q.exp;
+    finalCorrect++;
+  } else {
+    fb.className = 'feedback-msg wrong';
+    fb.textContent = `❌ Incorrect. Correct answer: ${correct}. ${q.exp}`;
+  }
+  fb.style.display = 'block';
+}
+
+function submitFinal() {
+  // Reveal any unanswered
+  finalQuestions.forEach((q, i) => {
+    const num = i + 1;
+    if (finalSelections[num] === undefined) {
+      const opts = document.getElementById('fopts_' + num).querySelectorAll('.option-btn');
+      opts.forEach(b => {
+        b.disabled = true;
+        if (b.dataset.letter === q.ans) b.classList.add('correct');
+      });
+      const fb = document.getElementById('ffb_' + num);
+      fb.className = 'feedback-msg wrong';
+      fb.textContent = `⏭️ Not answered. Correct: ${q.ans}. ${q.exp}`;
+      fb.style.display = 'block';
+      finalAnswered++;
+    }
+  });
+
+  document.getElementById('submitBtn').disabled = true;
+  updateProgress();
+
+  const pct = Math.round((finalCorrect / 30) * 100);
+  const panel = document.getElementById('resultPanel');
+  panel.style.display = 'block';
+
+  document.getElementById('resCorrect').textContent = finalCorrect;
+  document.getElementById('resWrong').textContent = 30 - finalCorrect;
+  document.getElementById('resPct').textContent = pct + '%';
+  document.getElementById('resultScore').textContent = finalCorrect;
+
+  let emoji, msg;
+  if (pct >= 90) { emoji = '🏆'; msg = 'Outstanding! You have mastered Lecture 12. You are ready to use design patterns in real projects!'; }
+  else if (pct >= 75) { emoji = '🌟'; msg = 'Excellent work! Solid understanding of design patterns and Java GUI. Review the few mistakes and you\'re set.'; }
+  else if (pct >= 60) { emoji = '👍'; msg = 'Good effort! You understand the core ideas. Go back over the Strategy Pattern and Open-Closed Principle sections.'; }
+  else if (pct >= 40) { emoji = '📚'; msg = 'You\'re getting there. Re-read the lecture sections carefully and retry the exam — you\'ve got this!'; }
+  else { emoji = '💪'; msg = 'Keep going! Review all four sections above and make sure you can explain the Strategy Pattern in your own words.'; }
+
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultMessage').textContent = msg;
+  panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function retryFinal() {
+  finalAnswered = 0; finalCorrect = 0;
+  Object.keys(finalSelections).forEach(k => delete finalSelections[k]);
+  document.getElementById('resultPanel').style.display = 'none';
+  document.getElementById('submitBtn').disabled = false;
+  buildFinal();
+  updateProgress();
+  document.getElementById('finalExam').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ── INIT ──
+buildFinal();
+updateProgress();
+</script>
+</body>
+</html>

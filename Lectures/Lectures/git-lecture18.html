@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS251 — Version Control II: Git Deep Dive</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d1117;
+  --bg2: #161b22;
+  --bg3: #1c2128;
+  --border: #30363d;
+  --text: #e6edf3;
+  --text2: #8b949e;
+  --accent: #f78166;
+  --accent2: #79c0ff;
+  --accent3: #56d364;
+  --accent4: #d2a8ff;
+  --accent5: #ffa657;
+  --yellow: #e3b341;
+  --red: #f85149;
+  --green: #3fb950;
+  --blue: #388bfd;
+  --purple: #bc8cff;
+  --card: #161b22;
+  --code-bg: #0d1117;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ── HERO ── */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 4rem 2rem;
+  overflow: hidden;
+}
+
+.hero::before {
+  content:'';
+  position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(247,129,102,0.15) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 80%, rgba(121,192,255,0.08) 0%, transparent 50%),
+    radial-gradient(ellipse 40% 30% at 10% 60%, rgba(86,211,100,0.06) 0%, transparent 50%);
+  pointer-events:none;
+}
+
+.hero-grid {
+  position:absolute; inset:0;
+  background-image:
+    linear-gradient(rgba(247,129,102,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(247,129,102,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events:none;
+}
+
+.badge {
+  display:inline-block;
+  background: rgba(247,129,102,0.1);
+  border: 1px solid rgba(247,129,102,0.3);
+  color: var(--accent);
+  padding: .3rem 1rem;
+  border-radius: 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .75rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+}
+
+.hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2.5rem, 7vw, 5.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -.02em;
+  margin-bottom: 1rem;
+}
+
+.hero h1 span { color: var(--accent); }
+
+.hero p {
+  color: var(--text2);
+  font-size: 1.1rem;
+  max-width: 560px;
+  margin-bottom: 2.5rem;
+}
+
+.hero-stats {
+  display:flex;
+  gap:2rem;
+  flex-wrap:wrap;
+  justify-content:center;
+  margin-bottom: 3rem;
+}
+
+.stat {
+  text-align:center;
+}
+.stat-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--accent2);
+}
+.stat-label {
+  font-size: .8rem;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+.btn-start {
+  display:inline-flex;
+  align-items:center;
+  gap:.6rem;
+  background: var(--accent);
+  color: #0d1117;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: .9rem 2rem;
+  border-radius: 8px;
+  border:none;
+  cursor:pointer;
+  transition: transform .2s, box-shadow .2s;
+  text-decoration: none;
+}
+.btn-start:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(247,129,102,0.35); }
+
+/* ── NAV / TOC ── */
+.toc {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(13,17,23,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: .75rem 2rem;
+  display: flex;
+  gap: .5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.toc::-webkit-scrollbar { display:none; }
+
+.toc-btn {
+  flex-shrink: 0;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text2);
+  padding: .35rem .9rem;
+  border-radius: 20px;
+  font-size: .82rem;
+  font-family: 'DM Sans', sans-serif;
+  cursor:pointer;
+  transition: all .2s;
+  white-space: nowrap;
+}
+.toc-btn:hover, .toc-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0d1117;
+  font-weight: 600;
+}
+
+/* ── MAIN LAYOUT ── */
+main { max-width: 900px; margin: 0 auto; padding: 3rem 1.5rem 8rem; }
+
+/* ── SECTION ── */
+.section {
+  margin-bottom: 5rem;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity .5s, transform .5s;
+}
+.section.visible { opacity:1; transform:none; }
+
+.section-header {
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .75rem;
+  background: rgba(247,129,102,0.1);
+  border: 1px solid rgba(247,129,102,0.25);
+  color: var(--accent);
+  padding: .25rem .7rem;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.card-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--accent2);
+  margin-bottom: .8rem;
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+}
+
+/* ── CODE BLOCKS ── */
+.code-block {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 1rem 0;
+}
+
+.code-header {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: .6rem 1rem;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.5rem;
+}
+
+.code-dots {
+  display:flex;
+  gap:.4rem;
+}
+.code-dot {
+  width:10px; height:10px;
+  border-radius:50%;
+}
+.dot-r { background:#f85149; }
+.dot-y { background:#e3b341; }
+.dot-g { background:#3fb950; }
+
+.code-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .7rem;
+  color: var(--text2);
+  letter-spacing: .05em;
+}
+
+.code-copy {
+  background:transparent;
+  border: 1px solid var(--border);
+  color: var(--text2);
+  padding: .2rem .6rem;
+  border-radius:4px;
+  font-size:.7rem;
+  font-family: 'DM Sans', sans-serif;
+  cursor:pointer;
+  transition:all .2s;
+  margin-left:auto;
+}
+.code-copy:hover { background: var(--border); color: var(--text); }
+.code-copy.copied { color: var(--green); border-color: var(--green); }
+
+pre {
+  padding: 1.2rem 1.5rem;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .85rem;
+  line-height: 1.8;
+  color: var(--text);
+}
+
+/* code coloring */
+.kw { color: var(--accent4); }
+.cm { color: var(--text2); font-style:italic; }
+.st { color: var(--accent3); }
+.br { color: var(--accent2); }
+.fl { color: var(--accent5); }
+.op { color: var(--accent); }
+.num { color: var(--yellow); }
+
+/* ── DIAGRAM / SVG AREA ── */
+.diagram-wrap {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin: 1.5rem 0;
+  text-align: center;
+  overflow-x: auto;
+}
+
+.diagram-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .75rem;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  margin-bottom: 1.2rem;
+}
+
+/* ── CALLOUT ── */
+.callout {
+  display:flex;
+  gap:1rem;
+  align-items:flex-start;
+  padding: 1rem 1.25rem;
+  border-radius: 8px;
+  margin: 1rem 0;
+  font-size: .92rem;
+}
+.callout.info { background: rgba(121,192,255,0.08); border-left: 3px solid var(--accent2); }
+.callout.warn { background: rgba(227,179,65,0.08); border-left: 3px solid var(--yellow); }
+.callout.tip  { background: rgba(86,211,100,0.08); border-left: 3px solid var(--accent3); }
+.callout.danger { background: rgba(248,81,73,0.08); border-left: 3px solid var(--red); }
+.callout-icon { font-size:1.2rem; margin-top:.1rem; flex-shrink:0; }
+.callout strong { display:block; margin-bottom:.3rem; }
+
+/* ── COMMAND TABLE ── */
+.cmd-table { width:100%; border-collapse:collapse; font-size:.88rem; margin:1rem 0; }
+.cmd-table th {
+  background: var(--bg3);
+  color: var(--text2);
+  font-family: 'JetBrains Mono', monospace;
+  font-size:.75rem;
+  text-transform: uppercase;
+  letter-spacing:.06em;
+  padding:.6rem 1rem;
+  text-align:left;
+  border-bottom: 1px solid var(--border);
+}
+.cmd-table td {
+  padding: .7rem 1rem;
+  border-bottom: 1px solid rgba(48,54,61,0.5);
+  vertical-align: top;
+}
+.cmd-table tr:hover td { background: rgba(255,255,255,0.02); }
+.cmd-table code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size:.82rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: .1rem .4rem;
+  border-radius:4px;
+  color: var(--accent2);
+}
+
+/* ── LIFECYCLE STEPS ── */
+.lifecycle {
+  display:flex;
+  align-items:center;
+  gap:0;
+  flex-wrap:wrap;
+  margin: 1.5rem 0;
+}
+.lc-step {
+  flex:1;
+  min-width:110px;
+  text-align:center;
+  padding:.8rem .5rem;
+  border-radius:8px;
+  font-size:.82rem;
+  font-weight:600;
+  font-family: 'JetBrains Mono', monospace;
+  position:relative;
+}
+.lc-step.untracked { background: rgba(248,81,73,0.15); border: 1px solid rgba(248,81,73,.35); color: #f85149; }
+.lc-step.unmodified { background: rgba(86,211,100,0.12); border: 1px solid rgba(86,211,100,.3); color: #56d364; }
+.lc-step.modified { background: rgba(227,179,65,0.12); border: 1px solid rgba(227,179,65,.3); color: #e3b341; }
+.lc-step.staged { background: rgba(121,192,255,0.12); border: 1px solid rgba(121,192,255,.3); color: #79c0ff; }
+.lc-arrow {
+  color: var(--text2);
+  font-size:1.2rem;
+  padding: 0 .3rem;
+  align-self:center;
+}
+.lc-label {
+  display:block;
+  font-size:.65rem;
+  font-weight:400;
+  color: var(--text2);
+  margin-top:.3rem;
+  font-family:'DM Sans',sans-serif;
+  letter-spacing:.04em;
+}
+
+/* ── AREAS DIAGRAM ── */
+.areas {
+  display:grid;
+  grid-template-columns: repeat(3,1fr);
+  gap:1rem;
+  margin: 1.5rem 0;
+}
+.area-box {
+  border-radius:10px;
+  padding:1.2rem 1rem;
+  text-align:center;
+  border:1px solid;
+}
+.area-box.wd { background:rgba(86,211,100,0.08); border-color:rgba(86,211,100,.3); }
+.area-box.sa { background:rgba(227,179,65,0.08); border-color:rgba(227,179,65,.3); }
+.area-box.repo { background:rgba(121,192,255,0.08); border-color:rgba(121,192,255,.3); }
+.area-icon { font-size:1.8rem; display:block; margin-bottom:.5rem; }
+.area-name {
+  font-family:'Syne',sans-serif;
+  font-weight:700;
+  font-size:.95rem;
+  margin-bottom:.4rem;
+}
+.area-box.wd .area-name { color:#56d364; }
+.area-box.sa .area-name { color:#e3b341; }
+.area-box.repo .area-name { color:#79c0ff; }
+.area-desc { font-size:.78rem; color: var(--text2); }
+
+.areas-arrows {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:1rem;
+  margin:.5rem 0 1rem;
+  font-size:.8rem;
+  color: var(--text2);
+  flex-wrap:wrap;
+}
+.aa { display:flex; align-items:center; gap:.4rem; }
+.aa-cmd {
+  font-family:'JetBrains Mono',monospace;
+  font-size:.75rem;
+  background:var(--bg);
+  border:1px solid var(--border);
+  padding:.15rem .5rem;
+  border-radius:4px;
+  color: var(--accent2);
+}
+
+/* ── QUIZ ── */
+.quiz-section {
+  background: linear-gradient(135deg, rgba(247,129,102,0.05) 0%, rgba(121,192,255,0.05) 100%);
+  border: 1px solid rgba(247,129,102,0.2);
+  border-radius: 16px;
+  padding: 2rem;
+  margin: 3rem 0;
+}
+
+.quiz-header {
+  display:flex;
+  align-items:center;
+  gap:.8rem;
+  margin-bottom:1.8rem;
+}
+.quiz-icon { font-size:1.5rem; }
+.quiz-title {
+  font-family:'Syne',sans-serif;
+  font-size:1.2rem;
+  font-weight:800;
+}
+.quiz-sub { color: var(--text2); font-size:.82rem; }
+
+.quiz-progress {
+  background: var(--bg);
+  border-radius:8px;
+  height:4px;
+  margin-bottom:2rem;
+  overflow:hidden;
+}
+.quiz-progress-bar {
+  height:100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius:8px;
+  transition: width .4s ease;
+}
+
+.question {
+  display:none;
+}
+.question.active { display:block; }
+
+.q-num {
+  font-family:'JetBrains Mono',monospace;
+  font-size:.72rem;
+  color: var(--text2);
+  margin-bottom:.6rem;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+}
+
+.q-text {
+  font-size:1rem;
+  font-weight:500;
+  margin-bottom:1.2rem;
+  line-height:1.6;
+}
+
+.q-image {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius:8px;
+  padding:1rem;
+  margin-bottom:1rem;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.8rem;
+  color: var(--accent3);
+  white-space:pre;
+  overflow-x:auto;
+}
+
+.options {
+  display:flex;
+  flex-direction:column;
+  gap:.6rem;
+}
+
+.option {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius:8px;
+  padding:.8rem 1rem;
+  cursor:pointer;
+  transition:all .2s;
+  display:flex;
+  align-items:center;
+  gap:.8rem;
+  font-size:.92rem;
+}
+.option:hover:not(.disabled) { border-color: var(--accent2); background: rgba(121,192,255,0.05); }
+.option.correct { border-color: var(--green); background: rgba(63,185,80,0.1); color: #56d364; }
+.option.wrong { border-color: var(--red); background: rgba(248,81,73,0.1); color: #f85149; }
+.option.disabled { cursor:default; }
+
+.opt-letter {
+  width:26px; height:26px;
+  border-radius:6px;
+  background:var(--bg);
+  border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.72rem;
+  font-weight:700;
+  flex-shrink:0;
+  transition:all .2s;
+}
+.option.correct .opt-letter { background: rgba(63,185,80,.2); border-color: var(--green); color:#56d364; }
+.option.wrong .opt-letter { background: rgba(248,81,73,.2); border-color: var(--red); color:#f85149; }
+
+.q-feedback {
+  margin-top:1rem;
+  padding:.8rem 1rem;
+  border-radius:8px;
+  font-size:.88rem;
+  display:none;
+}
+.q-feedback.show { display:block; }
+.q-feedback.correct-fb { background: rgba(63,185,80,.08); border: 1px solid rgba(63,185,80,.2); color: #56d364; }
+.q-feedback.wrong-fb { background: rgba(248,81,73,.08); border: 1px solid rgba(248,81,73,.2); color: #f85149; }
+
+.quiz-controls {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:1.5rem;
+  flex-wrap:wrap;
+  gap:.8rem;
+}
+
+.q-counter { font-size:.85rem; color: var(--text2); }
+
+.btn-next, .btn-see-result {
+  background: var(--accent2);
+  color: var(--bg);
+  border:none;
+  padding: .6rem 1.4rem;
+  border-radius:8px;
+  font-family:'Syne',sans-serif;
+  font-weight:700;
+  font-size:.9rem;
+  cursor:pointer;
+  transition:all .2s;
+  display:none;
+}
+.btn-next:hover { opacity:.85; transform:translateY(-1px); }
+.btn-next.show, .btn-see-result.show { display:block; }
+.btn-see-result { background: var(--accent); }
+
+.quiz-result {
+  display:none;
+  text-align:center;
+  padding:1rem;
+}
+.quiz-result.show { display:block; }
+
+.result-score {
+  font-family:'Syne',sans-serif;
+  font-size:3.5rem;
+  font-weight:800;
+  margin-bottom:.5rem;
+}
+.score-green { color: var(--green); }
+.score-yellow { color: var(--yellow); }
+.score-red { color: var(--red); }
+
+.result-msg { color: var(--text2); margin-bottom:1.5rem; }
+
+.btn-retry {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: .6rem 1.4rem;
+  border-radius:8px;
+  font-family:'Syne',sans-serif;
+  font-weight:600;
+  cursor:pointer;
+  transition:all .2s;
+}
+.btn-retry:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── BRANCH VIZ ── */
+.branch-viz {
+  font-family:'JetBrains Mono',monospace;
+  font-size:.82rem;
+  line-height:2;
+  padding:1.2rem;
+  background:var(--bg);
+  border-radius:8px;
+  overflow-x:auto;
+}
+
+.bv-master { color: var(--accent5); }
+.bv-branch { color: var(--accent2); }
+.bv-head { color: var(--accent); font-weight:700; }
+.bv-commit { color: var(--yellow); }
+.bv-msg { color: var(--text2); }
+.bv-pipe { color: var(--border); }
+.bv-star { color: var(--accent3); }
+
+/* ── DISTRIBUTED MODEL ── */
+.dist-model {
+  display:grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap:1rem;
+  align-items:start;
+  margin:1.5rem 0;
+}
+.model-box {
+  border: 1px solid var(--border);
+  border-radius:10px;
+  padding:1rem;
+  background:var(--bg2);
+}
+.model-title {
+  font-family:'Syne',sans-serif;
+  font-weight:700;
+  font-size:.85rem;
+  text-align:center;
+  margin-bottom:.8rem;
+  color: var(--accent2);
+}
+.model-server {
+  background: rgba(121,192,255,0.08);
+  border: 1px solid rgba(121,192,255,.3);
+  border-radius:6px;
+  padding:.6rem;
+  text-align:center;
+  margin-bottom:.6rem;
+  font-size:.78rem;
+}
+.model-client {
+  background: rgba(86,211,100,0.08);
+  border: 1px solid rgba(86,211,100,.3);
+  border-radius:6px;
+  padding:.5rem;
+  text-align:center;
+  font-size:.75rem;
+  margin-bottom:.4rem;
+}
+.model-vs {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:'Syne',sans-serif;
+  font-weight:800;
+  font-size:1.3rem;
+  color: var(--accent);
+  padding-top:2rem;
+}
+.vs-label {
+  text-align:center;
+  font-size:.72rem;
+  color:var(--text2);
+  margin-top:.3rem;
+  font-style:italic;
+}
+
+/* ── FINAL EXAM ── */
+#final-exam {
+  background: linear-gradient(135deg, rgba(188,140,255,0.05), rgba(247,129,102,0.05));
+  border: 1px solid rgba(188,140,255,0.3);
+  border-radius:20px;
+  padding:2.5rem;
+  margin-top:4rem;
+}
+
+.exam-header {
+  text-align:center;
+  margin-bottom:2.5rem;
+}
+.exam-badge {
+  display:inline-block;
+  background: rgba(188,140,255,0.12);
+  border: 1px solid rgba(188,140,255,0.3);
+  color: var(--purple);
+  padding:.3rem 1rem;
+  border-radius:20px;
+  font-size:.75rem;
+  font-family:'JetBrains Mono',monospace;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  margin-bottom:1rem;
+}
+.exam-title {
+  font-family:'Syne',sans-serif;
+  font-size:2rem;
+  font-weight:800;
+  margin-bottom:.5rem;
+}
+.exam-meta {
+  color: var(--text2);
+  font-size:.88rem;
+  display:flex;
+  gap:1.5rem;
+  justify-content:center;
+  flex-wrap:wrap;
+  margin-top:.8rem;
+}
+.exam-meta span {
+  display:flex; align-items:center; gap:.4rem;
+}
+
+.exam-timer {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius:10px;
+  padding:1rem 1.5rem;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:2rem;
+  flex-wrap:wrap;
+  gap:1rem;
+}
+.timer-display {
+  font-family:'JetBrains Mono',monospace;
+  font-size:1.8rem;
+  font-weight:700;
+  color: var(--accent);
+}
+.timer-label { font-size:.8rem; color:var(--text2); margin-bottom:.2rem; }
+.btn-start-exam, .btn-submit-exam {
+  background: var(--purple);
+  color: var(--bg);
+  border:none;
+  padding:.7rem 1.8rem;
+  border-radius:8px;
+  font-family:'Syne',sans-serif;
+  font-weight:700;
+  font-size:.95rem;
+  cursor:pointer;
+  transition:all .2s;
+}
+.btn-start-exam:hover, .btn-submit-exam:hover { opacity:.85; transform:translateY(-1px); }
+.btn-submit-exam { background:var(--accent); display:none; }
+.btn-submit-exam.show { display:block; }
+
+#exam-questions { display:none; }
+#exam-questions.show { display:block; }
+
+.exam-q {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius:12px;
+  padding:1.4rem;
+  margin-bottom:1rem;
+}
+.exam-q-num {
+  font-family:'JetBrains Mono',monospace;
+  font-size:.7rem;
+  color: var(--purple);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  margin-bottom:.5rem;
+}
+.exam-q-text { font-size:.95rem; font-weight:500; margin-bottom:1rem; line-height:1.6; }
+.exam-q-image {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius:6px;
+  padding:.8rem;
+  margin-bottom:.8rem;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.78rem;
+  color: var(--accent3);
+  white-space:pre;
+  overflow-x:auto;
+}
+.exam-options { display:flex; flex-direction:column; gap:.5rem; }
+.exam-option {
+  display:flex;
+  align-items:center;
+  gap:.7rem;
+  padding:.65rem .9rem;
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:7px;
+  cursor:pointer;
+  transition:all .2s;
+  font-size:.88rem;
+}
+.exam-option:hover { border-color:var(--accent2); background:rgba(121,192,255,.04); }
+.exam-option input { accent-color: var(--purple); }
+.exam-option.exam-correct { border-color:var(--green); background:rgba(63,185,80,.08); color:#56d364; }
+.exam-option.exam-wrong { border-color:var(--red); background:rgba(248,81,73,.08); color:#f85149; }
+
+.exam-result-panel {
+  display:none;
+  background: var(--bg2);
+  border-radius:12px;
+  padding:2rem;
+  text-align:center;
+  margin-top:2rem;
+}
+.exam-result-panel.show { display:block; }
+.exam-big-score {
+  font-family:'Syne',sans-serif;
+  font-size:4rem;
+  font-weight:800;
+  line-height:1;
+  margin-bottom:.3rem;
+}
+.exam-grade {
+  font-size:1.5rem;
+  font-weight:700;
+  font-family:'Syne',sans-serif;
+  margin-bottom:.5rem;
+}
+.exam-breakdown {
+  display:flex;
+  gap:1.5rem;
+  justify-content:center;
+  flex-wrap:wrap;
+  margin:1.5rem 0;
+}
+.ex-stat {
+  text-align:center;
+  padding:.8rem 1.2rem;
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  min-width:100px;
+}
+.ex-stat-num { font-family:'Syne',sans-serif; font-weight:800; font-size:1.5rem; }
+.ex-stat-label { font-size:.75rem; color:var(--text2); text-transform:uppercase; letter-spacing:.05em; }
+
+/* ── RESPONSIVE ── */
+@media(max-width:640px) {
+  .areas { grid-template-columns:1fr; }
+  .dist-model { grid-template-columns:1fr; }
+  .model-vs { padding:0; font-size:1rem; }
+  .lifecycle { flex-direction:column; }
+  .lc-arrow { transform:rotate(90deg); }
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-grid"></div>
+  <div class="badge">CS251 · Lecture 18</div>
+  <h1>Version Control<br><span>Git — Deep Dive</span></h1>
+  <p>An interactive study guide covering Git's distributed model, local operations, branching, visualization, and remote repositories.</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">4</div><div class="stat-label">Core Topics</div></div>
+    <div class="stat"><div class="stat-num">5</div><div class="stat-label">Mini Quizzes</div></div>
+    <div class="stat"><div class="stat-num">30</div><div class="stat-label">Final Exam Qs</div></div>
+    <div class="stat"><div class="stat-num">45</div><div class="stat-label">Min Exam</div></div>
+  </div>
+  <a href="#section0" class="btn-start">Start Learning ↓</a>
+</section>
+
+<!-- TOC NAV -->
+<nav class="toc" id="toc">
+  <button class="toc-btn" onclick="scrollTo('section0')">0. Git Model</button>
+  <button class="toc-btn" onclick="scrollTo('section1')">1. Local Repo</button>
+  <button class="toc-btn" onclick="scrollTo('section2')">2. Branches</button>
+  <button class="toc-btn" onclick="scrollTo('section3')">3. Visualization</button>
+  <button class="toc-btn" onclick="scrollTo('section4')">4. Remote Repos</button>
+  <button class="toc-btn" onclick="scrollTo('final-exam')">🎓 Final Exam</button>
+</nav>
+
+<main>
+
+<!-- ─────────────────────────── SECTION 0 ─────────────────────────── -->
+<section class="section" id="section0">
+  <div class="section-header">
+    <span class="section-num">00</span>
+    <h2 class="section-title">Git's Distributed Model</h2>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🌐 What is a Distributed VCS?</div>
+    <p>Unlike <strong>centralized</strong> systems (CVS, Subversion, Perforce) where only one central server holds the full history, a <strong>distributed</strong> VCS (like Git or Mercurial) gives every developer a <em>complete copy</em> of the entire repository — including the full history — on their local machine.</p>
+  </div>
+
+  <!-- Model Comparison Diagram -->
+  <div class="diagram-wrap">
+    <div class="diagram-title">Centralized vs Distributed — Architecture Comparison</div>
+    <div class="dist-model">
+      <div class="model-box">
+        <div class="model-title" style="color:#f85149">⛔ Centralized Model</div>
+        <div class="model-server">🖥️ Central VCS Server<br><small style="color:var(--text2)">Version DB: v1 → v2 → v3</small></div>
+        <div style="text-align:center;color:var(--text2);font-size:.75rem;margin:.4rem 0">↙ checkout &nbsp; checkout ↘</div>
+        <div style="display:flex;gap:.5rem">
+          <div class="model-client" style="flex:1">💻 Computer A<br><small style="color:var(--text2)">Only working file</small></div>
+          <div class="model-client" style="flex:1">💻 Computer B<br><small style="color:var(--text2)">Only working file</small></div>
+        </div>
+        <div class="callout warn" style="margin-top:.8rem;padding:.6rem .8rem;font-size:.78rem">
+          <span class="callout-icon">⚠️</span>
+          <span>Single point of failure. Network required for most operations.</span>
+        </div>
+      </div>
+
+      <div class="model-vs">
+        VS
+        <div class="vs-label">Git<br>wins</div>
+      </div>
+
+      <div class="model-box">
+        <div class="model-title" style="color:#56d364">✅ Distributed Model (Git)</div>
+        <div class="model-server" style="background:rgba(86,211,100,.08);border-color:rgba(86,211,100,.3);color:#56d364">🖥️ Server Computer<br><small style="color:var(--text2)">Version DB (optional backup)</small></div>
+        <div style="text-align:center;color:var(--text2);font-size:.75rem;margin:.4rem 0">↙↙ clone &nbsp;&nbsp; clone ↘↘</div>
+        <div style="display:flex;gap:.5rem">
+          <div class="model-client" style="flex:1">💻 Computer A<br><small style="color:var(--text2)">Full Version DB</small></div>
+          <div class="model-client" style="flex:1">💻 Computer B<br><small style="color:var(--text2)">Full Version DB</small></div>
+        </div>
+        <div class="callout tip" style="margin-top:.8rem;padding:.6rem .8rem;font-size:.78rem">
+          <span class="callout-icon">✅</span>
+          <span>Works offline. Fast local operations. No single point of failure.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚡ Result: Many Operations Are Local</div>
+    <p>Because you have the full history locally, common operations like <code>git log</code>, <code>git diff</code>, <code>git commit</code>, and <code>git branch</code> don't require any network access — they are <em>instantaneous</em>.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔧 Ways to Use Git</div>
+    <p><strong>Single machine, one user:</strong> Use Git purely locally for version control without any remote.</p>
+    <p style="margin-top:.6rem"><strong>Multiple machines / multiple users:</strong> Push to and pull from a shared server. Possible servers include CSE GitLab, a personal server (attu), or GitHub (⚠️ not for homework in this course!).</p>
+  </div>
+
+  <!-- Mini Quiz 0 -->
+  <div class="quiz-section" id="quiz0">
+    <div class="quiz-header">
+      <span class="quiz-icon">🧠</span>
+      <div>
+        <div class="quiz-title">Mini Quiz — Section 0: Git Model</div>
+        <div class="quiz-sub">3 questions · Test your understanding before moving on</div>
+      </div>
+    </div>
+    <div class="quiz-progress"><div class="quiz-progress-bar" id="qp0" style="width:0%"></div></div>
+    <div id="quiz0-body"></div>
+    <div class="quiz-result" id="quiz0-result"></div>
+    <div class="quiz-controls">
+      <span class="q-counter" id="qc0"></span>
+      <button class="btn-next" id="qn0" onclick="nextQ(0)">Next →</button>
+      <button class="btn-see-result" id="qr0" onclick="showResult(0)">See Result</button>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────── SECTION 1 ─────────────────────────── -->
+<section class="section" id="section1">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2 class="section-title">Git on a Local Repo</h2>
+  </div>
+
+  <!-- Three Areas -->
+  <div class="card">
+    <div class="card-title">📦 The Three Areas of a Git Project</div>
+    <p>A local Git project has three distinct areas that files move between:</p>
+    <div class="areas">
+      <div class="area-box wd">
+        <span class="area-icon">🌿</span>
+        <div class="area-name">Working Directory</div>
+        <div class="area-desc">Where you actually edit files. Also called the <em>working tree</em>. Files here are either <strong>unmodified</strong> or <strong>modified</strong>.</div>
+      </div>
+      <div class="area-box sa">
+        <span class="area-icon">📋</span>
+        <div class="area-name">Staging Area</div>
+        <div class="area-desc">Also called the <em>index</em>. A snapshot of what will go into your next commit. You consciously choose what to include.</div>
+      </div>
+      <div class="area-box repo">
+        <span class="area-icon">🗄️</span>
+        <div class="area-name">Git Directory (Repo)</div>
+        <div class="area-desc">The <code>.git</code> folder. Contains the full commit history and object database. This is what gets cloned.</div>
+      </div>
+    </div>
+    <div class="areas-arrows">
+      <div class="aa"><span class="aa-cmd">git add</span> → moves to Staging</div>
+      <div class="aa"><span class="aa-cmd">git commit</span> → saves to Repo</div>
+      <div class="aa"><span class="aa-cmd">git checkout</span> → restores to Working Dir</div>
+    </div>
+  </div>
+
+  <!-- File Lifecycle -->
+  <div class="card">
+    <div class="card-title">🔄 Git File Lifecycle (Status States)</div>
+    <p>Every tracked file in Git goes through these four states:</p>
+    <div class="lifecycle" style="margin:1.2rem 0">
+      <div class="lc-step untracked">UNTRACKED<span class="lc-label">git add →</span></div>
+      <div class="lc-arrow">→</div>
+      <div class="lc-step unmodified">UNMODIFIED<span class="lc-label">edit file →</span></div>
+      <div class="lc-arrow">→</div>
+      <div class="lc-step modified">MODIFIED<span class="lc-label">git add →</span></div>
+      <div class="lc-arrow">→</div>
+      <div class="lc-step staged">STAGED<span class="lc-label">git commit →</span></div>
+    </div>
+    <div class="callout info">
+      <span class="callout-icon">ℹ️</span>
+      <div>After <code>git commit</code>, staged files become <strong>unmodified</strong> again — they're now safely recorded in the repository. After <code>git rm</code>, files go back to <strong>untracked</strong>.</div>
+    </div>
+  </div>
+
+  <!-- Commands Table -->
+  <div class="card">
+    <div class="card-title">⌨️ Essential Local Git Commands</div>
+    <table class="cmd-table">
+      <thead><tr><th>Operation</th><th>Command</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>Initialize repo</td><td><code>git init</code></td><td>Creates a new <code>.git</code> directory in the current folder</td></tr>
+        <tr><td>Check status</td><td><code>git status</code></td><td>Shows working tree status — which files are untracked, modified, or staged</td></tr>
+        <tr><td>Stage a file</td><td><code>git add &lt;file&gt;</code></td><td>Adds file to the staging area (index)</td></tr>
+        <tr><td>Stage all</td><td><code>git add .</code></td><td>Stages all new and modified files</td></tr>
+        <tr><td>Unstage</td><td><code>git rm --cached &lt;file&gt;</code></td><td>Removes file from staging without deleting it from disk</td></tr>
+        <tr><td>Commit</td><td><code>git commit -m "msg"</code></td><td>Records staged changes into the repository</td></tr>
+        <tr><td>Commit all</td><td><code>git commit -a -m "msg"</code></td><td>Stages all tracked modified files and commits in one step</td></tr>
+        <tr><td>Amend commit</td><td><code>git commit --amend</code></td><td>Replaces the last commit — use to fix message or add missed files</td></tr>
+        <tr><td>View history</td><td><code>git log</code></td><td>Shows the commit history with full details</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Code: init workflow -->
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div>
+      <span class="code-label">bash — Full Local Repo Workflow</span>
+      <button class="code-copy" onclick="copyCode(this)">Copy</button>
+    </div>
+<pre><span class="cm"># 1. Create & initialize repository</span>
+<span class="kw">mkdir</span> site
+<span class="kw">cd</span> site
+<span class="br">git</span> <span class="fl">init</span>          <span class="cm"># creates .git/ directory</span>
+
+<span class="cm"># 2. Check what git sees</span>
+<span class="br">git</span> <span class="fl">status</span>       <span class="cm"># nothing tracked yet</span>
+
+<span class="cm"># 3. Create a file and stage it</span>
+<span class="kw">echo</span> <span class="st">"Hello World"</span> &gt; myfile.txt
+<span class="br">git</span> <span class="fl">add</span> myfile.txt    <span class="cm"># stage the file</span>
+<span class="br">git</span> <span class="fl">status</span>           <span class="cm"># now shows "Changes to be committed"</span>
+
+<span class="cm"># 4. Unstage if needed</span>
+<span class="br">git</span> <span class="fl">rm</span> <span class="op">--cached</span> myfile.txt   <span class="cm"># back to untracked</span>
+
+<span class="cm"># 5. Re-stage and commit</span>
+<span class="br">git</span> <span class="fl">add</span> myfile.txt
+<span class="br">git</span> <span class="fl">commit</span> <span class="op">-m</span> <span class="st">"Initial commit"</span>
+
+<span class="cm"># 6. Amend the last commit (fix message or add file)</span>
+<span class="br">git</span> <span class="fl">commit</span> <span class="op">--amend</span>    <span class="cm"># opens editor to change message</span>
+
+<span class="cm"># 7. View history</span>
+<span class="br">git</span> <span class="fl">log</span> <span class="op">--oneline</span></pre>
+  </div>
+
+  <div class="callout tip">
+    <span class="callout-icon">💡</span>
+    <div><strong>Tip: git commit -a vs git add + git commit</strong><br>
+    <code>git commit -a</code> automatically stages all <em>tracked modified</em> files before committing. It does <strong>NOT</strong> stage <em>new untracked</em> files — you still need <code>git add</code> for those.</div>
+  </div>
+
+  <!-- Mini Quiz 1 -->
+  <div class="quiz-section" id="quiz1">
+    <div class="quiz-header">
+      <span class="quiz-icon">🧠</span>
+      <div>
+        <div class="quiz-title">Mini Quiz — Section 1: Local Repo</div>
+        <div class="quiz-sub">4 questions · Cover stages, lifecycle & commands</div>
+      </div>
+    </div>
+    <div class="quiz-progress"><div class="quiz-progress-bar" id="qp1" style="width:0%"></div></div>
+    <div id="quiz1-body"></div>
+    <div class="quiz-result" id="quiz1-result"></div>
+    <div class="quiz-controls">
+      <span class="q-counter" id="qc1"></span>
+      <button class="btn-next" id="qn1" onclick="nextQ(1)">Next →</button>
+      <button class="btn-see-result" id="qr1" onclick="showResult(1)">See Result</button>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────── SECTION 2 ─────────────────────────── -->
+<section class="section" id="section2">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <h2 class="section-title">Branches in Git</h2>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🌿 What is a Branch?</div>
+    <p>A branch is a lightweight, movable pointer to a specific commit. The default branch is called <strong>master</strong> (or <em>main</em> in modern Git). Branches allow you to work on features, bug fixes, or experiments in <em>isolation</em> without affecting the main codebase.</p>
+    <div class="callout info" style="margin-top:1rem">
+      <span class="callout-icon">📌</span>
+      <div><strong>HEAD</strong> is a special pointer that indicates the branch you are <em>currently on</em> (the branch that will receive your next commit).</div>
+    </div>
+  </div>
+
+  <!-- Branch Diagram -->
+  <div class="diagram-wrap">
+    <div class="diagram-title">Branch Structure — Commit Graph</div>
+    <div class="branch-viz">
+<span class="bv-star">*</span> <span class="bv-commit">29c65cd</span> <span class="bv-head">(HEAD → master)</span> <span class="bv-msg">Merge bugfix-branch</span>
+<span class="bv-pipe">|</span>\
+<span class="bv-pipe">|</span> <span class="bv-star">*</span> <span class="bv-commit">aec3511</span> <span class="bv-branch">(bugfix-branch)</span> <span class="bv-msg">Add bugfix work</span>
+<span class="bv-star">*</span> <span class="bv-pipe">|</span> <span class="bv-commit">fc3169a</span> <span class="bv-msg">Apply hotfix in main</span>
+<span class="bv-pipe">|</span>/
+<span class="bv-star">*</span> <span class="bv-commit">b8ab3c2</span> <span class="bv-branch">(feature-branch)</span> <span class="bv-msg">Add feature work</span>
+<span class="bv-star">*</span> <span class="bv-commit">11e79a4</span> <span class="bv-msg">Initial commit</span></div>
+  </div>
+
+  <!-- Branch Commands -->
+  <div class="card">
+    <div class="card-title">⌨️ Branch Commands</div>
+    <table class="cmd-table">
+      <thead><tr><th>Operation</th><th>Command</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>List branches</td><td><code>git branch</code></td><td><code>*</code> marks the current branch</td></tr>
+        <tr><td>List (verbose)</td><td><code>git branch -l</code></td><td>Same as above</td></tr>
+        <tr><td>Create branch</td><td><code>git branch &lt;name&gt;</code></td><td>Creates but does NOT switch</td></tr>
+        <tr><td>Switch branch</td><td><code>git checkout &lt;name&gt;</code></td><td>Moves HEAD to that branch</td></tr>
+        <tr><td>Create + switch</td><td><code>git checkout -b &lt;name&gt;</code></td><td>Shortcut: create and immediately switch</td></tr>
+        <tr><td>Merge branch</td><td><code>git merge &lt;branch&gt;</code></td><td>Merges specified branch INTO current branch</td></tr>
+        <tr><td>Delete branch</td><td><code>git branch -d &lt;name&gt;</code></td><td>Safe delete (merged branches only)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Full Git Sequence Code -->
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div>
+      <span class="code-label">bash — Complete Branching Workflow from Lecture</span>
+      <button class="code-copy" onclick="copyCode(this)">Copy</button>
+    </div>
+<pre><span class="cm"># ── Step 1: Initialize ──</span>
+<span class="br">git</span> <span class="fl">init</span> my-repo
+<span class="kw">cd</span> my-repo
+
+<span class="cm"># ── Step 2: First commit on master ──</span>
+<span class="kw">echo</span> <span class="st">"Initial Commit"</span> &gt; file.txt
+<span class="br">git</span> <span class="fl">add</span> file.txt
+<span class="br">git</span> <span class="fl">commit</span> <span class="op">-m</span> <span class="st">"Initial commit"</span>
+<span class="br">git</span> <span class="fl">log</span> <span class="op">--oneline</span>
+
+<span class="cm"># ── Step 3: Create feature branch ──</span>
+<span class="br">git</span> <span class="fl">checkout</span> <span class="op">-b</span> feature-branch   <span class="cm"># create + switch</span>
+<span class="kw">echo</span> <span class="st">"Feature Work"</span> &gt; feature.txt
+<span class="br">git</span> <span class="fl">add</span> feature.txt
+<span class="br">git</span> <span class="fl">commit</span> <span class="op">-m</span> <span class="st">"Add feature work"</span>
+<span class="br">git</span> <span class="fl">branch</span>   <span class="cm"># shows: feature-branch, * master</span>
+
+<span class="cm"># ── Step 4: Merge feature into master ──</span>
+<span class="br">git</span> <span class="fl">checkout</span> master
+<span class="br">git</span> <span class="fl">merge</span> feature-branch   <span class="cm"># fast-forward merge</span>
+
+<span class="cm"># ── Step 5: Create bugfix branch ──</span>
+<span class="kw">echo</span> <span class="st">"Hotfix in main"</span> &gt;&gt; file.txt
+<span class="br">git</span> <span class="fl">commit</span> <span class="op">-a -m</span> <span class="st">"Apply hotfix in main"</span>
+<span class="br">git</span> <span class="fl">checkout</span> <span class="op">-b</span> bugfix-branch
+<span class="kw">echo</span> <span class="st">"Bugfix Work"</span> &gt; file.txt      <span class="cm"># overwrites — will conflict!</span>
+<span class="br">git</span> <span class="fl">commit</span> <span class="op">-a -m</span> <span class="st">"Add bugfix work"</span>
+
+<span class="cm"># ── Step 6: Merge with conflict ──</span>
+<span class="br">git</span> <span class="fl">checkout</span> master
+<span class="kw">echo</span> <span class="st">"Conflicting Change"</span> &gt;&gt; file.txt
+<span class="br">git</span> <span class="fl">commit</span> <span class="op">-a -m</span> <span class="st">"Conflicting change in main"</span>
+<span class="br">git</span> <span class="fl">merge</span> bugfix-branch
+<span class="cm"># OUTPUT: CONFLICT (content): Merge conflict in file.txt</span>
+<span class="cm"># ── Now open file.txt, choose which changes to keep ──</span>
+
+<span class="cm"># ── Step 7: Resolve conflict ──</span>
+<span class="cm"># Edit file.txt to remove the conflict markers:
+# &lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+# ... your changes ...
+# =======
+# ... incoming changes ...
+# &gt;&gt;&gt;&gt;&gt;&gt;&gt; bugfix-branch</span>
+<span class="br">git</span> <span class="fl">add</span> file.txt
+<span class="br">git</span> <span class="fl">commit</span> <span class="op">-m</span> <span class="st">"Resolve conflict and merge bugfix-branch"</span>
+<span class="br">git</span> <span class="fl">log</span> <span class="op">--oneline --graph</span></pre>
+  </div>
+
+  <div class="callout danger">
+    <span class="callout-icon">🔥</span>
+    <div><strong>Merge Conflict Resolution Process:</strong><br>
+    When Git cannot auto-merge, it marks the file with conflict markers (<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code>, <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>). You must manually edit the file to keep the desired content, then <code>git add</code> it and <code>git commit</code> to complete the merge.</div>
+  </div>
+
+  <!-- Mini Quiz 2 -->
+  <div class="quiz-section" id="quiz2">
+    <div class="quiz-header">
+      <span class="quiz-icon">🧠</span>
+      <div>
+        <div class="quiz-title">Mini Quiz — Section 2: Branches</div>
+        <div class="quiz-sub">4 questions · Branching, merging & conflicts</div>
+      </div>
+    </div>
+    <div class="quiz-progress"><div class="quiz-progress-bar" id="qp2" style="width:0%"></div></div>
+    <div id="quiz2-body"></div>
+    <div class="quiz-result" id="quiz2-result"></div>
+    <div class="quiz-controls">
+      <span class="q-counter" id="qc2"></span>
+      <button class="btn-next" id="qn2" onclick="nextQ(2)">Next →</button>
+      <button class="btn-see-result" id="qr2" onclick="showResult(2)">See Result</button>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────── SECTION 3 ─────────────────────────── -->
+<section class="section" id="section3">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <h2 class="section-title">Visualizing Git History</h2>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 git log — Viewing Commit History</div>
+    <p>Git provides many options to view and format the commit history. These are especially useful when working with multiple branches.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⌨️ git log Format Options</div>
+    <table class="cmd-table">
+      <thead><tr><th>Command</th><th>Output Style</th><th>Best For</th></tr></thead>
+      <tbody>
+        <tr><td><code>git log</code></td><td>Full details: hash, author, date, message</td><td>Detailed inspection of recent commits</td></tr>
+        <tr><td><code>git log --pretty=short</code></td><td>Hash + author + message</td><td>Quick review without dates</td></tr>
+        <tr><td><code>git log --pretty=full</code></td><td>Hash + author + committer + message</td><td>Seeing who authored vs who committed</td></tr>
+        <tr><td><code>git log -3</code></td><td>Last 3 commits only</td><td>Checking recent activity</td></tr>
+        <tr><td><code>git log --oneline</code></td><td>Short hash + message, 1 line each</td><td>Quick overview of history</td></tr>
+        <tr><td><code>git log --graph</code></td><td>ASCII art tree of branches</td><td>Visualizing branch topology</td></tr>
+        <tr><td><code>git log --decorate</code></td><td>Shows branch & tag labels</td><td>Seeing which commit each branch points to</td></tr>
+        <tr><td><code>git log --all</code></td><td>All branches, not just current</td><td>Full multi-branch overview</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Output examples -->
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div>
+      <span class="code-label">Example: git log --graph --oneline --decorate --all</span>
+      <button class="code-copy" onclick="copyCode(this)">Copy</button>
+    </div>
+<pre><span class="bv-star">*</span>   <span class="bv-commit">29c65cd</span> <span class="bv-head">(HEAD -> master)</span> <span class="bv-msg">Ninth on temp2</span>
+<span class="bv-pipe">|</span>\
+<span class="bv-pipe">|</span> <span class="bv-star">*</span> <span class="bv-commit">aec3511</span> <span class="bv-branch">(temp)</span> <span class="bv-msg">Seventh in branch temp2</span>
+<span class="bv-star">*</span> <span class="bv-pipe">|</span>   <span class="bv-commit">a047699</span> <span class="bv-msg">Eighth on temp2</span>
+<span class="bv-pipe">|</span>\ \
+<span class="bv-pipe">|</span> <span class="bv-pipe">|</span>/
+<span class="bv-pipe">|</span> <span class="bv-star">*</span> <span class="bv-commit">b8ab3c2</span> <span class="bv-branch">(temp2)</span> <span class="bv-msg">Sixth commit in branch</span>
+<span class="bv-star">*</span> <span class="bv-pipe">|</span>   <span class="bv-commit">fc3169a</span> <span class="bv-msg">Fifth commit</span>
+<span class="bv-pipe">|</span>\ \
+<span class="bv-pipe">|</span> <span class="bv-pipe">|</span>/
+<span class="bv-pipe">|</span> <span class="bv-star">*</span> <span class="bv-commit">e8c1aae</span> <span class="bv-msg">Fourth commit on branch</span>
+<span class="bv-star">*</span> <span class="bv-pipe">|</span>   <span class="bv-commit">11e79a4</span> <span class="bv-msg">Initial commit</span>
+  <span class="bv-pipe">|</span>/</pre>
+  </div>
+
+  <div class="callout tip">
+    <span class="callout-icon">💡</span>
+    <div><strong>Pro Tip:</strong> Combine all four flags for the most useful view:<br>
+    <code>git log --graph --oneline --decorate --all</code><br>
+    This shows a compact, annotated, visual tree of your entire repository history.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🖥️ Ungit — GUI Visualization Tool</div>
+    <p>For a browser-based graphical view of your Git history, <strong>Ungit</strong> (originally by Fredrik Norén) provides an interactive node-graph interface. Available at: <a href="https://github.com/FredrikNoren/ungit" style="color:var(--accent2)">github.com/FredrikNoren/ungit</a></p>
+    <p style="margin-top:.6rem;color:var(--text2);font-size:.88rem">The graph shows commits as circles on a timeline, with branches diverging and merging visually — much clearer than the ASCII art of <code>git log --graph</code>.</p>
+  </div>
+
+  <!-- Mini Quiz 3 -->
+  <div class="quiz-section" id="quiz3">
+    <div class="quiz-header">
+      <span class="quiz-icon">🧠</span>
+      <div>
+        <div class="quiz-title">Mini Quiz — Section 3: Visualization</div>
+        <div class="quiz-sub">3 questions · git log flags & output reading</div>
+      </div>
+    </div>
+    <div class="quiz-progress"><div class="quiz-progress-bar" id="qp3" style="width:0%"></div></div>
+    <div id="quiz3-body"></div>
+    <div class="quiz-result" id="quiz3-result"></div>
+    <div class="quiz-controls">
+      <span class="q-counter" id="qc3"></span>
+      <button class="btn-next" id="qn3" onclick="nextQ(3)">Next →</button>
+      <button class="btn-see-result" id="qr3" onclick="showResult(3)">See Result</button>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────── SECTION 4 ─────────────────────────── -->
+<section class="section" id="section4">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <h2 class="section-title">Remote Repositories</h2>
+  </div>
+
+  <div class="card">
+    <div class="card-title">☁️ What is a Remote Repository?</div>
+    <p>A remote repository is a version of your project hosted on the internet or a network. It enables:</p>
+    <ul style="margin-top:.6rem;padding-left:1.4rem;line-height:2">
+      <li><strong>User accounts</strong> — each developer works on their own copy</li>
+      <li><strong>Shared projects</strong> — team members push and pull changes</li>
+      <li><strong>Issue tracking</strong> — bug reports, feature requests, project management</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔧 Popular Remote Platforms</div>
+    <table class="cmd-table">
+      <thead><tr><th>Platform</th><th>Best For</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td><strong>GitHub</strong></td><td>Open source, personal projects</td><td>⚠️ Not for course homework!</td></tr>
+        <tr><td><strong>GitLab (CSE)</strong></td><td>University coursework</td><td>Recommended for this course</td></tr>
+        <tr><td><strong>attu</strong></td><td>Personal/lab server</td><td>University SSH server</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⌨️ Remote Git Commands</div>
+    <table class="cmd-table">
+      <thead><tr><th>Operation</th><th>Command</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>Clone repo</td><td><code>git clone &lt;url&gt;</code></td><td>Downloads the full repo including all history</td></tr>
+        <tr><td>Push changes</td><td><code>git push</code></td><td>Uploads local commits to the remote</td></tr>
+        <tr><td>Pull changes</td><td><code>git pull</code></td><td>Downloads and merges remote changes</td></tr>
+        <tr><td>Fetch only</td><td><code>git fetch</code></td><td>Downloads remote changes without merging</td></tr>
+        <tr><td>List remotes</td><td><code>git remote -v</code></td><td>Shows configured remote URLs</td></tr>
+        <tr><td>Add remote</td><td><code>git remote add origin &lt;url&gt;</code></td><td>Links local repo to a remote</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Push Workflow Code -->
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div>
+      <span class="code-label">bash — GitHub Push Workflow (from lecture)</span>
+      <button class="code-copy" onclick="copyCode(this)">Copy</button>
+    </div>
+<pre><span class="cm"># Clone an existing remote repo</span>
+<span class="br">git</span> <span class="fl">clone</span> https://github.com/junhua/UOL-OOP-CM2005.git
+<span class="kw">cd</span> UOL-OOP-CM2005
+
+<span class="cm"># Create a new branch for your fix</span>
+<span class="br">git</span> <span class="fl">branch</span> new-branch
+<span class="br">git</span> <span class="fl">checkout</span> new-branch
+
+<span class="cm"># Make changes, commit them</span>
+<span class="kw">echo</span> <span class="st">"My fix"</span> &gt;&gt; somefile.txt
+<span class="br">git</span> <span class="fl">commit</span> <span class="op">-a -m</span> <span class="st">"Apply my fix on branch"</span>
+
+<span class="cm"># Switch back to master, merge, then push</span>
+<span class="br">git</span> <span class="fl">checkout</span> master
+<span class="br">git</span> <span class="fl">merge</span> new-branch
+<span class="br">git</span> <span class="fl">push</span>    <span class="cm"># uploads to GitHub/GitLab</span></pre>
+  </div>
+
+  <div class="callout warn">
+    <span class="callout-icon">⚠️</span>
+    <div><strong>git push vs git pull:</strong><br>
+    <code>git push</code> sends <em>your</em> commits to the remote. <code>git pull</code> brings <em>others'</em> commits from the remote into your local branch. Always pull before pushing to avoid conflicts with teammates' changes.</div>
+  </div>
+
+  <!-- Mini Quiz 4 -->
+  <div class="quiz-section" id="quiz4">
+    <div class="quiz-header">
+      <span class="quiz-icon">🧠</span>
+      <div>
+        <div class="quiz-title">Mini Quiz — Section 4: Remote Repos</div>
+        <div class="quiz-sub">3 questions · Clone, push, pull & platforms</div>
+      </div>
+    </div>
+    <div class="quiz-progress"><div class="quiz-progress-bar" id="qp4" style="width:0%"></div></div>
+    <div id="quiz4-body"></div>
+    <div class="quiz-result" id="quiz4-result"></div>
+    <div class="quiz-controls">
+      <span class="q-counter" id="qc4"></span>
+      <button class="btn-next" id="qn4" onclick="nextQ(4)">Next →</button>
+      <button class="btn-see-result" id="qr4" onclick="showResult(4)">See Result</button>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────── FINAL EXAM ─────────────────────────── -->
+<section class="section" id="final-exam">
+  <div id="final-exam" style="scroll-margin-top:60px">
+  <div class="exam-header">
+    <div class="exam-badge">📝 Final Assessment</div>
+    <h2 class="exam-title">Git Version Control — Final Exam</h2>
+    <p style="color:var(--text2)">CS251 · Lecture 18 · All Sections</p>
+    <div class="exam-meta">
+      <span>📋 30 Questions</span>
+      <span>⏱️ 45 Minutes</span>
+      <span>🎯 Mixed: Theory, Practical, Diagrams</span>
+      <span>✅ Multiple Choice</span>
+    </div>
+  </div>
+
+  <div class="exam-timer">
+    <div>
+      <div class="timer-label">Time Remaining</div>
+      <div class="timer-display" id="timer-display">45:00</div>
+    </div>
+    <div style="display:flex;gap:.8rem;flex-wrap:wrap">
+      <button class="btn-start-exam" id="btn-start-exam" onclick="startExam()">▶ Start Exam</button>
+      <button class="btn-submit-exam" id="btn-submit-exam" onclick="submitExam()">Submit Exam</button>
+    </div>
+  </div>
+
+  <div id="exam-questions"></div>
+  <div class="exam-result-panel" id="exam-result"></div>
+  </div>
+</section>
+
+</main>
+
+<script>
+// ─────────────────── QUIZ DATA ───────────────────
+const quizzes = [
+  // Quiz 0: Git Model (3 questions)
+  [
+    {
+      text: "In a distributed version control system like Git, what does each developer's machine contain?",
+      options: ["Only the latest version of the files","A partial copy of recent commits","A full copy of the entire repository including all history","Only the files they have personally modified"],
+      answer: 2,
+      feedback: "Correct! In Git's distributed model, every developer has a FULL copy of the repo and its complete history — this is what makes most operations local and fast."
+    },
+    {
+      text: "Which of the following is a key advantage of Git's distributed model over a centralized VCS?",
+      options: ["It requires a constant internet connection","Most operations are local and do not require network access","Only one person can commit at a time","Files can only be stored on one server"],
+      answer: 1,
+      feedback: "Right! Because every machine has a full copy, operations like commit, log, diff, and branch work entirely offline — no network needed."
+    },
+    {
+      text: "Looking at the diagram below, which model does CVS belong to?\n[Centralized Model: One Central Server ← Computer A, ← Computer B]",
+      image: "Centralized Model:\n┌─────────────────────┐\n│   Central VCS Server│\n│  [v3]←[v2]←[v1]    │\n└──────┬──────┬───────┘\n       │      │\n  [PC A]    [PC B]\n  (file)    (file)",
+      options: ["Distributed model","Peer-to-peer model","Centralized model","Hybrid model"],
+      answer: 2,
+      feedback: "CVS is a centralized VCS — a single central server holds all versions, and clients only get the working file, not a full repository copy."
+    }
+  ],
+  // Quiz 1: Local Repo (4 questions)
+  [
+    {
+      text: "A file has just been edited in the working directory but `git add` has NOT been run. What is its status?",
+      options: ["staged","modified","committed","untracked"],
+      answer: 1,
+      feedback: "Modified! The file is being tracked by Git (it was previously committed) but the new changes have not been staged yet."
+    },
+    {
+      text: "What does `git rm --cached myfile` do?",
+      options: ["Deletes the file from disk permanently","Moves the file from staged back to untracked (without deleting it)","Commits the file to the repository","Restores the file to its last committed version"],
+      answer: 1,
+      feedback: "Correct! --cached removes the file from the staging area (index) only — the file still exists on your disk. This is how you 'un-stage' a file."
+    },
+    {
+      text: "What is the correct order of the three local Git areas when saving a change?",
+      options: ["Staging Area → Working Dir → Repository","Repository → Staging Area → Working Dir","Working Dir → Staging Area → Repository","Working Dir → Repository → Staging Area"],
+      answer: 2,
+      feedback: "The correct flow is: edit in Working Dir → stage with git add → commit to Repository."
+    },
+    {
+      text: "You committed too quickly and want to fix the commit message. Which command should you use?",
+      options: ["git reset HEAD~1","git commit --amend","git revert HEAD","git push --force"],
+      answer: 1,
+      feedback: "`git commit --amend` lets you modify the most recent commit — changing its message or adding files you forgot to stage."
+    }
+  ],
+  // Quiz 2: Branches (4 questions)
+  [
+    {
+      text: "What does `git checkout -b feature` do?",
+      options: ["Deletes the feature branch","Creates the feature branch only (does not switch)","Creates the feature branch AND switches to it","Lists all branches named feature"],
+      answer: 2,
+      feedback: "`-b` is a shortcut for `git branch feature` + `git checkout feature` — it creates and immediately switches in one step."
+    },
+    {
+      text: "You are on master and run `git merge bugfix-branch`. What does this do?",
+      options: ["Switches you to bugfix-branch","Merges master INTO bugfix-branch","Merges bugfix-branch INTO master","Creates a new branch from both"],
+      answer: 2,
+      feedback: "`git merge X` always merges X into the CURRENT branch. So on master, it merges bugfix-branch into master."
+    },
+    {
+      text: "After running `git merge b1` you see:\nCONFLICT (content): Merge conflict in readme2.txt\nAutomatic merge failed; fix conflicts and then commit the result.\n\nWhat is the correct next step?",
+      image: "CONFLICT (content): Merge conflict in readme2.txt\nAutomatic merge failed; fix conflicts and\nthen commit the result.",
+      options: ["Run `git merge --abort` to give up","Run `git push` to force the merge","Manually edit readme2.txt to resolve conflicts, then `git add` and `git commit`","Run `git checkout master` to cancel"],
+      answer: 2,
+      feedback: "Correct process: open the conflicted file, remove conflict markers (<<<<<<<, =======, >>>>>>>), keep the desired content, then `git add` and `git commit` to complete the merge."
+    },
+    {
+      text: "In the git log output below, what does `HEAD -> master` indicate?\n* 29c65cd (HEAD -> master) Latest commit",
+      image: "* 29c65cd (HEAD -> master) Latest commit\n|\\\n| * aec3511 (feature) Feature work\n* | fc3169a Hotfix\n|/\n* 11e79a4 Initial commit",
+      options: ["master branch is behind the remote","HEAD is detached from all branches","You are currently on the master branch and it points to commit 29c65cd","The master branch has been deleted"],
+      answer: 2,
+      feedback: "HEAD -> master means HEAD (your current position) is pointing to the master branch, which in turn points to commit 29c65cd. You are on master."
+    }
+  ],
+  // Quiz 3: Visualization (3 questions)
+  [
+    {
+      text: "Which `git log` flag produces output in condensed single-line format showing only the short hash and commit message?",
+      options: ["--graph","--decorate","--oneline","--all"],
+      answer: 2,
+      feedback: "--oneline shows each commit as one line: short hash + message. Great for a quick overview of history."
+    },
+    {
+      text: "What does `git log --all` display that plain `git log` does not?",
+      options: ["Shows commit sizes in bytes","Shows commits from ALL branches, not just the current one","Shows files changed in each commit","Shows the author email addresses"],
+      answer: 1,
+      feedback: "--all includes commits from all branches in the output. Without it, git log only shows the history reachable from HEAD (your current branch)."
+    },
+    {
+      text: "Looking at this git log output, which commit does the `temp` branch point to?\n* aec3511 (temp) Seventh in branch temp2\n* 11e79a4 Initial commit",
+      image: "* 29c65cd (HEAD -> master) Ninth on temp2\n|\\\n| * aec3511 (temp) Seventh in branch temp2\n* |   a047699 Eighth on temp2\n|/\n* b8ab3c2 (temp2) Sixth commit in branch",
+      options: ["29c65cd","b8ab3c2","a047699","aec3511"],
+      answer: 3,
+      feedback: "The branch name in parentheses tells you which commit that branch points to. `(temp)` appears next to `aec3511`, so temp points to aec3511."
+    }
+  ],
+  // Quiz 4: Remote Repos (3 questions)
+  [
+    {
+      text: "What does `git clone <url>` do?",
+      options: ["Creates an empty local repo linked to the remote","Downloads only the latest files without history","Downloads the full repository including all branches and history","Pushes your local repo to the remote URL"],
+      answer: 2,
+      feedback: "git clone downloads everything: all files, all branches, all commit history. You get a complete local copy of the remote repo."
+    },
+    {
+      text: "What is the difference between `git push` and `git pull`?",
+      options: ["push downloads changes; pull uploads changes","push uploads your commits to the remote; pull downloads remote commits","They do the same thing","pull creates a branch; push deletes it"],
+      answer: 1,
+      feedback: "push sends YOUR commits TO the remote. pull brings OTHERS' commits FROM the remote into your local branch."
+    },
+    {
+      text: "According to the lecture, which platform should NOT be used for course homework submission?",
+      options: ["CSE GitLab","attu server","GitHub","None — all are acceptable"],
+      answer: 2,
+      feedback: "The lecture explicitly notes: GitHub — NOT for homework! Use CSE GitLab or attu for course submissions."
+    }
+  ]
+];
+
+// ─────────────────── QUIZ ENGINE ───────────────────
+const quizState = Array(5).fill(null).map(() => ({ current: 0, score: 0, answered: false }));
+
+function renderQuiz(id) {
+  const qs = quizzes[id];
+  const body = document.getElementById(`quiz${id}-body`);
+  body.innerHTML = '';
+  qs.forEach((q, i) => {
+    const div = document.createElement('div');
+    div.className = 'question' + (i === 0 ? ' active' : '');
+    div.id = `q${id}_${i}`;
+    let imgHtml = q.image ? `<div class="q-image">${q.image}</div>` : '';
+    div.innerHTML = `
+      <div class="q-num">Question ${i+1} of ${qs.length}</div>
+      <div class="q-text">${q.text}</div>
+      ${imgHtml}
+      <div class="options">
+        ${q.options.map((o,j) => `
+          <div class="option" id="opt${id}_${i}_${j}" onclick="selectOpt(${id},${i},${j})">
+            <span class="opt-letter">${String.fromCharCode(65+j)}</span>
+            <span>${o}</span>
+          </div>`).join('')}
+      </div>
+      <div class="q-feedback" id="fb${id}_${i}"></div>`;
+    body.appendChild(div);
+  });
+  updateCounter(id);
+}
+
+function selectOpt(qid, qnum, opt) {
+  if (quizState[qid].answered) return;
+  quizState[qid].answered = true;
+  const q = quizzes[qid][qnum];
+  const correct = q.answer === opt;
+  if (correct) quizState[qid].score++;
+
+  for (let j = 0; j < q.options.length; j++) {
+    const el = document.getElementById(`opt${qid}_${qnum}_${j}`);
+    el.classList.add('disabled');
+    if (j === q.answer) el.classList.add('correct');
+    else if (j === opt && !correct) el.classList.add('wrong');
+  }
+
+  const fb = document.getElementById(`fb${qid}_${qnum}`);
+  fb.textContent = (correct ? '✅ ' : '❌ ') + q.feedback;
+  fb.className = 'q-feedback show ' + (correct ? 'correct-fb' : 'wrong-fb');
+
+  const total = quizzes[qid].length;
+  const isLast = qnum === total - 1;
+  if (!isLast) document.getElementById(`qn${qid}`).classList.add('show');
+  else document.getElementById(`qr${qid}`).classList.add('show');
+}
+
+function nextQ(qid) {
+  const current = quizState[qid].current;
+  document.getElementById(`q${qid}_${current}`).classList.remove('active');
+  quizState[qid].current++;
+  quizState[qid].answered = false;
+  const next = quizState[qid].current;
+  document.getElementById(`q${qid}_${next}`).classList.add('active');
+  document.getElementById(`qn${qid}`).classList.remove('show');
+  document.getElementById(`qr${qid}`).classList.remove('show');
+  const total = quizzes[qid].length;
+  document.getElementById(`qp${qid}`).style.width = `${(next/total)*100}%`;
+  updateCounter(qid);
+}
+
+function updateCounter(qid) {
+  const c = quizState[qid].current;
+  const t = quizzes[qid].length;
+  document.getElementById(`qc${qid}`).textContent = `${c+1} / ${t}`;
+  document.getElementById(`qp${qid}`).style.width = `${((c)/t)*100}%`;
+}
+
+function showResult(qid) {
+  const score = quizState[qid].score;
+  const total = quizzes[qid].length;
+  const pct = Math.round((score/total)*100);
+  document.getElementById(`qp${qid}`).style.width = '100%';
+  const msg = pct === 100 ? '🏆 Perfect! You nailed it.' : pct >= 60 ? '👍 Good job! Review missed questions.' : '📚 Keep studying and try again.';
+  const cls = pct === 100 ? 'score-green' : pct >= 60 ? 'score-yellow' : 'score-red';
+  const res = document.getElementById(`quiz${qid}-result`);
+  res.innerHTML = `<div class="result-score ${cls}">${score}/${total}</div><div class="result-msg">${msg}</div><button class="btn-retry" onclick="retryQuiz(${qid})">↺ Retry Quiz</button>`;
+  res.classList.add('show');
+  document.getElementById(`quiz${qid}-body`).style.display = 'none';
+  document.getElementById(`qn${qid}`).classList.remove('show');
+  document.getElementById(`qr${qid}`).classList.remove('show');
+  document.getElementById(`qc${qid}`).textContent = '';
+}
+
+function retryQuiz(qid) {
+  quizState[qid] = { current: 0, score: 0, answered: false };
+  document.getElementById(`quiz${qid}-result`).classList.remove('show');
+  document.getElementById(`quiz${qid}-body`).style.display = '';
+  renderQuiz(qid);
+}
+
+// ─────────────────── FINAL EXAM DATA ───────────────────
+const examQuestions = [
+  // Theory (10)
+  {cat:"Theory", text:"In a distributed VCS, what is stored on each developer's local machine?",
+   options:["Only the files changed in the last commit","The full repository with complete history","Only staged files","A compressed snapshot of the latest version"],answer:1,
+   feedback:"Every machine in a distributed VCS holds a FULL copy — all commits, all branches, all history."},
+  {cat:"Theory", text:"What is the 'staging area' also called in Git documentation?",
+   options:["The cache","The index","The stash","The blob"],answer:1,
+   feedback:"The staging area is officially called the 'index' in Git internals. 'Working tree' = working directory."},
+  {cat:"Theory", text:"What is the primary difference between `git commit -m` and `git commit -a -m`?",
+   options:["-a sends to remote; -m only saves locally","-a automatically stages ALL tracked modified files before committing; -m does not","They are identical","-m allows multi-line messages; -a does not"],answer:1,
+   feedback:"`-a` auto-stages tracked modified files. It does NOT touch untracked (new) files — you still need `git add` for those."},
+  {cat:"Theory", text:"What is the role of `HEAD` in Git?",
+   options:["The first commit in a repository","A pointer to the currently checked-out branch or commit","The remote origin URL","The last merged branch"],answer:1,
+   feedback:"HEAD points to the current branch (or directly to a commit in 'detached HEAD' state). It tells Git where your next commit will be recorded."},
+  {cat:"Theory", text:"Which statement correctly describes a 'fast-forward merge'?",
+   options:["A merge that always creates a new merge commit","A merge that automatically resolves all conflicts","A merge where the target branch's HEAD simply moves forward to the source branch tip because there is no divergence","A merge that pushes changes to the remote"],answer:2,
+   feedback:"Fast-forward: if the target branch hasn't diverged from the source, Git just moves the pointer forward — no merge commit is needed."},
+  {cat:"Theory", text:"What does `git rm --cached <file>` do to the file?",
+   options:["Permanently deletes it from disk and the repo","Removes it from staging area only; file stays on disk","Commits the deletion to the repository","Moves the file to the stash"],answer:1,
+   feedback:"--cached means 'index only' — it removes the file from Git tracking (staging area) but leaves it untouched on your disk."},
+  {cat:"Theory", text:"Which distributed model feature eliminates the 'single point of failure' problem of centralized VCS?",
+   options:["Using faster servers","Every clone contains the full repository history","Automatic conflict resolution","Requiring approval before commits"],answer:1,
+   feedback:"Because every developer holds a complete copy, work continues even if the central server goes down. Any clone can restore the full history."},
+  {cat:"Theory", text:"What happens to files on the `feature` branch when you run `git checkout master`?",
+   options:["They are permanently deleted","They are merged into master automatically","The working directory is updated to reflect master's state; feature branch commits are preserved but not visible","They are copied to master"],answer:2,
+   feedback:"git checkout updates your working directory to match the target branch. The feature branch and its commits still exist — they're just not in your current view."},
+  {cat:"Theory", text:"Which VCS platforms are listed as examples of the CENTRALIZED model in the lecture?",
+   options:["Git, Mercurial, Bazaar","CVS, Subversion, Perforce","GitHub, GitLab, Bitbucket","attu, CSE, GitLab"],answer:1,
+   feedback:"The lecture explicitly lists CVS, Subversion (SVN), and Perforce as centralized VCS examples, contrasted with Git and Mercurial as distributed."},
+  {cat:"Theory", text:"After a successful `git commit`, what state do the previously staged files move to?",
+   options:["Untracked","Staged","Unmodified","Deleted"],answer:2,
+   feedback:"After committing, the snapshot is stored and the working tree matches the repo — files return to 'unmodified' status until edited again."},
+  // Practical (12)
+  {cat:"Practical", text:"You want to initialize a new Git repository in a folder called `project`. What is the correct sequence?",
+   options:["git clone project → cd project","mkdir project → cd project → git init","git init → mkdir project → cd project","cd project → git clone ."],answer:1,
+   feedback:"Create the directory first, navigate into it, then run `git init` to initialize the Git repository."},
+  {cat:"Practical", text:"Which command creates a new branch named `hotfix` AND immediately switches to it?",
+   options:["git branch hotfix","git switch hotfix","git checkout hotfix","git checkout -b hotfix"],answer:3,
+   feedback:"`checkout -b` is the shortcut that combines `git branch hotfix` + `git checkout hotfix` in one command."},
+  {cat:"Practical", text:"You are on `master` and want to incorporate changes from `feature-branch`. Which command is correct?",
+   options:["git merge master feature-branch","git checkout feature-branch && git merge","git merge feature-branch","git pull feature-branch"],answer:2,
+   feedback:"While on master, `git merge feature-branch` merges feature-branch INTO master. The current branch receives the incoming changes."},
+  {cat:"Practical", text:"Which command shows the last 3 commits ONLY?",
+   options:["git log --recent=3","git log -3","git log --limit 3","git log --top 3"],answer:1,
+   feedback:"`git log -N` limits output to the N most recent commits. So `git log -3` shows the last 3."},
+  {cat:"Practical", text:"You have a new file `config.txt` that has never been added to Git. Which command tracks it?",
+   options:["git track config.txt","git stage config.txt","git add config.txt","git commit config.txt"],answer:2,
+   feedback:"`git add` is used to both track new files for the first time AND stage modifications to existing tracked files."},
+  {cat:"Practical", text:"After resolving a merge conflict in `app.js`, what are the correct next steps?",
+   options:["git merge --continue","git add app.js → git commit","git reset → git merge again","git push --force"],answer:1,
+   feedback:"After manually fixing the conflict: `git add <file>` to mark it resolved, then `git commit` to finalize the merge. No special command needed."},
+  {cat:"Practical", text:"What command would you use to download an existing repository from GitHub?",
+   options:["git init <url>","git fetch <url>","git clone <url>","git pull <url>"],answer:2,
+   feedback:"`git clone <url>` creates a local copy of the remote repository, including all history, branches, and tags."},
+  {cat:"Practical", text:"You accidentally committed with a typo in the message. No push yet. What is the safest fix?",
+   options:["git reset HEAD~1 (destroys commit)","git commit --amend (replaces last commit)","git revert HEAD (creates undo commit)","git push --force (override remote)"],answer:1,
+   feedback:"`git commit --amend` rewrites the last commit (message and/or content) without creating a new commit. Safe when you haven't pushed yet."},
+  {cat:"Practical", text:"Which command sends your committed local changes to the remote repository?",
+   options:["git fetch","git pull","git push","git sync"],answer:2,
+   feedback:"`git push` uploads your local commits to the remote. `git pull` does the opposite — it downloads remote commits."},
+  {cat:"Practical", text:"You run `git branch` and see:\n  b1\n  b2\n* master\nWhat does the `*` indicate?",
+   image:"  b1\n  b2\n* master",
+   options:["master is the oldest branch","master is protected and cannot be deleted","You are currently on the master branch","master has the most commits"],answer:2,
+   feedback:"The `*` in `git branch` output marks the currently checked-out branch — the one HEAD points to."},
+  {cat:"Practical", text:"What is the full command to view ALL branches' history as an ASCII graph with one-line summaries?",
+   options:["git log --tree","git history --branches","git log --graph --oneline --all","git show --branches --graph"],answer:2,
+   feedback:"`git log --graph --oneline --all` combines: graph topology, compact format, and all branches. Add `--decorate` for branch name labels."},
+  {cat:"Practical", text:"After `git init`, you inspect the `.git` directory with `ls -R`. What is the purpose of this `.git` folder?",
+   options:["It stores temporary files that Git deletes after each commit","It is the Git repository database — contains all commits, objects, and configuration","It is just a configuration file, not a database","It mirrors the remote repository"],answer:1,
+   feedback:"The `.git` directory IS the repository. Delete it and you lose all version history. It contains the object database, references, config, and HEAD pointer."},
+  // Diagram-based (8)
+  {cat:"Diagram", text:"In the git log output below, which commit is the DIRECT parent of `a047699`?\n* 29c65cd (HEAD -> master) Ninth\n|\\  \n| * aec3511 (temp) Seventh\n* |   a047699 Eighth\n|/\n* b8ab3c2 Sixth",
+   image:"* 29c65cd (HEAD -> master) Ninth\n|\\\n| * aec3511 (temp) Seventh\n* |   a047699 Eighth\n| |\n* | b8ab3c2 Sixth (temp2)\n|/\n* 11e79a4 Initial",
+   options:["29c65cd","aec3511","b8ab3c2","11e79a4"],answer:2,
+   feedback:"In the graph, a047699 (Eighth) is below b8ab3c2 (Sixth), connected by a `|` on the left path. b8ab3c2 is the parent of a047699 on that line."},
+  {cat:"Diagram", text:"In this lifecycle diagram, what operation moves a file from MODIFIED to STAGED?\n[untracked] → [unmodified] → [modified] → [staged]",
+   image:"File Status Lifecycle:\n\n[untracked] →(add file)→ [unmodified]\n                          ↓\n                     (edit file)\n                          ↓\n                       [modified] →(stage file)→ [staged]\n                                                     ↓\n                            [unmodified] ←(commit)←←←",
+   options:["git commit","git add","git rm --cached","git checkout"],answer:1,
+   feedback:"`git add <file>` moves a modified file to the staged state. This is the 'stage file' arrow in the lifecycle diagram."},
+  {cat:"Diagram", text:"Based on the three-areas diagram, which area does `git add` send files TO?",
+   image:"Working Directory → [git add] → Staging Area → [git commit] → Repository\n\n[checkout] ←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←",
+   options:["The repository (git directory)","The working directory","The staging area (index)","The remote server"],answer:2,
+   feedback:"`git add` moves changes from the Working Directory to the Staging Area (index). Only `git commit` moves them from staging to the repository."},
+  {cat:"Diagram", text:"You see this conflict marker in a file. What text represents YOUR current branch's version?\n<<<<<<< HEAD\nline from master\n=======\nline from bugfix\n>>>>>>> bugfix-branch",
+   image:"<<<<<<< HEAD\nline from master\n=======\nline from bugfix\n>>>>>>> bugfix-branch",
+   options:["Everything after =======","line from bugfix","line from master","Everything including the markers"],answer:2,
+   feedback:"The section between `<<<<<<< HEAD` and `=======` is YOUR version (current branch, HEAD). The section between `=======` and `>>>>>>>` is the INCOMING branch's version."},
+  {cat:"Diagram", text:"In this `git log --graph` output, how many branches have been merged into `master`?\n* merge commit (HEAD→master)\n|\\  |\\  \n| * * | feature1, feature2\n|/ |/\n* * root commits",
+   image:"*   29c65cd (HEAD -> master) Merge resolved\n|\\\n| * aec3511 (bugfix) bugfix work\n* | fc3169a hotfix in master\n|/\n*   b8ab3c2 Merge feature\n|\\\n| * e8c1aae feature work\n|/\n* 11e79a4 Initial commit",
+   options:["1 branch (bugfix only)","3 branches","2 branches (bugfix and feature)","0 — this is a linear history"],answer:2,
+   feedback:"The graph shows two merge commits (the `|\\` patterns) — one merging `feature` and one merging `bugfix` into master. So 2 branches were merged."},
+  {cat:"Diagram", text:"Based on the distributed model diagram, what does Computer A have that it does NOT have in the centralized model?",
+   image:"CENTRALIZED:            DISTRIBUTED:\nServer: [v3,v2,v1]      Server: [v3,v2,v1]\nPC A: [file only]       PC A: [file + v3+v2+v1]\nPC B: [file only]       PC B: [file + v3+v2+v1]",
+   options:["A faster processor","A copy of the Version Database (full history)","A direct connection to PC B","Write access to the central server"],answer:1,
+   feedback:"In the distributed model, each machine (PC A and PC B) has its own full Version Database — not just the working file. This is what enables offline work."},
+  {cat:"Diagram", text:"In a `git log --decorate` output: `* 5678def (feature) Commit message` — what does `(feature)` represent?",
+   image:"* 1234abc (HEAD -> master, origin/master) Latest\n* 5678def (feature) Feature commit\n* 9abc123 Third commit",
+   options:["The commit was made by a developer named 'feature'","The file named 'feature' was modified","The branch named 'feature' points to this commit","The commit hash starts with the word 'feature'"],answer:2,
+   feedback:"In `--decorate` output, parenthesized labels are REFERENCES (branch names, tags, HEAD). `(feature)` means the feature branch pointer points to commit 5678def."},
+  {cat:"Diagram", text:"After running the sequence below, how many total commits exist in the repository?\ngit commit -m 'A'\ngit commit -m 'B'\ngit checkout -b dev\ngit commit -m 'C'\ngit checkout master\ngit merge dev\ngit commit -m 'D'",
+   image:"Commands executed:\n1. git commit -m 'A'  → master\n2. git commit -m 'B'  → master\n3. git checkout -b dev\n4. git commit -m 'C'  → dev branch\n5. git checkout master\n6. git merge dev (if conflict)\n7. git commit -m 'D'  → master",
+   options:["3 commits","4 commits","5 commits","7 commits"],answer:2,
+   feedback:"A, B, C are 3 regular commits. Step 6 merge (if it created a merge commit) + D = 2 more = 5 total. But if merge was fast-forward (no divergence): A,B,C,D = 4. Since master had B and dev branched from B then had C, and master stayed at B — it's a fast-forward, so merge doesn't add a commit. Total = A + B + C + D = 4."},
+];
+
+// ─────────────────── EXAM ENGINE ───────────────────
+let examTimer = null;
+let examSeconds = 45 * 60;
+let examStarted = false;
+
+function startExam() {
+  examStarted = true;
+  document.getElementById('btn-start-exam').style.display = 'none';
+  document.getElementById('btn-submit-exam').classList.add('show');
+  document.getElementById('exam-questions').classList.add('show');
+  renderExam();
+  examTimer = setInterval(() => {
+    examSeconds--;
+    const m = Math.floor(examSeconds / 60).toString().padStart(2,'0');
+    const s = (examSeconds % 60).toString().padStart(2,'0');
+    document.getElementById('timer-display').textContent = `${m}:${s}`;
+    if (examSeconds <= 0) { clearInterval(examTimer); submitExam(); }
+    if (examSeconds <= 300) document.getElementById('timer-display').style.color = 'var(--red)';
+  }, 1000);
+}
+
+function renderExam() {
+  const container = document.getElementById('exam-questions');
+  container.innerHTML = examQuestions.map((q,i) => `
+    <div class="exam-q" id="eq${i}">
+      <div class="exam-q-num">${q.cat} · Question ${i+1} of ${examQuestions.length}</div>
+      <div class="exam-q-text">${q.text}</div>
+      ${q.image ? `<div class="exam-q-image">${q.image}</div>` : ''}
+      <div class="exam-options">
+        ${q.options.map((o,j) => `
+          <label class="exam-option" id="eo${i}_${j}">
+            <input type="radio" name="eq${i}" value="${j}" onchange="examSelect(${i})">
+            <span>${String.fromCharCode(65+j)}. ${o}</span>
+          </label>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function examSelect(qnum) { /* just selection, graded on submit */ }
+
+function submitExam() {
+  if (examTimer) clearInterval(examTimer);
+  let correct = 0;
+  const byCategory = {};
+  examQuestions.forEach((q,i) => {
+    const radios = document.querySelectorAll(`input[name="eq${i}"]`);
+    let selected = -1;
+    radios.forEach(r => { if (r.checked) selected = parseInt(r.value); });
+    const isCorrect = selected === q.answer;
+    if (isCorrect) correct++;
+    if (!byCategory[q.cat]) byCategory[q.cat] = {correct:0,total:0};
+    byCategory[q.cat].total++;
+    if (isCorrect) byCategory[q.cat].correct++;
+    // show correct/wrong
+    q.options.forEach((_,j) => {
+      const el = document.getElementById(`eo${i}_${j}`);
+      if (j === q.answer) el.classList.add('exam-correct');
+      else if (j === selected) el.classList.add('exam-wrong');
+      el.querySelector('input').disabled = true;
+    });
+  });
+  document.getElementById('btn-submit-exam').style.display = 'none';
+  const pct = Math.round((correct / examQuestions.length) * 100);
+  const grade = pct >= 90 ? 'A' : pct >= 80 ? 'B' : pct >= 70 ? 'C' : pct >= 60 ? 'D' : 'F';
+  const gradeColor = pct >= 80 ? 'var(--green)' : pct >= 60 ? 'var(--yellow)' : 'var(--red)';
+  const breakdownHtml = Object.entries(byCategory).map(([cat, data]) =>
+    `<div class="ex-stat"><div class="ex-stat-num" style="color:${data.correct/data.total>=0.7?'var(--green)':'var(--yellow)'}">${data.correct}/${data.total}</div><div class="ex-stat-label">${cat}</div></div>`
+  ).join('');
+  const panel = document.getElementById('exam-result');
+  panel.innerHTML = `
+    <div class="exam-big-score" style="color:${gradeColor}">${pct}%</div>
+    <div class="exam-grade" style="color:${gradeColor}">Grade: ${grade}</div>
+    <div style="color:var(--text2);margin-bottom:1rem">${correct} / ${examQuestions.length} correct</div>
+    <div class="exam-breakdown">${breakdownHtml}</div>
+    <p style="color:var(--text2);font-size:.88rem;margin-top:1rem">
+      ${pct >= 85 ? '🏆 Excellent! You have mastered Git Version Control.' : pct >= 70 ? '👍 Good performance! Review the questions you missed.' : '📚 Keep studying. Review the sections where you scored below 70%.'}
+    </p>
+    <button class="btn-retry" style="margin-top:1.2rem" onclick="location.reload()">↺ Retake Exam</button>`;
+  panel.classList.add('show');
+  panel.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+// ─────────────────── SCROLL & NAV ───────────────────
+function scrollTo(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.section').forEach(s => observer.observe(s));
+
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ─────────────────── INIT ───────────────────
+[0,1,2,3,4].forEach(i => renderQuiz(i));
+</script>
+</body>
+</html>

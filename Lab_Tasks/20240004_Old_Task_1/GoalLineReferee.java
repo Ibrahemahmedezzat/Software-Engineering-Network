@@ -1,0 +1,2 @@
+class GoalLineReferee extends Refree {
+}

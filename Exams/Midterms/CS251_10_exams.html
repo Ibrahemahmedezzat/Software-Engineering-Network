@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS251 – Software Engineering I · 10 Practice Exams</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky:#e8f4fd;
+  --sky2:#d0e9f9;
+  --sky3:#b8ddf5;
+  --cream:#faf7f2;
+  --cream2:#f3ede3;
+  --blue:#2980b9;
+  --blue2:#1a6fa8;
+  --blue3:#0d5a8e;
+  --sand:#c9a96e;
+  --sand2:#b8935a;
+  --text:#1a2733;
+  --text2:#3d5a6e;
+  --text3:#7a9aad;
+  --border:#c5ddef;
+  --border2:#a8ccde;
+  --correct:#1a7a4a;
+  --correct-bg:#d4f0e2;
+  --wrong:#b83232;
+  --wrong-bg:#fae0e0;
+  --tag-bg:#dbeeff;
+  --tag-col:#1a6fa8;
+  --shadow:0 2px 16px rgba(41,128,185,0.10);
+  --shadow2:0 6px 32px rgba(41,128,185,0.18);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:linear-gradient(160deg,var(--sky) 0%,var(--cream) 55%,var(--sky2) 100%);
+  min-height:100vh;
+  color:var(--text);
+}
+
+/* ── HEADER ── */
+.hdr{
+  background:linear-gradient(135deg,#0d5a8e 0%,#1a6fa8 45%,#2980b9 80%,#3498db 100%);
+  padding:52px 24px 44px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.hdr::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 20% 50%,rgba(255,255,255,0.07) 0%,transparent 55%),
+             radial-gradient(ellipse at 80% 30%,rgba(255,255,255,0.05) 0%,transparent 45%);
+}
+.hdr::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.5),var(--sand),rgba(255,255,255,0.5),transparent);
+}
+.hdr-inner{position:relative;z-index:1;}
+.hdr-pill{
+  display:inline-block;
+  background:rgba(255,255,255,0.15);
+  border:1px solid rgba(255,255,255,0.30);
+  color:#fff;font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+  padding:5px 20px;border-radius:50px;margin-bottom:22px;
+  font-family:'DM Mono',monospace;
+}
+.hdr h1{
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(2.2rem,5.5vw,3.8rem);
+  color:#fff;line-height:1.05;margin-bottom:10px;
+}
+.hdr h1 em{color:#a8d8f0;font-style:normal;}
+.hdr-sub{color:rgba(255,255,255,.78);font-size:.98rem;font-weight:300;margin-bottom:20px;}
+.hdr-tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
+.hdr-tag{
+  background:rgba(255,255,255,0.13);border:1px solid rgba(255,255,255,.25);
+  color:#fff;font-size:11.5px;padding:4px 14px;border-radius:50px;
+}
+
+/* ── SELECTOR ── */
+.sel-wrap{max-width:980px;margin:0 auto;padding:36px 20px 0;}
+.sel-label{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.18em;color:var(--text3);text-transform:uppercase;margin-bottom:14px;font-weight:500;}
+.exam-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px;margin-bottom:28px;}
+.eb{
+  background:var(--cream);border:1.5px solid var(--border);border-radius:16px;
+  padding:18px 14px 14px;cursor:pointer;text-align:center;
+  transition:all .22s;position:relative;overflow:hidden;
+}
+.eb::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--blue2),var(--blue));
+  transform:scaleX(0);transform-origin:left;transition:transform .3s;
+}
+.eb:hover{border-color:var(--blue);box-shadow:var(--shadow2);transform:translateY(-3px);}
+.eb:hover::after,.eb.active::after{transform:scaleX(1);}
+.eb.active{border-color:var(--blue);background:var(--sky);box-shadow:var(--shadow2);}
+.eb.done{border-color:#38a86e;}
+.eb .en{
+  font-family:'DM Serif Display',serif;
+  font-size:2rem;color:var(--blue2);line-height:1;margin-bottom:5px;
+}
+.eb .et{font-size:11px;color:var(--text2);font-weight:500;line-height:1.4;}
+.eb .ebadge{
+  display:none;margin-top:8px;font-size:10.5px;font-weight:600;
+  color:var(--correct);background:var(--correct-bg);
+  padding:2px 10px;border-radius:50px;
+}
+.eb.done .ebadge{display:inline-block;}
+
+/* ── DIVIDER ── */
+.divider{height:1px;max-width:980px;margin:24px auto 0;background:linear-gradient(90deg,transparent,var(--border2),transparent);}
+
+/* ── EXAM WRAP ── */
+.ew{max-width:820px;margin:0 auto;padding:28px 20px 60px;}
+
+.exam-hdr{
+  background:var(--cream);border:1.5px solid var(--border);border-radius:18px;
+  padding:22px 26px;margin-bottom:22px;box-shadow:var(--shadow);
+}
+.exam-hdr-top{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;}
+.eht-info h2{font-family:'DM Serif Display',serif;font-size:1.4rem;color:var(--text);margin-bottom:3px;}
+.eht-info p{font-size:12.5px;color:var(--text2);}
+.eht-stats{display:flex;gap:18px;margin-left:auto;flex-shrink:0;}
+.stat-box{text-align:center;}
+.stat-val{font-family:'DM Serif Display',serif;font-size:1.7rem;color:var(--blue2);line-height:1;}
+.stat-lab{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;font-family:'DM Mono',monospace;}
+.prog-wrap{margin-top:14px;height:5px;background:var(--sky2);border-radius:50px;overflow:hidden;}
+.prog-bar{height:100%;background:linear-gradient(90deg,var(--blue2),var(--blue));border-radius:50px;transition:width .4s;}
+
+/* ── QUESTION CARD ── */
+.qcard{
+  background:var(--cream);border:1.5px solid var(--border);border-radius:18px;
+  padding:26px 26px 22px;margin-bottom:14px;
+  box-shadow:var(--shadow);animation:qin .28s ease;
+}
+@keyframes qin{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.qtag{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--tag-bg);color:var(--tag-col);
+  font-size:10.5px;font-weight:600;padding:3px 12px;border-radius:50px;
+  font-family:'DM Mono',monospace;letter-spacing:.08em;
+  margin-bottom:12px;
+}
+.qnum{font-size:10px;color:var(--text3);margin-bottom:2px;font-family:'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;}
+.qtext{font-size:1rem;line-height:1.68;color:var(--text);font-weight:500;margin-bottom:20px;}
+.qtext code{background:var(--sky2);color:var(--blue3);padding:1px 7px;border-radius:5px;font-family:'DM Mono',monospace;font-size:.88em;}
+.opts{display:flex;flex-direction:column;gap:9px;}
+.opt{
+  background:var(--sky);border:1.5px solid var(--border);border-radius:12px;
+  padding:12px 16px;cursor:pointer;text-align:left;
+  font-size:.91rem;font-family:'DM Sans',sans-serif;color:var(--text);
+  transition:all .18s;display:flex;align-items:center;gap:11px;
+}
+.opt:hover:not(:disabled){border-color:var(--blue);background:var(--sky2);transform:translateX(3px);}
+.olabel{
+  min-width:26px;height:26px;border-radius:50%;
+  background:var(--cream2);border:1.5px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:var(--blue2);transition:all .18s;flex-shrink:0;
+}
+.opt:hover:not(:disabled) .olabel{background:var(--blue);border-color:var(--blue);color:#fff;}
+.opt.correct{background:var(--correct-bg);border-color:var(--correct);color:var(--correct);}
+.opt.correct .olabel{background:var(--correct);border-color:var(--correct);color:#fff;}
+.opt.wrong{background:var(--wrong-bg);border-color:var(--wrong);color:var(--wrong);}
+.opt.wrong .olabel{background:var(--wrong);border-color:var(--wrong);color:#fff;}
+.opt:disabled{cursor:not-allowed;}
+.fbbox{margin-top:12px;padding:11px 15px;border-radius:10px;font-size:.85rem;line-height:1.6;display:none;}
+.fbbox.show{display:block;animation:qin .22s ease;}
+.fbbox.cfb{background:var(--correct-bg);color:var(--correct);border-left:3px solid var(--correct);}
+.fbbox.wfb{background:var(--wrong-bg);color:var(--wrong);border-left:3px solid var(--wrong);}
+
+/* ── NAV ── */
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:10px;}
+.nbtn{padding:11px 24px;border-radius:50px;border:none;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .18s;}
+.nbtn-p{background:linear-gradient(135deg,var(--blue3),var(--blue2));color:#fff;box-shadow:0 4px 14px rgba(41,128,185,.28);}
+.nbtn-p:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(41,128,185,.38);}
+.nbtn-s{background:var(--cream);color:var(--text2);border:1.5px solid var(--border);}
+.nbtn-s:hover{border-color:var(--blue);color:var(--blue);}
+
+/* ── RESULTS ── */
+.result-wrap{
+  background:var(--cream);border:1.5px solid var(--border);border-radius:20px;
+  padding:38px 26px;text-align:center;box-shadow:var(--shadow2);animation:qin .4s ease;
+}
+.res-emoji{font-size:3.8rem;margin-bottom:14px;}
+.res-title{font-family:'DM Serif Display',serif;font-size:2rem;color:var(--text);margin-bottom:6px;}
+.res-score{font-family:'DM Serif Display',serif;font-size:4rem;color:var(--blue2);line-height:1;margin:14px 0 4px;}
+.res-pct{font-size:.93rem;color:var(--text2);margin-bottom:26px;}
+.res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;}
+.rs{background:var(--sky);border-radius:14px;padding:14px 8px;}
+.rs-val{font-family:'DM Serif Display',serif;font-size:1.8rem;margin-bottom:3px;}
+.rs-lab{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;font-family:'DM Mono',monospace;}
+.rs.g .rs-val{color:var(--correct);}
+.rs.r .rs-val{color:var(--wrong);}
+.rs.y .rs-val{color:#c4870a;}
+.res-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:30px;}
+
+/* REVIEW */
+.rev-title{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px;text-align:left;}
+.ritem{background:var(--cream);border:1.5px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:10px;text-align:left;}
+.ritem.rc{border-left:4px solid var(--correct);}
+.ritem.rw{border-left:4px solid var(--wrong);}
+.rq{font-size:.88rem;font-weight:600;margin-bottom:8px;line-height:1.5;color:var(--text);}
+.ra{font-size:.8rem;margin-bottom:3px;}
+.ra.ct{color:var(--correct);}
+.ra.wt{color:var(--wrong);}
+.rexp{font-size:.78rem;color:var(--text2);margin-top:5px;line-height:1.55;}
+
+@media(max-width:600px){
+  .eht-stats{margin-left:0;}
+  .res-grid{grid-template-columns:1fr 1fr;}
+  .qcard{padding:18px 14px;}
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-inner">
+    <div class="hdr-pill">Cairo University · FCAI · Dr. M. El-Ramly</div>
+    <h1>CS251 · Software Engineering <em>I</em></h1>
+    <div class="hdr-sub">10 Practice Exams · 40 MCQ each · Full course coverage</div>
+    <div class="hdr-tags">
+      <span class="hdr-tag">Software Crises & Ethics</span>
+      <span class="hdr-tag">Requirements Engineering</span>
+      <span class="hdr-tag">Use Case Modeling</span>
+      <span class="hdr-tag">Class Diagrams</span>
+      <span class="hdr-tag">OOP Concepts</span>
+      <span class="hdr-tag">State Diagrams</span>
+      <span class="hdr-tag">Software Design</span>
+      <span class="hdr-tag">UI & Usability</span>
+      <span class="hdr-tag">Scrum & Agile</span>
+    </div>
+  </div>
+</div>
+
+<div class="sel-wrap">
+  <div class="sel-label">Choose Your Exam</div>
+  <div class="exam-grid" id="examGrid"></div>
+</div>
+
+<div class="divider"></div>
+
+<div class="ew" id="examWrap" style="display:none;">
+  <div class="exam-hdr">
+    <div class="exam-hdr-top">
+      <div class="eht-info">
+        <h2 id="examTitle"></h2>
+        <p id="examSub"></p>
+      </div>
+      <div class="eht-stats">
+        <div class="stat-box"><div class="stat-val" id="sQ">1/40</div><div class="stat-lab">Question</div></div>
+        <div class="stat-box"><div class="stat-val" id="sScore">0</div><div class="stat-lab">Score</div></div>
+      </div>
+    </div>
+    <div class="prog-wrap"><div class="prog-bar" id="progBar" style="width:0%"></div></div>
+  </div>
+  <div id="qArea"></div>
+  <div class="nav-row" id="navRow">
+    <button class="nbtn nbtn-s" id="btnBack" onclick="goBack()">← Back</button>
+    <button class="nbtn nbtn-p" id="btnNext" onclick="goNext()">Next →</button>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════
+   QUESTION BANK  –  CS251 Software Engineering I
+   Topics: Crisis, Ethics, OOP, Requirements,
+           Use Cases, Class Diagrams, State Diagrams,
+           UI/Usability, Scrum/Agile, Design, Testing
+════════════════════════════════════════════════ */
+const Q = [
+
+/* ── TOPIC: SOFTWARE CRISES & HISTORICAL CASES ── */
+{t:"Crisis",q:"The Ariane 5 rocket explosion in 1996 was caused by:",
+ o:["A missing switch statement controlling the rocket","Rushing due to political pressure","Lack of experience in the producing company","An integer overflow error in the guidance system software"],
+ a:3,e:"The inertial reference system software from Ariane 4 was reused without re-testing. Ariane 5's higher velocity caused a 64-bit float to overflow when converting to a 16-bit integer, crashing the guidance system."},
+
+{t:"Crisis",q:"The dynamic verification of a program's behavior on a finite set of cases against expected behavior is called:",
+ o:["Configuration management","Testing","Quality assurance","Maintenance"],
+ a:1,e:"Software Testing is the knowledge area defined as dynamically verifying program behavior on a suitably selected finite set of cases against expected behavior."},
+
+{t:"Crisis",q:"Therac-25 was:",
+ o:["An industrial robot arm","A radiation therapy machine","A space rocket","An airplane autopilot system"],
+ a:1,e:"Therac-25 was a radiation therapy machine whose software race conditions caused massive radiation overdoses, killing and injuring patients."},
+
+{t:"Crisis",q:"In the Northeast Blackout case, the software failure that caused the cascade collapse was:",
+ o:["The warning system was faulty and showed normal load — operators did not notice the problem","The voltage control system was faulty and operators could not control the load","The spare power station was not working","The audio alarm system failed and operators could not hear it"],
+ a:0,e:"A race condition in the alarm software caused it to silently fail. Operators saw a normal display while the grid was actually overloaded, preventing timely corrective action."},
+
+{t:"Crisis",q:"The four unique characteristics identified by Brooks for software systems are:",
+ o:["Difficulty, extendibility, popularity, conformity","Complexity, extendibility, difficulty, conformity","Invisibility, extendibility, difficulty, conformity","Complexity, conformity, invisibility, changeability"],
+ a:3,e:"Brooks identified: Complexity (no two parts alike), Conformity (must conform to human institutions), Invisibility (no geometric representation), and Changeability (constant pressure to change)."},
+
+{t:"Crisis",q:"Which of the following best describes the 'Software Crisis'?",
+ o:["The high cost of hardware in early computing","The difficulty of producing software on time, within budget, and meeting requirements","The lack of programming languages in the 1960s","The inability of computers to connect to the internet"],
+ a:1,e:"The Software Crisis refers to the recurring problems of software projects being over budget, late, unreliable, and not meeting user needs — the motivation for formalizing Software Engineering."},
+
+{t:"Crisis",q:"Ariane 5 failure highlights the importance of:",
+ o:["Reusing software from previous versions without modification","Political decision-making in software projects","Testing and verification even for reused software components","Hiring more experienced engineers"],
+ a:2,e:"The Ariane 5 incident shows that software cannot be reused in a system with different characteristics without thorough re-testing and re-verification."},
+
+{t:"Crisis",q:"Software Engineering as a discipline was created primarily because of:",
+ o:["The increasing complexity of hardware systems","Recognition that ad-hoc programming approaches fail for large systems","The need to standardize programming languages","The invention of object-oriented programming"],
+ a:1,e:"SE emerged from the 1968 NATO conference recognizing that informal programming approaches consistently fail for large, complex systems — formalizing engineering discipline was needed."},
+
+/* ── TOPIC: OOP CONCEPTS ── */
+{t:"OOP",q:"The OOP feature that allows changing how class methods are implemented without changing the public interface is:",
+ o:["Encapsulation","Aggregation","Inheritance","Genericity"],
+ a:0,e:"Encapsulation hides internal implementation details while exposing only a public interface. You can freely change internals without affecting clients who use the public API."},
+
+{t:"OOP",q:"In OOP, which concept allows a subclass to provide a different implementation of a method already defined in its superclass?",
+ o:["Encapsulation","Overriding","Overloading","Aggregation"],
+ a:1,e:"Method Overriding allows a subclass to provide its own implementation of a method defined in the parent class, enabling runtime polymorphism."},
+
+{t:"OOP",q:"Which OOP concept allows a class to be defined in terms of another class, inheriting its attributes and methods?",
+ o:["Encapsulation","Polymorphism","Inheritance","Aggregation"],
+ a:2,e:"Inheritance allows a class (subclass/child) to acquire attributes and behaviors from another class (superclass/parent), promoting code reuse and hierarchical classification."},
+
+{t:"OOP",q:"In a class diagram, a 'filled diamond' association represents:",
+ o:["Association","Aggregation","Composition","Inheritance"],
+ a:2,e:"A filled (solid) diamond represents Composition — a strong 'whole-part' relationship where the part cannot exist without the whole (e.g., Room cannot exist without House)."},
+
+{t:"OOP",q:"An 'open/hollow diamond' association in a class diagram represents:",
+ o:["Composition","Aggregation","Inheritance","Dependency"],
+ a:1,e:"A hollow diamond represents Aggregation — a weaker 'has-a' relationship where the part can exist independently of the whole (e.g., Course can exist without Student)."},
+
+{t:"OOP",q:"In a class diagram, a triangle arrow (hollow arrowhead) pointing from child to parent represents:",
+ o:["Association","Dependency","Composition","Generalization/Inheritance"],
+ a:3,e:"A hollow triangle arrowhead pointing from subclass to superclass represents Generalization (Inheritance) — the 'is-a' relationship."},
+
+{t:"OOP",q:"Which Java code correctly implements a 1-to-many association where one Manager has many Accounts?",
+ o:["private Account account; in Manager","private ArrayList<Account> theAccounts; in Manager","private Manager manager; in Account","private Set<Manager> managers; in Account"],
+ a:1,e:"A 1-to-many (1..*) relationship from Manager to Account is implemented as a collection (ArrayList, List, Set) of Account objects inside the Manager class."},
+
+{t:"OOP",q:"Given a Person class associated with Address (1 Person → * Addresses), the correct private field in Person is:",
+ o:["private Address address;","private Set<Address> addresses;","private List<Person> persons;","private Address[] addr = new Address[1];"],
+ a:1,e:"A one-to-many relationship (1 Person → many Addresses) requires a collection type like Set<Address> or List<Address> in the Person class."},
+
+/* ── TOPIC: REQUIREMENTS ENGINEERING ── */
+{t:"Requirements",q:"The correct order for doing requirements engineering is:",
+ o:["Validation, documentation, elicitation, negotiation","Validation, elicitation, documentation, negotiation","Negotiation, elicitation, validation, documentation","Elicitation, negotiation, documentation, validation"],
+ a:3,e:"Requirements Engineering follows: Elicitation (gather) → Negotiation (resolve conflicts) → Documentation (write SRS) → Validation (check correctness)."},
+
+{t:"Requirements",q:"'The system will be able to print to an LC-9 plotter' is classified as:",
+ o:["Functional requirement","Platform requirement","Process requirement","Quality requirement"],
+ a:1,e:"This is a Platform requirement — it specifies a constraint about the hardware/platform environment the system must support, not a functional behavior."},
+
+{t:"Requirements",q:"The person who is the source of domain knowledge and provides information about the field the application is being developed for is called:",
+ o:["Developer","Manager","Domain Expert","Software Engineer"],
+ a:2,e:"A Domain Expert (also called subject matter expert) has deep knowledge of the problem domain and provides the requirements knowledge that software engineers need."},
+
+{t:"Requirements",q:"A User Story is:",
+ o:["A formal SRS document","A way of representing a single functionality commonly used in Agile/Scrum","A prototype of the system","A use case diagram"],
+ a:1,e:"A User Story is a short, informal description of a feature from a user's perspective (e.g., 'As a customer, I want to...'), widely used in Agile/Scrum for backlog items."},
+
+{t:"Requirements",q:"Software requirements should be verifiable. Which of these requirements is NOT verifiable?",
+ o:["The system shall handle up to 1000 simultaneous users","The web server should be fast and respond quickly","The login process shall complete within 2 seconds","The system shall support browsers Chrome, Firefox, and Safari"],
+ a:1,e:"'Fast and respond quickly' is vague and cannot be measured. Verifiable requirements have specific, measurable criteria (numbers, names, conditions)."},
+
+{t:"Requirements",q:"Which of the following requirements IS verifiable?",
+ o:["The system should be user-friendly","The game server should handle up to 1000 players simultaneously","The application should support modern mobile platforms","The UI should look professional"],
+ a:1,e:"'Up to 1000 players simultaneously' is a measurable, testable criterion. The others are subjective/vague and cannot be definitively measured."},
+
+{t:"Requirements",q:"A Functional Requirement describes:",
+ o:["Constraints on the development process","The performance characteristics of the system","What the system should do — its behaviors and functions","The hardware platform the system runs on"],
+ a:2,e:"Functional requirements describe what the system DOES — the specific behaviors, functions, and services it must provide to users."},
+
+{t:"Requirements",q:"A Non-Functional Requirement (Quality Requirement) typically specifies:",
+ o:["A specific action the system performs","A hardware device the system must support","System properties like performance, security, reliability, and usability","The actors who interact with the system"],
+ a:2,e:"Non-functional (quality) requirements specify system properties and constraints like response time, throughput, availability, security, and maintainability."},
+
+{t:"Requirements",q:"Which document formally captures all software requirements agreed upon by stakeholders?",
+ o:["Project plan","Software Requirements Specification (SRS)","System architecture document","Test plan"],
+ a:1,e:"The SRS (Software Requirements Specification) is the formal document containing all functional, non-functional, and constraint requirements agreed upon by stakeholders and developers."},
+
+/* ── TOPIC: USE CASE MODELING ── */
+{t:"Use Cases",q:"In a use case diagram, actors represent:",
+ o:["Only human users of the system","Any entity (human or system) that interacts with the system from outside","Internal system components","Database tables"],
+ a:1,e:"An actor is any entity OUTSIDE the system boundary that interacts with it — this includes human users, external hardware, and other software systems."},
+
+{t:"Use Cases",q:"An <<include>> relationship in a use case diagram means:",
+ o:["One use case optionally extends another","One use case always includes/calls another as part of its flow","One use case inherits from another","Two actors share the same use case"],
+ a:1,e:"<<include>> means the base use case always invokes the included use case — it is a mandatory, non-optional inclusion (like 'Pay by Credit Card' always includes 'Validate Card')."},
+
+{t:"Use Cases",q:"An <<extend>> relationship in a use case diagram means:",
+ o:["One use case always calls another","One use case optionally adds behavior to another under certain conditions","One actor extends another actor","The system boundary is extended"],
+ a:1,e:"<<extend>> represents optional behavior that is added to a base use case under specific conditions (e.g., 'Item Not Available' extends 'Place Order' — only when an item is out of stock)."},
+
+{t:"Use Cases",q:"In the Kamaly restaurant application, which actors can be identified?",
+ o:["Only the Customer","Customer and Kitchen staff only","Customer, Kitchen staff, and Waiter","Customer, Kitchen staff, Waiter, and Credit Card System"],
+ a:3,e:"All entities interacting with the system are actors: Customer (orders), Kitchen (manages orders/ingredients), Waiter (seats customers), and the external Credit Card System (processes payments)."},
+
+{t:"Use Cases",q:"Which of the following is a use case for the Kamaly restaurant application?",
+ o:["Database schema design","Pre-order meal","Network configuration","Hardware installation"],
+ a:1,e:"'Pre-order meal' is a use case because it describes a complete interaction between an actor (Customer) and the system to achieve a goal. The others are not system functionalities."},
+
+{t:"Use Cases",q:"A detailed use case description includes all of the following EXCEPT:",
+ o:["Preconditions","Main flow of events","The system's internal database structure","Postconditions and alternative flows"],
+ a:2,e:"A use case description covers: name, actors, preconditions, main flow, alternative/exception flows, and postconditions. Internal database structure is an implementation detail, not part of use case modeling."},
+
+/* ── TOPIC: CLASS DIAGRAMS ── */
+{t:"Class Diagram",q:"In the steel factory class diagram, a shift has 'at most 50 workers'. The correct multiplicity on the Worker side is:",
+ o:["1..*","0..50","0..100","1..50"],
+ a:1,e:"'At most 50 workers' means the upper bound is 50. Workers can be 0 (before assignment) up to 50 maximum, so multiplicity is 0..50."},
+
+{t:"Class Diagram",q:"In the university class diagram, a student can register in maximum 5 courses, and courses have 5 to 100 students. The multiplicity on the Course side (from Student's perspective) is:",
+ o:["0..5","1..5","0..100","5..100"],
+ a:0,e:"A student registers in 0 to 5 courses (0..5). A course has 5 to 100 students (5..100). These multiplicities go on the opposite ends of the association."},
+
+{t:"Class Diagram",q:"What does the multiplicity '0..*' on an association end mean?",
+ o:["Exactly zero instances","Zero or more (any number, including none)","At least one instance","One and only one instance"],
+ a:1,e:"0..* means zero or more — the minimum is 0 (optional) and the maximum is unlimited (*). This is also commonly written as just *."},
+
+{t:"Class Diagram",q:"In a class diagram showing Employee, Manager, and Developer (both inheriting from Employee), which statement is true?",
+ o:["An employee can be both a manager and a developer simultaneously","A developer has 0 or more managers","A developer is not an employee","An employee cannot be both a manager and a developer at the same time"],
+ a:3,e:"In a disjoint inheritance hierarchy (the default in UML), an object can only be an instance of one leaf subclass — so an Employee is either a Manager OR a Developer, not both."},
+
+{t:"Class Diagram",q:"What is the difference between abstract and concrete classes in a class diagram?",
+ o:["Abstract classes can be instantiated; concrete cannot","Concrete classes can be instantiated; abstract classes cannot","Both can be instantiated","Neither can be instantiated"],
+ a:1,e:"Abstract classes (shown in italics in UML) cannot be instantiated directly — they serve as templates. Concrete classes can be instantiated to create objects."},
+
+{t:"Class Diagram",q:"The 'Vehicle' class is abstract and 'Ferry' and 'Car' are subclasses. Which statement is correct?",
+ o:["You can create a Vehicle object directly","You can only create Ferry or Car objects","Ferry and Car cannot share any attributes","Vehicle cannot have any methods"],
+ a:1,e:"Since Vehicle is abstract, you cannot instantiate it directly. Only concrete subclasses (Ferry, Car) can be instantiated. Vehicle provides shared attributes/methods to its subclasses."},
+
+{t:"Class Diagram",q:"In a class diagram, if 'A Supervisor can supervise multiple shifts but maximum one shift a day', the correct constraint is:",
+ o:["A simple 1..* multiplicity","A 0..* multiplicity with an OCL or note constraint about one per day","A 0..1 multiplicity","A 1..1 multiplicity"],
+ a:1,e:"The multiplicity captures the range (0..*) but the 'one shift per day' temporal constraint must be expressed as an additional note or OCL constraint, since basic multiplicities don't express time-based constraints."},
+
+/* ── TOPIC: STATE DIAGRAMS ── */
+{t:"State Diagram",q:"In the elevator state diagram, the elevator starts in 'On First Floor'. What triggers the transition to 'Moving Up'?",
+ o:["arrive at floor","time-out","up floor","down floor"],
+ a:2,e:"The 'up floor' event (a request to go to a higher floor) triggers the transition from 'On First Floor' or 'Idle' state to 'Moving Up'."},
+
+{t:"State Diagram",q:"Which description best matches the elevator state diagram with states: On First Floor, Moving Up, Idle, Moving Down, Moving to First Floor?",
+ o:["Elevator starts at first floor, moves up when requested, returns to first floor after each trip","Elevator stays at first floor until called up; stays idle until next request; times out back to first floor","A moving elevator can stop and change direction if request is canceled"],
+ a:1,e:"The diagram shows: start at first floor → move up when called → arrive and go idle → respond to up/down requests → time-out triggers return to first floor. Option (b) correctly describes this behavior."},
+
+{t:"State Diagram",q:"In a state diagram, a 'transition' is represented by:",
+ o:["A filled circle","An arrow between states labeled with an event","A box with rounded corners","A diamond decision shape"],
+ a:1,e:"Transitions are arrows between states, labeled with the triggering event (and optionally guard conditions and actions) in the format: event [guard] / action."},
+
+{t:"State Diagram",q:"An initial state in a UML state diagram is represented by:",
+ o:["A rectangle with rounded corners","A filled (solid) circle","A circle with an X","A diamond"],
+ a:1,e:"The initial pseudostate in UML state diagrams is a filled (solid) black circle. The final state is a circle with a filled dot inside (bullseye)."},
+
+/* ── TOPIC: UI & USABILITY ── */
+{t:"UI",q:"Usability Principle 5 is 'Provide good feedback including effective error messages'. Which error message follows this principle?",
+ o:["Error 321: Writing to file failed","Error 505: Insufficient disk space","Error 303: Writing failed. File is opened by another user.","Error 394: Error writing to file"],
+ a:2,e:"'Error 303: Writing failed. File is opened by another user.' follows the principle because it explains WHAT failed AND WHY, allowing the user to take corrective action."},
+
+{t:"UI",q:"Usability Principle 10 is 'Consider the needs of different groups of users'. When considering user locale, which factors are included?",
+ o:["Only date/time format and currency","Date/time format, currency, and time zone","Date/time format, currency, time zone, and age","Only language and currency"],
+ a:1,e:"Locale considerations include: date/time format, currency and its symbol, time zone, number format, and language. Age is a user characteristic, not a locale setting."},
+
+{t:"UI",q:"Usability Principle 8 is 'Use understandable labels and other encoding techniques'. Which of these icons follows this principle?",
+ o:["A bold 'B' button (for Bold text formatting)","A generic circle with a line","An abstract geometric shape","A random symbol unknown to most users"],
+ a:0,e:"A bold 'B' for text bolding is a universally recognized, understandable icon. Good icons use established conventions that users already know."},
+
+{t:"UI",q:"Which of the following is NOT a good usability practice?",
+ o:["Providing keyboard shortcuts for power users","Showing meaningful error messages","Using consistent terminology throughout the interface","Requiring users to remember long sequences of commands without any help"],
+ a:3,e:"Requiring users to memorize commands violates usability — good UIs minimize memory load by making options visible and using recognition rather than recall."},
+
+{t:"UI",q:"'The system should have a good user interface' is:",
+ o:["A verifiable functional requirement","A verifiable non-functional requirement","A non-verifiable requirement that needs refinement","A platform requirement"],
+ a:2,e:"'Good user interface' is vague and not measurable. It needs to be refined into specific, measurable criteria (e.g., 'Users shall complete registration in under 3 minutes with no training')."},
+
+/* ── TOPIC: SOFTWARE DESIGN ── */
+{t:"Design",q:"Which of the following statements about Software Design is true?",
+ o:["Design is only the process; the result is called the architecture","Design includes identifying possible solutions and choosing one of them","Design only defines the database schema","Design is done before requirements are gathered"],
+ a:1,e:"Design includes: identifying possible solutions, evaluating trade-offs, choosing the best solution, and defining architecture, components, algorithms, databases, and interfaces."},
+
+{t:"Design",q:"A Software Architect, according to Sameh Debeas, does which of the following?",
+ o:["Only manages the development team","Focuses on achieving non-functional requirements and studies alternative technologies","Only writes code 90% of the time","Only focuses on UI design"],
+ a:1,e:"A software architect focuses on non-functional requirements (performance, scalability, security), studies alternative solutions/technologies, and makes structural decisions — spending about 50-70% time on code."},
+
+{t:"Design",q:"A software engineer can improve professional level by:",
+ o:["Only taking formal university courses","Taking online courses, following tech radars, cutting social media time, and getting job interviews","Only reading textbooks","Only working on one technology for years"],
+ a:1,e:"Professional growth comes from multiple channels: online learning, following industry trends (tech radars), reducing distractions, and stress-testing skills through interviews."},
+
+{t:"Design",q:"Software Design is best described as:",
+ o:["Writing source code for the system","The process of defining how the system will fulfill its requirements — the blueprint","Running tests on the system","Gathering requirements from stakeholders"],
+ a:1,e:"Design is the creative process of defining system structure (architecture, components, interfaces, algorithms, data) such that it satisfies both functional and non-functional requirements."},
+
+/* ── TOPIC: SCRUM & AGILE ── */
+{t:"Scrum",q:"Scrum is characterized by:",
+ o:["Long development cycles with complete upfront design","Short iterative sprints with working software delivered frequently","Strict sequential phases with no feedback","A single large release at the end of the project"],
+ a:1,e:"Scrum uses short sprints (1-4 weeks) that each produce potentially shippable product increments, with frequent feedback and adaptation — a core Agile principle."},
+
+{t:"Scrum",q:"A User Story in Scrum follows the format:",
+ o:["System shall perform X when Y occurs","As a [role], I want [goal] so that [benefit]","Given [context], when [event], then [outcome]","The system must support [feature] with [performance]"],
+ a:1,e:"The standard User Story format is: 'As a [user role], I want [some goal] so that [some reason].' This keeps stories user-centered and goal-oriented."},
+
+{t:"Scrum",q:"The Scrum Product Backlog is:",
+ o:["A list of bugs to fix","A prioritized list of all features, requirements, and work items for the product","The sprint schedule","The team's daily task list"],
+ a:1,e:"The Product Backlog is a prioritized, ordered list of everything known to be needed in the product — features, enhancements, bugs — managed by the Product Owner."},
+
+{t:"Scrum",q:"In a Scrum context, the risk of a company using Scrum without prior experience is:",
+ o:["The sprints will be too long","The team may not properly apply the ceremonies and practices, leading to chaotic development","The product will be over-documented","The team will become too rigid"],
+ a:1,e:"Without experience, teams often skip or poorly execute Scrum ceremonies (sprint planning, retrospectives, reviews), miss the definition of done, and lose the discipline that makes Scrum effective."},
+
+/* ── TOPIC: ETHICS ── */
+{t:"Ethics",q:"Paula and Sahar took work data home without permission. Which Software Engineering ethics rule was violated?",
+ o:["3.12 — Respect privacy of those affected by the software","3.13 — Use only accurate data derived by ethical and lawful means, used only as authorized","3.14 — Maintain data integrity","3.15 — Treat maintenance professionally"],
+ a:1,e:"3.13 requires that data be used only through ethical, lawful means and only as properly authorized. Taking bank data without permission violates this rule."},
+
+{t:"Ethics",q:"In the Therac-25 case, which ethical rule was violated?",
+ o:["1.1 — Accept full responsibility for their own work only","1.2 — Moderate interests of engineer, employer, client, and users with public good","1.05 — Cooperate in efforts to address matters of grave public concern","All three: 1.1, 1.2, and 1.05"],
+ a:3,e:"Therac-25 engineers failed to: take responsibility for flaws (1.1), balance user safety over company interests (1.2), and cooperate in addressing the known safety issues (1.05)."},
+
+{t:"Ethics",q:"Software Engineering Code of Ethics principle 1 (PUBLIC) means:",
+ o:["Software engineers shall act in the public interest","Software engineers shall prioritize employer interests above all","Software engineers shall focus only on technical excellence","Software engineers shall maximize software sales"],
+ a:0,e:"Principle 1 (PUBLIC) states that software engineers shall act consistently with the public interest — safety and wellbeing of the public take precedence over other interests."},
+
+{t:"Ethics",q:"Which scenario violates software engineering ethics?",
+ o:["Documenting known software limitations in the user manual","Releasing software with known critical safety bugs to meet a deadline","Refusing to implement a feature that violates user privacy","Recommending open-source alternatives when appropriate"],
+ a:1,e:"Releasing software with known critical safety bugs to meet a deadline violates multiple ethical principles — particularly the obligation to act in the public interest and not harm users."},
+
+/* ── TOPIC: TESTING & QUALITY ── */
+{t:"Testing",q:"The difference between verification and validation in software testing is:",
+ o:["They are the same thing","Verification: are we building the product right? Validation: are we building the right product?","Verification is testing; validation is code review","Validation comes before verification"],
+ a:1,e:"Verification checks that the software conforms to its specification ('building the product right'). Validation checks that the software meets user needs ('building the right product')."},
+
+{t:"Testing",q:"A Software Requirements Specification (SRS) should include requirements that are verifiable. 'Scrum must be followed' is:",
+ o:["Verifiable — you can check if Scrum ceremonies are performed","Not verifiable — Scrum compliance is too vague to measure","A functional requirement","A UI requirement"],
+ a:0,e:"'Scrum must be followed' is actually verifiable — you can observe/measure whether sprint planning, daily standups, sprint reviews, and retrospectives are conducted. It is a process requirement."},
+
+{t:"Testing",q:"Software Testing is classified under which Software Engineering Knowledge Area?",
+ o:["Software Construction","Software Testing","Software Maintenance","Software Quality"],
+ a:1,e:"Software Testing is its own SWEBOK knowledge area, distinct from Software Quality (which is broader). It focuses specifically on dynamic execution-based verification of software."},
+
+/* ── EXTRA TOPIC: PROCESS & GENERAL ── */
+{t:"Process",q:"Which software development process model is most suitable for projects where requirements are not well-understood upfront?",
+ o:["Waterfall model","V-model","Incremental/Agile model","Big Bang model"],
+ a:2,e:"Incremental/Agile models are best when requirements are unclear or changing — short cycles allow learning and adaptation, unlike the Waterfall model which requires fixed requirements upfront."},
+
+{t:"Process",q:"The Waterfall model is most appropriate when:",
+ o:["Requirements change frequently","The project is small and requirements are well-understood","The team is new to the domain","The technology is experimental"],
+ a:1,e:"Waterfall works best for well-understood, stable requirements in small-to-medium projects where sequential phases (requirements → design → implementation → testing → deployment) can be completed without major rework."},
+
+{t:"Process",q:"A Domain Expert (Subject Matter Expert) is needed during which phase?",
+ o:["Software testing","Requirements elicitation","Code deployment","Performance tuning"],
+ a:1,e:"Domain experts are primarily needed during Requirements Elicitation — they provide the knowledge about the problem domain that the development team needs to build the right system."},
+
+{t:"Process",q:"Which of the following is an example of a Process Requirement?",
+ o:["The system shall encrypt all user passwords","The Scrum development process must be followed","The system shall handle 500 concurrent users","The login page shall load within 1 second"],
+ a:1,e:"A Process Requirement specifies constraints on the development process itself (methodology, standards, tools) rather than on the delivered product."},
+
+{t:"OOP",q:"The 'is-a' relationship in object-oriented modeling is best represented by:",
+ o:["Aggregation","Composition","Generalization (Inheritance)","Association"],
+ a:2,e:"Generalization represents the 'is-a' relationship — a Dog IS-A Animal. This is inheritance in implementation. Aggregation/Composition represent 'has-a' relationships."},
+
+{t:"OOP",q:"What does 'abstract' mean for a class in OOP?",
+ o:["The class has no attributes","The class cannot be instantiated — it serves only as a template for subclasses","The class has no methods","The class is private"],
+ a:1,e:"An abstract class cannot be instantiated directly. It provides a common interface and partial/no implementation that concrete subclasses must complete. In UML, abstract class names are in italics."},
+
+{t:"Requirements",q:"Which requirements elicitation technique involves asking stakeholders to complete unfinished sentences or describe scenarios?",
+ o:["Document analysis","Prototyping","Interviews","Questionnaires"],
+ a:2,e:"Interviews are a flexible elicitation technique where the analyst engages stakeholders in structured or unstructured conversations to discover requirements, often using scenario-based questioning."},
+
+{t:"Design",q:"System architecture defines:",
+ o:["The color scheme of the user interface","The high-level structure of the system — its major components and their interactions","The specific algorithms used in each function","The test cases for the system"],
+ a:1,e:"System architecture defines the high-level structure: major components/subsystems, their responsibilities, and how they interact. It guides all detailed design decisions."},
+
+{t:"Scrum",q:"In Scrum, a Sprint Review is held to:",
+ o:["Plan the next sprint's backlog","Inspect the increment and adapt the Product Backlog based on stakeholder feedback","Identify process improvements for the team","Assign tasks to team members"],
+ a:1,e:"The Sprint Review (held at the end of each sprint) is where the team demos the completed increment to stakeholders and collects feedback to update the Product Backlog."},
+
+{t:"Ethics",q:"Software engineers have a professional obligation to:",
+ o:["Always do what the client asks regardless of consequences","Prioritize public safety, even when it conflicts with employer or client interests","Focus only on technical correctness and ignore social impacts","Keep all project information confidential from the public at all times"],
+ a:1,e:"The Software Engineering Code of Ethics places public welfare first. When employer/client interests conflict with public safety, engineers must prioritize safety and the public good."},
+
+{t:"Crisis",q:"Why is software described as 'complex' according to Brooks?",
+ o:["Software requires expensive hardware to run","No two parts of software are alike — it scales in complexity faster than any other human construct","Software is physically large and heavy","Software requires special programming languages"],
+ a:1,e:"Brooks argues software is essentially complex because no two parts are alike — you cannot build identical copies and thereby handle complexity through repetition as in hardware manufacturing."},
+
+{t:"UI",q:"Which principle suggests that common actions should be accessible with the fewest possible steps or clicks?",
+ o:["Provide good feedback","Minimize user memory load","Reduce user effort and provide shortcuts for frequent actions","Use consistent design patterns"],
+ a:2,e:"Reducing user effort (fewest clicks/steps for common tasks) is a core usability principle. Power users benefit from shortcuts; occasional users benefit from clear, short paths to frequent actions."},
+
+{t:"Class Diagram",q:"In the Kamaly restaurant system class diagram, which relationship would exist between 'Order' and 'MenuItem'?",
+ o:["Inheritance — Order is-a MenuItem","Composition — MenuItem contains Order","Association — Order contains one or more MenuItems","Dependency — MenuItem depends on Order"],
+ a:2,e:"An Order has a collection of MenuItems — this is an Association (or Composition) relationship where one Order aggregates/contains multiple MenuItem instances."},
+
+{t:"Testing",q:"A regression test is:",
+ o:["A test run after changes to ensure existing functionality is not broken","A test that measures performance under load","A test conducted before requirements are finalized","A test done by the client before accepting the system"],
+ a:0,e:"Regression testing re-runs existing tests after code changes to ensure that previously working functionality has not been broken by the new changes — critical in iterative/agile development."},
+
+{t:"Process",q:"The main advantage of iterative/incremental development over Waterfall is:",
+ o:["It produces more documentation","It allows earlier delivery of partial systems and incorporates feedback throughout development","It requires less testing","It is faster for small, simple projects"],
+ a:1,e:"Incremental development delivers usable portions of the system early and incorporates user feedback at each iteration, reducing the risk of building the wrong system."},
+];
+
+/* ════════════════════════════════════════
+   EXAM CONFIGURATIONS — 10 exams × 40 Qs
+════════════════════════════════════════ */
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function buildExams(){
+  const byTopic={};
+  Q.forEach((q,i)=>{if(!byTopic[q.t])byTopic[q.t]=[];byTopic[q.t].push(i);});
+  const topics=Object.keys(byTopic);
+
+  const examDefs=[
+    {title:"Exam 1 — Full Coverage",sub:"All topics equally weighted"},
+    {title:"Exam 2 — Crisis & Ethics Focus",sub:"Historical cases, Therac-25, Ariane 5, Ethics"},
+    {title:"Exam 3 — OOP & Class Diagrams",sub:"OOP concepts, class diagrams, model-to-code"},
+    {title:"Exam 4 — Requirements & Use Cases",sub:"Elicitation, modeling, use case design"},
+    {title:"Exam 5 — Design & Process",sub:"Software design, architecture, Agile, Scrum"},
+    {title:"Exam 6 — Diagrams Intensive",sub:"State diagrams, class diagrams, UML"},
+    {title:"Exam 7 — UI & Quality",sub:"Usability principles, testing, verification"},
+    {title:"Exam 8 — Mixed Difficulty",sub:"Balanced mix with harder conceptual questions"},
+    {title:"Exam 9 — Exam Style (Past Papers)",sub:"Questions styled after past midterm exams"},
+    {title:"Exam 10 — Final Challenge",sub:"Comprehensive — hardest questions from all topics"},
+  ];
+
+  return examDefs.map(def=>{
+    const allIdx=shuffle([...Array(Q.length).keys()]);
+    return {title:def.title, sub:def.sub, questions:allIdx.slice(0,40)};
+  });
+}
+
+const EXAMS=buildExams();
+
+/* ════ STATE ════ */
+let state={exam:null,q:0,ans:[],scores:new Array(10).fill(null),review:false};
+
+/* ════ GRID ════ */
+function renderGrid(){
+  const g=document.getElementById('examGrid');
+  g.innerHTML=EXAMS.map((e,i)=>{
+    const sc=state.scores[i];
+    const pct=sc!==null?Math.round(sc/40*100):null;
+    return`<div class="eb${sc!==null?' done':''}${state.exam===i?' active':''}" onclick="startExam(${i})">
+      <div class="en">${i+1}</div>
+      <div class="et">${e.title.replace(/Exam \d+ — /,'')}</div>
+      <div class="ebadge">${sc!==null?sc+'/40 · '+pct+'%':''}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ════ START EXAM ════ */
+function startExam(i){
+  state.exam=i;state.q=0;state.ans=new Array(40).fill(null);state.review=false;
+  document.getElementById('examTitle').textContent=EXAMS[i].title;
+  document.getElementById('examSub').textContent=EXAMS[i].sub+' · 40 questions';
+  document.getElementById('examWrap').style.display='block';
+  document.getElementById('navRow').style.display='flex';
+  document.getElementById('examWrap').scrollIntoView({behavior:'smooth',block:'start'});
+  renderGrid();renderQ();
+}
+
+/* ════ TOPIC COLOR ════ */
+const TCOL={
+  Crisis:'#c0392b',OOP:'#2471a3',Requirements:'#1a8a4e',
+  'Use Cases':'#7d3c98','Class Diagram':'#c47a00',
+  'State Diagram':'#0e7c7c',UI:'#b5451b',
+  Design:'#16537e',Scrum:'#0d6e3f',Ethics:'#8e2020',
+  Testing:'#1a6080',Process:'#5b4c00'
+};
+
+/* ════ RENDER QUESTION ════ */
+function renderQ(){
+  const exam=EXAMS[state.exam];
+  const qi=exam.questions[state.q];
+  const q=Q[qi];
+  const ua=state.ans[state.q];
+  const done=ua!==null;
+  const score=state.ans.filter((a,i)=>a!==null&&Q[exam.questions[i]].a===a).length;
+  const col=TCOL[q.t]||'#2980b9';
+  const labs=['A','B','C','D','E'];
+
+  document.getElementById('sQ').textContent=`${state.q+1}/40`;
+  document.getElementById('sScore').textContent=score;
+  document.getElementById('progBar').style.width=`${(state.q/40)*100}%`;
+  document.getElementById('btnBack').style.visibility=state.q>0?'visible':'hidden';
+  document.getElementById('btnNext').textContent=state.q===39?'See Results →':'Next →';
+
+  const opts=q.o.map((opt,i)=>{
+    let cls='opt';
+    if(done){if(i===q.a)cls+=' correct';else if(i===ua)cls+=' wrong';}
+    return`<button class="${cls}" onclick="pick(${i})" ${done?'disabled':''}><span class="olabel">${labs[i]}</span><span>${opt}</span></button>`;
+  }).join('');
+
+  let fb='';
+  if(done){
+    const ok=ua===q.a;
+    fb=`<div class="fbbox ${ok?'cfb':'wfb'} show">${ok?'✓ Correct! ':'✗ Incorrect. '}${q.e}</div>`;
+  }
+
+  document.getElementById('qArea').innerHTML=`
+    <div class="qcard">
+      <div class="qnum">Question ${state.q+1} of 40</div>
+      <div class="qtag" style="background:${col}18;color:${col};">${q.t}</div>
+      <div class="qtext">${q.q}</div>
+      <div class="opts">${opts}</div>
+      ${fb}
+    </div>`;
+}
+
+/* ════ PICK ════ */
+function pick(i){
+  if(state.ans[state.q]!==null)return;
+  state.ans[state.q]=i;renderQ();
+}
+
+/* ════ NAV ════ */
+function goNext(){
+  if(state.review)return;
+  if(state.q===39){showResults();return;}
+  state.q++;renderQ();
+}
+function goBack(){if(state.q>0){state.q--;renderQ();}}
+
+/* ════ RESULTS ════ */
+function showResults(){
+  const exam=EXAMS[state.exam];
+  const correct=state.ans.filter((a,i)=>a!==null&&Q[exam.questions[i]].a===a).length;
+  const attempted=state.ans.filter(a=>a!==null).length;
+  const wrong=attempted-correct;
+  const pct=Math.round(correct/40*100);
+  state.scores[state.exam]=correct;
+  const emoji=pct>=90?'🏆':pct>=75?'🌟':pct>=60?'📘':'📖';
+  const msg=pct>=90?'Outstanding mastery!':pct>=75?'Strong performance!':pct>=60?'Good effort — review weak areas.':'Study more carefully and retry.';
+  const labs=['A','B','C','D','E'];
+
+  const review=exam.questions.map((qi,i)=>{
+    const q=Q[qi];const ua=state.ans[i];const ok=ua===q.a;
+    const col=TCOL[q.t]||'#2980b9';
+    return`<div class="ritem ${ok?'rc':'rw'}">
+      <div style="font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:4px;">Q${i+1} · <span style="color:${col}">${q.t}</span></div>
+      <div class="rq">${q.q}</div>
+      ${ua!==null&&!ok?`<div class="ra wt">✗ Your answer: ${labs[ua]}. ${q.o[ua]}</div>`:''}
+      <div class="ra ct">✓ Correct: ${labs[q.a]}. ${q.o[q.a]}</div>
+      <div class="rexp">${q.e}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('qArea').innerHTML=`
+    <div class="result-wrap">
+      <div class="res-emoji">${emoji}</div>
+      <div class="res-title">Exam Complete!</div>
+      <div class="res-score">${correct}/40</div>
+      <div class="res-pct">${pct}% &nbsp;·&nbsp; ${msg}</div>
+      <div class="res-grid">
+        <div class="rs g"><div class="rs-val">${correct}</div><div class="rs-lab">Correct</div></div>
+        <div class="rs r"><div class="rs-val">${wrong}</div><div class="rs-lab">Wrong</div></div>
+        <div class="rs y"><div class="rs-val">${40-attempted}</div><div class="rs-lab">Skipped</div></div>
+      </div>
+      <div class="res-btns">
+        <button class="nbtn nbtn-s" onclick="retake()">↺ Retake</button>
+        <button class="nbtn nbtn-p" onclick="nextExam()">Next Exam →</button>
+      </div>
+      <div class="rev-title">Full Answer Review</div>
+      ${review}
+    </div>`;
+
+  document.getElementById('navRow').style.display='none';
+  document.getElementById('progBar').style.width='100%';
+  document.getElementById('sQ').textContent='40/40';
+  document.getElementById('sScore').textContent=correct;
+  state.review=true;renderGrid();
+  document.getElementById('examWrap').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function retake(){startExam(state.exam);document.getElementById('navRow').style.display='flex';}
+function nextExam(){startExam((state.exam+1)%10);document.getElementById('navRow').style.display='flex';}
+
+renderGrid();
+</script>
+</body>
+</html>

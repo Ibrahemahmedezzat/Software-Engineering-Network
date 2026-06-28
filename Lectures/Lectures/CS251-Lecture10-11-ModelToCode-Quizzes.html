@@ -1,0 +1,2221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS251 – Model to Code | Lecture 10 & 11</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=JetBrains+Mono:wght@300;400;600&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0e0d;
+    --paper: #f5f0e8;
+    --parchment: #ede5d4;
+    --gold: #c9972e;
+    --gold-light: #e8b84b;
+    --rust: #8b3a2a;
+    --forest: #2a5c3f;
+    --slate: #3d4a5c;
+    --code-bg: #1a1e2a;
+    --code-text: #e8dcc8;
+    --accent-line: #c9972e;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Crimson Pro', Georgia, serif;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 18px;
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 4rem 2rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(201,151,46,0.12) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(201,151,46,0.06) 40px);
+    pointer-events: none;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--gold), var(--rust), var(--gold));
+  }
+
+  .header-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .course-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .course-label::before {
+    content: '';
+    display: inline-block;
+    width: 32px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.4rem, 5vw, 3.8rem);
+    font-weight: 900;
+    line-height: 1.1;
+    color: #fff;
+    letter-spacing: -0.01em;
+    margin-bottom: 0.5rem;
+  }
+  header h1 span {
+    color: var(--gold-light);
+  }
+
+  .header-sub {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    color: rgba(245,240,232,0.65);
+    margin-top: 1rem;
+  }
+
+  .meta-row {
+    display: flex;
+    gap: 2rem;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+  }
+  .meta-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(201,151,46,0.35);
+    padding: 0.3rem 0.75rem;
+    border-radius: 2px;
+  }
+
+  /* ── SIDEBAR NAV ── */
+  .layout {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 0;
+    padding: 0;
+  }
+
+  nav.toc {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: 2.5rem 1.5rem 2.5rem 2rem;
+    border-right: 1px solid rgba(15,14,13,0.12);
+    overflow-y: auto;
+    background: var(--paper);
+  }
+
+  nav.toc h3 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.2rem;
+  }
+
+  nav.toc ul {
+    list-style: none;
+  }
+
+  nav.toc li {
+    margin-bottom: 0.15rem;
+  }
+
+  nav.toc a {
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.88rem;
+    color: rgba(15,14,13,0.55);
+    text-decoration: none;
+    display: block;
+    padding: 0.25rem 0.5rem;
+    border-left: 2px solid transparent;
+    transition: all 0.2s;
+    line-height: 1.35;
+  }
+  nav.toc a:hover {
+    color: var(--rust);
+    border-left-color: var(--rust);
+    padding-left: 0.85rem;
+  }
+  nav.toc .toc-sub a {
+    font-size: 0.78rem;
+    padding-left: 1.2rem;
+  }
+  nav.toc .toc-sub a:hover { padding-left: 1.55rem; }
+
+  /* ── MAIN CONTENT ── */
+  main {
+    padding: 3rem 3rem 5rem 3.5rem;
+    min-width: 0;
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    margin-bottom: 4rem;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  section:nth-child(1)  { animation-delay: 0.05s; }
+  section:nth-child(2)  { animation-delay: 0.10s; }
+  section:nth-child(3)  { animation-delay: 0.15s; }
+  section:nth-child(4)  { animation-delay: 0.20s; }
+  section:nth-child(5)  { animation-delay: 0.25s; }
+  section:nth-child(6)  { animation-delay: 0.30s; }
+  section:nth-child(7)  { animation-delay: 0.35s; }
+
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 1.4rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--gold);
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+  h2 .sec-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--gold);
+    letter-spacing: 0.08em;
+    font-weight: 400;
+  }
+
+  h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    color: var(--slate);
+    margin: 2rem 0 0.75rem;
+    font-weight: 700;
+  }
+
+  h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin: 1.5rem 0 0.5rem;
+  }
+
+  p { margin-bottom: 1rem; }
+
+  strong { color: var(--rust); font-weight: 600; }
+
+  em { color: var(--forest); font-style: italic; }
+
+  /* ── CALLOUT BOXES ── */
+  .callout {
+    border-left: 4px solid var(--gold);
+    background: var(--parchment);
+    padding: 1rem 1.4rem;
+    margin: 1.5rem 0;
+    border-radius: 0 4px 4px 0;
+    font-size: 0.97rem;
+  }
+  .callout.note  { border-color: var(--forest); background: #eaf2ec; }
+  .callout.warn  { border-color: var(--rust);   background: #f5ebe9; }
+  .callout.def   { border-color: var(--slate);  background: #eceff4; }
+  .callout-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 0.35rem;
+  }
+  .callout.note  .callout-label { color: var(--forest); }
+  .callout.warn  .callout-label { color: var(--rust); }
+  .callout.def   .callout-label { color: var(--slate); }
+  .callout       .callout-label { color: var(--gold); }
+
+  /* ── LISTS ── */
+  ul.styled, ol.styled {
+    margin: 0.5rem 0 1rem 0;
+    padding-left: 0;
+    list-style: none;
+  }
+  ul.styled li {
+    padding: 0.2rem 0 0.2rem 1.6rem;
+    position: relative;
+  }
+  ul.styled li::before {
+    content: '◆';
+    position: absolute;
+    left: 0;
+    color: var(--gold);
+    font-size: 0.5rem;
+    top: 0.52rem;
+  }
+  ol.styled { counter-reset: item; }
+  ol.styled li {
+    counter-increment: item;
+    padding: 0.3rem 0 0.3rem 2.2rem;
+    position: relative;
+  }
+  ol.styled li::before {
+    content: counter(item);
+    position: absolute;
+    left: 0;
+    background: var(--ink);
+    color: var(--gold-light);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    top: 0.4rem;
+    font-weight: 600;
+  }
+
+  ul.styled li ul.styled { margin-top: 0.25rem; }
+  ul.styled li ul.styled li::before { color: var(--slate); content: '–'; font-size: 0.9rem; top: 0.3rem; }
+
+  /* ── CODE BLOCKS ── */
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    line-height: 1.65;
+    padding: 1.4rem 1.6rem;
+    border-radius: 4px;
+    overflow-x: auto;
+    margin: 1.2rem 0;
+    border-left: 3px solid var(--gold);
+    position: relative;
+  }
+  pre .comment { color: #6b7a8d; font-style: italic; }
+  pre .keyword { color: #e8b84b; }
+  pre .type    { color: #7ec8a0; }
+  pre .str     { color: #e07a5f; }
+  pre .num     { color: #c2a0dc; }
+
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82em;
+    background: rgba(201,151,46,0.12);
+    color: var(--rust);
+    padding: 0.1em 0.35em;
+    border-radius: 2px;
+  }
+
+  /* ── COMPARISON TABLE ── */
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: rgba(15,14,13,0.12);
+    border: 1px solid rgba(15,14,13,0.12);
+    margin: 1.5rem 0;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .compare-col {
+    background: var(--paper);
+    padding: 1.2rem 1.4rem;
+  }
+  .compare-col:first-child { background: var(--parchment); }
+  .compare-col h4 { margin-top: 0; }
+  .compare-col ul.styled li::before { font-size: 0.45rem; top: 0.55rem; }
+
+  /* ── UML DIAGRAM ── */
+  .uml-box {
+    border: 1px solid rgba(15,14,13,0.22);
+    border-radius: 4px;
+    overflow: hidden;
+    display: inline-block;
+    margin: 0.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    background: #fff;
+    min-width: 160px;
+  }
+  .uml-box .uml-head {
+    background: var(--ink);
+    color: var(--gold-light);
+    padding: 0.45rem 0.85rem;
+    font-weight: 600;
+    text-align: center;
+    letter-spacing: 0.04em;
+  }
+  .uml-box .uml-body {
+    padding: 0.5rem 0.85rem;
+    border-top: 1px solid rgba(15,14,13,0.15);
+    color: var(--slate);
+    font-size: 0.74rem;
+  }
+  .uml-box .uml-body div { padding: 0.1rem 0; }
+  .uml-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin: 1rem 0;
+  }
+  .uml-arrow {
+    font-size: 1.4rem;
+    color: var(--slate);
+    line-height: 1;
+  }
+  .uml-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--rust);
+    background: rgba(139,58,42,0.08);
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+  }
+
+  /* ── STEP CARDS ── */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1px;
+    background: rgba(15,14,13,0.1);
+    border: 1px solid rgba(15,14,13,0.1);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 1.5rem 0;
+  }
+  .step-card {
+    background: var(--paper);
+    padding: 1.4rem;
+  }
+  .step-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: rgba(201,151,46,0.25);
+    line-height: 1;
+    margin-bottom: 0.4rem;
+  }
+  .step-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+  .step-body { font-size: 0.92rem; color: rgba(15,14,13,0.8); }
+
+  /* ── DIVIDER ── */
+  hr.ornament {
+    border: none;
+    text-align: center;
+    margin: 3rem 0;
+    color: rgba(201,151,46,0.5);
+    font-size: 1rem;
+    letter-spacing: 0.5em;
+  }
+  hr.ornament::before { content: '✦  ✦  ✦'; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--ink);
+    color: rgba(245,240,232,0.45);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-align: center;
+    padding: 1.8rem;
+    border-top: 3px solid var(--gold);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .layout { grid-template-columns: 1fr; }
+    nav.toc { display: none; }
+    main { padding: 2rem 1.2rem; }
+    header h1 { font-size: 2rem; }
+    .compare { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
+  }
+
+  /* ── QUIZ STYLES ── */
+  .quiz-section {
+    background: linear-gradient(135deg, #1a1e2a 0%, #0f1420 100%);
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    padding: 1.8rem 2rem;
+    margin: 2.5rem 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .quiz-section::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--rust), var(--gold));
+  }
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.4rem;
+  }
+  .quiz-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    background: var(--gold);
+    color: var(--ink);
+    padding: 0.3rem 0.75rem;
+    border-radius: 2px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .quiz-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: #fff;
+    font-weight: 700;
+  }
+  .quiz-question {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(201,151,46,0.2);
+    border-radius: 6px;
+    padding: 1.2rem 1.4rem;
+    margin-bottom: 1rem;
+  }
+  .quiz-question p {
+    font-family: 'Crimson Pro', serif;
+    font-size: 1.02rem;
+    color: rgba(245,240,232,0.9);
+    margin-bottom: 0.9rem;
+    font-weight: 600;
+  }
+  .quiz-options {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .quiz-options li {
+    padding: 0;
+  }
+  .quiz-option-btn {
+    width: 100%;
+    text-align: left;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(201,151,46,0.18);
+    color: rgba(245,240,232,0.75);
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.95rem;
+    padding: 0.55rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.18s;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .quiz-option-btn:hover {
+    background: rgba(201,151,46,0.12);
+    border-color: var(--gold);
+    color: #fff;
+  }
+  .quiz-option-btn.correct {
+    background: rgba(42,92,63,0.35);
+    border-color: #4caf7d;
+    color: #a8e6c0;
+    font-weight: 600;
+  }
+  .quiz-option-btn.wrong {
+    background: rgba(139,58,42,0.3);
+    border-color: var(--rust);
+    color: #f4a897;
+  }
+  .quiz-option-btn.reveal-correct {
+    background: rgba(42,92,63,0.2);
+    border-color: #4caf7d;
+    color: #a8e6c0;
+  }
+  .quiz-option-btn:disabled {
+    cursor: default;
+  }
+  .option-letter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background: rgba(201,151,46,0.2);
+    color: var(--gold-light);
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .quiz-feedback {
+    margin-top: 0.6rem;
+    padding: 0.55rem 1rem;
+    border-radius: 4px;
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.9rem;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct-fb {
+    background: rgba(42,92,63,0.25);
+    color: #a8e6c0;
+    border-left: 3px solid #4caf7d;
+  }
+  .quiz-feedback.wrong-fb {
+    background: rgba(139,58,42,0.2);
+    color: #f4a897;
+    border-left: 3px solid var(--rust);
+  }
+  .quiz-score-bar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.2rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(201,151,46,0.2);
+  }
+  .quiz-score-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: rgba(245,240,232,0.45);
+    letter-spacing: 0.08em;
+  }
+  .quiz-score-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--gold-light);
+    font-weight: 700;
+  }
+  .quiz-reset-btn {
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: transparent;
+    border: 1px solid rgba(201,151,46,0.3);
+    color: rgba(201,151,46,0.6);
+    padding: 0.35rem 0.8rem;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .quiz-reset-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  /* Final Exam styles */
+  .final-exam-section {
+    background: linear-gradient(160deg, #0d1117 0%, #1a1228 100%);
+    border: 2px solid var(--gold);
+    border-radius: 10px;
+    padding: 2.5rem 2.5rem;
+    margin: 3rem 0;
+    position: relative;
+  }
+  .final-exam-section::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--gold), #e8b84b, var(--rust), #e8b84b, var(--gold));
+  }
+  .final-exam-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(201,151,46,0.25);
+  }
+  .final-exam-header .exam-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+  .final-exam-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: #fff;
+    border: none;
+    margin: 0 0 0.4rem;
+    padding: 0;
+  }
+  .final-exam-header p {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    color: rgba(245,240,232,0.5);
+    font-size: 0.95rem;
+    margin: 0;
+  }
+  .exam-progress {
+    background: rgba(255,255,255,0.05);
+    border-radius: 4px;
+    height: 6px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+  .exam-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--rust));
+    border-radius: 4px;
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+  .exam-question {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(201,151,46,0.15);
+    border-radius: 6px;
+    padding: 1.3rem 1.5rem;
+    margin-bottom: 1.2rem;
+  }
+  .exam-q-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+  .exam-q-text {
+    font-family: 'Crimson Pro', serif;
+    font-size: 1.05rem;
+    color: rgba(245,240,232,0.9);
+    margin-bottom: 0.9rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .final-score-panel {
+    background: rgba(201,151,46,0.08);
+    border: 1px solid rgba(201,151,46,0.3);
+    border-radius: 8px;
+    padding: 2rem;
+    text-align: center;
+    margin-top: 2rem;
+    display: none;
+  }
+  .final-score-panel.show { display: block; }
+  .final-score-panel .grade {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: var(--gold-light);
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+  .final-score-panel .grade-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.5);
+    margin-bottom: 1rem;
+  }
+  .final-score-panel .grade-msg {
+    font-family: 'Crimson Pro', serif;
+    font-size: 1.1rem;
+    color: rgba(245,240,232,0.8);
+    font-style: italic;
+  }
+  .submit-exam-btn {
+    display: block;
+    width: 100%;
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background: var(--gold);
+    color: var(--ink);
+    border: none;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .submit-exam-btn:hover { background: var(--gold-light); }
+  .submit-exam-btn:disabled { opacity: 0.4; cursor: default; }
+
+</style>
+</head>
+<body>
+
+<!-- ─────────── HEADER ─────────── -->
+<header>
+  <div class="header-inner">
+    <div class="course-label">CS251 &nbsp;·&nbsp; Introduction to Software Engineering &nbsp;·&nbsp; Winter 2026</div>
+    <h1>Model to <span>Code</span></h1>
+    <p class="header-sub">Lecture 10 &amp; 11 — Translating UML Design into Working Implementation</p>
+    <div class="meta-row">
+      <span class="meta-tag">Dr. Mohammad El-Ramly</span>
+      <span class="meta-tag">Class Diagrams</span>
+      <span class="meta-tag">Associations</span>
+      <span class="meta-tag">Statecharts</span>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+
+<!-- ─────────── TOC ─────────── -->
+<nav class="toc">
+  <h3>Contents</h3>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#basics">1. Basic Implementation Steps</a></li>
+    <ul class="toc-sub">
+      <li><a href="#method-interface">Method Interface</a></li>
+      <li><a href="#contracts">Operation Contracts</a></li>
+      <li><a href="#order">Order of Implementation</a></li>
+    </ul>
+    <li><a href="#class-diagram">2. Class Diagram Implementation</a></li>
+    <ul class="toc-sub">
+      <li><a href="#classes">Implementing Classes</a></li>
+      <li><a href="#associations">Associations</a></li>
+      <li><a href="#unidirectional">Unidirectional</a></li>
+      <li><a href="#bidirectional">Bidirectional</a></li>
+      <li><a href="#multiplicity">Multiplicity</a></li>
+      <li><a href="#qualified">Qualified Associations</a></li>
+      <li><a href="#assoc-class">Association Classes</a></li>
+    </ul>
+    <li><a href="#statecharts">3. Implementing Statecharts</a></li>
+    <ul class="toc-sub">
+      <li><a href="#steps">Implementation Steps</a></li>
+      <li><a href="#composite">Composite States</a></li>
+      <li><a href="#history">History State</a></li>
+      <li><a href="#entry-exit">Entry &amp; Exit Actions</a></li>
+    </ul>
+    <li><a href="#summary">Summary</a></li>
+    <li><a href="#final-exam">Final Exam (30 Q)</a></li>
+  </ul>
+</nav>
+
+<!-- ─────────── MAIN ─────────── -->
+<main>
+
+<!-- OVERVIEW -->
+<section id="overview">
+  <h2><span class="sec-num">§0</span> Overview</h2>
+  <p>This lecture covers <strong>translating a completed UML design into working code</strong>. We are at the <em>implementation phase</em> of the software development lifecycle — design is done, and it is time to produce actual software.</p>
+
+  <div class="callout">
+    <div class="callout-label">Inputs &amp; Outputs</div>
+    <strong>Inputs:</strong> Detailed UML Class Diagram, UML Sequence Diagram, UML State Diagram (if needed).<br>
+    <strong>Output:</strong> Code — a faithful implementation of the given model.
+  </div>
+
+  <p>Three diagrams are your primary companions during implementation:</p>
+  <ul class="styled">
+    <li><strong>Class diagrams</strong> — give a static view of the system: classes, attributes, operations, and relationships.</li>
+    <li><strong>Sequence diagrams</strong> — show the basic behavior of operations: who sends what message to whom.</li>
+    <li><strong>State diagrams</strong> — describe the complete lifetime of classes with complex, state-dependent behavior.</li>
+  </ul>
+</section>
+
+<div class="quiz-section" id="quiz-overview">
+  <div class="quiz-header">
+    <span class="quiz-badge">Mini Quiz</span>
+    <span class="quiz-title">§0 Overview — Check Your Understanding</span>
+  </div>
+  <div class="quiz-question" id="qblock-overview_q0">
+    <p>Q1. Which three UML diagrams are the primary inputs when translating a design into code?</p>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="answerQ('overview_q0',0,1)" data-q="overview_q0" data-idx="0"><span class="option-letter">A</span>Class, Activity, Use-Case diagrams</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('overview_q0',1,1)" data-q="overview_q0" data-idx="1"><span class="option-letter">B</span>Class, Sequence, and State diagrams</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('overview_q0',2,1)" data-q="overview_q0" data-idx="2"><span class="option-letter">C</span>Component, Deployment, and Sequence diagrams</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('overview_q0',3,1)" data-q="overview_q0" data-idx="3"><span class="option-letter">D</span>State, Package, and Object diagrams</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-overview_q0"></div>
+    <div style="display:none" id="expl-overview_q0">The three primary inputs are Class Diagrams (static structure), Sequence Diagrams (operation behavior), and State Diagrams (complex state-dependent behavior).</div>
+  </div>
+  <div class="quiz-question" id="qblock-overview_q1">
+    <p>Q2. What is the main OUTPUT of the implementation phase described in this lecture?</p>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="answerQ('overview_q1',0,2)" data-q="overview_q1" data-idx="0"><span class="option-letter">A</span>A detailed UML class diagram</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('overview_q1',1,2)" data-q="overview_q1" data-idx="1"><span class="option-letter">B</span>A test plan document</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('overview_q1',2,2)" data-q="overview_q1" data-idx="2"><span class="option-letter">C</span>Working code that faithfully implements the model</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('overview_q1',3,2)" data-q="overview_q1" data-idx="3"><span class="option-letter">D</span>An updated requirements specification</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-overview_q1"></div>
+    <div style="display:none" id="expl-overview_q1">The implementation phase takes UML designs as input and produces actual working code as output.</div>
+  </div>
+  <div class="quiz-question" id="qblock-overview_q2">
+    <p>Q3. What does a State Diagram describe that the other two diagrams do not?</p>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="answerQ('overview_q2',0,2)" data-q="overview_q2" data-idx="0"><span class="option-letter">A</span>The static attributes of a class</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('overview_q2',1,2)" data-q="overview_q2" data-idx="1"><span class="option-letter">B</span>Who sends what message to whom</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('overview_q2',2,2)" data-q="overview_q2" data-idx="2"><span class="option-letter">C</span>The complete lifetime behavior of classes with state-dependent logic</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('overview_q2',3,2)" data-q="overview_q2" data-idx="3"><span class="option-letter">D</span>The package structure of the system</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-overview_q2"></div>
+    <div style="display:none" id="expl-overview_q2">State Diagrams describe the complete lifetime of a class — all possible states and transitions — which is essential for classes with complex, state-dependent behavior.</div>
+  </div>
+  <div class="quiz-score-bar">
+    <span class="quiz-score-text">Score:</span>
+    <span class="quiz-score-val" id="score-overview">0 / 3</span>
+    <button class="quiz-reset-btn" onclick="resetQuiz('overview', 3)">↺ Reset</button>
+  </div>
+</div>
+
+<hr class="ornament">
+
+<!-- BASICS -->
+<section id="basics">
+  <h2><span class="sec-num">§1</span> Basic Implementation Steps</h2>
+
+  <div class="steps">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-title">Define Method Interface</div>
+      <div class="step-body">Give a formal or informal description of each operation's functionality and parameters. Reduces misunderstanding and allows splitting work among team members.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-title">Decide Implementation Order</div>
+      <div class="step-body">Determine which classes or subsystems to implement first, based on dependencies in the design.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-title">Implement in Code</div>
+      <div class="step-body">Translate the design into a suitable programming language (Java, C++, Python, etc.) respecting all constraints from the model.</div>
+    </div>
+  </div>
+
+  <h3 id="method-interface">Step 1 — Defining the Method Interface</h3>
+  <p>During design, the method <strong>header</strong> is already defined (return type, parameter types, accessibility modifiers). What is <em>not</em> formally defined is the <strong>functionality</strong>:</p>
+  <ul class="styled">
+    <li>What exactly should the method do? What algorithm does it use?</li>
+    <li>What are acceptable values for each parameter?</li>
+    <li>What side-effects or state changes occur?</li>
+  </ul>
+
+  <h3 id="contracts">Operation Contracts</h3>
+  <p>One powerful technique to bridge this gap is writing an <strong>operation contract</strong>, consisting of two parts:</p>
+
+  <div class="callout def">
+    <div class="callout-label">Definition</div>
+    <strong>Precondition:</strong> A constraint on the class attributes and actual parameters that must hold <em>before</em> the operation executes.<br><br>
+    <strong>Postcondition:</strong> A description of the observable effect of the operation — instances created/deleted, attributes modified, associations formed/broken.
+  </div>
+
+  <h4>Example — <code>withdraw()</code> on BankAccount</h4>
+  <div class="uml-row">
+    <div class="uml-box">
+      <div class="uml-head">BankAccount</div>
+      <div class="uml-body">
+        <div>– balance : float</div>
+        <div>+ deposit(amt : float)</div>
+        <div>+ withdraw(amt : float)</div>
+      </div>
+    </div>
+    <div style="font-family:'Crimson Pro',serif; font-style:italic; color:var(--slate); font-size:0.92rem; max-width:260px;">
+      <strong style="color:var(--rust);">Precondition:</strong> amt &gt; 0, amt ≤ balance<br>
+      <strong style="color:var(--rust);">Postcondition:</strong> New balance = Old balance − amt
+    </div>
+  </div>
+
+  <h3 id="order">Step 2 — Order of Implementation</h3>
+  <p>When many interdependent classes exist, you need a deliberate ordering strategy. Two primary approaches exist:</p>
+
+  <div class="compare">
+    <div class="compare-col">
+      <h4>Top-Down</h4>
+      <ul class="styled">
+        <li>Start with high-level components (e.g., a Manager class).</li>
+        <li>Then implement dependent lower-level classes.</li>
+        <li><strong style="color:var(--forest);">Advantage:</strong> Enables early validation of overall system architecture.</li>
+        <li><strong style="color:var(--rust);">Disadvantage:</strong> Requires <em>stubs</em> — temporary placeholder implementations of lower classes.</li>
+      </ul>
+    </div>
+    <div class="compare-col">
+      <h4>Bottom-Up</h4>
+      <ul class="styled">
+        <li>Start with the classes that have the <em>least</em> dependencies (e.g., <code>Item</code>, <code>Cash</code>).</li>
+        <li>Then proceed to classes that use the already-implemented ones.</li>
+        <li><strong style="color:var(--forest);">Advantage:</strong> Low-level classes can usually stand alone; no stubs needed.</li>
+        <li><strong style="color:var(--rust);">Disadvantage:</strong> Delays production of a complete executable.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout note">
+    <div class="callout-label">Key Insight</div>
+    The <strong>navigability arrow</strong> in a class diagram is a useful indicator of dependency direction. If class A has a reference to class B, then A depends on B. Top-down starts with A; bottom-up starts with B.
+  </div>
+</section>
+
+<div class="quiz-section" id="quiz-basics">
+  <div class="quiz-header">
+    <span class="quiz-badge">Mini Quiz</span>
+    <span class="quiz-title">§1 Basic Implementation Steps — Check Your Understanding</span>
+  </div>
+  <div class="quiz-question" id="qblock-basics_q0">
+    <p>Q1. What is the main purpose of writing an Operation Contract?</p>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="answerQ('basics_q0',0,2)" data-q="basics_q0" data-idx="0"><span class="option-letter">A</span>To generate code automatically from UML</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('basics_q0',1,2)" data-q="basics_q0" data-idx="1"><span class="option-letter">B</span>To document the exact algorithm used inside a method</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('basics_q0',2,2)" data-q="basics_q0" data-idx="2"><span class="option-letter">C</span>To formally specify preconditions and postconditions of an operation</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('basics_q0',3,2)" data-q="basics_q0" data-idx="3"><span class="option-letter">D</span>To assign tasks to team members</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-basics_q0"></div>
+    <div style="display:none" id="expl-basics_q0">An operation contract consists of a Precondition (what must hold before the operation runs) and a Postcondition (the observable effect after it runs).</div>
+  </div>
+  <div class="quiz-question" id="qblock-basics_q1">
+    <p>Q2. In the withdraw() contract example, which of the following is a valid precondition?</p>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="answerQ('basics_q1',0,1)" data-q="basics_q1" data-idx="0"><span class="option-letter">A</span>New balance = Old balance − amt</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('basics_q1',1,1)" data-q="basics_q1" data-idx="1"><span class="option-letter">B</span>amt > 0 AND amt ≤ balance</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('basics_q1',2,1)" data-q="basics_q1" data-idx="2"><span class="option-letter">C</span>The account must be suspended</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('basics_q1',3,1)" data-q="basics_q1" data-idx="3"><span class="option-letter">D</span>The method must return void</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-basics_q1"></div>
+    <div style="display:none" id="expl-basics_q1">The precondition states constraints that must be true BEFORE the operation executes: amt must be positive and must not exceed the current balance.</div>
+  </div>
+  <div class="quiz-question" id="qblock-basics_q2">
+    <p>Q3. What is the key disadvantage of the Top-Down implementation order?</p>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="answerQ('basics_q2',0,1)" data-q="basics_q2" data-idx="0"><span class="option-letter">A</span>It does not allow testing of low-level classes</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('basics_q2',1,1)" data-q="basics_q2" data-idx="1"><span class="option-letter">B</span>It requires writing stubs for unimplemented lower-level classes</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('basics_q2',2,1)" data-q="basics_q2" data-idx="2"><span class="option-letter">C</span>It cannot produce a complete executable</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('basics_q2',3,1)" data-q="basics_q2" data-idx="3"><span class="option-letter">D</span>It prevents parallel development</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-basics_q2"></div>
+    <div style="display:none" id="expl-basics_q2">Top-Down starts with high-level components, but lower-level dependencies haven't been built yet — so you need temporary stub implementations.</div>
+  </div>
+  <div class="quiz-question" id="qblock-basics_q3">
+    <p>Q4. The navigability arrow in a class diagram helps determine implementation order by indicating:</p>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="answerQ('basics_q3',0,1)" data-q="basics_q3" data-idx="0"><span class="option-letter">A</span>The number of attributes in each class</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('basics_q3',1,1)" data-q="basics_q3" data-idx="1"><span class="option-letter">B</span>The direction of dependency — A→B means A depends on B</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('basics_q3',2,1)" data-q="basics_q3" data-idx="2"><span class="option-letter">C</span>Which class should be made abstract</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('basics_q3',3,1)" data-q="basics_q3" data-idx="3"><span class="option-letter">D</span>The multiplicity of the association</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-basics_q3"></div>
+    <div style="display:none" id="expl-basics_q3">If A has an arrow pointing to B, A depends on B. Bottom-up starts with B (the depended-on class); top-down starts with A.</div>
+  </div>
+  <div class="quiz-score-bar">
+    <span class="quiz-score-text">Score:</span>
+    <span class="quiz-score-val" id="score-basics">0 / 4</span>
+    <button class="quiz-reset-btn" onclick="resetQuiz('basics', 4)">↺ Reset</button>
+  </div>
+</div>
+
+<hr class="ornament">
+
+<!-- CLASS DIAGRAM -->
+<section id="class-diagram">
+  <h2><span class="sec-num">§2</span> Class Diagram Implementation</h2>
+
+  <h3 id="classes">2.1 — Implementing Classes</h3>
+  <p>The basic mapping from UML to Java (or C++/Python) is direct:</p>
+  <ul class="styled">
+    <li>A <strong>UML class</strong> → a <strong>class</strong> in the target language.</li>
+    <li><strong>Attributes</strong> → <strong>fields</strong> (instance variables).</li>
+    <li><strong>Operations</strong> → <strong>methods</strong>.</li>
+  </ul>
+
+  <h4>UML → Java Mapping Reference</h4>
+
+  <div class="compare">
+    <div class="compare-col">
+      <h4>UML Notation</h4>
+      <ul class="styled">
+        <li>Concrete class: <code>Account</code></li>
+        <li>Abstract class: <code>Account {abstract}</code></li>
+        <li>Interface: <code>&lt;&lt;interface&gt;&gt; Payable</code></li>
+        <li>Enumeration: <code>&lt;&lt;enum&gt;&gt; OrderStatus</code></li>
+        <li>Generalization (inheritance)</li>
+        <li>Realization (interface implementation)</li>
+        <li>UML Types: Boolean, Integer, Real, String</li>
+      </ul>
+    </div>
+    <div class="compare-col">
+      <h4>Java Code</h4>
+      <ul class="styled">
+        <li><code>class Account { }</code></li>
+        <li><code>abstract class Account { }</code></li>
+        <li><code>interface Payable { }</code></li>
+        <li><code>public enum OrderStatus { ... }</code></li>
+        <li><code>class Sub extends Parent { }</code></li>
+        <li><code>class C implements I { }</code></li>
+        <li>boolean, int, float/double, String</li>
+      </ul>
+    </div>
+  </div>
+
+  <h4>Example — Abstract Booking Class</h4>
+<pre><span class="keyword">public abstract class</span> <span class="type">Booking</span> {
+    <span class="keyword">protected</span> <span class="type">int</span>  covers;
+    <span class="keyword">protected</span> <span class="type">Date</span> date;
+
+    <span class="keyword">protected</span> Booking(<span class="type">int</span> c, <span class="type">Date</span> d) {
+        covers = c;
+        date   = d;
+    }
+
+    <span class="keyword">public void</span> setCovers(<span class="type">int</span> c)  { covers = c; }
+    <span class="keyword">public</span> <span class="type">Date</span> getDate()           { <span class="keyword">return</span> date; }
+    <span class="keyword">public void</span> setArrivalTime(<span class="type">Time</span> t) { }
+}</pre>
+
+<pre><span class="comment">// Concrete subclass — inherits all abstract class members</span>
+<span class="keyword">public class</span> <span class="type">Reservation</span> <span class="keyword">extends</span> <span class="type">Booking</span> {
+    <span class="type">Time</span> arrivalTime;
+
+    <span class="keyword">public</span> Reservation(<span class="type">int</span> c, <span class="type">Date</span> d) { <span class="keyword">super</span>(c, d); }
+
+    <span class="keyword">public void</span> setArrivalTime(<span class="type">Time</span> t) {
+        arrivalTime = t;
+    }
+}</pre>
+
+</section>
+
+<div class="quiz-section" id="quiz-classes">
+  <div class="quiz-header">
+    <span class="quiz-badge">Mini Quiz</span>
+    <span class="quiz-title">§2.1 Implementing Classes — Check Your Understanding</span>
+  </div>
+  <div class="quiz-question" id="qblock-classes_q0">
+    <p>Q1. How does a UML Abstract Class map to Java?</p>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="answerQ('classes_q0',0,1)" data-q="classes_q0" data-idx="0"><span class="option-letter">A</span>class MyClass { }</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('classes_q0',1,1)" data-q="classes_q0" data-idx="1"><span class="option-letter">B</span>abstract class MyClass { }</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('classes_q0',2,1)" data-q="classes_q0" data-idx="2"><span class="option-letter">C</span>interface MyClass { }</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('classes_q0',3,1)" data-q="classes_q0" data-idx="3"><span class="option-letter">D</span>enum MyClass { }</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-classes_q0"></div>
+    <div style="display:none" id="expl-classes_q0">An abstract UML class maps directly to 'abstract class' in Java.</div>
+  </div>
+  <div class="quiz-question" id="qblock-classes_q1">
+    <p>Q2. In UML, Generalization (inheritance) maps to which Java keyword?</p>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="answerQ('classes_q1',0,1)" data-q="classes_q1" data-idx="0"><span class="option-letter">A</span>implements</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('classes_q1',1,1)" data-q="classes_q1" data-idx="1"><span class="option-letter">B</span>extends</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('classes_q1',2,1)" data-q="classes_q1" data-idx="2"><span class="option-letter">C</span>abstract</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('classes_q1',3,1)" data-q="classes_q1" data-idx="3"><span class="option-letter">D</span>interface</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-classes_q1"></div>
+    <div style="display:none" id="expl-classes_q1">UML Generalization → Java 'extends'. A subclass extends its parent class.</div>
+  </div>
+  <div class="quiz-question" id="qblock-classes_q2">
+    <p>Q3. The UML stereotype <<interface>> maps to which Java construct?</p>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="answerQ('classes_q2',0,2)" data-q="classes_q2" data-idx="0"><span class="option-letter">A</span>abstract class</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('classes_q2',1,2)" data-q="classes_q2" data-idx="1"><span class="option-letter">B</span>extends</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('classes_q2',2,2)" data-q="classes_q2" data-idx="2"><span class="option-letter">C</span>interface</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('classes_q2',3,2)" data-q="classes_q2" data-idx="3"><span class="option-letter">D</span>enum</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-classes_q2"></div>
+    <div style="display:none" id="expl-classes_q2">UML <<interface>> maps to the 'interface' keyword in Java.</div>
+  </div>
+  <div class="quiz-question" id="qblock-classes_q3">
+    <p>Q4. What Java keyword implements UML Realization (class implementing an interface)?</p>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="answerQ('classes_q3',0,3)" data-q="classes_q3" data-idx="0"><span class="option-letter">A</span>extends</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('classes_q3',1,3)" data-q="classes_q3" data-idx="1"><span class="option-letter">B</span>abstract</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('classes_q3',2,3)" data-q="classes_q3" data-idx="2"><span class="option-letter">C</span>inherits</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('classes_q3',3,3)" data-q="classes_q3" data-idx="3"><span class="option-letter">D</span>implements</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-classes_q3"></div>
+    <div style="display:none" id="expl-classes_q3">UML Realization → Java 'implements'. A concrete class implements an interface.</div>
+  </div>
+  <div class="quiz-score-bar">
+    <span class="quiz-score-text">Score:</span>
+    <span class="quiz-score-val" id="score-classes">0 / 4</span>
+    <button class="quiz-reset-btn" onclick="resetQuiz('classes', 4)">↺ Reset</button>
+  </div>
+</div>
+
+
+<!-- ASSOCIATIONS -->
+<section id="associations">
+  <h2><span class="sec-num">§2.2</span> Implementing Associations</h2>
+  <p>In a class diagram, an <strong>association</strong> describes properties of <em>links</em> between objects. In Java/C++, links are implemented using <strong>object references</strong> (or pointers). References are inherently <em>unidirectional</em>, so the implementation strategy depends on the navigation direction and multiplicity of each association.</p>
+
+  <div class="callout warn">
+    <div class="callout-label">Important Rule</div>
+    References should not be manipulated explicitly by classes other than the ones that own them. Always encapsulate link management inside the associated class.
+  </div>
+
+  <h3 id="unidirectional">Optional Unidirectional (0..1)</h3>
+  <p>A single object reference can hold either a reference to another object or <code>null</code>. This naturally implements a <strong>0..1</strong> multiplicity — the default multiplicity of a Java reference.</p>
+
+  <div class="uml-row">
+    <div class="uml-box"><div class="uml-head">Account</div><div class="uml-body"><div>– theCard : DebitCard</div></div></div>
+    <span class="uml-arrow">──0..1──▶</span>
+    <div class="uml-box"><div class="uml-head">DebitCard</div><div class="uml-body"></div></div>
+  </div>
+
+<pre><span class="keyword">public class</span> <span class="type">Account</span> {
+    <span class="keyword">private</span> <span class="type">DebitCard</span> theCard; <span class="comment">// null = no card linked</span>
+
+    <span class="keyword">public</span> <span class="type">DebitCard</span> getCard()              { <span class="keyword">return</span> theCard; }
+    <span class="keyword">public void</span>       setCard(<span class="type">DebitCard</span> card) { theCard = card; }
+    <span class="keyword">public void</span>       removeCard()            { theCard = <span class="keyword">null</span>; }
+}</pre>
+
+  <h3>Immutable Association <code>{Immutable}</code></h3>
+  <p>If an association is marked <code>{Immutable}</code>, once the link is set it must not change. Enforce this explicitly in the setter:</p>
+
+<pre><span class="keyword">public void</span> setCard(<span class="type">DebitCard</span> card) {
+    <span class="keyword">if</span> (theCard != <span class="keyword">null</span>) {
+        <span class="keyword">throw new</span> <span class="type">ImmutableAssociationException</span>();
+    }
+    theCard = card;
+}</pre>
+
+  <h3>Compulsory Association (multiplicity ≥ 1)</h3>
+  <p>A lower bound greater than 0 means the link <strong>cannot be null at any time</strong>. Enforce this in the constructor:</p>
+
+  <div class="uml-row">
+    <div class="uml-box"><div class="uml-head">Account</div></div>
+    <span class="uml-arrow">────1────▶</span>
+    <div class="uml-box"><div class="uml-head">Guarantor</div></div>
+  </div>
+
+<pre><span class="keyword">public</span> Account(<span class="type">Guarantor</span> g) {
+    <span class="keyword">if</span> (g == <span class="keyword">null</span>) <span class="keyword">throw new</span> <span class="type">NullLinkError</span>();
+    theGuarantor = g;
+}
+
+<span class="keyword">public void</span> setGuarantor(<span class="type">Guarantor</span> g) {
+    <span class="keyword">if</span> (g == <span class="keyword">null</span>) <span class="keyword">throw new</span> <span class="type">NullLinkError</span>();
+    theGuarantor = g;
+}</pre>
+
+  <h3 id="multiplicity">1-to-Many Unidirectional</h3>
+  <p>When an object must link to <em>many</em> objects, use a collection such as <code>ArrayList</code>:</p>
+
+  <div class="uml-row">
+    <div class="uml-box"><div class="uml-head">Manager</div></div>
+    <span class="uml-arrow">──────*──▶</span>
+    <div class="uml-box"><div class="uml-head">Account</div></div>
+  </div>
+
+<pre><span class="keyword">public class</span> <span class="type">Manager</span> {
+    <span class="keyword">private</span> ArrayList&lt;<span class="type">Account</span>&gt; theAccounts = <span class="keyword">new</span> ArrayList&lt;&gt;();
+
+    <span class="keyword">public void</span> addAccount(<span class="type">Account</span> acc) {
+        theAccounts.add(acc);
+    }
+}
+
+<span class="comment">// With specific upper bound (0..8):</span>
+<span class="keyword">public void</span> addAccount(<span class="type">Account</span> acc) {
+    <span class="keyword">if</span> (theAccounts.size() &lt; <span class="num">8</span>)
+        theAccounts.add(acc);
+    <span class="keyword">else</span>
+        <span class="keyword">throw new</span> <span class="type">MaxAccountsException</span>();
+}</pre>
+
+  <h3 id="bidirectional">Bidirectional Associations</h3>
+  <p>When an association must be traversed in <em>both</em> directions, each class holds a reference to the other. The critical challenge is maintaining <strong>referential integrity</strong> — both references must always be consistent with each other.</p>
+
+  <div class="callout warn">
+    <div class="callout-label">Referential Integrity Violation</div>
+    If <code>acc2.setCard(aCard)</code> is called, but <code>aCard.theAccount</code> still points to <code>acc1</code>, the bidirectional association is inconsistent. This is a referential integrity violation.
+  </div>
+
+  <p>Best practice: delegate link management to <strong>one class</strong> so the logic flows from one direction only:</p>
+
+<pre><span class="keyword">public class</span> <span class="type">Account</span> {
+    <span class="keyword">private</span> <span class="type">DebitCard</span> theCard;
+
+    <span class="comment">// Account "owns" the link — it creates and links the card atomically</span>
+    <span class="keyword">public void</span> addCard() {
+        theCard = <span class="keyword">new</span> <span class="type">DebitCard</span>(<span class="keyword">this</span>); <span class="comment">// reverse link set inside DebitCard constructor</span>
+    }
+}</pre>
+
+  <h4>Full Bidirectional setMyG() Example</h4>
+<pre><span class="comment">// In class Account</span>
+<span class="keyword">public void</span> setMyG(<span class="type">Guarantor</span> newG) {
+    <span class="keyword">if</span> (newG == <span class="keyword">null</span>)     <span class="keyword">throw new</span> <span class="type">NullLinkError</span>();
+    <span class="keyword">if</span> (myG == newG)       <span class="keyword">return</span>;
+    <span class="keyword">if</span> (myG != <span class="keyword">null</span>)      myG.removeMyA(<span class="keyword">this</span>); <span class="comment">// remove old reverse link</span>
+    myG = newG;
+    myG.setMyA(<span class="keyword">this</span>);                            <span class="comment">// set new reverse link</span>
+}
+
+<span class="comment">// In class Guarantor</span>
+<span class="keyword">void</span> removeMyA(<span class="type">Account</span> a) {
+    <span class="keyword">if</span> (a == myA) myA = <span class="keyword">null</span>;
+}</pre>
+
+  <div class="callout warn">
+    <div class="callout-label">Warning — Mutual Recursion</div>
+    <code>setMyA</code> calls <code>setMyG</code>, which calls <code>setMyA</code>... creating an infinite loop. Guard all setters with an equality check (<code>if (myG == newG) return;</code>). Compulsory bidirectional associations should be avoided when possible — prefer immutability.
+  </div>
+
+  <h3>One-to-Many Bidirectional</h3>
+  <p>No new issues: the "many" side (<code>Customer</code>) holds an <code>ArrayList</code>; the "one" side (<code>Account</code>) holds a single non-null reference. Let <code>Customer</code> own the link management via an <code>addAccount()</code> factory-style method.</p>
+
+  <h3>Many-to-Many Association</h3>
+  <p>Two strategies:</p>
+  <ul class="styled">
+    <li><strong>Single owner:</strong> Allow only one class (e.g., <code>Customer</code>) to modify links to the other, and maintain the reverse link from there.</li>
+    <li><strong>Reification:</strong> Introduce a dedicated <em>link class</em> (e.g., <code>Signatory</code>) that owns references to both sides and is responsible for referential integrity.</li>
+  </ul>
+
+  <div class="uml-row">
+    <div class="uml-box"><div class="uml-head">Account</div></div>
+    <span class="uml-arrow">─*──</span>
+    <div class="uml-box"><div class="uml-head">Signatory</div><div class="uml-body"><div>– account : Account</div><div>– customer : Customer</div></div></div>
+    <span class="uml-arrow">──*─</span>
+    <div class="uml-box"><div class="uml-head">Customer</div></div>
+  </div>
+
+</section>
+
+<div class="quiz-section" id="quiz-assoc">
+  <div class="quiz-header">
+    <span class="quiz-badge">Mini Quiz</span>
+    <span class="quiz-title">§2.2 Implementing Associations — Check Your Understanding</span>
+  </div>
+  <div class="quiz-question" id="qblock-assoc_q0">
+    <p>Q1. A Java object reference is inherently:</p>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="answerQ('assoc_q0',0,1)" data-q="assoc_q0" data-idx="0"><span class="option-letter">A</span>Bidirectional</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('assoc_q0',1,1)" data-q="assoc_q0" data-idx="1"><span class="option-letter">B</span>Unidirectional</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('assoc_q0',2,1)" data-q="assoc_q0" data-idx="2"><span class="option-letter">C</span>Null by default in all contexts</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('assoc_q0',3,1)" data-q="assoc_q0" data-idx="3"><span class="option-letter">D</span>Always pointing to a collection</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-assoc_q0"></div>
+    <div style="display:none" id="expl-assoc_q0">Java references are inherently unidirectional — they point from the containing object to the referenced object only.</div>
+  </div>
+  <div class="quiz-question" id="qblock-assoc_q1">
+    <p>Q2. What is a Referential Integrity Violation in a bidirectional association?</p>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="answerQ('assoc_q1',0,2)" data-q="assoc_q1" data-idx="0"><span class="option-letter">A</span>Using ArrayList instead of a simple reference</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('assoc_q1',1,2)" data-q="assoc_q1" data-idx="1"><span class="option-letter">B</span>When both sides point to null simultaneously</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('assoc_q1',2,2)" data-q="assoc_q1" data-idx="2"><span class="option-letter">C</span>When one side of the link is updated but the other side still points to the old object</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('assoc_q1',3,2)" data-q="assoc_q1" data-idx="3"><span class="option-letter">D</span>When the multiplicity exceeds the declared upper bound</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-assoc_q1"></div>
+    <div style="display:none" id="expl-assoc_q1">If acc2.setCard(aCard) is called but aCard.theAccount still points to acc1, the two ends of the bidirectional association are inconsistent — a referential integrity violation.</div>
+  </div>
+  <div class="quiz-question" id="qblock-assoc_q2">
+    <p>Q3. For a Compulsory association (multiplicity ≥ 1), what must you do in the constructor?</p>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="answerQ('assoc_q2',0,1)" data-q="assoc_q2" data-idx="0"><span class="option-letter">A</span>Initialize the reference to null</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('assoc_q2',1,1)" data-q="assoc_q2" data-idx="1"><span class="option-letter">B</span>Throw an exception if the reference is null</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('assoc_q2',2,1)" data-q="assoc_q2" data-idx="2"><span class="option-letter">C</span>Use a HashMap instead of a reference</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('assoc_q2',3,1)" data-q="assoc_q2" data-idx="3"><span class="option-letter">D</span>Mark the field as final</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-assoc_q2"></div>
+    <div style="display:none" id="expl-assoc_q2">A compulsory association cannot be null at any time. You must validate and throw an exception (e.g., NullLinkError) if null is passed.</div>
+  </div>
+  <div class="quiz-question" id="qblock-assoc_q3">
+    <p>Q4. What is the best practice for maintaining referential integrity in a bidirectional association?</p>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="answerQ('assoc_q3',0,1)" data-q="assoc_q3" data-idx="0"><span class="option-letter">A</span>Let both classes update their own references independently</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('assoc_q3',1,1)" data-q="assoc_q3" data-idx="1"><span class="option-letter">B</span>Delegate link management to one class so logic flows from one direction</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('assoc_q3',2,1)" data-q="assoc_q3" data-idx="2"><span class="option-letter">C</span>Use a static method accessible from both classes</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('assoc_q3',3,1)" data-q="assoc_q3" data-idx="3"><span class="option-letter">D</span>Always use immutable associations to avoid the problem</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-assoc_q3"></div>
+    <div style="display:none" id="expl-assoc_q3">Delegate ownership to one class. That class is responsible for atomically updating both sides of the link, preventing inconsistencies.</div>
+  </div>
+  <div class="quiz-question" id="qblock-assoc_q4">
+    <p>Q5. Why must you guard a bidirectional setter with an equality check (if myG == newG return)?</p>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="answerQ('assoc_q4',0,1)" data-q="assoc_q4" data-idx="0"><span class="option-letter">A</span>To improve performance by skipping no-op assignments</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('assoc_q4',1,1)" data-q="assoc_q4" data-idx="1"><span class="option-letter">B</span>To prevent mutual recursion causing an infinite loop</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('assoc_q4',2,1)" data-q="assoc_q4" data-idx="2"><span class="option-letter">C</span>To enforce the immutable association constraint</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('assoc_q4',3,1)" data-q="assoc_q4" data-idx="3"><span class="option-letter">D</span>To satisfy the upper-bound multiplicity limit</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-assoc_q4"></div>
+    <div style="display:none" id="expl-assoc_q4">Without the guard, setMyA calls setMyG, which calls setMyA again — infinite recursion. The equality check breaks the cycle.</div>
+  </div>
+  <div class="quiz-score-bar">
+    <span class="quiz-score-text">Score:</span>
+    <span class="quiz-score-val" id="score-assoc">0 / 5</span>
+    <button class="quiz-reset-btn" onclick="resetQuiz('assoc', 5)">↺ Reset</button>
+  </div>
+</div>
+
+
+<!-- QUALIFIED ASSOCIATIONS -->
+<section id="qualified">
+  <h2><span class="sec-num">§2.3</span> Qualified Associations</h2>
+  <p>A <strong>qualifier</strong> provides efficient, key-based access to linked objects — avoiding an O(n) linear search through a collection. It is represented by a key attribute attached to the association end.</p>
+
+  <div class="uml-row">
+    <div class="uml-box"><div class="uml-head">Bank</div></div>
+    <span class="uml-label">accno</span>
+    <span class="uml-arrow">──0..1──▶</span>
+    <div class="uml-box"><div class="uml-head">Account</div></div>
+  </div>
+
+  <p>Implement using a <code>HashMap</code> or <code>HashTable</code> — providing O(1) average lookup by key:</p>
+
+<pre><span class="keyword">public class</span> <span class="type">Bank</span> {
+    <span class="keyword">private</span> HashMap&lt;<span class="type">Integer</span>, <span class="type">Account</span>&gt; theAccounts = <span class="keyword">new</span> HashMap&lt;&gt;();
+
+    <span class="keyword">public void</span> addAccount(<span class="type">Account</span> a) {
+        theAccounts.put(a.getNumber(), a);
+    }
+
+    <span class="keyword">public void</span> removeAccount(<span class="type">int</span> number) {
+        theAccounts.remove(number);
+    }
+
+    <span class="keyword">public</span> <span class="type">Account</span> lookupAccount(<span class="type">int</span> number) {
+        <span class="keyword">return</span> theAccounts.get(number); <span class="comment">// O(1) average — no linear search!</span>
+    }
+}</pre>
+</section>
+
+<div class="quiz-section" id="quiz-qualified">
+  <div class="quiz-header">
+    <span class="quiz-badge">Mini Quiz</span>
+    <span class="quiz-title">§2.3 Qualified Associations — Check Your Understanding</span>
+  </div>
+  <div class="quiz-question" id="qblock-qualified_q0">
+    <p>Q1. What data structure should you use to implement a Qualified Association?</p>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="answerQ('qualified_q0',0,2)" data-q="qualified_q0" data-idx="0"><span class="option-letter">A</span>ArrayList</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('qualified_q0',1,2)" data-q="qualified_q0" data-idx="1"><span class="option-letter">B</span>LinkedList</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('qualified_q0',2,2)" data-q="qualified_q0" data-idx="2"><span class="option-letter">C</span>HashMap / HashTable</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('qualified_q0',3,2)" data-q="qualified_q0" data-idx="3"><span class="option-letter">D</span>Stack</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-qualified_q0"></div>
+    <div style="display:none" id="expl-qualified_q0">A qualified association uses a key (qualifier) for efficient lookup. HashMap/HashTable provides O(1) average-case key-based access.</div>
+  </div>
+  <div class="quiz-question" id="qblock-qualified_q1">
+    <p>Q2. What is the time complexity of looking up an object using a qualifier with a HashMap?</p>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="answerQ('qualified_q1',0,3)" data-q="qualified_q1" data-idx="0"><span class="option-letter">A</span>O(n)</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('qualified_q1',1,3)" data-q="qualified_q1" data-idx="1"><span class="option-letter">B</span>O(log n)</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('qualified_q1',2,3)" data-q="qualified_q1" data-idx="2"><span class="option-letter">C</span>O(n²)</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('qualified_q1',3,3)" data-q="qualified_q1" data-idx="3"><span class="option-letter">D</span>O(1) average</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-qualified_q1"></div>
+    <div style="display:none" id="expl-qualified_q1">HashMap lookup is O(1) on average — far better than O(n) linear search through a plain ArrayList.</div>
+  </div>
+  <div class="quiz-question" id="qblock-qualified_q2">
+    <p>Q3. In the Bank–Account qualified association example, what is the qualifier?</p>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="answerQ('qualified_q2',0,2)" data-q="qualified_q2" data-idx="0"><span class="option-letter">A</span>The bank's name</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('qualified_q2',1,2)" data-q="qualified_q2" data-idx="1"><span class="option-letter">B</span>The account balance</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('qualified_q2',2,2)" data-q="qualified_q2" data-idx="2"><span class="option-letter">C</span>The account number (accno)</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('qualified_q2',3,2)" data-q="qualified_q2" data-idx="3"><span class="option-letter">D</span>The customer's ID</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-qualified_q2"></div>
+    <div style="display:none" id="expl-qualified_q2">The qualifier is 'accno' — the account number. It acts as the key in the HashMap<Integer, Account>.</div>
+  </div>
+  <div class="quiz-score-bar">
+    <span class="quiz-score-text">Score:</span>
+    <span class="quiz-score-val" id="score-qualified">0 / 3</span>
+    <button class="quiz-reset-btn" onclick="resetQuiz('qualified', 3)">↺ Reset</button>
+  </div>
+</div>
+
+
+<!-- ASSOCIATION CLASSES -->
+<section id="assoc-class">
+  <h2><span class="sec-num">§2.4</span> Association Classes</h2>
+  <p>An <strong>association class</strong> exists both as an association (linking two classes) and as a class (with its own attributes). The standard strategy is to <em>reify</em> it: transform it into an ordinary class connected to both sides by separate associations.</p>
+
+  <div class="uml-row">
+    <div class="uml-box"><div class="uml-head">Module</div></div>
+    <span class="uml-arrow">──────*──▶</span>
+    <div class="uml-box"><div class="uml-head">Registration</div><div class="uml-body"><div>– mark : Integer</div><div>– student : Student</div></div></div>
+    <span class="uml-arrow">◀──────1──</span>
+    <div class="uml-box"><div class="uml-head">Student</div></div>
+  </div>
+
+<pre><span class="keyword">class</span> <span class="type">Registration</span> {
+    <span class="keyword">private</span> <span class="type">Student</span> student;
+    <span class="keyword">private</span> <span class="type">int</span>     mark;
+
+    <span class="type">Registration</span>(<span class="type">Student</span> st) {
+        student = st;
+        mark    = <span class="num">0</span>;
+    }
+}
+
+<span class="keyword">public class</span> <span class="type">Module</span> {
+    <span class="keyword">private</span> ArrayList&lt;<span class="type">Registration</span>&gt; registrations = <span class="keyword">new</span> ArrayList&lt;&gt;();
+
+    <span class="keyword">public void</span> enrol(<span class="type">Student</span> st) {
+        registrations.add(<span class="keyword">new</span> <span class="type">Registration</span>(st));
+    }
+}</pre>
+</section>
+
+<div class="quiz-section" id="quiz-assocclass">
+  <div class="quiz-header">
+    <span class="quiz-badge">Mini Quiz</span>
+    <span class="quiz-title">§2.4 Association Classes — Check Your Understanding</span>
+  </div>
+  <div class="quiz-question" id="qblock-assocclass_q0">
+    <p>Q1. What is the standard strategy for implementing an Association Class?</p>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="answerQ('assocclass_q0',0,1)" data-q="assocclass_q0" data-idx="0"><span class="option-letter">A</span>Combine both linked classes into one</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('assocclass_q0',1,1)" data-q="assocclass_q0" data-idx="1"><span class="option-letter">B</span>Reify it — turn it into an ordinary class with references to both sides</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('assocclass_q0',2,1)" data-q="assocclass_q0" data-idx="2"><span class="option-letter">C</span>Use multiple inheritance to merge the attributes</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('assocclass_q0',3,1)" data-q="assocclass_q0" data-idx="3"><span class="option-letter">D</span>Implement it as a static utility class</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-assocclass_q0"></div>
+    <div style="display:none" id="expl-assocclass_q0">Reification: transform the association class into a normal class that holds references to both linked classes and owns the attributes of the original association.</div>
+  </div>
+  <div class="quiz-question" id="qblock-assocclass_q1">
+    <p>Q2. In the Module–Student Registration example, which class 'owns' the Registration objects?</p>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="answerQ('assocclass_q1',0,1)" data-q="assocclass_q1" data-idx="0"><span class="option-letter">A</span>Student</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('assocclass_q1',1,1)" data-q="assocclass_q1" data-idx="1"><span class="option-letter">B</span>Module</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('assocclass_q1',2,1)" data-q="assocclass_q1" data-idx="2"><span class="option-letter">C</span>Registration itself</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('assocclass_q1',3,1)" data-q="assocclass_q1" data-idx="3"><span class="option-letter">D</span>A shared singleton class</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-assocclass_q1"></div>
+    <div style="display:none" id="expl-assocclass_q1">Module owns the ArrayList<Registration>. When a student enrols, Module creates a new Registration object linking to that Student.</div>
+  </div>
+  <div class="quiz-question" id="qblock-assocclass_q2">
+    <p>Q3. What field does the Registration class hold that makes it an association class?</p>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="answerQ('assocclass_q2',0,1)" data-q="assocclass_q2" data-idx="0"><span class="option-letter">A</span>A list of all modules</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('assocclass_q2',1,1)" data-q="assocclass_q2" data-idx="1"><span class="option-letter">B</span>A reference to the Student (and the mark attribute)</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('assocclass_q2',2,1)" data-q="assocclass_q2" data-idx="2"><span class="option-letter">C</span>A HashMap of all enrolled students</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('assocclass_q2',3,1)" data-q="assocclass_q2" data-idx="3"><span class="option-letter">D</span>A reference to the Bank</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-assocclass_q2"></div>
+    <div style="display:none" id="expl-assocclass_q2">Registration holds a reference to the Student and the mark attribute — it acts as the reified link between Module and Student.</div>
+  </div>
+  <div class="quiz-score-bar">
+    <span class="quiz-score-text">Score:</span>
+    <span class="quiz-score-val" id="score-assocclass">0 / 3</span>
+    <button class="quiz-reset-btn" onclick="resetQuiz('assocclass', 3)">↺ Reset</button>
+  </div>
+</div>
+
+<hr class="ornament">
+
+<!-- STATECHARTS -->
+<section id="statecharts">
+  <h2><span class="sec-num">§3</span> Implementing State Diagrams</h2>
+
+  <p>When a class has a statechart, it provides a <strong>complete behavioral specification</strong> for that class. We use the statechart to systematically implement the operations using a <strong>switch statement</strong> on the current state.</p>
+
+  <div class="callout note">
+    <div class="callout-label">Example System</div>
+    The <strong>Account</strong> class has three states: <code>InCredit</code>, <code>OverDrawn</code>, <code>Suspended</code>. Operations <code>deposit</code>, <code>withdraw</code>, <code>suspend</code>, and <code>unsuspend</code> trigger transitions between these states.
+  </div>
+
+  <h3 id="steps">Implementation Steps</h3>
+  <ol class="styled">
+    <li><strong>Define states</strong> as integer constants (or ideally, use the State design pattern).</li>
+    <li><strong>Record current state</strong> in a field; initialize it in the constructor to the initial state.</li>
+    <li><strong>For each operation</strong>, implement a <code>switch</code> statement — one case per state — with the state-specific behavior and transition logic.</li>
+  </ol>
+
+  <h4>Steps 1 &amp; 2 — State Definition &amp; Initialization</h4>
+<pre><span class="keyword">public class</span> <span class="type">Account</span> {
+    <span class="keyword">private final int</span> InCredit  = <span class="num">0</span>;
+    <span class="keyword">private final int</span> OverDrawn = <span class="num">1</span>;
+    <span class="keyword">private final int</span> Suspended = <span class="num">2</span>;
+
+    <span class="keyword">private int</span> state;
+    <span class="keyword">private int</span> historyState; <span class="comment">// for history pseudo-state</span>
+
+    <span class="keyword">public</span> Account() {
+        state = InCredit; <span class="comment">// initial state</span>
+    }
+}</pre>
+
+  <h4>Step 3 — State-Dependent Operations</h4>
+<pre><span class="keyword">public void</span> withdraw(<span class="type">double</span> amt) {
+    <span class="keyword">switch</span> (state) {
+        <span class="keyword">case</span> InCredit:
+            <span class="keyword">if</span> (amt &gt; bal) state = OverDrawn;
+            bal -= amt;
+            <span class="keyword">break</span>;
+        <span class="keyword">case</span> OverDrawn: <span class="comment">// no withdrawal allowed when overdrawn</span>
+        <span class="keyword">case</span> Suspended: <span class="comment">// no operation in suspended state</span>
+            <span class="keyword">break</span>;
+    }
+}</pre>
+
+  <h3 id="composite">Composite States</h3>
+  <p>When a transition leaves a <em>composite state</em> (a state containing sub-states), group all sub-states into a single <code>case</code>:</p>
+
+<pre><span class="keyword">public void</span> suspend() {
+    <span class="keyword">switch</span> (state) {
+        <span class="keyword">case</span> InCredit:
+        <span class="keyword">case</span> OverDrawn:     <span class="comment">// both are sub-states of "Active"</span>
+            historyState = state; <span class="comment">// remember where we came from</span>
+            state = Suspended;
+            <span class="keyword">break</span>;
+        <span class="keyword">case</span> Suspended:
+            <span class="keyword">break</span>;
+    }
+}</pre>
+
+  <h3 id="history">History State (H)</h3>
+  <p>The <em>history pseudo-state</em> (marked <strong>H</strong>) means: when re-entering a composite state, return to the <em>last</em> active sub-state. Implement by saving the state before leaving and restoring it on re-entry:</p>
+
+<pre><span class="keyword">public void</span> unsuspend() {
+    <span class="keyword">switch</span> (state) {
+        <span class="keyword">case</span> Suspended:
+            state = historyState; <span class="comment">// restore previous sub-state</span>
+            <span class="keyword">break</span>;
+    }
+}</pre>
+
+  <h3 id="entry-exit">Entry and Exit Actions</h3>
+  <p><strong>Entry action:</strong> code executed whenever the state is <em>entered</em>. <strong>Exit action:</strong> code executed whenever the state is <em>left</em>.</p>
+
+<pre><span class="comment">// eventF causes a transition INTO state S</span>
+<span class="keyword">public void</span> eventF() {
+    <span class="keyword">switch</span> (state) {
+        <span class="keyword">case</span> T:
+            doEntry(); <span class="comment">// entry action for S</span>
+            state = S;
+            <span class="keyword">break</span>;
+    }
+}
+
+<span class="comment">// eventG causes a transition OUT OF state S</span>
+<span class="keyword">public void</span> eventG() {
+    <span class="keyword">switch</span> (state) {
+        <span class="keyword">case</span> S:
+            doExit(); <span class="comment">// exit action for S</span>
+            state = U;
+            <span class="keyword">break</span>;
+    }
+}</pre>
+
+</section>
+
+<div class="quiz-section" id="quiz-statechart">
+  <div class="quiz-header">
+    <span class="quiz-badge">Mini Quiz</span>
+    <span class="quiz-title">§3 Implementing State Diagrams — Check Your Understanding</span>
+  </div>
+  <div class="quiz-question" id="qblock-statechart_q0">
+    <p>Q1. What Java construct is used to implement state-dependent operations in a statechart?</p>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="answerQ('statechart_q0',0,1)" data-q="statechart_q0" data-idx="0"><span class="option-letter">A</span>if-else chain</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('statechart_q0',1,1)" data-q="statechart_q0" data-idx="1"><span class="option-letter">B</span>switch statement on the current state field</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('statechart_q0',2,1)" data-q="statechart_q0" data-idx="2"><span class="option-letter">C</span>polymorphism via abstract methods</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('statechart_q0',3,1)" data-q="statechart_q0" data-idx="3"><span class="option-letter">D</span>HashMap of state → lambda</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-statechart_q0"></div>
+    <div style="display:none" id="expl-statechart_q0">The standard implementation uses integer state constants and a switch statement in each operation — one case per state.</div>
+  </div>
+  <div class="quiz-question" id="qblock-statechart_q1">
+    <p>Q2. How do you implement a Composite State where a transition applies to all sub-states?</p>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="answerQ('statechart_q1',0,2)" data-q="statechart_q1" data-idx="0"><span class="option-letter">A</span>Create a separate method for each sub-state</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('statechart_q1',1,2)" data-q="statechart_q1" data-idx="1"><span class="option-letter">B</span>Use nested switch statements</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('statechart_q1',2,2)" data-q="statechart_q1" data-idx="2"><span class="option-letter">C</span>Group sub-states as consecutive cases with no break between them</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('statechart_q1',3,2)" data-q="statechart_q1" data-idx="3"><span class="option-letter">D</span>Use an interface for each composite state</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-statechart_q1"></div>
+    <div style="display:none" id="expl-statechart_q1">Group the sub-state cases together (fall-through): case InCredit: case OverDrawn: — both handled by the same transition logic.</div>
+  </div>
+  <div class="quiz-question" id="qblock-statechart_q2">
+    <p>Q3. What is the purpose of the historyState field in the Account example?</p>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="answerQ('statechart_q2',0,1)" data-q="statechart_q2" data-idx="0"><span class="option-letter">A</span>To store the account balance before suspension</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('statechart_q2',1,1)" data-q="statechart_q2" data-idx="1"><span class="option-letter">B</span>To remember which sub-state was active before entering the composite state, so it can be restored</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('statechart_q2',2,1)" data-q="statechart_q2" data-idx="2"><span class="option-letter">C</span>To count the number of state transitions</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('statechart_q2',3,1)" data-q="statechart_q2" data-idx="3"><span class="option-letter">D</span>To implement the entry action on the InCredit state</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-statechart_q2"></div>
+    <div style="display:none" id="expl-statechart_q2">The History pseudo-state (H) means re-entering a composite state should resume the last active sub-state. historyState saves and restores that sub-state.</div>
+  </div>
+  <div class="quiz-question" id="qblock-statechart_q3">
+    <p>Q4. When should an exit action be executed?</p>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="answerQ('statechart_q3',0,2)" data-q="statechart_q3" data-idx="0"><span class="option-letter">A</span>Before the switch statement evaluates the current state</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('statechart_q3',1,2)" data-q="statechart_q3" data-idx="1"><span class="option-letter">B</span>Whenever the state is entered</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('statechart_q3',2,2)" data-q="statechart_q3" data-idx="2"><span class="option-letter">C</span>Whenever the state is left (before transitioning to the next state)</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('statechart_q3',3,2)" data-q="statechart_q3" data-idx="3"><span class="option-letter">D</span>Only when transitioning to the Suspended state</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-statechart_q3"></div>
+    <div style="display:none" id="expl-statechart_q3">Exit actions run when a state is LEFT. Entry actions run when a state is ENTERED. Both are placed inside the appropriate switch cases.</div>
+  </div>
+  <div class="quiz-question" id="qblock-statechart_q4">
+    <p>Q5. For production-quality code, what is recommended instead of raw integer state constants?</p>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="answerQ('statechart_q4',0,1)" data-q="statechart_q4" data-idx="0"><span class="option-letter">A</span>String-based state names</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('statechart_q4',1,1)" data-q="statechart_q4" data-idx="1"><span class="option-letter">B</span>The State design pattern</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('statechart_q4',2,1)" data-q="statechart_q4" data-idx="2"><span class="option-letter">C</span>A separate XML configuration file</button></li>
+      <li><button class="quiz-option-btn" onclick="answerQ('statechart_q4',3,1)" data-q="statechart_q4" data-idx="3"><span class="option-letter">D</span>Static boolean flags per state</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-statechart_q4"></div>
+    <div style="display:none" id="expl-statechart_q4">The State design pattern is the production-quality alternative to raw integer constants — it encapsulates state-specific behavior in separate objects.</div>
+  </div>
+  <div class="quiz-score-bar">
+    <span class="quiz-score-text">Score:</span>
+    <span class="quiz-score-val" id="score-statechart">0 / 5</span>
+    <button class="quiz-reset-btn" onclick="resetQuiz('statechart', 5)">↺ Reset</button>
+  </div>
+</div>
+
+<hr class="ornament">
+
+<!-- SUMMARY -->
+<section id="summary">
+  <h2><span class="sec-num">§∑</span> Summary</h2>
+
+  <div class="callout">
+    <div class="callout-label">Key Takeaways</div>
+    This lecture covered the systematic translation of UML design artifacts into implementation-ready code.
+  </div>
+
+  <ul class="styled">
+    <li><strong>Implementation begins</strong> by defining method interfaces (operation contracts) and choosing an implementation order (top-down or bottom-up).</li>
+    <li><strong>Class diagrams</strong> map directly to classes, fields, and methods in Java/C++. Generalization → <code>extends</code>. Realization → <code>implements</code>.</li>
+    <li><strong>Associations</strong> are implemented as object references. The key variables are direction (uni vs. bi), multiplicity (optional 0..1, compulsory 1, many *), and mutability.</li>
+    <li><strong>Referential integrity</strong> must be explicitly maintained in bidirectional associations. Delegate ownership to one class; guard setters against mutual recursion.</li>
+    <li><strong>Qualified associations</strong> → <code>HashMap</code> for O(1) key-based lookup.</li>
+    <li><strong>Association classes</strong> → reify into a separate class with references to both sides.</li>
+    <li><strong>State diagrams</strong> → implement with integer state constants, a current-state field, and <code>switch</code> statements in every operation.</li>
+    <li>Use <strong>composite state grouping</strong> and a <strong>history field</strong> for complex state structures.</li>
+    <li>For production code, prefer the <strong>State design pattern</strong> over raw integer constants.</li>
+  </ul>
+</section>
+
+<hr class="ornament">
+<section id="final-exam">
+<div class="final-exam-section">
+  <div class="final-exam-header">
+    <div class="exam-badge">CS251 · Lectures 10 &amp; 11</div>
+    <h2>Final Exam</h2>
+    <p>30 multiple-choice questions covering all topics · Select one answer per question</p>
+  </div>
+  <div class="exam-progress"><div class="exam-progress-fill" id="exam-progress-fill"></div></div>
+  <div class="exam-question" id="exam-qblock-exam_q0">
+    <div class="exam-q-num">Question 1 of 30</div>
+    <div class="exam-q-text">Which phase of the software development lifecycle does this lecture focus on?</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q0',0,2,0,30)" data-q="exam_q0" data-idx="0"><span class="option-letter">A</span>Requirements analysis</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q0',1,2,0,30)" data-q="exam_q0" data-idx="1"><span class="option-letter">B</span>System design</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q0',2,2,0,30)" data-q="exam_q0" data-idx="2"><span class="option-letter">C</span>Implementation</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q0',3,2,0,30)" data-q="exam_q0" data-idx="3"><span class="option-letter">D</span>Testing and deployment</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q0"></div>
+    <div style="display:none" id="expl-exam_q0">This lecture covers the implementation phase — translating completed UML design into working code.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q1">
+    <div class="exam-q-num">Question 2 of 30</div>
+    <div class="exam-q-text">Which UML diagram describes WHO sends WHAT message to WHOM during an operation?</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q1',0,2,1,30)" data-q="exam_q1" data-idx="0"><span class="option-letter">A</span>Class diagram</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q1',1,2,1,30)" data-q="exam_q1" data-idx="1"><span class="option-letter">B</span>State diagram</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q1',2,2,1,30)" data-q="exam_q1" data-idx="2"><span class="option-letter">C</span>Sequence diagram</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q1',3,2,1,30)" data-q="exam_q1" data-idx="3"><span class="option-letter">D</span>Component diagram</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q1"></div>
+    <div style="display:none" id="expl-exam_q1">Sequence diagrams show the dynamic behavior of operations — messages exchanged between objects.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q2">
+    <div class="exam-q-num">Question 3 of 30</div>
+    <div class="exam-q-text">A Postcondition in an operation contract describes:</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q2',0,2,2,30)" data-q="exam_q2" data-idx="0"><span class="option-letter">A</span>The parameters the method accepts</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q2',1,2,2,30)" data-q="exam_q2" data-idx="1"><span class="option-letter">B</span>The constraints that must hold before the operation executes</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q2',2,2,2,30)" data-q="exam_q2" data-idx="2"><span class="option-letter">C</span>The observable effect of the operation after it executes</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q2',3,2,2,30)" data-q="exam_q2" data-idx="3"><span class="option-letter">D</span>The exceptions the method may throw</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q2"></div>
+    <div style="display:none" id="expl-exam_q2">A postcondition describes what is true AFTER the operation — instances created/deleted, attributes changed, associations formed.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q3">
+    <div class="exam-q-num">Question 4 of 30</div>
+    <div class="exam-q-text">For withdraw(amt), which of the following is a PRECONDITION?</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q3',0,2,3,30)" data-q="exam_q3" data-idx="0"><span class="option-letter">A</span>New balance = Old balance − amt</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q3',1,2,3,30)" data-q="exam_q3" data-idx="1"><span class="option-letter">B</span>The account state must be InCredit</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q3',2,2,3,30)" data-q="exam_q3" data-idx="2"><span class="option-letter">C</span>amt > 0 AND amt ≤ balance</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q3',3,2,3,30)" data-q="exam_q3" data-idx="3"><span class="option-letter">D</span>The method must complete in O(1) time</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q3"></div>
+    <div style="display:none" id="expl-exam_q3">Preconditions constrain inputs before execution: the amount must be positive and must not exceed the balance.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q4">
+    <div class="exam-q-num">Question 5 of 30</div>
+    <div class="exam-q-text">Which implementation order requires STUBS for classes not yet written?</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q4',0,1,4,30)" data-q="exam_q4" data-idx="0"><span class="option-letter">A</span>Bottom-Up</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q4',1,1,4,30)" data-q="exam_q4" data-idx="1"><span class="option-letter">B</span>Top-Down</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q4',2,1,4,30)" data-q="exam_q4" data-idx="2"><span class="option-letter">C</span>Parallel</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q4',3,1,4,30)" data-q="exam_q4" data-idx="3"><span class="option-letter">D</span>Event-driven</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q4"></div>
+    <div style="display:none" id="expl-exam_q4">Top-Down starts with high-level classes whose dependencies don't exist yet — stubs are temporary placeholders.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q5">
+    <div class="exam-q-num">Question 6 of 30</div>
+    <div class="exam-q-text">Bottom-Up implementation starts with:</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q5',0,2,5,30)" data-q="exam_q5" data-idx="0"><span class="option-letter">A</span>High-level manager classes</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q5',1,2,5,30)" data-q="exam_q5" data-idx="1"><span class="option-letter">B</span>The user interface layer</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q5',2,2,5,30)" data-q="exam_q5" data-idx="2"><span class="option-letter">C</span>Classes with the fewest dependencies</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q5',3,2,5,30)" data-q="exam_q5" data-idx="3"><span class="option-letter">D</span>Classes that implement interfaces</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q5"></div>
+    <div style="display:none" id="expl-exam_q5">Bottom-Up begins with leaf classes that depend on nothing else — they can be implemented and tested in isolation.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q6">
+    <div class="exam-q-num">Question 7 of 30</div>
+    <div class="exam-q-text">Which Java keyword corresponds to UML Generalization?</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q6',0,2,6,30)" data-q="exam_q6" data-idx="0"><span class="option-letter">A</span>implements</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q6',1,2,6,30)" data-q="exam_q6" data-idx="1"><span class="option-letter">B</span>interface</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q6',2,2,6,30)" data-q="exam_q6" data-idx="2"><span class="option-letter">C</span>extends</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q6',3,2,6,30)" data-q="exam_q6" data-idx="3"><span class="option-letter">D</span>abstract</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q6"></div>
+    <div style="display:none" id="expl-exam_q6">UML Generalization (inheritance) → Java 'extends'.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q7">
+    <div class="exam-q-num">Question 8 of 30</div>
+    <div class="exam-q-text">A UML class marked {abstract} maps to which Java declaration?</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q7',0,1,7,30)" data-q="exam_q7" data-idx="0"><span class="option-letter">A</span>interface MyClass {}</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q7',1,1,7,30)" data-q="exam_q7" data-idx="1"><span class="option-letter">B</span>abstract class MyClass {}</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q7',2,1,7,30)" data-q="exam_q7" data-idx="2"><span class="option-letter">C</span>class MyClass extends Abstract {}</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q7',3,1,7,30)" data-q="exam_q7" data-idx="3"><span class="option-letter">D</span>enum MyClass {}</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q7"></div>
+    <div style="display:none" id="expl-exam_q7">UML abstract classes map directly to 'abstract class' in Java.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q8">
+    <div class="exam-q-num">Question 9 of 30</div>
+    <div class="exam-q-text">In Java, a single object reference field naturally implements which UML multiplicity?</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q8',0,2,8,30)" data-q="exam_q8" data-idx="0"><span class="option-letter">A</span>1..*</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q8',1,2,8,30)" data-q="exam_q8" data-idx="1"><span class="option-letter">B</span>0..*</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q8',2,2,8,30)" data-q="exam_q8" data-idx="2"><span class="option-letter">C</span>0..1</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q8',3,2,8,30)" data-q="exam_q8" data-idx="3"><span class="option-letter">D</span>exactly 1</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q8"></div>
+    <div style="display:none" id="expl-exam_q8">A Java reference can be null (no link) or point to an object — this is the 0..1 (optional) multiplicity.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q9">
+    <div class="exam-q-num">Question 10 of 30</div>
+    <div class="exam-q-text">How should you enforce a Compulsory association (lower bound ≥ 1) in Java?</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q9',0,1,9,30)" data-q="exam_q9" data-idx="0"><span class="option-letter">A</span>Use a final field without initialization</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q9',1,1,9,30)" data-q="exam_q9" data-idx="1"><span class="option-letter">B</span>Throw an exception if the reference is null in the constructor and setter</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q9',2,1,9,30)" data-q="exam_q9" data-idx="2"><span class="option-letter">C</span>Initialize the field to null and check later</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q9',3,1,9,30)" data-q="exam_q9" data-idx="3"><span class="option-letter">D</span>Use an ArrayList with a minimum-size check</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q9"></div>
+    <div style="display:none" id="expl-exam_q9">Compulsory means never null. Validate in the constructor and setter; throw NullLinkError if null is passed.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q10">
+    <div class="exam-q-num">Question 11 of 30</div>
+    <div class="exam-q-text">An {Immutable} association means:</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q10',0,1,10,30)" data-q="exam_q10" data-idx="0"><span class="option-letter">A</span>The referenced object's attributes cannot change</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q10',1,1,10,30)" data-q="exam_q10" data-idx="1"><span class="option-letter">B</span>The link can only be set once; subsequent changes throw an exception</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q10',2,1,10,30)" data-q="exam_q10" data-idx="2"><span class="option-letter">C</span>The class is declared final</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q10',3,1,10,30)" data-q="exam_q10" data-idx="3"><span class="option-letter">D</span>The association is only traversable in one direction</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q10"></div>
+    <div style="display:none" id="expl-exam_q10">Immutable means the link is set once and cannot be changed. The setter should throw ImmutableAssociationException if the reference is already set.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q11">
+    <div class="exam-q-num">Question 12 of 30</div>
+    <div class="exam-q-text">To implement a 1-to-many unidirectional association in Java, you use:</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q11',0,2,11,30)" data-q="exam_q11" data-idx="0"><span class="option-letter">A</span>A single object reference</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q11',1,2,11,30)" data-q="exam_q11" data-idx="1"><span class="option-letter">B</span>A HashMap with integer keys</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q11',2,2,11,30)" data-q="exam_q11" data-idx="2"><span class="option-letter">C</span>An ArrayList (or similar collection)</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q11',3,2,11,30)" data-q="exam_q11" data-idx="3"><span class="option-letter">D</span>A static array of fixed size</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q11"></div>
+    <div style="display:none" id="expl-exam_q11">One-to-many means one object links to many — you need a collection like ArrayList<Account>.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q12">
+    <div class="exam-q-num">Question 13 of 30</div>
+    <div class="exam-q-text">What problem arises when you implement a bidirectional association without care?</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q12',0,1,12,30)" data-q="exam_q12" data-idx="0"><span class="option-letter">A</span>The compiler will not recognize the class</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q12',1,1,12,30)" data-q="exam_q12" data-idx="1"><span class="option-letter">B</span>Referential integrity violations — the two ends of the link become inconsistent</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q12',2,1,12,30)" data-q="exam_q12" data-idx="2"><span class="option-letter">C</span>The association becomes unidirectional automatically</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q12',3,1,12,30)" data-q="exam_q12" data-idx="3"><span class="option-letter">D</span>The objects cannot be garbage-collected</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q12"></div>
+    <div style="display:none" id="expl-exam_q12">Without careful management, updating one end of a bidirectional link can leave the other end pointing to a stale object — a referential integrity violation.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q13">
+    <div class="exam-q-num">Question 14 of 30</div>
+    <div class="exam-q-text">In a bidirectional setter, why is the equality guard (if myG == newG return) necessary?</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q13',0,1,13,30)" data-q="exam_q13" data-idx="0"><span class="option-letter">A</span>For performance — avoid redundant HashMap lookups</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q13',1,1,13,30)" data-q="exam_q13" data-idx="1"><span class="option-letter">B</span>To prevent infinite mutual recursion between the two setters</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q13',2,1,13,30)" data-q="exam_q13" data-idx="2"><span class="option-letter">C</span>To enforce the immutability constraint</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q13',3,1,13,30)" data-q="exam_q13" data-idx="3"><span class="option-letter">D</span>To check the upper bound of the multiplicity</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q13"></div>
+    <div style="display:none" id="expl-exam_q13">Without the guard, setMyG calls setMyA which calls setMyG again — infinite recursion until a StackOverflowError.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q14">
+    <div class="exam-q-num">Question 15 of 30</div>
+    <div class="exam-q-text">In a Many-to-Many association, the Reification strategy means:</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q14',0,1,14,30)" data-q="exam_q14" data-idx="0"><span class="option-letter">A</span>Allow one class to manage all links to the other</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q14',1,1,14,30)" data-q="exam_q14" data-idx="1"><span class="option-letter">B</span>Introduce a dedicated link class that holds references to both sides</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q14',2,1,14,30)" data-q="exam_q14" data-idx="2"><span class="option-letter">C</span>Use a static HashMap shared by both classes</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q14',3,1,14,30)" data-q="exam_q14" data-idx="3"><span class="option-letter">D</span>Merge the two classes into one</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q14"></div>
+    <div style="display:none" id="expl-exam_q14">Reification creates a separate Link Class (e.g., Signatory) that owns references to both sides and is responsible for referential integrity.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q15">
+    <div class="exam-q-num">Question 16 of 30</div>
+    <div class="exam-q-text">The main benefit of a qualified association over a plain 1-to-many association is:</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q15',0,1,15,30)" data-q="exam_q15" data-idx="0"><span class="option-letter">A</span>It enforces referential integrity automatically</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q15',1,1,15,30)" data-q="exam_q15" data-idx="1"><span class="option-letter">B</span>It enables O(1) average key-based lookup instead of O(n) linear search</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q15',2,1,15,30)" data-q="exam_q15" data-idx="2"><span class="option-letter">C</span>It allows the same object to be linked multiple times</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q15',3,1,15,30)" data-q="exam_q15" data-idx="3"><span class="option-letter">D</span>It removes the need for a constructor</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q15"></div>
+    <div style="display:none" id="expl-exam_q15">A qualifier (key attribute) on the association end maps to a HashMap, giving O(1) average lookup instead of searching through a list.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q16">
+    <div class="exam-q-num">Question 17 of 30</div>
+    <div class="exam-q-text">In the Bank–Account example, what type is used in the HashMap?</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q16',0,2,16,30)" data-q="exam_q16" data-idx="0"><span class="option-letter">A</span>HashMap<String, Bank></button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q16',1,2,16,30)" data-q="exam_q16" data-idx="1"><span class="option-letter">B</span>HashMap<Account, Integer></button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q16',2,2,16,30)" data-q="exam_q16" data-idx="2"><span class="option-letter">C</span>HashMap<Integer, Account></button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q16',3,2,16,30)" data-q="exam_q16" data-idx="3"><span class="option-letter">D</span>HashMap<Account, Account></button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q16"></div>
+    <div style="display:none" id="expl-exam_q16">The account number (Integer/int) is the key; Account is the value: HashMap<Integer, Account>.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q17">
+    <div class="exam-q-num">Question 18 of 30</div>
+    <div class="exam-q-text">The lookupAccount(int number) method using a HashMap has which time complexity?</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q17',0,3,17,30)" data-q="exam_q17" data-idx="0"><span class="option-letter">A</span>O(n)</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q17',1,3,17,30)" data-q="exam_q17" data-idx="1"><span class="option-letter">B</span>O(log n)</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q17',2,3,17,30)" data-q="exam_q17" data-idx="2"><span class="option-letter">C</span>O(n log n)</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q17',3,3,17,30)" data-q="exam_q17" data-idx="3"><span class="option-letter">D</span>O(1) average</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q17"></div>
+    <div style="display:none" id="expl-exam_q17">HashMap.get() is O(1) amortized average — no linear scan needed.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q18">
+    <div class="exam-q-num">Question 19 of 30</div>
+    <div class="exam-q-text">An Association Class in UML is special because it:</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q18',0,1,18,30)" data-q="exam_q18" data-idx="0"><span class="option-letter">A</span>Can only appear in state diagrams</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q18',1,1,18,30)" data-q="exam_q18" data-idx="1"><span class="option-letter">B</span>Is both a link between two classes AND a class with its own attributes</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q18',2,1,18,30)" data-q="exam_q18" data-idx="2"><span class="option-letter">C</span>Must always be abstract</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q18',3,1,18,30)" data-q="exam_q18" data-idx="3"><span class="option-letter">D</span>Cannot have operations, only attributes</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q18"></div>
+    <div style="display:none" id="expl-exam_q18">An association class acts as both an association (linking two classes) and a class (with its own attributes like 'mark').</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q19">
+    <div class="exam-q-num">Question 20 of 30</div>
+    <div class="exam-q-text">In the Module–Student–Registration example, who creates a new Registration object?</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q19',0,2,19,30)" data-q="exam_q19" data-idx="0"><span class="option-letter">A</span>The Student, during self-enrollment</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q19',1,2,19,30)" data-q="exam_q19" data-idx="1"><span class="option-letter">B</span>The Registration class's static factory method</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q19',2,2,19,30)" data-q="exam_q19" data-idx="2"><span class="option-letter">C</span>The Module, inside its enrol(Student) method</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q19',3,2,19,30)" data-q="exam_q19" data-idx="3"><span class="option-letter">D</span>A separate RegistrationManager class</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q19"></div>
+    <div style="display:none" id="expl-exam_q19">Module.enrol(Student st) calls 'registrations.add(new Registration(st))' — Module creates and owns Registration objects.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q20">
+    <div class="exam-q-num">Question 21 of 30</div>
+    <div class="exam-q-text">What is the first step for implementing a class with a statechart?</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q20',0,1,20,30)" data-q="exam_q20" data-idx="0"><span class="option-letter">A</span>Write all switch statements</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q20',1,1,20,30)" data-q="exam_q20" data-idx="1"><span class="option-letter">B</span>Define states as integer constants and record the current state in a field</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q20',2,1,20,30)" data-q="exam_q20" data-idx="2"><span class="option-letter">C</span>Create a HashMap of state transitions</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q20',3,1,20,30)" data-q="exam_q20" data-idx="3"><span class="option-letter">D</span>Override toString() for each state</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q20"></div>
+    <div style="display:none" id="expl-exam_q20">Step 1: Define integer constants for each state. Step 2: Record the current state in a field. Step 3: Implement switch statements in operations.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q21">
+    <div class="exam-q-num">Question 22 of 30</div>
+    <div class="exam-q-text">How is the initial state set for an Account object?</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q21',0,1,21,30)" data-q="exam_q21" data-idx="0"><span class="option-letter">A</span>A separate init() method must be called after construction</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q21',1,1,21,30)" data-q="exam_q21" data-idx="1"><span class="option-letter">B</span>In the constructor: state = InCredit</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q21',2,1,21,30)" data-q="exam_q21" data-idx="2"><span class="option-letter">C</span>Using a static initializer block</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q21',3,1,21,30)" data-q="exam_q21" data-idx="3"><span class="option-letter">D</span>The JVM defaults uninitialized int fields to the correct state</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q21"></div>
+    <div style="display:none" id="expl-exam_q21">The constructor sets: state = InCredit — the initial state is assigned during object construction.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q22">
+    <div class="exam-q-num">Question 23 of 30</div>
+    <div class="exam-q-text">In the withdraw() switch statement, what happens in the OverDrawn and Suspended cases?</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q22',0,2,22,30)" data-q="exam_q22" data-idx="0"><span class="option-letter">A</span>The balance is deducted anyway</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q22',1,2,22,30)" data-q="exam_q22" data-idx="1"><span class="option-letter">B</span>An exception is thrown</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q22',2,2,22,30)" data-q="exam_q22" data-idx="2"><span class="option-letter">C</span>No operation is performed — the cases fall through to break</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q22',3,2,22,30)" data-q="exam_q22" data-idx="3"><span class="option-letter">D</span>The account is automatically unsuspended</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q22"></div>
+    <div style="display:none" id="expl-exam_q22">Both OverDrawn and Suspended cases simply break — no withdrawal is allowed in those states.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q23">
+    <div class="exam-q-num">Question 24 of 30</div>
+    <div class="exam-q-text">When a transition leaves a Composite State, how do you group the sub-state cases?</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q23',0,2,23,30)" data-q="exam_q23" data-idx="0"><span class="option-letter">A</span>Use nested switch statements</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q23',1,2,23,30)" data-q="exam_q23" data-idx="1"><span class="option-letter">B</span>Create a helper method that checks all sub-states</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q23',2,2,23,30)" data-q="exam_q23" data-idx="2"><span class="option-letter">C</span>Write consecutive case labels without a break between them</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q23',3,2,23,30)" data-q="exam_q23" data-idx="3"><span class="option-letter">D</span>Use if-else instead of switch</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q23"></div>
+    <div style="display:none" id="expl-exam_q23">Fall-through: 'case InCredit: case OverDrawn:' — both sub-states are handled by the same transition code.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q24">
+    <div class="exam-q-num">Question 25 of 30</div>
+    <div class="exam-q-text">The History pseudo-state (H) on re-entering a composite state means:</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q24',0,1,24,30)" data-q="exam_q24" data-idx="0"><span class="option-letter">A</span>Always return to the initial sub-state</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q24',1,1,24,30)" data-q="exam_q24" data-idx="1"><span class="option-letter">B</span>Return to the last active sub-state before the composite state was left</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q24',2,1,24,30)" data-q="exam_q24" data-idx="2"><span class="option-letter">C</span>Enter a new random sub-state</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q24',3,1,24,30)" data-q="exam_q24" data-idx="3"><span class="option-letter">D</span>Replay all transitions from the beginning</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q24"></div>
+    <div style="display:none" id="expl-exam_q24">History (H) means: when re-entering the composite state, restore the sub-state that was active when you last left it. Implemented by saving/restoring historyState.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q25">
+    <div class="exam-q-num">Question 26 of 30</div>
+    <div class="exam-q-text">Where is historyState saved in the suspend() implementation?</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q25',0,2,25,30)" data-q="exam_q25" data-idx="0"><span class="option-letter">A</span>Inside the unsuspend() method, before changing state</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q25',1,2,25,30)" data-q="exam_q25" data-idx="1"><span class="option-letter">B</span>In the constructor, always equal to InCredit</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q25',2,2,25,30)" data-q="exam_q25" data-idx="2"><span class="option-letter">C</span>Inside the suspend() switch, before setting state = Suspended</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q25',3,2,25,30)" data-q="exam_q25" data-idx="3"><span class="option-letter">D</span>Outside the switch, at the top of the method</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q25"></div>
+    <div style="display:none" id="expl-exam_q25">In the InCredit/OverDrawn cases of suspend(): 'historyState = state; state = Suspended;' — save before overwriting.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q26">
+    <div class="exam-q-num">Question 27 of 30</div>
+    <div class="exam-q-text">An Entry Action for state S is executed:</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q26',0,2,26,30)" data-q="exam_q26" data-idx="0"><span class="option-letter">A</span>Only once when the program starts</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q26',1,2,26,30)" data-q="exam_q26" data-idx="1"><span class="option-letter">B</span>Every time state S is left</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q26',2,2,26,30)" data-q="exam_q26" data-idx="2"><span class="option-letter">C</span>Every time state S is entered</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q26',3,2,26,30)" data-q="exam_q26" data-idx="3"><span class="option-letter">D</span>Only during the first transition into S</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q26"></div>
+    <div style="display:none" id="expl-exam_q26">Entry actions run EVERY time a state is entered, regardless of which transition caused the entry.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q27">
+    <div class="exam-q-num">Question 28 of 30</div>
+    <div class="exam-q-text">An Exit Action for state S should be placed:</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q27',0,1,27,30)" data-q="exam_q27" data-idx="0"><span class="option-letter">A</span>Before the switch statement</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q27',1,1,27,30)" data-q="exam_q27" data-idx="1"><span class="option-letter">B</span>Inside the case for S, executed before transitioning to the next state</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q27',2,1,27,30)" data-q="exam_q27" data-idx="2"><span class="option-letter">C</span>In the constructor of the class</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q27',3,1,27,30)" data-q="exam_q27" data-idx="3"><span class="option-letter">D</span>After the switch statement returns</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q27"></div>
+    <div style="display:none" id="expl-exam_q27">Exit actions are in the case for S: 'case S: doExit(); state = NextState; break;' — they run before leaving state S.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q28">
+    <div class="exam-q-num">Question 29 of 30</div>
+    <div class="exam-q-text">For production-quality statechart implementations, the recommended pattern is:</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q28',0,2,28,30)" data-q="exam_q28" data-idx="0"><span class="option-letter">A</span>Integer constants with switch statements</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q28',1,2,28,30)" data-q="exam_q28" data-idx="1"><span class="option-letter">B</span>String-based state names in a HashMap</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q28',2,2,28,30)" data-q="exam_q28" data-idx="2"><span class="option-letter">C</span>The State design pattern</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q28',3,2,28,30)" data-q="exam_q28" data-idx="3"><span class="option-letter">D</span>Reflection-based state machines</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q28"></div>
+    <div style="display:none" id="expl-exam_q28">The State design pattern encapsulates each state's behavior in its own class, making the code extensible and eliminating large switch statements.</div>
+  </div>
+  <div class="exam-question" id="exam-qblock-exam_q29">
+    <div class="exam-q-num">Question 30 of 30</div>
+    <div class="exam-q-text">Which statement BEST summarizes the overall approach of Lectures 10 & 11?</div>
+    <ul class="quiz-options">
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q29',0,1,29,30)" data-q="exam_q29" data-idx="0"><span class="option-letter">A</span>UML diagrams are just documentation and don't guide implementation</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q29',1,1,29,30)" data-q="exam_q29" data-idx="1"><span class="option-letter">B</span>Class diagrams, sequence diagrams, and state diagrams systematically drive implementation of classes, associations, and state-dependent behavior</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q29',2,1,29,30)" data-q="exam_q29" data-idx="2"><span class="option-letter">C</span>Only state diagrams are needed to generate complete code</button></li>
+      <li><button class="quiz-option-btn" onclick="examAnswer('exam_q29',3,1,29,30)" data-q="exam_q29" data-idx="3"><span class="option-letter">D</span>Bottom-up is always the preferred implementation order</button></li>
+    </ul>
+    <div class="quiz-feedback" id="fb-exam_q29"></div>
+    <div style="display:none" id="expl-exam_q29">The lecture shows how each diagram type directly and systematically drives code: class diagrams → fields/methods/inheritance, associations → references/collections, state diagrams → integer states + switch statements.</div>
+  </div>
+  <button class="submit-exam-btn" id="exam-submit-btn" onclick="submitExam(30)" disabled>Submit Exam</button>
+  <div class="final-score-panel" id="final-score-panel">
+    <div class="grade" id="final-grade">0/30</div>
+    <div class="grade-label">Your Score</div>
+    <div class="grade-msg" id="final-msg"></div>
+  </div>
+</div>
+</section>
+
+
+</main>
+</div>
+
+<footer>
+  CS251 · Introduction to Software Engineering · Winter 2026 · Dr. Mohammad El-Ramly &nbsp;|&nbsp; Lecture 10 &amp; 11: Model to Code
+</footer>
+
+
+<script>
+// --- Mini Quiz Logic ---
+const quizScores = {};
+const quizAnswered = {};
+
+function answerQ(qid, chosen, correct) {
+  const btns = document.querySelectorAll(`[data-q="${qid}"]`);
+  btns.forEach(b => b.disabled = true);
+  const fb = document.getElementById(`fb-${qid}`);
+  const expl = document.getElementById(`expl-${qid}`).textContent;
+  
+  btns.forEach((b, idx) => {
+    if (idx === correct) b.classList.add('correct');
+    else if (idx === chosen && chosen !== correct) b.classList.add('wrong');
+  });
+
+  const quizId = qid.split('_')[0];
+  if (!quizAnswered[qid]) {
+    quizAnswered[qid] = true;
+    quizScores[quizId] = (quizScores[quizId] || 0) + (chosen === correct ? 1 : 0);
+    const totalAnswered = Object.keys(quizAnswered).filter(k => k.startsWith(quizId + '_')).length;
+    const total = document.querySelectorAll(`#quiz-${quizId} .quiz-question`).length;
+    document.getElementById(`score-${quizId}`).textContent = `${quizScores[quizId]} / ${total}`;
+  }
+
+  fb.textContent = chosen === correct
+    ? `✓ Correct! ${expl}`
+    : `✗ Wrong. ${expl}`;
+  fb.className = `quiz-feedback show ${chosen === correct ? 'correct-fb' : 'wrong-fb'}`;
+}
+
+function resetQuiz(quizId, total) {
+  const quiz = document.getElementById(`quiz-${quizId}`);
+  quiz.querySelectorAll('.quiz-option-btn').forEach(b => {
+    b.disabled = false;
+    b.className = 'quiz-option-btn';
+  });
+  quiz.querySelectorAll('.quiz-feedback').forEach(fb => {
+    fb.className = 'quiz-feedback';
+    fb.textContent = '';
+  });
+  quizScores[quizId] = 0;
+  Object.keys(quizAnswered).forEach(k => {
+    if (k.startsWith(quizId + '_')) delete quizAnswered[k];
+  });
+  document.getElementById(`score-${quizId}`).textContent = `0 / ${total}`;
+}
+
+// --- Final Exam Logic ---
+let examAnswers = {};
+let examCorrect = 0;
+
+function examAnswer(qid, chosen, correct, qIndex, total) {
+  if (examAnswers[qid] !== undefined) return;
+  examAnswers[qid] = chosen;
+  
+  const btns = document.querySelectorAll(`[data-q="${qid}"]`);
+  btns.forEach(b => b.disabled = true);
+  
+  btns.forEach((b, idx) => {
+    if (idx === correct) b.classList.add(chosen === correct ? 'correct' : 'reveal-correct');
+    else if (idx === chosen && chosen !== correct) b.classList.add('wrong');
+  });
+
+  const fb = document.getElementById(`fb-${qid}`);
+  const expl = document.getElementById(`expl-${qid}`).textContent;
+  
+  if (chosen === correct) examCorrect++;
+  
+  fb.textContent = chosen === correct ? `✓ Correct! ${expl}` : `✗ Wrong. ${expl}`;
+  fb.className = `quiz-feedback show ${chosen === correct ? 'correct-fb' : 'wrong-fb'}`;
+
+  const answered = Object.keys(examAnswers).length;
+  const pct = (answered / total) * 100;
+  document.getElementById('exam-progress-fill').style.width = pct + '%';
+  
+  if (answered === total) {
+    document.getElementById('exam-submit-btn').disabled = false;
+  }
+}
+
+function submitExam(total) {
+  const panel = document.getElementById('final-score-panel');
+  panel.classList.add('show');
+  document.getElementById('final-grade').textContent = `${examCorrect}/${total}`;
+  const pct = Math.round((examCorrect / total) * 100);
+  let msg;
+  if (pct >= 90) msg = "Excellent! You have mastered the material.";
+  else if (pct >= 75) msg = "Good work. Review the sections where you made mistakes.";
+  else if (pct >= 60) msg = "Fair performance. Revisit the lecture notes and try again.";
+  else msg = "Needs improvement. Study all sections carefully before retrying.";
+  document.getElementById('final-msg').textContent = msg;
+  panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  document.getElementById('exam-submit-btn').disabled = true;
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS251 Software Engineering I – Practice Exams</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Sora:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161920;
+    --card: #1e2230;
+    --border: #2a2f42;
+    --accent: #4f8ef7;
+    --accent2: #f7c948;
+    --green: #3ecf8e;
+    --red: #f76f6f;
+    --text: #e8ecf5;
+    --muted: #7b82a0;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #111420 0%, #1a2040 50%, #111420 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 32px 40px 28px;
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+  }
+  header h1 {
+    font-size: 1.4rem; font-weight: 800; letter-spacing: -0.5px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  header p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+  #global-score {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 10px 20px; font-size: 0.85rem; color: var(--accent2); font-weight: 600;
+    font-family: 'JetBrains Mono', monospace; min-width: 160px; text-align: center;
+  }
+
+  /* ── EXAM SELECTOR ── */
+  .exam-selector {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    padding: 28px 40px 0;
+  }
+  .exam-tab {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 18px; cursor: pointer; font-size: 0.82rem; font-weight: 600;
+    color: var(--muted); transition: all 0.2s; font-family: 'JetBrains Mono', monospace;
+  }
+  .exam-tab:hover { border-color: var(--accent); color: var(--accent); }
+  .exam-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* ── EXAM WRAPPER ── */
+  .exam-wrapper { display: none; padding: 28px 40px 60px; max-width: 1100px; }
+  .exam-wrapper.active { display: block; }
+
+  .exam-header {
+    background: var(--card); border: 1px solid var(--border);
+    border-left: 4px solid var(--accent); border-radius: var(--radius);
+    padding: 20px 24px; margin-bottom: 28px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  }
+  .exam-header h2 { font-size: 1.1rem; font-weight: 800; color: var(--text); }
+  .exam-header .meta { font-size: 0.78rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  .exam-score-badge {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 18px; font-size: 0.85rem; color: var(--accent2); font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ── QUESTION CARD ── */
+  .q-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 22px 24px; margin-bottom: 18px; transition: border-color 0.2s;
+  }
+  .q-card:hover { border-color: #353d58; }
+  .q-num { font-size: 0.7rem; font-weight: 700; color: var(--accent); font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .q-tag { display: inline-block; background: #1a2540; border: 1px solid #2a3860; border-radius: 4px;
+    padding: 2px 8px; font-size: 0.68rem; color: var(--accent); font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 10px; margin-right: 6px; }
+  .q-text { font-size: 0.92rem; color: var(--text); margin-bottom: 14px; font-weight: 400; }
+  .q-text code { background: #252d3d; padding: 2px 6px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; color: var(--accent2); }
+
+  /* ── OPTIONS ── */
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .option {
+    display: flex; align-items: flex-start; gap: 12px; padding: 10px 14px;
+    border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
+    transition: all 0.15s; background: var(--surface); user-select: none;
+  }
+  .option:hover { border-color: var(--accent); background: #1a2240; }
+  .option.selected { border-color: var(--accent); background: #1a2240; }
+  .option.correct { border-color: var(--green) !important; background: #0f2a1e !important; }
+  .option.wrong { border-color: var(--red) !important; background: #2a1010 !important; }
+  .option-letter {
+    width: 26px; height: 26px; min-width: 26px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 700; font-family: 'JetBrains Mono', monospace;
+    background: var(--border); color: var(--muted); transition: all 0.15s;
+  }
+  .option.selected .option-letter { background: var(--accent); color: #fff; }
+  .option.correct .option-letter { background: var(--green); color: #fff; }
+  .option.wrong .option-letter { background: var(--red); color: #fff; }
+  .option-text { font-size: 0.88rem; color: var(--text); padding-top: 2px; }
+
+  /* ── FEEDBACK ── */
+  .feedback {
+    display: none; margin-top: 12px; padding: 10px 14px; border-radius: 8px;
+    font-size: 0.82rem; font-weight: 600;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct-fb { background: #0f2a1e; border: 1px solid var(--green); color: var(--green); }
+  .feedback.wrong-fb { background: #2a1010; border: 1px solid var(--red); color: var(--red); }
+
+  /* ── DIAGRAM ── */
+  .diagram-box {
+    background: #f9fafb; border: 1px solid var(--border); border-radius: 8px;
+    margin-bottom: 16px; padding: 12px; overflow-x: auto;
+  }
+  .diagram-box svg { display: block; max-width: 100%; height: auto; }
+
+  /* ── SUBMIT ── */
+  .submit-row { margin-top: 28px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .btn-submit {
+    background: linear-gradient(135deg, var(--accent), #3a70e0);
+    border: none; border-radius: 10px; padding: 12px 32px;
+    color: #fff; font-size: 0.9rem; font-weight: 700; cursor: pointer;
+    font-family: 'Sora', sans-serif; transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 20px rgba(79,142,247,0.25);
+  }
+  .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(79,142,247,0.4); }
+  .btn-reset {
+    background: transparent; border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 24px; color: var(--muted); font-size: 0.9rem; font-weight: 600;
+    cursor: pointer; font-family: 'Sora', sans-serif; transition: all 0.15s;
+  }
+  .btn-reset:hover { border-color: var(--accent); color: var(--accent); }
+  .result-display {
+    font-size: 1.1rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; color: var(--accent2);
+  }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: #0a0c12; border: 1px solid #2a2f42; border-radius: 8px;
+    padding: 12px 16px; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem; color: #a8b4d8; line-height: 1.6; overflow-x: auto;
+    margin: 10px 0 14px; white-space: pre;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar { height: 3px; background: var(--border); border-radius: 2px; margin-bottom: 20px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 2px; transition: width 0.3s; }
+
+  @media(max-width:640px){
+    header { padding: 20px; }
+    .exam-selector { padding: 20px 20px 0; }
+    .exam-wrapper { padding: 20px 20px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>CS251 — Software Engineering I</h1>
+    <p>FCAI · Cairo University · Dr. M. El-Ramly · Practice Bank</p>
+  </div>
+  <div id="global-score">Select an exam to begin</div>
+</header>
+
+<div class="exam-selector" id="tabs"></div>
+<div id="exams-container"></div>
+
+<script>
+// ─────────────────────────────────────────────
+//  SVG DIAGRAMS
+// ─────────────────────────────────────────────
+const DIAGRAMS = {
+
+  classDiagram_PersonAddress: `<svg viewBox="0 0 480 240" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace" font-size="13">
+    <rect x="10" y="10" width="180" height="100" rx="4" fill="#1e2230" stroke="#4f8ef7" stroke-width="1.5"/>
+    <rect x="10" y="10" width="180" height="30" rx="4" fill="#2a3860"/>
+    <text x="100" y="30" text-anchor="middle" fill="#e8ecf5" font-weight="bold" font-size="14">Person</text>
+    <line x1="10" y1="40" x2="190" y2="40" stroke="#4f8ef7" stroke-width="1"/>
+    <text x="20" y="58" fill="#a8b4d8">- name: String</text>
+    <text x="20" y="76" fill="#a8b4d8">- age: int</text>
+    <line x1="10" y1="86" x2="190" y2="86" stroke="#4f8ef7" stroke-width="1"/>
+    <text x="20" y="104" fill="#a8b4d8">+ getName(): String</text>
+
+    <rect x="290" y="10" width="180" height="120" rx="4" fill="#1e2230" stroke="#4f8ef7" stroke-width="1.5"/>
+    <rect x="290" y="10" width="180" height="30" rx="4" fill="#2a3860"/>
+    <text x="380" y="30" text-anchor="middle" fill="#e8ecf5" font-weight="bold" font-size="14">Address</text>
+    <line x1="290" y1="40" x2="470" y2="40" stroke="#4f8ef7" stroke-width="1"/>
+    <text x="300" y="58" fill="#a8b4d8">- street: String</text>
+    <text x="300" y="76" fill="#a8b4d8">- city: String</text>
+    <text x="300" y="94" fill="#a8b4d8">- state: String</text>
+    <line x1="290" y1="104" x2="470" y2="104" stroke="#4f8ef7" stroke-width="1"/>
+
+    <!-- Association line -->
+    <line x1="190" y1="60" x2="290" y2="60" stroke="#f7c948" stroke-width="1.5"/>
+    <text x="196" y="54" fill="#f7c948" font-size="12">1</text>
+    <text x="268" y="54" fill="#f7c948" font-size="12">*</text>
+    <!-- Arrow -->
+    <polygon points="290,60 278,55 278,65" fill="#f7c948"/>
+  </svg>`,
+
+  stateDiagram_Elevator: `<svg viewBox="0 0 560 320" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace" font-size="11">
+    <defs>
+      <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#f7c948"/>
+      </marker>
+    </defs>
+    <!-- States -->
+    <!-- On First Floor -->
+    <ellipse cx="120" cy="80" rx="80" ry="30" fill="#1a2540" stroke="#4f8ef7" stroke-width="1.5"/>
+    <text x="120" y="76" text-anchor="middle" fill="#e8ecf5" font-weight="bold">On First</text>
+    <text x="120" y="90" text-anchor="middle" fill="#e8ecf5">Floor</text>
+    <!-- Moving Up -->
+    <ellipse cx="360" cy="80" rx="70" ry="28" fill="#1a2540" stroke="#3ecf8e" stroke-width="1.5"/>
+    <text x="360" y="76" text-anchor="middle" fill="#e8ecf5" font-weight="bold">Moving</text>
+    <text x="360" y="90" text-anchor="middle" fill="#e8ecf5">Up</text>
+    <!-- Idle -->
+    <ellipse cx="440" cy="180" rx="60" ry="28" fill="#1a2540" stroke="#f7c948" stroke-width="1.5"/>
+    <text x="440" y="185" text-anchor="middle" fill="#e8ecf5" font-weight="bold">Idle</text>
+    <!-- Moving Down -->
+    <ellipse cx="240" cy="260" rx="70" ry="28" fill="#1a2540" stroke="#f76f6f" stroke-width="1.5"/>
+    <text x="240" y="256" text-anchor="middle" fill="#e8ecf5" font-weight="bold">Moving</text>
+    <text x="240" y="270" text-anchor="middle" fill="#e8ecf5">Down</text>
+    <!-- Moving to First Floor -->
+    <ellipse cx="90" cy="220" rx="80" ry="28" fill="#1a2540" stroke="#a78bfa" stroke-width="1.5"/>
+    <text x="90" y="215" text-anchor="middle" fill="#e8ecf5" font-weight="bold">Moving to</text>
+    <text x="90" y="230" text-anchor="middle" fill="#e8ecf5">First Floor</text>
+
+    <!-- Transitions -->
+    <line x1="200" y1="80" x2="290" y2="80" stroke="#f7c948" stroke-width="1.2" marker-end="url(#arr)"/>
+    <text x="240" y="72" text-anchor="middle" fill="#f7c948" font-size="10">up floor</text>
+
+    <line x1="400" y1="105" x2="420" y2="155" stroke="#f7c948" stroke-width="1.2" marker-end="url(#arr)"/>
+    <text x="430" y="135" fill="#f7c948" font-size="10">arrive at floor</text>
+
+    <line x1="380" y1="107" x2="360" y2="108" stroke="#f7c948" stroke-width="1.2"/><!-- dummy -->
+
+    <line x1="410" y1="195" x2="310" y2="248" stroke="#f7c948" stroke-width="1.2" marker-end="url(#arr)"/>
+    <text x="360" y="230" fill="#f7c948" font-size="10">down floor</text>
+
+    <line x1="430" y1="207" x2="410" y2="240" stroke="#3ecf8e" stroke-width="1.2" marker-end="url(#arr)"/>
+
+    <line x1="170" y1="260" x2="165" y2="245" stroke="#f7c948" stroke-width="1.2" marker-end="url(#arr)"/>
+    <text x="100" y="258" fill="#f7c948" font-size="10">time-out</text>
+
+    <line x1="105" y1="192" x2="115" y2="108" stroke="#a78bfa" stroke-width="1.2" marker-end="url(#arr)"/>
+    <text x="60" y="155" fill="#a78bfa" font-size="10">arrive at first floor</text>
+
+    <!-- Initial state dot -->
+    <circle cx="50" cy="80" r="8" fill="#4f8ef7"/>
+    <line x1="58" y1="80" x2="40" y2="80" stroke="#4f8ef7" stroke-width="1.5" marker-end="url(#arr)"/>
+    <line x1="58" y1="80" x2="40" y2="80" stroke="#4f8ef7" stroke-width="1.5"/>
+    <line x1="58" y1="80" x2="70" y2="80" stroke="#4f8ef7" stroke-width="1.5" marker-end="url(#arr)"/>
+    <!-- Up floor self-loop on moving up -->
+    <path d="M350,52 Q370,20 390,52" stroke="#3ecf8e" fill="none" stroke-width="1.2" marker-end="url(#arr)"/>
+    <text x="360" y="24" text-anchor="middle" fill="#3ecf8e" font-size="10">up floor</text>
+  </svg>`,
+
+  useCasePOS: `<svg viewBox="0 0 600 340" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace" font-size="11">
+    <!-- System boundary -->
+    <rect x="100" y="20" width="440" height="300" rx="8" fill="none" stroke="#4f8ef7" stroke-width="1.5" stroke-dasharray="6,3"/>
+    <text x="320" y="14" text-anchor="middle" fill="#4f8ef7" font-size="12" font-weight="bold">POS System – Sales Transaction</text>
+
+    <!-- Actor -->
+    <circle cx="45" cy="130" r="18" fill="none" stroke="#f7c948" stroke-width="1.5"/>
+    <line x1="45" y1="148" x2="45" y2="195" stroke="#f7c948" stroke-width="1.5"/>
+    <line x1="20" y1="168" x2="70" y2="168" stroke="#f7c948" stroke-width="1.5"/>
+    <line x1="45" y1="195" x2="25" y2="220" stroke="#f7c948" stroke-width="1.5"/>
+    <line x1="45" y1="195" x2="65" y2="220" stroke="#f7c948" stroke-width="1.5"/>
+    <text x="45" y="235" text-anchor="middle" fill="#f7c948" font-weight="bold">Cashier</text>
+
+    <!-- Use Cases -->
+    <ellipse cx="240" cy="80" rx="90" ry="24" fill="#1a2540" stroke="#3ecf8e" stroke-width="1.2"/>
+    <text x="240" y="85" text-anchor="middle" fill="#e8ecf5">Take New Order</text>
+
+    <ellipse cx="430" cy="80" rx="90" ry="24" fill="#1a2540" stroke="#3ecf8e" stroke-width="1.2"/>
+    <text x="430" y="85" text-anchor="middle" fill="#e8ecf5">Add Item to Order</text>
+
+    <ellipse cx="430" cy="160" rx="100" ry="24" fill="#1a2540" stroke="#3ecf8e" stroke-width="1.2"/>
+    <text x="430" y="165" text-anchor="middle" fill="#e8ecf5">Accept Payment</text>
+
+    <ellipse cx="240" cy="180" rx="80" ry="24" fill="#1a2540" stroke="#f76f6f" stroke-width="1.2"/>
+    <text x="240" y="185" text-anchor="middle" fill="#e8ecf5">Cancel Order</text>
+
+    <ellipse cx="330" cy="280" rx="70" ry="24" fill="#1a2540" stroke="#a78bfa" stroke-width="1.2"/>
+    <text x="330" y="285" text-anchor="middle" fill="#e8ecf5">Issue Refund</text>
+
+    <!-- Lines from actor -->
+    <line x1="63" y1="120" x2="150" y2="90" stroke="#f7c948" stroke-width="1"/>
+    <line x1="63" y1="130" x2="160" y2="175" stroke="#f7c948" stroke-width="1"/>
+    <line x1="63" y1="135" x2="260" y2="278" stroke="#f7c948" stroke-width="1"/>
+
+    <!-- include: Take New Order -> Add Item -->
+    <line x1="330" y1="78" x2="340" y2="78" stroke="#3ecf8e" stroke-width="1" stroke-dasharray="4,2"/>
+    <line x1="330" y1="80" x2="340" y2="80" stroke="#3ecf8e" stroke-width="1" stroke-dasharray="4,2"/>
+    <line x1="330" y1="82" x2="340" y2="82" stroke="#3ecf8e" stroke-width="1" stroke-dasharray="4,2"/>
+    <text x="335" y="68" text-anchor="middle" fill="#3ecf8e" font-size="10">«include»</text>
+    <!-- include arrow -->
+    <line x1="330" y1="80" x2="340" y2="80" stroke="#3ecf8e" stroke-width="1.2" stroke-dasharray="5,3" marker-end="url(#arr2)"/>
+    <defs>
+      <marker id="arr2" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#3ecf8e"/></marker>
+      <marker id="arr3" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#a78bfa"/></marker>
+    </defs>
+
+    <!-- include: Take New Order -> Accept Payment -->
+    <line x1="300" y1="100" x2="340" y2="140" stroke="#3ecf8e" stroke-width="1.2" stroke-dasharray="5,3" marker-end="url(#arr2)"/>
+    <text x="295" y="128" fill="#3ecf8e" font-size="10">«include»</text>
+
+    <!-- extend: Cancel Order -> Refund -->
+    <line x1="265" y1="204" x2="300" y2="258" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="5,3" marker-end="url(#arr3)"/>
+    <text x="250" y="238" fill="#a78bfa" font-size="10">«extend»</text>
+  </svg>`,
+
+  classDiagram_Employee: `<svg viewBox="0 0 580 320" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace" font-size="12">
+    <!-- Employee -->
+    <rect x="200" y="10" width="160" height="80" rx="4" fill="#1e2230" stroke="#4f8ef7" stroke-width="1.5"/>
+    <rect x="200" y="10" width="160" height="28" rx="4" fill="#2a3860"/>
+    <text x="280" y="29" text-anchor="middle" fill="#e8ecf5" font-weight="bold">Employee</text>
+    <line x1="200" y1="38" x2="360" y2="38" stroke="#4f8ef7" stroke-width="1"/>
+    <text x="210" y="55" fill="#a8b4d8">+name: string</text>
+
+    <!-- Project -->
+    <rect x="400" y="10" width="160" height="80" rx="4" fill="#1e2230" stroke="#3ecf8e" stroke-width="1.5"/>
+    <rect x="400" y="10" width="160" height="28" rx="4" fill="#1a3a28"/>
+    <text x="480" y="29" text-anchor="middle" fill="#e8ecf5" font-weight="bold">Project</text>
+    <line x1="400" y1="38" x2="560" y2="38" stroke="#3ecf8e" stroke-width="1"/>
+    <text x="410" y="55" fill="#a8b4d8">+name: string</text>
+
+    <!-- Assigned To -->
+    <line x1="360" y1="50" x2="400" y2="50" stroke="#f7c948" stroke-width="1.5"/>
+    <text x="362" y="44" fill="#f7c948" font-size="11">1..*</text>
+    <text x="378" y="44" fill="#f7c948" font-size="11">0..*</text>
+    <text x="367" y="64" fill="#f7c948" font-size="10">Assigned To</text>
+
+    <!-- Manager -->
+    <rect x="80" y="200" width="160" height="80" rx="4" fill="#1e2230" stroke="#a78bfa" stroke-width="1.5"/>
+    <rect x="80" y="200" width="160" height="28" rx="4" fill="#2a1a50"/>
+    <text x="160" y="219" text-anchor="middle" fill="#e8ecf5" font-weight="bold">Manager</text>
+    <line x1="80" y1="228" x2="240" y2="228" stroke="#a78bfa" stroke-width="1"/>
+
+    <!-- Developer -->
+    <rect x="320" y="200" width="160" height="80" rx="4" fill="#1e2230" stroke="#f76f6f" stroke-width="1.5"/>
+    <rect x="320" y="200" width="160" height="28" rx="4" fill="#3a1010"/>
+    <text x="400" y="219" text-anchor="middle" fill="#e8ecf5" font-weight="bold">Developer</text>
+    <line x1="320" y1="228" x2="480" y2="228" stroke="#f76f6f" stroke-width="1"/>
+
+    <!-- Inheritance arrows -->
+    <line x1="160" y1="200" x2="255" y2="90" stroke="#a78bfa" stroke-width="1.5"/>
+    <polygon points="255,90 248,102 262,100" fill="none" stroke="#a78bfa" stroke-width="1.5"/>
+    <line x1="400" y1="200" x2="295" y2="90" stroke="#f76f6f" stroke-width="1.5"/>
+    <polygon points="295,90 288,102 302,100" fill="none" stroke="#f76f6f" stroke-width="1.5"/>
+
+    <!-- Managed By -->
+    <line x1="240" y1="240" x2="320" y2="240" stroke="#f7c948" stroke-width="1.2" stroke-dasharray="5,2"/>
+    <text x="265" y="234" fill="#f7c948" font-size="10">Managed By</text>
+    <text x="235" y="255" fill="#f7c948" font-size="11">1</text>
+    <text x="318" y="255" fill="#f7c948" font-size="11">0..*</text>
+  </svg>`,
+
+  classDiagram_Drawing: `<svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace" font-size="11">
+    <!-- Document -->
+    <rect x="240" y="10" width="160" height="60" rx="4" fill="#1e2230" stroke="#4f8ef7" stroke-width="1.5"/>
+    <rect x="240" y="10" width="160" height="24" rx="4" fill="#2a3860"/>
+    <text x="320" y="27" text-anchor="middle" fill="#e8ecf5" font-weight="bold">Document</text>
+    <line x1="240" y1="34" x2="400" y2="34" stroke="#4f8ef7" stroke-width="1"/>
+    <text x="250" y="50" fill="#a8b4d8">- title: String</text>
+
+    <!-- Sheet -->
+    <rect x="240" y="120" width="160" height="60" rx="4" fill="#1e2230" stroke="#4f8ef7" stroke-width="1.5"/>
+    <rect x="240" y="120" width="160" height="24" rx="4" fill="#2a3860"/>
+    <text x="320" y="137" text-anchor="middle" fill="#e8ecf5" font-weight="bold">Sheet</text>
+    <line x1="240" y1="144" x2="400" y2="144" stroke="#4f8ef7" stroke-width="1"/>
+    <text x="250" y="160" fill="#a8b4d8">- number: int</text>
+
+    <!-- DrawingObject (abstract) -->
+    <rect x="240" y="230" width="160" height="60" rx="4" fill="#1e2230" stroke="#f7c948" stroke-width="2" stroke-dasharray="6,2"/>
+    <rect x="240" y="230" width="160" height="24" rx="4" fill="#3a2a00"/>
+    <text x="320" y="247" text-anchor="middle" fill="#f7c948" font-weight="bold" font-style="italic">DrawingObject</text>
+    <line x1="240" y1="254" x2="400" y2="254" stroke="#f7c948" stroke-width="1"/>
+    <text x="250" y="268" fill="#a8b4d8">- id: int</text>
+
+    <!-- Group -->
+    <rect x="40" y="320" width="120" height="50" rx="4" fill="#1e2230" stroke="#3ecf8e" stroke-width="1.5"/>
+    <rect x="40" y="320" width="120" height="24" rx="4" fill="#1a3a28"/>
+    <text x="100" y="337" text-anchor="middle" fill="#e8ecf5" font-weight="bold">Group</text>
+
+    <!-- Line -->
+    <rect x="190" y="320" width="110" height="50" rx="4" fill="#1e2230" stroke="#a78bfa" stroke-width="1.5"/>
+    <rect x="190" y="320" width="110" height="24" rx="4" fill="#2a1a50"/>
+    <text x="245" y="337" text-anchor="middle" fill="#e8ecf5" font-weight="bold">Line</text>
+
+    <!-- Rectangle -->
+    <rect x="330" y="320" width="120" height="50" rx="4" fill="#1e2230" stroke="#f76f6f" stroke-width="1.5"/>
+    <rect x="330" y="320" width="120" height="24" rx="4" fill="#3a1010"/>
+    <text x="390" y="337" text-anchor="middle" fill="#e8ecf5" font-weight="bold">Rectangle</text>
+
+    <!-- Text -->
+    <rect x="480" y="320" width="110" height="50" rx="4" fill="#1e2230" stroke="#f7c948" stroke-width="1.5"/>
+    <rect x="480" y="320" width="110" height="24" rx="4" fill="#3a2a00"/>
+    <text x="535" y="337" text-anchor="middle" fill="#e8ecf5" font-weight="bold">TextObj</text>
+
+    <!-- Document -> Sheet (1 to *) -->
+    <line x1="320" y1="70" x2="320" y2="120" stroke="#4f8ef7" stroke-width="1.5"/>
+    <text x="326" y="100" fill="#4f8ef7" font-size="10">1</text>
+    <text x="326" y="118" fill="#4f8ef7" font-size="10">*</text>
+
+    <!-- Sheet -> DrawingObject (1 to *) -->
+    <line x1="320" y1="180" x2="320" y2="230" stroke="#4f8ef7" stroke-width="1.5"/>
+    <text x="326" y="210" fill="#4f8ef7" font-size="10">1</text>
+    <text x="326" y="228" fill="#4f8ef7" font-size="10">*</text>
+
+    <!-- Inheritance: DrawingObject <- Group,Line,Rect,Text -->
+    <line x1="100" y1="320" x2="270" y2="290" stroke="#3ecf8e" stroke-width="1.2"/>
+    <polygon points="270,290 260,296 264,284" fill="none" stroke="#3ecf8e" stroke-width="1.2"/>
+    <line x1="245" y1="320" x2="280" y2="290" stroke="#a78bfa" stroke-width="1.2"/>
+    <polygon points="280,290 270,295 276,283" fill="none" stroke="#a78bfa" stroke-width="1.2"/>
+    <line x1="390" y1="320" x2="350" y2="290" stroke="#f76f6f" stroke-width="1.2"/>
+    <polygon points="350,290 342,298 358,296" fill="none" stroke="#f76f6f" stroke-width="1.2"/>
+    <line x1="535" y1="320" x2="370" y2="290" stroke="#f7c948" stroke-width="1.2"/>
+    <polygon points="370,290 362,298 376,296" fill="none" stroke="#f7c948" stroke-width="1.2"/>
+
+    <!-- Group self-aggregation -->
+    <path d="M40,345 Q10,310 40,280 Q80,255 100,260 Q140,265 160,280 Q185,295 165,320" stroke="#3ecf8e" fill="none" stroke-width="1.2" stroke-dasharray="4,2"/>
+    <text x="5" y="320" fill="#3ecf8e" font-size="9">0..*</text>
+  </svg>`,
+
+  classDiagram_Vehicle: `<svg viewBox="0 0 580 320" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace" font-size="11">
+    <!-- Vehicle (abstract) -->
+    <rect x="200" y="10" width="180" height="70" rx="4" fill="#1e2230" stroke="#f7c948" stroke-width="2" stroke-dasharray="6,2"/>
+    <rect x="200" y="10" width="180" height="24" rx="4" fill="#3a2a00"/>
+    <text x="290" y="27" text-anchor="middle" fill="#f7c948" font-weight="bold" font-style="italic">Vehicle</text>
+    <line x1="200" y1="34" x2="380" y2="34" stroke="#f7c948" stroke-width="1"/>
+    <text x="210" y="50" fill="#a8b4d8">- licenseNumber</text>
+    <line x1="200" y1="58" x2="380" y2="58" stroke="#f7c948" stroke-width="1"/>
+    <text x="210" y="70" fill="#a8b4d8">printPassengerNames()</text>
+
+    <!-- Ferry -->
+    <rect x="60" y="180" width="180" height="90" rx="4" fill="#1e2230" stroke="#4f8ef7" stroke-width="1.5"/>
+    <rect x="60" y="180" width="180" height="24" rx="4" fill="#2a3860"/>
+    <text x="150" y="197" text-anchor="middle" fill="#e8ecf5" font-weight="bold">Ferry</text>
+    <line x1="60" y1="204" x2="240" y2="204" stroke="#4f8ef7" stroke-width="1"/>
+    <text x="70" y="222" fill="#a8b4d8">printManifest()</text>
+    <text x="70" y="238" fill="#a8b4d8">printCrew()</text>
+    <text x="70" y="254" fill="#a8b4d8">printPassengerNames()</text>
+
+    <!-- Car -->
+    <rect x="340" y="180" width="160" height="90" rx="4" fill="#1e2230" stroke="#3ecf8e" stroke-width="1.5"/>
+    <rect x="340" y="180" width="160" height="24" rx="4" fill="#1a3a28"/>
+    <text x="420" y="197" text-anchor="middle" fill="#e8ecf5" font-weight="bold">Car</text>
+    <line x1="340" y1="204" x2="500" y2="204" stroke="#3ecf8e" stroke-width="1"/>
+    <text x="350" y="222" fill="#a8b4d8">- make</text>
+    <text x="350" y="238" fill="#a8b4d8">- model</text>
+    <text x="350" y="254" fill="#a8b4d8">print()</text>
+
+    <!-- Person -->
+    <rect x="440" y="10" width="130" height="70" rx="4" fill="#1e2230" stroke="#a78bfa" stroke-width="1.5"/>
+    <rect x="440" y="10" width="130" height="24" rx="4" fill="#2a1a50"/>
+    <text x="505" y="27" text-anchor="middle" fill="#e8ecf5" font-weight="bold">Person</text>
+    <line x1="440" y1="34" x2="570" y2="34" stroke="#a78bfa" stroke-width="1"/>
+    <text x="450" y="50" fill="#a8b4d8">- name</text>
+    <line x1="440" y1="58" x2="570" y2="58" stroke="#a78bfa" stroke-width="1"/>
+    <text x="450" y="70" fill="#a8b4d8">print()</text>
+
+    <!-- Operator -->
+    <rect x="440" y="200" width="130" height="70" rx="4" fill="#1e2230" stroke="#f76f6f" stroke-width="1.5"/>
+    <rect x="440" y="200" width="130" height="24" rx="4" fill="#3a1010"/>
+    <text x="505" y="217" text-anchor="middle" fill="#e8ecf5" font-weight="bold">Operator</text>
+    <line x1="440" y1="224" x2="570" y2="224" stroke="#f76f6f" stroke-width="1"/>
+    <text x="450" y="242" fill="#a8b4d8">- licenseNumber</text>
+    <text x="450" y="258" fill="#a8b4d8">print()</text>
+
+    <!-- Inheritance -->
+    <line x1="150" y1="180" x2="255" y2="80" stroke="#4f8ef7" stroke-width="1.5"/>
+    <polygon points="255,80 245,90 262,90" fill="none" stroke="#4f8ef7" stroke-width="1.5"/>
+    <line x1="420" y1="180" x2="325" y2="80" stroke="#3ecf8e" stroke-width="1.5"/>
+    <polygon points="325,80 315,90 332,90" fill="none" stroke="#3ecf8e" stroke-width="1.5"/>
+
+    <!-- Person -> Operator inheritance -->
+    <line x1="505" y1="80" x2="505" y2="200" stroke="#a78bfa" stroke-width="1.5"/>
+    <polygon points="505,200 498,188 512,188" fill="none" stroke="#a78bfa" stroke-width="1.5"/>
+
+    <!-- Vehicle -> Person (1 to *) -->
+    <line x1="380" y1="40" x2="440" y2="40" stroke="#f7c948" stroke-width="1.2"/>
+    <text x="382" y="35" fill="#f7c948" font-size="10">1</text>
+    <text x="432" y="35" fill="#f7c948" font-size="10">*</text>
+    <text x="390" y="55" fill="#f7c948" font-size="9">others</text>
+
+    <!-- Ferry cars Car -->
+    <line x1="240" y1="230" x2="340" y2="230" stroke="#f7c948" stroke-width="1.2"/>
+    <text x="242" y="224" fill="#f7c948" font-size="10">*</text>
+    <text x="326" y="224" fill="#f7c948" font-size="10">*</text>
+    <text x="270" y="220" fill="#f7c948" font-size="10">cars</text>
+
+    <!-- Vehicle operator Operator -->
+    <line x1="380" y1="60" x2="440" y2="220" stroke="#f76f6f" stroke-width="1.2" stroke-dasharray="4,2"/>
+    <text x="400" y="145" fill="#f76f6f" font-size="9">operator</text>
+  </svg>`,
+
+  sequenceDiagram_Login: `<svg viewBox="0 0 500 340" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace" font-size="11">
+    <defs>
+      <marker id="sarr" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#4f8ef7"/></marker>
+      <marker id="sarr2" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#3ecf8e"/></marker>
+    </defs>
+    <!-- Lifelines -->
+    <rect x="40" y="10" width="80" height="28" rx="4" fill="#2a3860" stroke="#4f8ef7" stroke-width="1.2"/>
+    <text x="80" y="29" text-anchor="middle" fill="#e8ecf5">User</text>
+    <line x1="80" y1="38" x2="80" y2="320" stroke="#4f8ef7" stroke-width="1" stroke-dasharray="4,2"/>
+
+    <rect x="200" y="10" width="100" height="28" rx="4" fill="#2a3860" stroke="#4f8ef7" stroke-width="1.2"/>
+    <text x="250" y="29" text-anchor="middle" fill="#e8ecf5">LoginPage</text>
+    <line x1="250" y1="38" x2="250" y2="320" stroke="#4f8ef7" stroke-width="1" stroke-dasharray="4,2"/>
+
+    <rect x="370" y="10" width="110" height="28" rx="4" fill="#2a3860" stroke="#4f8ef7" stroke-width="1.2"/>
+    <text x="425" y="29" text-anchor="middle" fill="#e8ecf5">AuthService</text>
+    <line x1="425" y1="38" x2="425" y2="320" stroke="#4f8ef7" stroke-width="1" stroke-dasharray="4,2"/>
+
+    <!-- Messages -->
+    <line x1="80" y1="80" x2="250" y2="80" stroke="#4f8ef7" stroke-width="1.2" marker-end="url(#sarr)"/>
+    <text x="160" y="72" text-anchor="middle" fill="#f7c948" font-size="10">enterCredentials()</text>
+
+    <line x1="250" y1="120" x2="425" y2="120" stroke="#4f8ef7" stroke-width="1.2" marker-end="url(#sarr)"/>
+    <text x="337" y="112" text-anchor="middle" fill="#f7c948" font-size="10">authenticate(user, pass)</text>
+
+    <line x1="425" y1="160" x2="250" y2="160" stroke="#3ecf8e" stroke-width="1.2" stroke-dasharray="5,2" marker-end="url(#sarr2)"/>
+    <text x="337" y="152" text-anchor="middle" fill="#3ecf8e" font-size="10">token / error</text>
+
+    <line x1="250" y1="200" x2="80" y2="200" stroke="#3ecf8e" stroke-width="1.2" stroke-dasharray="5,2" marker-end="url(#sarr2)"/>
+    <text x="165" y="192" text-anchor="middle" fill="#3ecf8e" font-size="10">showDashboard / showError</text>
+
+    <!-- alt box -->
+    <rect x="130" y="140" width="330" height="75" rx="4" fill="none" stroke="#a78bfa" stroke-width="1" stroke-dasharray="4,2"/>
+    <rect x="130" y="140" width="60" height="18" rx="2" fill="#a78bfa"/>
+    <text x="160" y="153" text-anchor="middle" fill="#fff" font-size="10">alt</text>
+    <text x="200" y="156" fill="#a78bfa" font-size="10">[success]</text>
+    <line x1="130" y1="175" x2="460" y2="175" stroke="#a78bfa" stroke-width="0.8" stroke-dasharray="3,2"/>
+    <text x="200" y="192" fill="#a78bfa" font-size="10">[failure]</text>
+  </svg>`,
+
+  classDiagram_Manager_Account: `<svg viewBox="0 0 380 160" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace" font-size="12">
+    <rect x="20" y="40" width="130" height="60" rx="4" fill="#1e2230" stroke="#4f8ef7" stroke-width="1.5"/>
+    <rect x="20" y="40" width="130" height="26" rx="4" fill="#2a3860"/>
+    <text x="85" y="58" text-anchor="middle" fill="#e8ecf5" font-weight="bold">Manager</text>
+
+    <rect x="230" y="40" width="130" height="60" rx="4" fill="#1e2230" stroke="#3ecf8e" stroke-width="1.5"/>
+    <rect x="230" y="40" width="130" height="26" rx="4" fill="#1a3a28"/>
+    <text x="295" y="58" text-anchor="middle" fill="#e8ecf5" font-weight="bold">Account</text>
+
+    <!-- Association with open arrow (navigation) -->
+    <line x1="150" y1="70" x2="230" y2="70" stroke="#f7c948" stroke-width="1.5" marker-end="url(#nav)"/>
+    <defs>
+      <marker id="nav" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+        <polyline points="0 0, 10 3.5, 0 7" fill="none" stroke="#f7c948" stroke-width="1.2"/>
+      </marker>
+    </defs>
+    <text x="152" y="62" fill="#f7c948" font-size="11">1</text>
+    <text x="218" y="62" fill="#f7c948" font-size="11">*</text>
+  </svg>`,
+
+  stateDiagram_DigitalWatch: `<svg viewBox="0 0 560 180" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace" font-size="11">
+    <defs>
+      <marker id="warr" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#f7c948"/></marker>
+    </defs>
+    <!-- States -->
+    <ellipse cx="110" cy="90" rx="90" ry="35" fill="#1a2540" stroke="#4f8ef7" stroke-width="1.5"/>
+    <text x="110" y="84" text-anchor="middle" fill="#e8ecf5" font-weight="bold">Display Time</text>
+    <text x="110" y="98" text-anchor="middle" fill="#a8b4d8" font-size="10">do/show hours</text>
+    <text x="110" y="110" text-anchor="middle" fill="#a8b4d8" font-size="10">and minutes</text>
+
+    <ellipse cx="300" cy="90" rx="80" ry="35" fill="#1a2540" stroke="#3ecf8e" stroke-width="1.5"/>
+    <text x="300" y="84" text-anchor="middle" fill="#e8ecf5" font-weight="bold">Set Hours</text>
+    <text x="300" y="100" text-anchor="middle" fill="#a8b4d8" font-size="10">do/show hours</text>
+
+    <ellipse cx="470" cy="90" rx="80" ry="35" fill="#1a2540" stroke="#f76f6f" stroke-width="1.5"/>
+    <text x="470" y="84" text-anchor="middle" fill="#e8ecf5" font-weight="bold">Set Minutes</text>
+    <text x="470" y="100" text-anchor="middle" fill="#a8b4d8" font-size="10">do/show minutes</text>
+
+    <!-- press A transitions -->
+    <line x1="200" y1="80" x2="220" y2="80" stroke="#f7c948" stroke-width="1.2" marker-end="url(#warr)"/>
+    <text x="208" y="72" fill="#f7c948" font-size="10">press A</text>
+
+    <line x1="380" y1="80" x2="390" y2="80" stroke="#f7c948" stroke-width="1.2" marker-end="url(#warr)"/>
+    <text x="381" y="72" fill="#f7c948" font-size="10">press A</text>
+
+    <!-- press A loop back -->
+    <path d="M550,80 Q580,30 550,60" stroke="#f7c948" fill="none" stroke-width="1.2" stroke-dasharray="4,2" marker-end="url(#warr)"/>
+
+    <!-- Global press A back to Display -->
+    <path d="M280,55 Q240,15 200,52" stroke="#f7c948" fill="none" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#warr)"/>
+    <text x="240" y="22" text-anchor="middle" fill="#f7c948" font-size="10">press A</text>
+
+    <!-- press B actions -->
+    <text x="300" y="140" text-anchor="middle" fill="#3ecf8e" font-size="10">press B / advance hour</text>
+    <text x="470" y="140" text-anchor="middle" fill="#3ecf8e" font-size="10">press B / advance minute</text>
+
+    <!-- Initial dot -->
+    <circle cx="30" cy="90" r="7" fill="#4f8ef7"/>
+    <line x1="37" y1="90" x2="20" y2="90" stroke="#4f8ef7" stroke-width="1.5" marker-end="url(#warr)"/>
+    <line x1="37" y1="90" x2="60" y2="90" stroke="#4f8ef7" stroke-width="1.5" marker-end="url(#warr)"/>
+  </svg>`,
+
+  classDiagram_CustomerOrder: `<svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace" font-size="11">
+    <!-- Customer -->
+    <rect x="20" y="30" width="150" height="90" rx="4" fill="#1e2230" stroke="#4f8ef7" stroke-width="1.5"/>
+    <rect x="20" y="30" width="150" height="24" rx="4" fill="#2a3860"/>
+    <text x="95" y="47" text-anchor="middle" fill="#e8ecf5" font-weight="bold">Customer</text>
+    <line x1="20" y1="54" x2="170" y2="54" stroke="#4f8ef7" stroke-width="1"/>
+    <text x="30" y="70" fill="#a8b4d8">□ id: int</text>
+    <text x="30" y="86" fill="#a8b4d8">□ name: String</text>
+
+    <!-- Order -->
+    <rect x="240" y="30" width="150" height="110" rx="4" fill="#1e2230" stroke="#3ecf8e" stroke-width="1.5"/>
+    <rect x="240" y="30" width="150" height="24" rx="4" fill="#1a3a28"/>
+    <text x="315" y="47" text-anchor="middle" fill="#e8ecf5" font-weight="bold">Order</text>
+    <line x1="240" y1="54" x2="390" y2="54" stroke="#3ecf8e" stroke-width="1"/>
+    <text x="250" y="70" fill="#a8b4d8">□ orderId: int</text>
+    <text x="250" y="86" fill="#a8b4d8">□ amount: float</text>
+    <text x="250" y="102" fill="#a8b4d8">□ customer: Customer</text>
+
+    <!-- places 1 to 0..* -->
+    <line x1="170" y1="80" x2="240" y2="80" stroke="#f7c948" stroke-width="1.5"/>
+    <text x="172" y="72" fill="#f7c948" font-size="11">1</text>
+    <text x="227" y="72" fill="#f7c948" font-size="11">0..*</text>
+    <text x="185" y="98" fill="#f7c948" font-size="10">places</text>
+  </svg>`,
+};
+
+// ─────────────────────────────────────────────
+//  EXAM DATA  (10 exams × 25 questions)
+// ─────────────────────────────────────────────
+const exams = [
+
+// ═══════ EXAM 1 ═══════
+{
+  title: "Exam 1 – Foundations & UML Basics",
+  marks: 25, time: "75 min",
+  questions: [
+    { tag:"Crisis", text:"The Ariane 5 rocket exploded in 1996. What was the root cause?",
+      options:["A missing switch statement","Political pressure to rush delivery","Integer overflow in the reused guidance software","Lack of qualified engineers"],
+      answer:2, explain:"The 64-bit float to 16-bit int conversion caused an integer overflow." },
+    { tag:"Crisis", text:"Which of the following software crisis examples involved patients receiving lethal radiation doses?",
+      options:["Ariane 5","Therac-25","London Ambulance System","Denver Airport Baggage"],
+      answer:1, explain:"Therac-25 was a radiation therapy machine with a fatal race condition." },
+    { tag:"UI", text:"Nelson's Usability Principle 5 asks for good feedback. Which error message follows this best?",
+      options:['\"Error 321: Writing failed\"','\"Error 505: Insufficient disk space\"','\"Error 303: Writing failed. File is opened by another user.\"','\"Error 000: Unknown\"'],
+      answer:2, explain:"It identifies the cause and helps the user understand what happened." },
+    { tag:"UI", text:"Which usability principle is violated when a software uses completely different icons for the same action across screens?",
+      options:["Flexibility","Consistency","Feedback","Visibility of system status"],
+      answer:1, explain:"Consistency requires identical representation of the same function throughout." },
+    { tag:"Requirements", text:"Which of the following is the MOST testable user story?",
+      options:["As a user I want the system to be fast","As a user I want to login with email and password so I can access my dashboard","As a user I want a modern UI","As a user I want good performance"],
+      answer:1, explain:"It has clear inputs, action, and expected outcome—making it measurable." },
+    { tag:"Requirements", text:"Which requirement is verifiable?",
+      options:["The app should be user-friendly","The system must respond to login within 2 seconds","The software should be fast","The UI should look modern"],
+      answer:1, explain:"'Within 2 seconds' is measurable and testable." },
+    { tag:"Ethics", text:"A developer copies client data home without permission to work faster. Which SE code is violated?",
+      options:["3.12 – Respect privacy","3.13 – Use only authorized data by lawful means","3.14 – Maintain data integrity","3.15 – Professional maintenance"],
+      answer:1, explain:"Taking data without authorization violates rule 3.13." },
+    { tag:"Class Diagram", text:"Look at the diagram. Which statement is TRUE?",
+      diagram: "classDiagram_PersonAddress",
+      options:["Each Person has exactly one Address","A Person can have many Addresses","An Address can belong to many Persons","Person and Address are unrelated"],
+      answer:1, explain:"The multiplicity shows 1 Person → * Addresses (one-to-many)." },
+    { tag:"Model to Code", text:"Given the Person–Address class diagram (1 to *), which Java implementation is correct?",
+      options:["public Address address; (single reference)","public Set<Address> addresses; with public fields","private List<Address> addresses; with constructor & getters","private Address address; with getters"],
+      answer:2, explain:"Private fields, a List for the many-side, and proper encapsulation match good OO practice." },
+    { tag:"State Diagram", text:"Look at the elevator state diagram. Which description is CORRECT?",
+      diagram: "stateDiagram_Elevator",
+      options:["After each trip, it immediately starts a new trip","The elevator returns to the first floor after a time-out in Idle state","The elevator can only go up","Moving up can transition directly to On First Floor"],
+      answer:1, explain:"The time-out event from Idle triggers 'Moving to First Floor'." },
+    { tag:"SWEBoK", text:"Which SWEBoK area covers software return on investment (ROI)?",
+      options:["Software Engineering Process","Software Engineering Project Management","Software Engineering Economics","Software Engineering Methods and Tools"],
+      answer:2, explain:"ROI and cost-benefit analysis fall under Software Engineering Economics." },
+    { tag:"Design", text:"Which of the following best describes software design?",
+      options:["Only writing code","Choosing a programming language","Defining architecture, components, algorithms, databases, and interfaces","Only drawing diagrams"],
+      answer:2, explain:"Design encompasses architecture, components, algorithms, and interfaces." },
+    { tag:"Class Diagram", text:"In the Employee–Manager–Developer diagram, which is TRUE?",
+      diagram:"classDiagram_Employee",
+      options:["An employee can be both Manager and Developer","An employee must always be assigned to a project","A Developer has one and only one Manager","All three are false"],
+      answer:2, explain:"The 'Managed By' association shows 0..* developers per manager, so each developer has exactly 1 manager." },
+    { tag:"UI", text:"Which icon best follows the 'match between system and real world' principle (Principle #2)?",
+      options:["A gear icon for Settings","A cloud icon for Upload","An envelope icon for Email","An X icon for Cancel"],
+      answer:2, explain:"An envelope universally represents email in the real world." },
+    { tag:"Guest", text:"According to a software architect guest speaker, what percentage of time does an architect spend writing code?",
+      options:["10-20%","30-40%","50-70%","80-90%"],
+      answer:2, explain:"The guest stated architects spend 50-70% of time coding." },
+    { tag:"Requirements", text:"'The system should support modern mobile platforms' is:",
+      options:["Verifiable – you can check if modern platforms are supported","Not verifiable – 'modern' is vague and unmeasurable","A functional requirement","A business requirement"],
+      answer:1, explain:"'Modern' has no measurable definition, making it untestable." },
+    { tag:"Use Case", text:"In a use case diagram, «include» means:",
+      options:["The included use case is optional","The included use case is always executed as part of the base use case","The base use case extends the included one","The actor must perform both use cases simultaneously"],
+      answer:1, explain:"«include» means the base case always invokes the included one." },
+    { tag:"Use Case", text:"In a use case diagram, «extend» means:",
+      options:["The extension is always executed","The extension adds optional behavior under certain conditions","The extended use case replaces the base","Actors are optional"],
+      answer:1, explain:"«extend» represents optional or conditional behavior added to a base use case." },
+    { tag:"Class Diagram", text:"A class has multiplicity 0..* on one end of an association. What does this mean?",
+      options:["Exactly zero instances","At least one instance required","Zero or more instances allowed","Exactly one instance"],
+      answer:2, explain:"0..* means zero or any number of instances." },
+    { tag:"SOLID", text:"The Open/Closed Principle states that a class should be:",
+      options:["Open for modification, closed for extension","Open for extension, closed for modification","Open for both extension and modification","Closed for both"],
+      answer:1, explain:"Classes should be extendable without modifying existing code." },
+    { tag:"SOLID", text:"Which violation occurs when a subclass throws an exception for a method the parent class supports normally?",
+      options:["Single Responsibility Principle","Open/Closed Principle","Liskov Substitution Principle","Interface Segregation Principle"],
+      answer:2, explain:"LSP requires subclasses to be substitutable for their parent without breaking behavior." },
+    { tag:"Design", text:"In Top-Down design, which statement is FALSE?",
+      options:["It starts with high-level components","It gives the big picture early","It needs stubs for lower-level components","It starts by implementing leaf classes first"],
+      answer:3, explain:"Bottom-Up starts with leaf classes; Top-Down starts high and needs stubs." },
+    { tag:"Class Diagram", text:"What does a dashed inheritance arrow typically indicate in a class diagram?",
+      options:["Composition","Realization / Implementation of an interface","Simple association","Dependency"],
+      answer:1, explain:"A dashed arrow with a triangle points to the interface being implemented." },
+    { tag:"State Diagram", text:"In the digital watch state diagram, pressing A three times from 'Display Time':",
+      diagram:"stateDiagram_DigitalWatch",
+      options:["Stays in Set Minutes","Returns to Display Time","Moves to Set Hours","Does nothing"],
+      answer:1, explain:"Display Time → Set Hours → Set Minutes → Display Time (three presses)." },
+    { tag:"Sequence Diagram", text:"In the Login sequence diagram, what does the dashed return arrow represent?",
+      diagram:"sequenceDiagram_Login",
+      options:["A synchronous call","A return message or response","An asynchronous event","Object creation"],
+      answer:1, explain:"Dashed arrows in sequence diagrams represent return/response messages." },
+  ]
+},
+
+// ═══════ EXAM 2 ═══════
+{
+  title: "Exam 2 – Requirements & Use Cases",
+  marks: 25, time: "75 min",
+  questions: [
+    { tag:"Requirements", text:"Which type of requirement defines WHAT the system must do?",
+      options:["Non-functional","Business","Functional","Stakeholder"],
+      answer:2, explain:"Functional requirements specify system behaviors and operations." },
+    { tag:"Requirements", text:"Which type of requirement defines HOW WELL the system performs?",
+      options:["Functional","Non-functional / Quality","Business","Stakeholder"],
+      answer:1, explain:"Non-functional requirements describe quality attributes like speed and reliability." },
+    { tag:"Requirements", text:"Which requirement correctly fills: '……… requirements are crucial for expressing an organization's vision and goals'?",
+      options:["Functional","Non-functional","Business","Stakeholder"],
+      answer:2, explain:"Business requirements express organizational vision and high-level goals." },
+    { tag:"Use Case", text:"Which use case diagram correctly models: 'Take New Order ALWAYS includes Adding Items and Accepting Payment'?",
+      options:["Add Items and Accept Payment connected via «extend»","Add Items and Accept Payment connected via «include» from Take New Order","Take New Order connected via «extend» to Add Items","No relationship needed"],
+      answer:1, explain:"«include» means the included behavior is mandatory and always invoked." },
+    { tag:"Use Case", text:"Look at the POS use case diagram. Which is correct about Cancel Order and Refund?",
+      diagram:"useCasePOS",
+      options:["Cancel Order always triggers Refund","Cancel Order may extend to Refund (optional)","Refund includes Cancel Order","They are independent"],
+      answer:1, explain:"The problem states canceling MAY include a refund — this is «extend»." },
+    { tag:"Requirements", text:"A user story says: 'As a user I want the UI to be friendly and modern'. This is:",
+      options:["Functional – it describes user interaction","Vague and not testable","A clear non-functional requirement","A business requirement"],
+      answer:1, explain:"'Friendly and modern' cannot be measured or tested objectively." },
+    { tag:"Requirements", text:"The requirement 'The game server handles up to 1000 simultaneous players' is:",
+      options:["Not verifiable","Verifiable","Ambiguous","A business requirement"],
+      answer:1, explain:"1000 players is measurable with a load test." },
+    { tag:"Requirements", text:"Which of the following is NOT a component of a detailed use case description?",
+      options:["Preconditions","Main flow","Actor salary","Postconditions"],
+      answer:2, explain:"Actor salary is irrelevant to use case descriptions." },
+    { tag:"Use Case", text:"In UML, what does a system boundary rectangle represent?",
+      options:["The database boundary","The scope of the system being modeled","The actors involved","The deployment environment"],
+      answer:1, explain:"The rectangle encloses all use cases within the system's scope." },
+    { tag:"Crisis", text:"Which was NOT a failure cause of the London Ambulance System (1992)?",
+      options:["Faulty allocation algorithm","Untrained ambulance workers","Insufficient budget (budget cuts)","Company had no prior experience with similar systems"],
+      answer:2, explain:"Budget cuts were not among the documented failure causes of LAS." },
+    { tag:"Requirements", text:"Scrum development process must be followed' is:",
+      options:["Verifiable – you can check if Scrum ceremonies are used","Not verifiable – 'must be followed' is too vague","A functional requirement","A UI requirement"],
+      answer:0, explain:"You can verify if sprint meetings, backlogs, etc. are practiced." },
+    { tag:"UI", text:"Which action best supports 'Encourage error prevention' (Nelson Principle 5)?",
+      options:["Show error after submission","Use a drop-down list to restrict country input to valid entries","Display error code only","Log errors silently"],
+      answer:1, explain:"Constraining input to valid options prevents errors before they happen." },
+    { tag:"Ethics", text:"In the Therac-25 case, which SE ethics principle was violated?",
+      options:["Only 1.01 – Accept responsibility","Only 1.02 – Balance stakeholder interests","Only 1.05 – Cooperate on public safety","All: 1.01, 1.02, 1.05"],
+      answer:3, explain:"Therac-25 engineers failed on responsibility, public safety, and stakeholder balance." },
+    { tag:"Class Diagram", text:"What does a filled diamond (◆) at one end of an association represent?",
+      options:["Aggregation","Composition","Dependency","Realization"],
+      answer:1, explain:"Filled diamond = composition (strong ownership, child cannot exist without parent)." },
+    { tag:"Class Diagram", text:"What does an open diamond (◇) represent?",
+      options:["Composition","Aggregation","Inheritance","Dependency"],
+      answer:1, explain:"Open diamond = aggregation (weak ownership, parts can exist independently)." },
+    { tag:"Class Diagram", text:"In UML, an abstract class is typically shown:",
+      options:["With a bold border","With the class name in italics","With a dashed border","With a filled rectangle"],
+      answer:1, explain:"Abstract class names are written in italics in UML." },
+    { tag:"Class Diagram", text:"An association labeled '1..*' on one end means:",
+      options:["Zero or more","Exactly one","One or more","Zero or one"],
+      answer:2, explain:"1..* means at least one, possibly many." },
+    { tag:"Class Diagram", text:"In the DrawingObject hierarchy diagram, what is FALSE?",
+      diagram:"classDiagram_Drawing",
+      options:["A Group may contain other Groups","You cannot instantiate DrawingObject directly","A Rectangle contains four Lines","A Sheet can contain Groups"],
+      answer:2, explain:"The diagram does not show Rectangle containing Lines—that's a business rule not depicted here." },
+    { tag:"SWEBoK", text:"Software configuration management belongs to which SWEBoK knowledge area?",
+      options:["Software Engineering Process","Software Configuration Management","Software Maintenance","Software Testing"],
+      answer:1, explain:"SCM is its own SWEBoK knowledge area dealing with versioning and change control." },
+    { tag:"Design", text:"Which design approach starts with high-level modules and refines downward?",
+      options:["Bottom-Up","Iterative","Top-Down","Agile"],
+      answer:2, explain:"Top-Down starts with the overall architecture and breaks it into smaller parts." },
+    { tag:"Design", text:"In Bottom-Up design, what are drivers used for?",
+      options:["Testing high-level modules by simulating lower ones","Testing lower-level modules by calling them from test code","Replacing the entire system","Writing documentation"],
+      answer:1, explain:"Drivers are test harnesses that call lower-level modules during Bottom-Up integration." },
+    { tag:"SOLID", text:"The Single Responsibility Principle states:",
+      options:["A class should have one and only one reason to change","A class should be open for extension","A method should do multiple things","Interfaces should be large"],
+      answer:0, explain:"SRP means each class has exactly one responsibility / one reason to change." },
+    { tag:"SOLID", text:"Which best fixes a class violating Open/Closed Principle with long if-else chains?",
+      options:["Add more conditions","Extract an interface and create strategy classes","Use more global variables","Convert types to integers"],
+      answer:1, explain:"Strategy pattern allows new behaviors without modifying existing code." },
+    { tag:"State Diagram", text:"In the digital watch diagram, pressing B while in 'Display Time':",
+      diagram:"stateDiagram_DigitalWatch",
+      options:["Advances the hour","Does nothing","Moves to Set Hours","Resets the watch"],
+      answer:1, explain:"B only has an effect in Set Hours and Set Minutes states." },
+    { tag:"Sequence Diagram", text:"In a sequence diagram, what does an activation box (rectangle on lifeline) represent?",
+      options:["Object deletion","The period when an object is active/executing","A conditional message","An asynchronous call"],
+      answer:1, explain:"Activation boxes show the time period during which an object is processing." },
+  ]
+},
+
+// ═══════ EXAM 3 ═══════
+{
+  title: "Exam 3 – Class Diagrams & Code",
+  marks: 25, time: "75 min",
+  questions: [
+    { tag:"Model to Code", text:"Manager has a private ArrayList<Account>. Which class diagram represents this?",
+      diagram:"classDiagram_Manager_Account",
+      options:["Manager → Account with open navigable arrow (1 to *)","Account → Manager with arrow","Manager ← Account with arrow (reversed)","Manager ↔ Account bidirectional"],
+      answer:0, explain:"Manager owns a collection of Accounts, so arrow points from Manager to Account with * multiplicity." },
+    { tag:"Class Diagram", text:"In the Vehicle–Ferry–Car diagram, which is TRUE?",
+      diagram:"classDiagram_Vehicle",
+      options:["You CAN create instances of Vehicle","A ferry may have zero crew or passengers","A car must always have passengers","An operator can only be assigned to a ferry"],
+      answer:1, explain:"The diagram shows 0..* for crew/passengers on Ferry." },
+    { tag:"Class Diagram", text:"In the Vehicle diagram, Vehicle is abstract because:",
+      options:["It has no methods","Its name appears in italics (abstract notation)","It has no attributes","It has only one subclass"],
+      answer:1, explain:"Abstract classes in UML have their name written in italic." },
+    { tag:"Class Diagram", text:"An operator can be assigned to both a car AND a ferry simultaneously – TRUE or FALSE based on the diagram?",
+      diagram:"classDiagram_Vehicle",
+      options:["True – the diagram shows operators linked to Vehicle (parent)","False – operators are only linked to Ferry","False – operators can only have one assignment","True – separate associations exist for Car and Ferry"],
+      answer:0, explain:"Operator links to Vehicle (the parent), so it can be assigned to any subtype." },
+    { tag:"Model to Code", text:"Which implementation CORRECTLY represents a 1-to-many association with encapsulation?",
+      options:["public Address address;","public Set<Address> addresses;","private List<Address> addresses; // with getters and setters","private Address address; // with getters"],
+      answer:2, explain:"Private field + List (for many) + accessors = proper encapsulated 1-to-many." },
+    { tag:"Model to Code", text:"Which implementation violates referential integrity?",
+      diagram:"classDiagram_CustomerOrder",
+      options:["A Customer has a list of Order objects each holding a Customer reference","An Order linked to a Customer that was already deleted","Cascade-deleting all Orders when a Customer is deleted","Creating Orders only through a Customer class method"],
+      answer:1, explain:"A dangling reference to a deleted object violates referential integrity." },
+    { tag:"SOLID", text:"Which code VIOLATES Liskov Substitution Principle?",
+      options:["Subclass overrides getMonthlyFees() to return 0","Subclass overrides getMonthlyFees() conditionally based on balance","Subclass throws UnsupportedOperationException in getMonthlyFees()","Subclass returns getMonthlyFees() with a discount applied"],
+      answer:2, explain:"Throwing an exception changes the expected contract, violating LSP." },
+    { tag:"SOLID", text:"The Interface Segregation Principle states:",
+      options:["Classes should depend on large interfaces","Clients should not be forced to depend on interfaces they don't use","Every interface should have one method","Interfaces cannot be extended"],
+      answer:1, explain:"ISP: prefer small, specific interfaces over large general ones." },
+    { tag:"Class Diagram", text:"In the Employee diagram, which statement is FALSE?",
+      diagram:"classDiagram_Employee",
+      options:["An employee can be a Manager or Developer but not both","An employee is always assigned to a project (1..* Assigned To)","A Developer is managed by one Manager","Employee, Manager and Developer are all concrete classes"],
+      answer:0, explain:"The diagram actually shows separate subclasses — but they share Employee parent. In standard UML an object could technically be both. This is FALSE as the diagram implies distinct subclasses." },
+    { tag:"Class Diagram", text:"A line between two classes with no arrow heads means:",
+      options:["Directed association","Bidirectional association","Inheritance","Composition"],
+      answer:1, explain:"A plain line without arrowheads means bidirectional association." },
+    { tag:"Requirements", text:"What is the difference between functional and non-functional requirements?",
+      options:["Functional = performance; Non-functional = features","Functional = what the system does; Non-functional = how well it does it","Functional = business goals; Non-functional = user stories","There is no difference"],
+      answer:1, explain:"Functional requirements define behaviors; non-functional define quality attributes." },
+    { tag:"UI", text:"'Help users recognize, diagnose, and recover from errors' is Nelson's Principle:",
+      options:["#5 – Good feedback","#7 – Flexibility","#9 – Error recovery help","#2 – Real world match"],
+      answer:2, explain:"Principle #9 specifically addresses recognizing, diagnosing, and recovering from errors." },
+    { tag:"UI", text:"Which error message BEST follows Principle #9?",
+      options:["'Error 404'","'Something went wrong'","'Password format is invalid. Use 8+ chars with one number.'","'Fatal exception 0x80004005'"],
+      answer:2, explain:"It identifies the problem and tells the user how to fix it." },
+    { tag:"Crisis", text:"The Ariane 5 failure is an example of:",
+      options:["Poor project management","Software reuse without adequate testing and verification","Lack of budget","Political interference"],
+      answer:1, explain:"Software from Ariane 4 was reused without verifying compatibility with Ariane 5." },
+    { tag:"Design", text:"Which is TRUE about Top-Down design?",
+      options:["It requires drivers","Leaf classes are implemented first","It produces an early working system skeleton","It is only used with agile methods"],
+      answer:2, explain:"Top-Down can produce a working high-level system quickly using stubs." },
+    { tag:"Design", text:"A stub in software design is:",
+      options:["A temporary lower-level module used in Top-Down testing","A temporary caller module used in Bottom-Up testing","A completed module","A database placeholder"],
+      answer:0, explain:"Stubs simulate not-yet-implemented lower modules during Top-Down integration." },
+    { tag:"SWEBoK", text:"Software quality assurance belongs to which SWEBoK area?",
+      options:["Software Testing","Software Quality","Software Engineering Process","Software Maintenance"],
+      answer:1, explain:"Software Quality is a distinct SWEBoK area covering SQA, reviews, and audits." },
+    { tag:"Class Diagram", text:"In the DrawingObject hierarchy, a Group may contain other Groups. This is modeled as:",
+      options:["Inheritance from DrawingObject","A self-referential aggregation on Group","A dependency","An interface implementation"],
+      answer:1, explain:"A self-referential (recursive) aggregation models containers that hold themselves." },
+    { tag:"State Diagram", text:"In a state diagram, a guard condition is:",
+      options:["An action performed on entry","A condition that must be true for a transition to fire","An exit action","A timeout event"],
+      answer:1, explain:"Guard conditions (in square brackets) must evaluate to true for the transition to occur." },
+    { tag:"State Diagram", text:"In the elevator diagram, what triggers the 'Moving to First Floor' state?",
+      diagram:"stateDiagram_Elevator",
+      options:["down floor event","up floor event","time-out event in Idle","arrive at floor event"],
+      answer:2, explain:"The time-out event from Idle transitions the elevator to 'Moving to First Floor'." },
+    { tag:"Guest", text:"According to the guest speaker, the most important quality to succeed in software industry is:",
+      options:["Strong technical skills","Network and relations","Commitment","Soft skills"],
+      answer:2, explain:"Mohamed Tolba cited commitment as the top differentiating quality." },
+    { tag:"Ethics", text:"Rule 3.12 of the SE code of ethics requires:",
+      options:["Using only legally obtained data","Maintaining data integrity","Developing software that respects user privacy","Professional maintenance practices"],
+      answer:2, explain:"3.12 specifically addresses developing software that respects privacy." },
+    { tag:"Sequence Diagram", text:"What is the correct order of elements in a sequence diagram?",
+      options:["Lifelines at bottom, messages flow upward","Lifelines at top, messages flow downward in time","Lifelines in the middle, messages on both sides","No standard ordering"],
+      answer:1, explain:"Lifelines are at the top; time flows downward with messages between them." },
+    { tag:"Class Diagram", text:"A class with only abstract methods is functionally equivalent to:",
+      options:["A concrete class","An interface","An enumeration","A package"],
+      answer:1, explain:"A class with all abstract methods acts like an interface." },
+    { tag:"UI", text:"Internal consistency in UI means:",
+      options:["Following industry-wide standards","Maintaining consistent design within the same product or product family","Using the same font as competitors","Matching the OS theme"],
+      answer:1, explain:"Internal consistency refers to uniformity within a single product or family." },
+  ]
+},
+
+// ═══════ EXAM 4 ═══════
+{
+  title: "Exam 4 – SOLID Principles & Design",
+  marks: 25, time: "75 min",
+  questions: [
+    { tag:"SOLID", text:"Which SOLID principle is violated when one class handles both user authentication AND email notification?",
+      options:["Open/Closed","Single Responsibility","Liskov Substitution","Interface Segregation"],
+      answer:1, explain:"A class should have only one reason to change (one responsibility)." },
+    { tag:"SOLID", text:"You add a new payment method by modifying the PaymentProcessor class directly. Which principle is violated?",
+      options:["Liskov Substitution","Dependency Inversion","Open/Closed","Single Responsibility"],
+      answer:2, explain:"OCP: classes should be open for extension, closed for modification." },
+    { tag:"SOLID", text:"A subclass Square extends Rectangle and overrides setWidth() to also set height (to keep it square). Which principle does this violate?",
+      options:["SRP","OCP","LSP","DIP"],
+      answer:2, explain:"Substituting Square for Rectangle breaks expected behavior — classic LSP violation." },
+    { tag:"SOLID", text:"Which code change conforms to the Open/Closed Principle for a DiscountCalculator with many if-else statements?",
+      options:["Add more if-else branches","Create an interface IDiscountStrategy with concrete implementors","Convert customer type to integer","Add a switch statement"],
+      answer:1, explain:"Strategy pattern via interfaces allows extension without modifying existing code." },
+    { tag:"SOLID", text:"The Dependency Inversion Principle states:",
+      options:["High-level modules should depend on low-level modules","Both should depend on abstractions (interfaces)","Low-level modules define the interfaces","All dependencies should be concrete"],
+      answer:1, explain:"DIP: both high and low-level modules should depend on abstractions, not each other." },
+    { tag:"Design", text:"Which of the following is part of software design activities?",
+      options:["Writing test cases only","Identifying and choosing solutions, defining architecture and components","Deploying to production","Managing Jira tickets"],
+      answer:1, explain:"Design includes solution selection, architecture definition, and component specification." },
+    { tag:"Design", text:"What is a design pattern?",
+      options:["A specific algorithm","A reusable solution template for a commonly occurring design problem","A UML notation","A programming language feature"],
+      answer:1, explain:"Design patterns are proven, reusable templates for recurring design problems." },
+    { tag:"Class Diagram", text:"Which UML relationship represents 'HAS-A' (whole-part) where the part cannot exist without the whole?",
+      options:["Association","Aggregation","Composition","Inheritance"],
+      answer:2, explain:"Composition implies the part's lifecycle depends entirely on the whole." },
+    { tag:"Class Diagram", text:"Which UML relationship represents 'IS-A'?",
+      options:["Association","Aggregation","Composition","Generalization/Inheritance"],
+      answer:3, explain:"Inheritance (generalization) represents IS-A relationships." },
+    { tag:"State Diagram", text:"What does an entry action in a state diagram mean?",
+      options:["Action performed when leaving a state","Action performed when entering a state","A guard condition","A transition event"],
+      answer:1, explain:"Entry actions execute automatically upon entering a state." },
+    { tag:"Use Case", text:"Which actor type interacts with the system from outside but is not a human?",
+      options:["Primary actor","Secondary actor","External system actor","Abstract actor"],
+      answer:2, explain:"External systems (APIs, databases) can be modeled as actors in UML." },
+    { tag:"Requirements", text:"A non-functional requirement example is:",
+      options:["The user can search products by keyword","The system must log all user actions","The system must handle 10,000 concurrent users","The admin can view all orders"],
+      answer:2, explain:"Handling 10,000 concurrent users is a performance (non-functional) requirement." },
+    { tag:"UI", text:"The principle 'Provide shortcuts for expert users while keeping the system accessible to novices' is:",
+      options:["Consistency","Flexibility and efficiency of use","Error prevention","Visibility"],
+      answer:1, explain:"Nelson's Principle #7: Flexibility and efficiency of use." },
+    { tag:"UI", text:"A tooltip appearing when hovering over a button is an example of:",
+      options:["Error prevention","Visibility of system status","Recognition rather than recall","Aesthetic and minimalist design"],
+      answer:2, explain:"Recognition rather than recall (Principle #6): make relevant information visible." },
+    { tag:"Ethics", text:"Software engineers must give full credit for others' intellectual property. This relates to which ethical principle?",
+      options:["Honesty","Confidentiality","Intellectual property respect","Competence"],
+      answer:2, explain:"SE ethics requires respecting and crediting intellectual property." },
+    { tag:"Crisis", text:"Software reliability is best achieved through:",
+      options:["Writing more code quickly","Following established processes like testing and code review","Hiring more developers","Avoiding documentation"],
+      answer:1, explain:"The Ariane 5 and Therac-25 cases both show that process and testing are critical." },
+    { tag:"SWEBoK", text:"Which SWEBoK area deals with change management, version control, and configuration audits?",
+      options:["Software Testing","Software Configuration Management","Software Maintenance","Software Engineering Process"],
+      answer:1, explain:"SCM covers version control, change management, and configuration auditing." },
+    { tag:"Class Diagram", text:"A class diagram shows Employee 1..* → Project. What does this mean?",
+      options:["One Employee can work on many Projects","Each Employee works on exactly one Project","Each Project has many Employees","A Project requires no Employees"],
+      answer:0, explain:"1..* from Employee to Project means one employee can be assigned to one or more projects." },
+    { tag:"Model to Code", text:"If a class diagram shows a bidirectional association between Customer and Order, the Java implementation should:",
+      options:["Have Order reference Customer only","Have Customer reference Order only","Have both classes reference each other","Use inheritance instead"],
+      answer:2, explain:"Bidirectional association means both classes hold a reference to the other." },
+    { tag:"Sequence Diagram", text:"An «alt» fragment in a sequence diagram represents:",
+      options:["An alternative (if-else) flow","A loop","A parallel execution","A reference to another diagram"],
+      answer:0, explain:"«alt» models alternative paths, similar to if-else in code." },
+    { tag:"Sequence Diagram", text:"A «loop» fragment in a sequence diagram is used for:",
+      options:["Conditional behavior","Repeated interactions","Parallel executions","Error handling"],
+      answer:1, explain:"«loop» represents repeated message exchanges." },
+    { tag:"UI", text:"An app grays out a Submit button until all required fields are filled. This supports which principle?",
+      options:["Aesthetic design","Error prevention","Undo and redo","Flexibility"],
+      answer:1, explain:"Preventing submission before completion stops errors from occurring." },
+    { tag:"SOLID", text:"Which principle is violated when an interface has 20 methods but a class only needs 3 of them?",
+      options:["SRP","OCP","LSP","Interface Segregation Principle"],
+      answer:3, explain:"ISP: clients shouldn't be forced to implement irrelevant methods." },
+    { tag:"Design", text:"Cohesion in software design refers to:",
+      options:["How much classes depend on each other","How focused and related the responsibilities within a module are","The number of methods in a class","How fast the software runs"],
+      answer:1, explain:"High cohesion means a module has a single, focused purpose." },
+    { tag:"Design", text:"Coupling in software design refers to:",
+      options:["How related the responsibilities within a class are","The degree of interdependence between software modules","The number of lines in a function","The speed of execution"],
+      answer:1, explain:"Low coupling means modules are relatively independent of each other." },
+  ]
+},
+
+// ═══════ EXAM 5 ═══════
+{
+  title: "Exam 5 – UI Principles & Ethics",
+  marks: 25, time: "75 min",
+  questions: [
+    { tag:"UI", text:"Nelson's 10 Usability Heuristics were developed by:",
+      options:["Steve Jobs","Jakob Nielsen","Donald Norman","Alan Kay"],
+      answer:1, explain:"Jakob Nielsen developed the famous 10 usability heuristics." },
+    { tag:"UI", text:"'Visibility of system status' (Principle #1) means the system should:",
+      options:["Show only essential information","Always keep users informed about what is happening","Never show error messages","Hide loading indicators"],
+      answer:1, explain:"Principle #1: always provide feedback about the system's current state." },
+    { tag:"UI", text:"Which of the following violates Principle #10 (Consider different user groups – locale)?",
+      options:["Displaying dates as MM/DD/YYYY for all users worldwide","Supporting RTL text for Arabic users","Showing the correct currency symbol per country","Offering multiple language options"],
+      answer:0, explain:"A fixed date format ignores different locale conventions worldwide." },
+    { tag:"UI", text:"Which of the following is included in locale considerations?",
+      options:["User's political views","Date/time format, currency, and time zone","User's age only","Screen resolution"],
+      answer:1, explain:"Locale includes date/time formats, currency symbols, and time zones." },
+    { tag:"UI", text:"Principle #4 (Consistency and standards) means:",
+      options:["Every screen looks different for creativity","Same actions have same representations throughout the product","The system is always slow to change","Colors must match competitors"],
+      answer:1, explain:"Consistency: users should not have to wonder whether different words mean the same thing." },
+    { tag:"UI", text:"External consistency means:",
+      options:["Consistency within one product","Following established industry-wide conventions","Using the same color everywhere","The same font across all screens"],
+      answer:1, explain:"External consistency = following standards others in the industry use." },
+    { tag:"UI", text:"Which icon is MOST understandable without a label (Principle #8)?",
+      options:["A random abstract shape","A magnifying glass for Search","A blue square for Delete","An orange triangle for Save"],
+      answer:1, explain:"The magnifying glass is a universally understood symbol for search." },
+    { tag:"Ethics", text:"ACM/IEEE Code of Ethics Principle 1 (PUBLIC) states that software engineers shall:",
+      options:["Act consistently with the public interest","Keep all code confidential","Always agree with clients","Maximize company profit"],
+      answer:0, explain:"Principle 1 (PUBLIC): act in the public interest at all times." },
+    { tag:"Ethics", text:"Which SE ethics rule was violated when Therac-25 engineers did not address known bugs promptly?",
+      options:["3.13 – Use authorized data","1.05 – Cooperate on public concern","3.12 – Respect privacy","3.15 – Professional maintenance"],
+      answer:1, explain:"1.05 requires cooperating to address matters of grave public safety concern." },
+    { tag:"Ethics", text:"A developer discovers a serious security flaw but is told by management to ship the product anyway. The ethical action is:",
+      options:["Ship as instructed without question","Disclose the flaw publicly immediately","Escalate internally and document the concern; refuse if public safety is at risk","Ignore it – management is responsible"],
+      answer:2, explain:"SE ethics requires disclosure and refusal to endanger the public." },
+    { tag:"Crisis", text:"The software crisis refers to:",
+      options:["The difficulty of writing algorithms","Persistent problems with delivering quality software on time and within budget","Hardware failures in data centers","The cost of software licenses"],
+      answer:1, explain:"The software crisis describes ongoing challenges with software quality, cost, and schedules." },
+    { tag:"Requirements", text:"A use case diagram does NOT show:",
+      options:["Actors","System boundary","Internal implementation details","Use cases"],
+      answer:2, explain:"Use case diagrams show external behavior, not internal implementation." },
+    { tag:"Requirements", text:"In a use case description, the 'alternate flow' documents:",
+      options:["The happy path","What happens when things go wrong or optional conditions occur","The database design","Actor responsibilities"],
+      answer:1, explain:"Alternate flows cover exceptions and optional scenarios." },
+    { tag:"Class Diagram", text:"What does the notation «interface» above a class name indicate?",
+      options:["The class is abstract","The class is an interface (no implementation)","The class is a singleton","The class is deprecated"],
+      answer:1, explain:"«interface» stereotype marks a class as a pure interface with no state." },
+    { tag:"Class Diagram", text:"Multiplicity '0..1' means:",
+      options:["Exactly one","Zero or more","Zero or one (optional single)","At least one"],
+      answer:2, explain:"0..1 means the association is optional but at most one instance." },
+    { tag:"State Diagram", text:"A UML state diagram models:",
+      options:["The sequence of method calls between objects","How an object changes states in response to events","The class hierarchy","Database schema changes"],
+      answer:1, explain:"State diagrams show state transitions driven by events." },
+    { tag:"State Diagram", text:"What is a 'transition' in a state diagram?",
+      options:["An action inside a state","A connection between two states triggered by an event","A state that has no exit","A guard condition"],
+      answer:1, explain:"Transitions are event-triggered connections between states." },
+    { tag:"SOLID", text:"High cohesion and low coupling are general software design goals because:",
+      options:["They make code shorter","They make code more maintainable, readable, and testable","They eliminate the need for testing","They reduce the number of classes"],
+      answer:1, explain:"These principles lead to better-structured, maintainable software." },
+    { tag:"Design", text:"Architecture design in software refers to:",
+      options:["Designing the office layout for developers","Defining high-level system structure, major components, and their interactions","Writing unit tests","Coding the database queries"],
+      answer:1, explain:"Software architecture defines the high-level structure and component interactions." },
+    { tag:"Design", text:"Which of the following is an example of a non-functional (quality) attribute?",
+      options:["The system allows users to register","The system must be available 99.9% of the time","The system stores orders","The admin can ban users"],
+      answer:1, explain:"99.9% availability is a quality/non-functional attribute." },
+    { tag:"SWEBoK", text:"SWEBoK stands for:",
+      options:["Software Web Book","Software Engineering Body of Knowledge","Standard Web Engineering Book","System Web Engineering Basics"],
+      answer:1, explain:"SWEBoK = Software Engineering Body of Knowledge." },
+    { tag:"SWEBoK", text:"Which SWEBoK area focuses on customer needs elicitation and documentation?",
+      options:["Software Testing","Software Requirements","Software Design","Software Quality"],
+      answer:1, explain:"Software Requirements covers elicitation, analysis, specification, and validation." },
+    { tag:"Sequence Diagram", text:"Which diagram type best shows the time-ordered interaction between objects?",
+      options:["Class diagram","Use case diagram","Sequence diagram","State diagram"],
+      answer:2, explain:"Sequence diagrams explicitly show temporal ordering of messages between objects." },
+    { tag:"UI", text:"A progress bar shown during a long file upload is an example of:",
+      options:["Principle #8 – Understandable labels","Principle #1 – Visibility of system status","Principle #5 – Good feedback","Principle #3 – User control"],
+      answer:1, explain:"Showing progress keeps users informed about system status (Principle #1)." },
+    { tag:"UI", text:"'Undo and Redo' functionality supports which heuristic?",
+      options:["Principle #1 – System status","Principle #3 – User control and freedom","Principle #7 – Flexibility","Principle #9 – Error recovery"],
+      answer:1, explain:"Undo/redo gives users freedom to explore and recover from mistakes (Principle #3)." },
+  ]
+},
+
+// ═══════ EXAM 6 ═══════
+{
+  title: "Exam 6 – Advanced UML & Process",
+  marks: 25, time: "75 min",
+  questions: [
+    { tag:"Class Diagram", text:"In the Drawing class diagram, which is FALSE?",
+      diagram:"classDiagram_Drawing",
+      options:["DrawingObject is abstract","A Group can contain other Groups","A Sheet must have at least one DrawingObject","A Document can have multiple Sheets"],
+      answer:2, explain:"The multiplicity between Sheet and DrawingObject is 0..* on the drawing side, so a Sheet may have zero." },
+    { tag:"Class Diagram", text:"A Line in the Drawing system belongs to how many Sheets?",
+      diagram:"classDiagram_Drawing",
+      options:["Zero or more","Exactly one","One or more","Zero or one"],
+      answer:1, explain:"The diagram shows a 1 multiplicity on the Sheet side, meaning each DrawingObject belongs to one Sheet." },
+    { tag:"Use Case", text:"Who are the actors in the Kamaly restaurant ordering system?",
+      options:["Customer, Kitchen Staff, Waiter","Database, Server, Network","Customer only","Manager and CEO"],
+      answer:0, explain:"Customer, Kitchen Staff, and Waiter are all external entities interacting with the system." },
+    { tag:"Use Case", text:"Which use case represents the kitchen updating item availability in the restaurant system?",
+      options:["Place Order","Mark Item Unavailable","Issue Refund","Print Menu"],
+      answer:1, explain:"When kitchen runs out of ingredients, they update the system — that's 'Mark Item Unavailable'." },
+    { tag:"State Diagram", text:"In the digital watch, pressing A while in 'Set Minutes' transitions to:",
+      diagram:"stateDiagram_DigitalWatch",
+      options:["Display Time","Set Hours","Set Minutes (no change)","Resets watch"],
+      answer:0, explain:"Set Minutes → press A → returns to Display Time (completing the cycle)." },
+    { tag:"State Diagram", text:"The digital watch shows '08:08'. After pressing A, B, B, A, B – what is shown?",
+      options:["10:09",":09","09:09","10:"],
+      answer:3, explain:"A→Set Hours, B→09hours, B→10hours, A→Set Minutes (shows hours only: 10:), B→advance minute. Result is 10: (Set Minutes shows minutes only while in that state... actually 10: at transition). Correct: 10:" },
+    { tag:"Sequence Diagram", text:"In UML, which arrow type represents an asynchronous message?",
+      options:["Solid arrow with filled head","Solid arrow with open head","Dashed arrow","No arrow (self-call)"],
+      answer:1, explain:"Open arrowhead on a solid line = asynchronous message." },
+    { tag:"Requirements", text:"Agile user stories follow the format:",
+      options:["System shall... with numbered IDs","As a [role], I want [feature] so that [benefit]","Use case descriptions with pre/postconditions","Technical specifications with algorithms"],
+      answer:1, explain:"User stories use: As a [role], I want [feature] so that [benefit]." },
+    { tag:"Requirements", text:"Which is a FUNCTIONAL requirement?",
+      options:["The system must be secure","The system allows users to place orders","The system must handle 1000 users","The system should be scalable"],
+      answer:1, explain:"Placing orders is a functional behavior of the system." },
+    { tag:"Design", text:"The MVC (Model-View-Controller) pattern separates:",
+      options:["Frontend and backend servers","Data, UI, and control logic","Input and output only","Classes and interfaces"],
+      answer:1, explain:"MVC separates data (Model), presentation (View), and logic (Controller)." },
+    { tag:"SOLID", text:"Which principle is respected when separate interfaces (IPrintable, ISaveable) are created instead of one large IDocument?",
+      options:["SRP","OCP","LSP","Interface Segregation Principle"],
+      answer:3, explain:"ISP: prefer small, client-specific interfaces over large ones." },
+    { tag:"Ethics", text:"Software engineers must not use client data for personal benefit. This relates to:",
+      options:["Competence","Confidentiality","Honesty","Public safety"],
+      answer:1, explain:"Confidentiality requires protecting client data from unauthorized use." },
+    { tag:"Crisis", text:"What was primarily wrong with the London Ambulance System's allocation algorithm?",
+      options:["It was written in the wrong language","It was not tested enough and was faulty","It cost too much to run","It ran on slow hardware"],
+      answer:1, explain:"The algorithm was inadequately tested and failed to correctly identify the nearest ambulance." },
+    { tag:"Class Diagram", text:"What is TRUE about the Customer–Order diagram?",
+      diagram:"classDiagram_CustomerOrder",
+      options:["A Customer must always have at least one Order","A Customer can have zero Orders","An Order can exist without a Customer","Customer and Order are unrelated"],
+      answer:1, explain:"The 0..* multiplicity on Order means a Customer can have zero or more Orders." },
+    { tag:"Class Diagram", text:"The Order class has 'customer: Customer' as an attribute. This represents:",
+      options:["Inheritance","Bidirectional navigation back to Customer","An interface","A static reference"],
+      answer:1, explain:"Storing a reference to Customer in Order enables navigation from Order to Customer." },
+    { tag:"UI", text:"Placing the most frequently used actions in easily accessible toolbar positions is related to:",
+      options:["Aesthetic design","Flexibility and efficiency of use","Error prevention","Visibility of system status"],
+      answer:1, explain:"Principle #7: support efficient use for experienced users (accelerators)." },
+    { tag:"SWEBoK", text:"Which SWEBoK area would cover identifying and fixing bugs in released software?",
+      options:["Software Testing","Software Maintenance","Software Design","Software Configuration Management"],
+      answer:1, explain:"Software Maintenance covers post-release bug fixes and enhancements." },
+    { tag:"Model to Code", text:"A class diagram shows Person –1——*→ Address. The correct Java field in Person is:",
+      options:["private Address address;","private List<Address> addresses;","public Address[] address;","private int addressCount;"],
+      answer:1, explain:"One-to-many requires a collection; private List with encapsulation is best practice." },
+    { tag:"SOLID", text:"A class depends on a concrete database class (MySQLDB) instead of an interface (IDatabase). Which principle is violated?",
+      options:["SRP","ISP","Dependency Inversion Principle","LSP"],
+      answer:2, explain:"DIP: depend on abstractions (interfaces), not concrete implementations." },
+    { tag:"Design", text:"Which is an advantage of using design patterns?",
+      options:["They eliminate the need for testing","They provide proven solutions to recurring design problems","They make code longer","They replace documentation"],
+      answer:1, explain:"Design patterns provide tried-and-tested solutions to common problems." },
+    { tag:"Requirements", text:"A precondition in a use case description means:",
+      options:["What happens after the use case ends","The state the system must be in before the use case begins","An alternative flow","A non-functional requirement"],
+      answer:1, explain:"Preconditions define required system state before use case execution begins." },
+    { tag:"State Diagram", text:"In the elevator diagram, from 'Moving Up', what event causes a transition to 'Idle'?",
+      diagram:"stateDiagram_Elevator",
+      options:["up floor","time-out","arrive at floor","down floor"],
+      answer:2, explain:"'arrive at floor' transitions the elevator from Moving Up to Idle." },
+    { tag:"UI", text:"A button labeled 'Submit' changes to 'Processing...' while working. This follows which principle?",
+      options:["Error prevention","Visibility of system status","Aesthetic design","Undo and redo"],
+      answer:1, explain:"Updating button text to 'Processing...' keeps the user informed about system status." },
+    { tag:"Class Diagram", text:"In UML, a package is used to:",
+      options:["Define a single class","Group related classes and organize the model","Represent a database","Show actor relationships"],
+      answer:1, explain:"Packages group related classifiers and organize large models." },
+    { tag:"Ethics", text:"A junior developer is asked to sign off on testing she did not perform. She should:",
+      options:["Sign it to keep the project on schedule","Refuse and report the issue appropriately","Ask another developer to sign it","Ignore the request"],
+      answer:1, explain:"SE ethics requires honesty; signing off on unperformed work is fraudulent." },
+  ]
+},
+
+// ═══════ EXAM 7 ═══════
+{
+  title: "Exam 7 – Mixed Topics Review",
+  marks: 25, time: "75 min",
+  questions: [
+    { tag:"Crisis", text:"Which is a lesson learned from the Therac-25 disaster?",
+      options:["Remove all safety interlocks to speed up software","Race conditions in concurrent software can cause safety failures","Software testing is optional for medical devices","UI design caused the accidents"],
+      answer:1, explain:"Therac-25 had race conditions that disabled safety interlocks, leading to radiation overdoses." },
+    { tag:"UI", text:"Which best describes 'recognition over recall' (Nelson Principle #6)?",
+      options:["Users must memorize all options","Options, actions, and objects are visible so users do not need to remember them","Users are given long tutorials","The system hides rarely used features"],
+      answer:1, explain:"Principle #6: make all relevant information visible so users recognize rather than recall." },
+    { tag:"Requirements", text:"In Scrum, a user story is estimated using:",
+      options:["Hours only","Story points (relative complexity)","Lines of code","Budget"],
+      answer:1, explain:"Scrum teams use story points to estimate relative effort and complexity." },
+    { tag:"Class Diagram", text:"What does it mean when a class appears as a parameter type in another class's method but there is no attribute reference?",
+      options:["Composition","Association","Dependency","Inheritance"],
+      answer:2, explain:"Using a class only as a method parameter/local variable represents a dependency." },
+    { tag:"SOLID", text:"Adding a new feature by adding a new class (not modifying existing ones) demonstrates:",
+      options:["LSP","OCP","ISP","DIP"],
+      answer:1, explain:"OCP: extend behavior through new code, not by modifying existing code." },
+    { tag:"Design", text:"A module with many responsibilities and many reasons to change is said to have:",
+      options:["High cohesion","Low coupling","Low cohesion","High coupling"],
+      answer:2, explain:"Too many responsibilities = low cohesion." },
+    { tag:"State Diagram", text:"Which UML notation represents the INITIAL state in a state diagram?",
+      options:["A filled circle","A circle with a filled circle inside (bull's-eye)","A rectangle","A diamond"],
+      answer:0, explain:"The initial pseudo-state is shown as a filled (solid) circle." },
+    { tag:"State Diagram", text:"Which UML notation represents the FINAL state?",
+      options:["A filled circle","A circle with a filled circle inside (bull's-eye)","A dashed rectangle","An X"],
+      answer:1, explain:"The final state is shown as a bull's-eye (circle with filled circle inside)." },
+    { tag:"Sequence Diagram", text:"Object creation in a sequence diagram is shown by:",
+      options:["A dashed line going down","A message arriving at a new lifeline box that appears lower on the diagram","A return arrow","A filled diamond"],
+      answer:1, explain:"When a new object is created, its lifeline box appears at the point it was created." },
+    { tag:"Use Case", text:"A primary actor in a use case diagram is:",
+      options:["The actor who benefits most from the use case","The system itself","Any external database","A secondary user who supports the main actor"],
+      answer:0, explain:"The primary actor initiates and benefits from the use case." },
+    { tag:"Requirements", text:"IEEE defines a software requirement as:",
+      options:["A wish from a customer","A condition or capability needed by a user to solve a problem or achieve an objective","A technical specification only","A design decision"],
+      answer:1, explain:"IEEE 830: a requirement is a needed capability or condition to solve a problem." },
+    { tag:"UI", text:"A confirmation dialog ('Are you sure you want to delete?') implements which principle?",
+      options:["Visibility","Error prevention / Undo","Aesthetic design","Flexibility"],
+      answer:1, explain:"Confirmation dialogs prevent accidental irreversible actions." },
+    { tag:"Ethics", text:"An engineer releases software knowing it has serious bugs that could harm users. This violates:",
+      options:["3.12 only","1.01 – Accept full responsibility for own work","3.14 only","No rule, it's acceptable"],
+      answer:1, explain:"Engineers must accept responsibility for their work and not ship harmful software." },
+    { tag:"Class Diagram", text:"In a class diagram, what does a '+' prefix before an attribute name mean?",
+      options:["Private","Protected","Public","Static"],
+      answer:2, explain:"+ = public visibility in UML." },
+    { tag:"Class Diagram", text:"In a class diagram, what does a '-' prefix mean?",
+      options:["Private","Protected","Public","Package"],
+      answer:0, explain:"- = private visibility in UML." },
+    { tag:"Class Diagram", text:"In a class diagram, what does '#' prefix mean?",
+      options:["Private","Protected","Public","Static"],
+      answer:1, explain:"# = protected visibility in UML." },
+    { tag:"SOLID", text:"Which scenario violates the Liskov Substitution Principle?",
+      options:["A SavingsAccount subclass overrides getInterestRate() with a new rate","A CheckingAccount subclass adds an overdraft() method","A FrozenAccount subclass throws an exception in deposit(), violating the parent's contract","A PremiumAccount that overrides calculateFees() to return 0"],
+      answer:2, explain:"Throwing an exception where the parent guarantees a return value violates LSP." },
+    { tag:"Design", text:"An API facade that simplifies access to a complex subsystem implements which pattern?",
+      options:["Observer","Singleton","Facade","Strategy"],
+      answer:2, explain:"The Facade pattern provides a simplified interface to a complex system." },
+    { tag:"Design", text:"The Observer pattern is used when:",
+      options:["You want a single global instance","Multiple objects need to be notified when one object changes state","You need to simplify a complex interface","You want to add behavior dynamically"],
+      answer:1, explain:"Observer: one-to-many dependency, notifying all observers when subject changes." },
+    { tag:"SWEBoK", text:"The SWEBOK area 'Software Engineering Professional Practice' includes:",
+      options:["Testing strategies","Ethics, communication, and teamwork skills","Design patterns","Database design"],
+      answer:1, explain:"Professional practice covers ethics, communication, and working in teams." },
+    { tag:"Requirements", text:"A non-functional requirement that describes how easy the system is to learn is called:",
+      options:["Performance","Reliability","Usability","Security"],
+      answer:2, explain:"Usability covers learnability, efficiency, and user satisfaction." },
+    { tag:"UI", text:"Placing related items together in groups on a screen is an example of:",
+      options:["Gestalt principles of design","Error prevention","Minimalist design","Flexibility"],
+      answer:0, explain:"Gestalt principles (proximity, similarity) guide visual grouping of related elements." },
+    { tag:"Crisis", text:"Software project failure statistics show that most large projects are:",
+      options:["Delivered on time and within budget","Late, over budget, or cancelled","Completed ahead of schedule","Always successful with proper management"],
+      answer:1, explain:"Industry data consistently shows most large software projects face serious challenges." },
+    { tag:"Class Diagram", text:"In UML, a class can implement multiple interfaces. This is called:",
+      options:["Multiple inheritance","Interface realization","Multiple composition","Multi-level aggregation"],
+      answer:1, explain:"A class realizing multiple interfaces is called interface realization (not multiple inheritance)." },
+    { tag:"State Diagram", text:"In the elevator diagram, the 'On First Floor' state transitions to 'Moving Up' when:",
+      diagram:"stateDiagram_Elevator",
+      options:["arrive at first floor","time-out","up floor","down floor"],
+      answer:2, explain:"The 'up floor' event triggers the transition from On First Floor to Moving Up." },
+  ]
+},
+
+// ═══════ EXAM 8 ═══════
+{
+  title: "Exam 8 – Comprehensive Review A",
+  marks: 25, time: "75 min",
+  questions: [
+    { tag:"SWEBoK", text:"Which SWEBoK area is concerned with controlling the software process and measuring progress?",
+      options:["Software Engineering Economics","Software Engineering Project Management","Software Testing","Software Maintenance"],
+      answer:1, explain:"Project Management covers planning, tracking, controlling, and measuring software projects." },
+    { tag:"Crisis", text:"The Denver Airport Baggage System failure is an example of:",
+      options:["Security breach","Inadequate requirements, unrealistic schedule, and poor project management","Hardware failure","Lack of staff"],
+      answer:1, explain:"Denver's baggage system suffered from inadequate requirements and poor schedule management." },
+    { tag:"Requirements", text:"Which of the following is a STAKEHOLDER requirement?",
+      options:["The system must support HTTPS","As a manager, I need weekly sales reports","The login page loads in under 1 second","The database stores 1TB of data"],
+      answer:1, explain:"Stakeholder requirements express what stakeholders need from the system." },
+    { tag:"Use Case", text:"A use case diagram should show:",
+      options:["Database tables","Class hierarchies","External actors and system behaviors from the user perspective","Algorithm details"],
+      answer:2, explain:"Use case diagrams focus on actors and the system's external behaviors." },
+    { tag:"Class Diagram", text:"In the Ferry–Car–Vehicle diagram, which is TRUE about Operator?",
+      diagram:"classDiagram_Vehicle",
+      options:["Operator is a subclass of Vehicle","Operator inherits from Person","Operator can only drive Cars","Operator has no methods"],
+      answer:1, explain:"The diagram shows Operator extending Person (generalization arrow)." },
+    { tag:"SOLID", text:"A class has 10 methods and handles file reading, database writing, UI rendering, and email sending. This violates:",
+      options:["Open/Closed Principle","Liskov Substitution","Single Responsibility Principle","Interface Segregation"],
+      answer:2, explain:"One class doing everything violates SRP (one reason to change)." },
+    { tag:"UI", text:"A web form highlights invalid input fields in red immediately as the user types. This is:",
+      options:["Error prevention","Providing feedback (Principle #5)","Minimalist design","Consistency"],
+      answer:1, explain:"Immediate inline validation provides real-time feedback about errors." },
+    { tag:"UI", text:"The principle 'Aesthetic and minimalist design' (Principle #8 in Nelson) means:",
+      options:["Use many colors and animations","Avoid irrelevant or rarely needed information that competes with relevant information","Make the interface as simple as possible with no features","Use only black and white"],
+      answer:1, explain:"Minimalist design removes noise; every element must earn its place." },
+    { tag:"Ethics", text:"Which SE ethics principle requires engineers to keep improving their professional knowledge?",
+      options:["PUBLIC","CLIENT","SELF","PROFESSION"],
+      answer:2, explain:"The SELF principle (8 in ACM/IEEE) requires ongoing self-development." },
+    { tag:"Design", text:"Which describes the Singleton design pattern?",
+      options:["Allows many instances but shared state","Ensures a class has only one instance and provides global access to it","A class with no state","An abstract factory"],
+      answer:1, explain:"Singleton restricts instantiation to a single object." },
+    { tag:"Design", text:"The Factory pattern is used to:",
+      options:["Ensure only one instance exists","Create objects without specifying the exact class to instantiate","Add new behaviors dynamically","Simplify complex subsystems"],
+      answer:1, explain:"Factory method delegates object creation to subclasses or factory classes." },
+    { tag:"State Diagram", text:"In the digital watch, what does pressing B do in the 'Set Hours' state?",
+      diagram:"stateDiagram_DigitalWatch",
+      options:["Moves to Set Minutes","Advances the hour by 1","Resets the watch","Does nothing"],
+      answer:1, explain:"In Set Hours, pressing B advances the hour (do/advance hour action)." },
+    { tag:"Class Diagram", text:"Which relationship allows an object to contain a collection of itself?",
+      options:["Composition","Self-referential aggregation","Multiple inheritance","Dependency"],
+      answer:1, explain:"A self-referential aggregation (recursive) allows objects to contain same-type objects." },
+    { tag:"Requirements", text:"Which of the following describes a testable acceptance criterion?",
+      options:["The system is fast","The system handles errors well","The user can successfully log in using valid email and password within 3 seconds","The UI is attractive"],
+      answer:2, explain:"'Valid email and password within 3 seconds' is specific and measurable." },
+    { tag:"SOLID", text:"A Logger class that both writes to files AND sends email notifications violates:",
+      options:["OCP","SRP","ISP","DIP"],
+      answer:1, explain:"Two responsibilities (file logging + email) = two reasons to change = SRP violation." },
+    { tag:"Sequence Diagram", text:"Which fragment type in sequence diagrams models a loop?",
+      options:["«alt»","«opt»","«loop»","«ref»"],
+      answer:2, explain:"«loop» models repeated execution of a message sequence." },
+    { tag:"Sequence Diagram", text:"«opt» fragment means:",
+      options:["Always executes","Executes zero or more times","Executes optionally (zero or one time) based on a condition","An alternative path"],
+      answer:2, explain:"«opt» = optional execution, equivalent to an if with no else." },
+    { tag:"UI", text:"Providing keyboard shortcuts for common actions relates to:",
+      options:["Principle #1 – System status","Principle #7 – Flexibility and efficiency","Principle #3 – User control","Principle #5 – Feedback"],
+      answer:1, explain:"Keyboard shortcuts support expert users — Principle #7 (Flexibility and Efficiency)." },
+    { tag:"Crisis", text:"Which of these best explains why software failures are particularly dangerous?",
+      options:["Software is expensive","Software controls critical systems (medical devices, aircraft, infrastructure)","Software is hard to write","Software development is slow"],
+      answer:1, explain:"When software controls life-critical systems, failures can cause injury or death." },
+    { tag:"Class Diagram", text:"A navigable association (open arrowhead) from Class A to Class B means:",
+      options:["B knows about A","A knows about B (can call B's methods)","Both know about each other","Neither knows about the other"],
+      answer:1, explain:"An open arrowhead pointing to B means A holds a reference to B." },
+    { tag:"Model to Code", text:"Which Java code represents a composition (the child cannot exist without the parent)?",
+      options:["Child is passed to Parent's constructor and stored — not shared elsewhere","Child and Parent have separate lifecycles","Child is stored in a static field","Child stores a reference to Parent"],
+      answer:0, explain:"Composition: parent creates and exclusively owns child; child doesn't outlive parent." },
+    { tag:"Requirements", text:"Backward traceability in requirements means:",
+      options:["Tracing requirements to design","Tracing requirements back to their origin/rationale","Tracing code to tests","Tracing deployment to design"],
+      answer:1, explain:"Backward traceability links each requirement to its source or rationale." },
+    { tag:"UI", text:"Which usability test method involves watching real users interact with the system without assistance?",
+      options:["Heuristic evaluation","Think-aloud protocol","Expert review","A/B testing"],
+      answer:1, explain:"Think-aloud protocol: users verbalize their thoughts as they interact with the system." },
+    { tag:"Design", text:"Refactoring is:",
+      options:["Adding new features","Changing the internal structure of code without changing its external behavior","Fixing bugs","Deploying software"],
+      answer:1, explain:"Refactoring improves code structure (readability, maintainability) without changing behavior." },
+    { tag:"Ethics", text:"If you are not competent to complete an assigned task, SE ethics requires you to:",
+      options:["Complete it anyway and hope for the best","Disclose the limitation and either get help or decline","Pretend to be competent","Charge extra for learning on the job"],
+      answer:1, explain:"SE ethics requires honesty about competence limitations." },
+  ]
+},
+
+// ═══════ EXAM 9 ═══════
+{
+  title: "Exam 9 – Comprehensive Review B",
+  marks: 25, time: "75 min",
+  questions: [
+    { tag:"Requirements", text:"Which format is correct for a well-written user story?",
+      options:["System shall allow search by keyword","As a shopper, I want to search products by keyword so I can quickly find items to buy","Search feature: keyword input box","FR-001: Keyword search"],
+      answer:1, explain:"User stories use: As a [role], I want [feature] so that [benefit]." },
+    { tag:"Class Diagram", text:"What is the difference between aggregation and composition?",
+      options:["There is no difference","In composition the part cannot exist without the whole; in aggregation it can","In aggregation the part cannot exist without the whole","Composition uses dashed lines"],
+      answer:1, explain:"Composition = strong ownership (part dies with whole); Aggregation = weak ownership." },
+    { tag:"SOLID", text:"When a high-level module directly imports and uses a low-level MySQLDatabase class, which principle is violated?",
+      options:["SRP","OCP","LSP","Dependency Inversion Principle"],
+      answer:3, explain:"DIP: depend on abstractions; high-level modules should not depend on concrete low-level ones." },
+    { tag:"UI", text:"Which of the following best implements the 'match between system and real world' heuristic?",
+      options:["Using error code 0x80004005","Using a trash can icon for delete","Using abbreviations to save space","Displaying internal system paths"],
+      answer:1, explain:"A trash can icon matches the real-world concept of deletion." },
+    { tag:"State Diagram", text:"In a state machine, what happens if an event fires but no transition is defined for it in the current state?",
+      options:["The system crashes","The event is ignored (no transition taken)","A default transition always fires","The state restarts"],
+      answer:1, explain:"Unhandled events in a state are simply ignored unless a default transition exists." },
+    { tag:"Sequence Diagram", text:"What does it mean when a lifeline ends with an X in a sequence diagram?",
+      options:["Object is created","Object is destroyed/deleted","Object sends a message","Object is paused"],
+      answer:1, explain:"An X at the bottom of a lifeline represents object destruction." },
+    { tag:"Use Case", text:"In the restaurant ordering system, which use case would be INCLUDED by 'Place Order'?",
+      options:["Update Menu","Accept Payment","Generate Report","Train Staff"],
+      answer:1, explain:"'Place Order' must always include 'Accept Payment' as an essential step." },
+    { tag:"Design", text:"The Strategy pattern allows:",
+      options:["One global instance","Dynamic selection of algorithms at runtime","Simplified access to a subsystem","Notification of state changes"],
+      answer:1, explain:"Strategy: define a family of algorithms, encapsulate each, and make them interchangeable." },
+    { tag:"SOLID", text:"If a method in a derived class weakens the precondition compared to the base class, is LSP satisfied?",
+      options:["No – preconditions must be equal or stronger","Yes – weaker preconditions make the method accept more, which is fine","No – all preconditions must be exactly the same","Yes – any change is acceptable"],
+      answer:1, explain:"LSP allows weaker preconditions (accept more) and stronger postconditions (guarantee more)." },
+    { tag:"Class Diagram", text:"A class with no concrete methods (all abstract) in Java is written as:",
+      options:["abstract class","interface","enum","annotation"],
+      answer:1, explain:"In Java, a type with only abstract methods (no state) is best declared as an interface." },
+    { tag:"Crisis", text:"What type of software error caused the Ariane 5 explosion?",
+      options:["Buffer overflow","Integer overflow (64-bit float to 16-bit int)","Null pointer exception","Stack overflow"],
+      answer:1, explain:"The conversion of a 64-bit floating point to a 16-bit integer caused the overflow." },
+    { tag:"Ethics", text:"Rule 3.13 requires software engineers to:",
+      options:["Maintain data integrity","Use only accurate data obtained by ethical and lawful means and in authorized ways","Treat maintenance with professionalism","Respect user privacy"],
+      answer:1, explain:"3.13 specifically addresses lawful, ethical, and authorized data usage." },
+    { tag:"Requirements", text:"A postcondition in a use case description specifies:",
+      options:["The starting state","What must be true after the use case completes","An alternative flow","The actor involved"],
+      answer:1, explain:"Postconditions describe the guaranteed state after successful use case execution." },
+    { tag:"UI", text:"A user accidentally deletes an important file, but the system offers a 30-day recovery option. This supports:",
+      options:["Minimalist design","Undo and redo support / error recovery","Consistency","Visibility of status"],
+      answer:1, explain:"Recycle bins and recovery options support Principle #3 (user control) and error recovery." },
+    { tag:"Design", text:"High coupling in a system means:",
+      options:["Modules are loosely connected and independent","Modules are highly interdependent, making changes risky","The code is well-structured","Testing is easier"],
+      answer:1, explain:"High coupling = tight dependencies = cascading changes when one module changes." },
+    { tag:"Class Diagram", text:"The Employee–Project association labeled 'Assigned To' with 1..* on Employee and 0..* on Project means:",
+      options:["An employee works on no projects","Each employee is assigned to at least one project; a project may have no employees","Each project has exactly one employee","Employees and projects are unrelated"],
+      answer:1, explain:"1..* on Employee side means each employee has at least one assignment; 0..* on Project means a project can have zero or more employees." },
+    { tag:"SWEBoK", text:"Software metrics belong to which SWEBoK area?",
+      options:["Software Design","Software Engineering Economics","Software Engineering Management","Software Quality"],
+      answer:3, explain:"Metrics for quality (defect density, code coverage) belong to Software Quality." },
+    { tag:"Sequence Diagram", text:"What is a synchronous message in a sequence diagram?",
+      options:["The sender continues without waiting for a response","The sender waits for the receiver to return before continuing","Messages sent to multiple receivers","Asynchronous event notification"],
+      answer:1, explain:"Synchronous: sender blocks until receiver returns (shown with filled arrowhead)." },
+    { tag:"SOLID", text:"Which refactoring technique helps achieve the Open/Closed Principle?",
+      options:["Inline method","Extract interface / Extract superclass","Rename variable","Collapse hierarchy"],
+      answer:1, explain:"Extracting interfaces enables extension through new implementations without modification." },
+    { tag:"Model to Code", text:"In Java, a class that 'realizes' an interface must:",
+      options:["Extend the interface","Implement all abstract methods defined in the interface","Have only private methods","Be abstract itself"],
+      answer:1, explain:"Classes implementing an interface must provide concrete implementations of all its methods." },
+    { tag:"UI", text:"A form field that says 'Enter date (DD/MM/YYYY)' inside the input box is called a:",
+      options:["Label","Placeholder","Tooltip","Caption"],
+      answer:1, explain:"Placeholder text inside an input guides the user on expected format." },
+    { tag:"Crisis", text:"One way to prevent software crises is:",
+      options:["Skip testing to save time","Use rigorous requirements analysis, proper design, and systematic testing","Hire more programmers","Remove all documentation requirements"],
+      answer:1, explain:"Rigorous engineering practices (requirements, design, testing) reduce failure risk." },
+    { tag:"Requirements", text:"Which of the following is an example of a QUALITY attribute (non-functional requirement)?",
+      options:["Login with username and password","Send email on new order","99.9% uptime availability","Display product catalogue"],
+      answer:2, explain:"99.9% uptime is a reliability quality attribute." },
+    { tag:"Design", text:"Loose coupling is achieved by:",
+      options:["Using global variables","Depending on interfaces rather than concrete implementations","Putting all code in one class","Avoiding design patterns"],
+      answer:1, explain:"Depending on abstractions (interfaces) reduces concrete coupling between modules." },
+    { tag:"UI", text:"According to heuristic evaluation, the severity of a usability problem is rated based on:",
+      options:["The cost to fix it","The frequency and impact on users, plus how easy it is to overcome","The developer's opinion","The number of lines of code affected"],
+      answer:1, explain:"Severity = frequency × impact × persistence (how hard to work around)." },
+  ]
+},
+
+// ═══════ EXAM 10 ═══════
+{
+  title: "Exam 10 – Final Challenge",
+  marks: 25, time: "75 min",
+  questions: [
+    { tag:"Class Diagram", text:"Looking at the Employee class diagram, which combination of statements is TRUE?",
+      diagram:"classDiagram_Employee",
+      options:["I only (employee cannot be both Manager and Developer)","II only (employee always assigned to a project)","I and III (employee not both types; developer has one manager)","All of I, II, and III"],
+      answer:2, explain:"Employee can be Manager OR Developer (not both — separate subclasses). Each Developer has exactly 1 Manager per the Managed By association." },
+    { tag:"Class Diagram", text:"What is the significance of the 'Managed By' 1 to 0..* association between Manager and Developer?",
+      diagram:"classDiagram_Employee",
+      options:["A manager cannot have any developers","Each developer has exactly one manager; a manager may manage zero or more developers","Each developer has zero or more managers","Managers are managed by developers"],
+      answer:1, explain:"1 on Manager side, 0..* on Developer side: each developer has exactly 1 manager." },
+    { tag:"SOLID", text:"An application has: Animal.makeSound(). Dog extends Animal and overrides makeSound() to 'bark'. Cat makes 'meow'. Code: Animal a = new Dog(); a.makeSound(); This demonstrates:",
+      options:["Violation of LSP","OCP violation","Polymorphism consistent with LSP","SRP violation"],
+      answer:2, explain:"Substituting Dog for Animal works correctly — this is proper LSP compliance with polymorphism." },
+    { tag:"UI", text:"Which set of icons BEST follows Nelson's Principle #8 (Understandable Labels)?",
+      options:["Abstract geometric shapes","Bold B for Bold, magnifying glass for Search, scissors for Cut, envelope for Email","Random emoji","Numeric codes"],
+      answer:1, explain:"Bold B, magnifying glass, scissors, and envelope are universally understood symbols." },
+    { tag:"Use Case", text:"In the POS system, 'Issue Refund' can be initiated by a cashier directly OR as part of 'Cancel Order'. How is this modeled?",
+      options:["Only «include» from Cancel Order to Refund","Only direct actor association","Actor connects directly to Refund AND Cancel Order «extends» to Refund","Both uses via «include»"],
+      answer:2, explain:"Refund is accessible directly by actor + Cancel Order may extend to Refund." },
+    { tag:"State Diagram", text:"In the digital watch, the watch shows '08:08'. Press A → press B → press B → press A → press B. What is shown?",
+      diagram:"stateDiagram_DigitalWatch",
+      options:["10:09",":09","09:09","10:"],
+      answer:3, explain:"A: Display→SetHours (shows hrs only: 08:), B: 09:, B: 10:, A: SetMinutes (shows min only: :08), B: :09. Display shows 10: while in Set Hours transition… final state: 10:" },
+    { tag:"Requirements", text:"Which of the following requirements has the BEST quality (specific, measurable, testable)?",
+      options:["The app should be nice and responsive","The mobile app shall load the home screen within 2 seconds on a 4G connection","The system should be fast","The UI should look clean"],
+      answer:1, explain:"Specific condition (4G), measurable target (2 seconds), and testable action (home screen load)." },
+    { tag:"Sequence Diagram", text:"In the login sequence diagram, when does the AuthService lifeline become active?",
+      diagram:"sequenceDiagram_Login",
+      options:["When the user opens the browser","When LoginPage calls authenticate()","When the user enters credentials","At system startup"],
+      answer:1, explain:"AuthService becomes active when it receives the authenticate() message from LoginPage." },
+    { tag:"Ethics", text:"A software company discovers their released product has a critical security vulnerability. The ethical action is:",
+      options:["Wait until the next version release to fix it","Immediately notify users and release a patch","Deny the vulnerability exists","Only fix it for paying customers"],
+      answer:1, explain:"Ethics requires prompt disclosure and remediation of critical security issues." },
+    { tag:"Crisis", text:"Which is the BEST description of 'software reliability'?",
+      options:["The software is written in a reliable programming language","The probability of software performing its required functions without failure for a specified period","The software has a large number of features","The software was written by experienced developers"],
+      answer:1, explain:"Reliability = probability of failure-free operation under specified conditions for a specified time." },
+    { tag:"Design", text:"In which scenario would you use the Observer (Publish-Subscribe) pattern?",
+      options:["Creating objects without specifying their class","Notifying multiple UI components when the data model changes","Restricting instantiation to one object","Simplifying a complex API"],
+      answer:1, explain:"Observer: data changes → all registered views/components are automatically notified." },
+    { tag:"Class Diagram", text:"In UML, what does an underlined attribute name indicate?",
+      options:["Private field","Static (class-level) attribute shared by all instances","Abstract method","Deprecated"],
+      answer:1, explain:"Underlined names in UML indicate static (class-level) attributes or operations." },
+    { tag:"Requirements", text:"Functional requirements should be:",
+      options:["Vague to allow flexibility","Complete, consistent, unambiguous, and verifiable","Written only by developers","Identical to design decisions"],
+      answer:1, explain:"Good requirements are complete, consistent, unambiguous, and verifiable (testable)." },
+    { tag:"UI", text:"Nelson's heuristic about 'help and documentation' means:",
+      options:["All systems need long manuals","Even self-explanatory systems should have searchable help for complex tasks","Documentation is only for developers","No documentation needed if the UI is good enough"],
+      answer:1, explain:"Principle #10: even well-designed systems should offer searchable help when needed." },
+    { tag:"SOLID", text:"Which code correctly uses Dependency Inversion?",
+      options:["class OrderService { MySQLDB db = new MySQLDB(); }","class OrderService { IDatabase db; OrderService(IDatabase db) { this.db = db; } }","class OrderService extends MySQLDB {}","class OrderService { static DB = new OracleDB(); }"],
+      answer:1, explain:"Injecting an IDatabase interface dependency (not a concrete class) satisfies DIP." },
+    { tag:"SWEBoK", text:"Which SWEBoK area would you consult for guidance on software process models like Waterfall and Agile?",
+      options:["Software Requirements","Software Testing","Software Engineering Process","Software Design"],
+      answer:2, explain:"Software Engineering Process covers process models, lifecycle, and process improvement." },
+    { tag:"Class Diagram", text:"In the Customer–Order diagram, the attribute 'customer: Customer' inside Order represents:",
+      options:["Inheritance from Customer","A reference back to the owning Customer (back-reference / referential integrity)","A static Customer singleton","An interface implementation"],
+      answer:1, explain:"A Customer reference inside Order provides bidirectional navigation and must be kept consistent." },
+    { tag:"Model to Code", text:"A class diagram shows: Account {abstract} ← SavingsAccount. What is true in Java?",
+      options:["SavingsAccount must override all abstract methods of Account","Account can be instantiated directly","SavingsAccount cannot add new methods","Account has no methods"],
+      answer:0, explain:"Concrete subclasses of abstract classes must implement all abstract methods." },
+    { tag:"State Diagram", text:"A composite state (nested states) in a state diagram is used to:",
+      options:["Show parallel states only","Group related states to reduce diagram complexity","Replace all transitions","Remove guard conditions"],
+      answer:1, explain:"Composite states group substates, allowing shared transitions and reducing clutter." },
+    { tag:"Crisis", text:"Which statement is TRUE about the software crisis?",
+      options:["It was fully solved in the 1980s","It has been getting worse over time as software complexity grows","It only affects small projects","It only affects non-critical software"],
+      answer:1, explain:"As software systems grow more complex, challenges with quality, cost, and schedules persist." },
+    { tag:"Design", text:"Which is NOT a characteristic of a good software architecture?",
+      options:["Scalability","High coupling between all components","Maintainability","Clear separation of concerns"],
+      answer:1, explain:"High coupling is a design problem, not a quality — good architectures have LOW coupling." },
+    { tag:"Requirements", text:"The primary purpose of requirements validation is to:",
+      options:["Write code","Ensure requirements correctly reflect stakeholder needs before development","Test the final system","Deploy the software"],
+      answer:1, explain:"Validation checks that requirements capture the right problem (doing the right thing)." },
+    { tag:"Sequence Diagram", text:"In a sequence diagram, what separates synchronous from asynchronous messages visually?",
+      options:["Arrow color","Filled arrowhead (sync) vs. open arrowhead (async)","Number of arrows","Message direction"],
+      answer:1, explain:"Filled arrowhead = synchronous (blocking); open/half arrowhead = asynchronous." },
+    { tag:"UI", text:"Which of the following is an example of internal consistency?",
+      options:["Your app uses the same button style as Google's apps","All buttons in your app have the same shape, color, and behavior","Your app follows platform OS guidelines","Your error messages match industry standards"],
+      answer:1, explain:"Internal consistency = uniform patterns within your own product." },
+    { tag:"Ethics", text:"When a software engineer disagrees with a decision that could harm users, the MOST ethical approach is:",
+      options:["Implement it and stay silent","Raise the concern formally and escalate through appropriate channels; document it","Immediately go to the press","Quit the job without explanation"],
+      answer:1, explain:"Ethics requires raising concerns through proper channels while documenting the issue." },
+  ]
+}
+
+]; // end exams array
+
+// ─────────────────────────────────────────────
+//  RENDER
+// ─────────────────────────────────────────────
+const tabsEl = document.getElementById('tabs');
+const container = document.getElementById('exams-container');
+const globalScore = document.getElementById('global-score');
+
+exams.forEach((exam, ei) => {
+  // Tab
+  const tab = document.createElement('div');
+  tab.className = 'exam-tab' + (ei === 0 ? ' active' : '');
+  tab.textContent = `Exam ${ei + 1}`;
+  tab.onclick = () => selectExam(ei);
+  tabsEl.appendChild(tab);
+
+  // Wrapper
+  const wrap = document.createElement('div');
+  wrap.className = 'exam-wrapper' + (ei === 0 ? ' active' : '');
+  wrap.id = `exam-${ei}`;
+
+  // Header
+  wrap.innerHTML = `
+    <div class="exam-header">
+      <div>
+        <div class="exam-header h2" style="font-size:1.1rem;font-weight:800;color:var(--text)">${exam.title}</div>
+        <div class="meta">⏱ ${exam.time} &nbsp;|&nbsp; 📋 ${exam.questions.length} Questions &nbsp;|&nbsp; 🎯 ${exam.marks} Marks</div>
+      </div>
+      <div class="exam-score-badge" id="score-badge-${ei}">Score: — / ${exam.questions.length}</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-${ei}" style="width:0%"></div></div>
+  `;
+
+  // Questions
+  exam.questions.forEach((q, qi) => {
+    const qcard = document.createElement('div');
+    qcard.className = 'q-card';
+    qcard.id = `q-${ei}-${qi}`;
+
+    let diagramHTML = '';
+    if (q.diagram && DIAGRAMS[q.diagram]) {
+      diagramHTML = `<div class="diagram-box">${DIAGRAMS[q.diagram]}</div>`;
+    }
+
+    const optionsHTML = q.options.map((opt, oi) => `
+      <div class="option" id="opt-${ei}-${qi}-${oi}" onclick="selectOption(${ei},${qi},${oi})">
+        <div class="option-letter">${String.fromCharCode(65+oi)}</div>
+        <div class="option-text">${opt}</div>
+      </div>
+    `).join('');
+
+    qcard.innerHTML = `
+      <div class="q-num">Question ${qi + 1} of ${exam.questions.length}</div>
+      <span class="q-tag">${q.tag}</span>
+      <div class="q-text">${q.text}</div>
+      ${diagramHTML}
+      <div class="options">${optionsHTML}</div>
+      <div class="feedback" id="fb-${ei}-${qi}"></div>
+    `;
+    wrap.appendChild(qcard);
+  });
+
+  // Submit row
+  const submitRow = document.createElement('div');
+  submitRow.className = 'submit-row';
+  submitRow.innerHTML = `
+    <button class="btn-submit" onclick="submitExam(${ei})">✅ Submit Exam</button>
+    <button class="btn-reset" onclick="resetExam(${ei})">🔄 Reset</button>
+    <div class="result-display" id="result-${ei}"></div>
+  `;
+  wrap.appendChild(submitRow);
+  container.appendChild(wrap);
+});
+
+// ─── State ───
+const state = {}; // state[ei][qi] = selected option index
+
+function selectOption(ei, qi, oi) {
+  if (!state[ei]) state[ei] = {};
+  // Don't change if already submitted
+  if (state[ei][qi] !== undefined && document.getElementById(`opt-${ei}-${qi}-${oi}`).classList.contains('correct')) return;
+  if (document.getElementById(`fb-${ei}-${qi}`).classList.contains('show')) return;
+  
+  state[ei][qi] = oi;
+  // Update visual
+  const exam = exams[ei];
+  exam.questions[qi].options.forEach((_, optIdx) => {
+    document.getElementById(`opt-${ei}-${qi}-${optIdx}`).classList.remove('selected');
+  });
+  document.getElementById(`opt-${ei}-${qi}-${oi}`).classList.add('selected');
+  updateProgress(ei);
+}
+
+function updateProgress(ei) {
+  const exam = exams[ei];
+  const answered = Object.keys(state[ei] || {}).length;
+  const pct = (answered / exam.questions.length) * 100;
+  document.getElementById(`prog-${ei}`).style.width = pct + '%';
+}
+
+function submitExam(ei) {
+  const exam = exams[ei];
+  let correct = 0;
+  exam.questions.forEach((q, qi) => {
+    const sel = (state[ei] || {})[qi];
+    const fb = document.getElementById(`fb-${ei}-${qi}`);
+    
+    q.options.forEach((_, oi) => {
+      const optEl = document.getElementById(`opt-${ei}-${qi}-${oi}`);
+      optEl.classList.remove('selected','correct','wrong');
+    });
+
+    if (sel === undefined) {
+      // Not answered - highlight correct
+      document.getElementById(`opt-${ei}-${qi}-${q.answer}`).classList.add('correct');
+      fb.className = 'feedback wrong-fb show';
+      fb.textContent = `⚠ Not answered. Correct: ${String.fromCharCode(65+q.answer)}. ${q.explain}`;
+    } else if (sel === q.answer) {
+      correct++;
+      document.getElementById(`opt-${ei}-${qi}-${sel}`).classList.add('correct');
+      fb.className = 'feedback correct-fb show';
+      fb.textContent = `✓ Correct! ${q.explain}`;
+    } else {
+      document.getElementById(`opt-${ei}-${qi}-${sel}`).classList.add('wrong');
+      document.getElementById(`opt-${ei}-${qi}-${q.answer}`).classList.add('correct');
+      fb.className = 'feedback wrong-fb show';
+      fb.textContent = `✗ Wrong. Correct: ${String.fromCharCode(65+q.answer)}. ${q.explain}`;
+    }
+  });
+
+  const pct = Math.round((correct / exam.questions.length) * 100);
+  const grade = pct >= 90 ? 'A' : pct >= 80 ? 'B' : pct >= 70 ? 'C' : pct >= 60 ? 'D' : 'F';
+  document.getElementById(`result-${ei}`).textContent = `${correct}/${exam.questions.length} — ${pct}% — Grade: ${grade}`;
+  document.getElementById(`score-badge-${ei}`).textContent = `Score: ${correct} / ${exam.questions.length}`;
+  document.getElementById(`prog-${ei}`).style.width = '100%';
+  globalScore.textContent = `Exam ${ei+1}: ${correct}/${exam.questions.length} (${pct}%)`;
+}
+
+function resetExam(ei) {
+  state[ei] = {};
+  const exam = exams[ei];
+  exam.questions.forEach((q, qi) => {
+    q.options.forEach((_, oi) => {
+      document.getElementById(`opt-${ei}-${qi}-${oi}`).classList.remove('selected','correct','wrong');
+    });
+    const fb = document.getElementById(`fb-${ei}-${qi}`);
+    fb.className = 'feedback';
+    fb.textContent = '';
+  });
+  document.getElementById(`result-${ei}`).textContent = '';
+  document.getElementById(`score-badge-${ei}`).textContent = `Score: — / ${exam.questions.length}`;
+  document.getElementById(`prog-${ei}`).style.width = '0%';
+  globalScore.textContent = 'Select an exam to begin';
+}
+
+function selectExam(ei) {
+  document.querySelectorAll('.exam-tab').forEach((t,i) => t.classList.toggle('active', i===ei));
+  document.querySelectorAll('.exam-wrapper').forEach((w,i) => w.classList.toggle('active', i===ei));
+  globalScore.textContent = `Exam ${ei+1} selected — ${exams[ei].questions.length} questions`;
+}
+</script>
+</body>
+</html>

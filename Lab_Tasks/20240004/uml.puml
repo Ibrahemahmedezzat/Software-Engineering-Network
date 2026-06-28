@@ -1,0 +1,14 @@
+@startuml
+
+class User {
+  name
+  email
+}
+
+class Comment {
+  content
+}
+
+User "1" -- "*" Comment
+
+@enduml

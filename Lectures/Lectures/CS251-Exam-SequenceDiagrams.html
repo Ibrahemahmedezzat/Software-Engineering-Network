@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS251 — Final Exam: Sequence Diagrams</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b0e14;
+  --surface: #111620;
+  --surface2: #161d2b;
+  --border: #1e2a3d;
+  --border2: #243044;
+  --ink: #e8edf5;
+  --ink2: #8a9bb5;
+  --ink3: #4d6080;
+  --red: #e05252;
+  --red-dim: rgba(224,82,82,0.12);
+  --green: #4caf88;
+  --green-dim: rgba(76,175,136,0.12);
+  --gold: #d4a843;
+  --gold-dim: rgba(212,168,67,0.12);
+  --blue: #5b9bd5;
+  --blue-dim: rgba(91,155,213,0.12);
+  --purple: #9b72cf;
+  --purple-dim: rgba(155,114,207,0.12);
+  --accent: #e05252;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+/* ── HEADER ── */
+.exam-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 48px 0 36px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.exam-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 800px 300px at 50% 0%, rgba(224,82,82,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+.exam-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--red);
+  display: block;
+  margin-bottom: 14px;
+}
+.exam-header h1 {
+  font-family: 'Crimson Pro', serif;
+  font-size: clamp(32px, 5vw, 58px);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.1;
+  margin-bottom: 10px;
+}
+.exam-header h1 em { color: var(--red); font-style: italic; }
+.exam-header p {
+  color: var(--ink2);
+  font-size: 14px;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 1px;
+}
+.exam-meta-row {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin-top: 28px;
+  flex-wrap: wrap;
+}
+.meta-pill {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 10px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.meta-pill .ml { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 2px; color: var(--ink3); text-transform: uppercase; }
+.meta-pill .mv { font-size: 16px; font-weight: 600; color: var(--ink); }
+
+/* ── PROGRESS BAR ── */
+.progress-wrap {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 40px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.progress-bar-bg {
+  flex: 1;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--red);
+  border-radius: 2px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+.progress-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ink2);
+  white-space: nowrap;
+}
+.progress-label span { color: var(--gold); font-weight: 700; }
+
+/* ── MAIN LAYOUT ── */
+.exam-body { max-width: 900px; margin: 0 auto; padding: 48px 24px 80px; }
+
+/* ── SECTION DIVIDER ── */
+.section-divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 52px 0 32px;
+}
+.section-divider .sd-tag {
+  background: var(--red);
+  color: white;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  padding: 5px 14px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.section-divider .sd-title {
+  font-family: 'Crimson Pro', serif;
+  font-size: 22px;
+  color: var(--ink2);
+  font-style: italic;
+}
+.section-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── QUESTION CARD ── */
+.q-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 28px 30px;
+  margin-bottom: 20px;
+  transition: border-color 0.2s;
+  position: relative;
+}
+.q-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px; height: 100%;
+  background: var(--border2);
+  border-radius: 8px 0 0 8px;
+  transition: background 0.2s;
+}
+.q-card.answered::before { background: var(--green); }
+.q-card.wrong-answered::before { background: var(--red); }
+
+.q-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--red);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.q-num .q-type-badge {
+  font-size: 9px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  letter-spacing: 1px;
+}
+.badge-theory { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(91,155,213,0.25); }
+.badge-diagram { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(155,114,207,0.25); }
+
+.q-text {
+  font-size: 16px;
+  color: var(--ink);
+  line-height: 1.65;
+  margin-bottom: 18px;
+  font-family: 'Outfit', sans-serif;
+}
+.q-text code {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 3px;
+  padding: 1px 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--gold);
+}
+
+/* ── DIAGRAM AREA ── */
+.diag-wrap {
+  background: white;
+  border-radius: 6px;
+  padding: 20px 16px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  border: 1px solid #ddd;
+}
+.diag-wrap svg { max-width: 100%; display: block; margin: 0 auto; }
+.diag-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--ink3);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+/* ── OPTIONS ── */
+.options { display: flex; flex-direction: column; gap: 8px; }
+.opt-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 11px 16px;
+  color: var(--ink2);
+  font-size: 14px;
+  font-family: 'Outfit', sans-serif;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.18s;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.opt-btn:hover:not(:disabled) {
+  border-color: var(--blue);
+  color: var(--ink);
+  background: rgba(91,155,213,0.07);
+}
+.opt-btn.selected {
+  border-color: var(--blue);
+  background: var(--blue-dim);
+  color: var(--ink);
+}
+.opt-btn.correct {
+  border-color: var(--green);
+  background: var(--green-dim);
+  color: #a0dfc0;
+}
+.opt-btn.wrong {
+  border-color: var(--red);
+  background: var(--red-dim);
+  color: #f5a0a0;
+}
+.opt-btn.reveal-correct {
+  border-color: rgba(76,175,136,0.4);
+  background: rgba(76,175,136,0.06);
+  color: #a0dfc0;
+}
+.opt-btn:disabled { cursor: default; }
+.opt-letter {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink3);
+  min-width: 16px;
+  margin-top: 1px;
+}
+.opt-btn.selected .opt-letter,
+.opt-btn.correct .opt-letter { color: var(--green); }
+.opt-btn.wrong .opt-letter { color: var(--red); }
+
+/* ── FEEDBACK ── */
+.q-feedback {
+  margin-top: 10px;
+  font-size: 13px;
+  font-family: 'JetBrains Mono', monospace;
+  padding: 9px 14px;
+  border-radius: 4px;
+  display: none;
+  line-height: 1.5;
+}
+.q-feedback.show { display: block; }
+.q-feedback.ok { background: rgba(76,175,136,0.1); color: #a0dfc0; border-left: 3px solid var(--green); }
+.q-feedback.err { background: rgba(224,82,82,0.1); color: #f5a0a0; border-left: 3px solid var(--red); }
+
+/* ── ACTION BAR ── */
+.action-bar {
+  margin-top: 60px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 32px 36px;
+  text-align: center;
+}
+.submit-btn {
+  background: var(--red);
+  color: white;
+  border: none;
+  padding: 16px 48px;
+  border-radius: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.submit-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+.submit-btn:disabled { opacity: 0.35; cursor: default; transform: none; }
+
+/* ── RESULT PANEL ── */
+.result-panel {
+  display: none;
+  margin-top: 28px;
+}
+.result-panel.show { display: block; }
+.result-score-big {
+  font-family: 'Crimson Pro', serif;
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--gold);
+}
+.result-score-big span { font-size: 32px; color: var(--ink2); }
+.result-grade {
+  font-family: 'Crimson Pro', serif;
+  font-size: 28px;
+  margin: 8px 0 4px;
+  color: var(--ink);
+}
+.result-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ink3);
+  letter-spacing: 2px;
+}
+.result-breakdown {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+.rb-item {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 14px 24px;
+  text-align: center;
+}
+.rb-num { font-size: 24px; font-weight: 700; color: var(--ink); }
+.rb-lbl { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 2px; color: var(--ink3); text-transform: uppercase; margin-top: 3px; }
+
+/* ── ESSAY SECTION ── */
+.essay-section {
+  margin-top: 60px;
+  background: #0e0f1a;
+  border: 1.5px solid var(--gold);
+  border-radius: 10px;
+  padding: 36px 40px;
+}
+.essay-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 4px;
+  color: var(--gold);
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 12px;
+}
+.essay-title {
+  font-family: 'Crimson Pro', serif;
+  font-size: 26px;
+  color: white;
+  margin-bottom: 6px;
+}
+.essay-intro {
+  font-size: 13px;
+  color: var(--ink2);
+  margin-bottom: 30px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.essay-q {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 26px 28px;
+  margin-bottom: 20px;
+}
+.essay-q-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+.essay-q-text {
+  font-size: 15px;
+  color: var(--ink);
+  line-height: 1.7;
+  margin-bottom: 16px;
+}
+.essay-diag {
+  background: white;
+  border-radius: 5px;
+  padding: 16px;
+  margin: 14px 0;
+  overflow-x: auto;
+}
+.essay-diag svg { max-width: 100%; display: block; margin: 0 auto; }
+.essay-parts { list-style: none; }
+.essay-parts li {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: #c0cce0;
+  align-items: flex-start;
+}
+.ep-num {
+  background: var(--gold);
+  color: #0b0e14;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.essay-marks {
+  margin-top: 18px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ink3);
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.essay-marks b { color: var(--gold); }
+
+/* ── FOOTER ── */
+.exam-footer {
+  text-align: center;
+  padding: 40px 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ink3);
+  border-top: 1px solid var(--border);
+  letter-spacing: 1px;
+}
+
+@media (max-width: 600px) {
+  .exam-body { padding: 32px 14px 60px; }
+  .q-card { padding: 20px 16px; }
+  .essay-section { padding: 24px 18px; }
+  .progress-wrap { padding: 14px 16px; }
+  .exam-meta-row { gap: 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="exam-header">
+  <span class="exam-tag">CS251 · Software Engineering · Winter 2026</span>
+  <h1>Sequence Diagrams<br><em>Final Exam</em></h1>
+  <p>Lecture 6 — Dynamic Modeling &amp; UML Notation</p>
+  <div class="exam-meta-row">
+    <div class="meta-pill"><span class="ml">Questions</span><span class="mv">30 MCQ</span></div>
+    <div class="meta-pill"><span class="ml">Essay</span><span class="mv">2 Qs</span></div>
+    <div class="meta-pill"><span class="ml">Instructor</span><span class="mv">M. El-Ramly</span></div>
+    <div class="meta-pill"><span class="ml">Total Marks</span><span class="mv">30 pts</span></div>
+  </div>
+</header>
+
+<!-- STICKY PROGRESS -->
+<div class="progress-wrap">
+  <div class="progress-bar-bg"><div class="progress-bar-fill" id="progBar"></div></div>
+  <div class="progress-label">Answered: <span id="progCount">0</span> / 30</div>
+</div>
+
+<div class="exam-body">
+
+<!-- ══════════════════════════════════════════
+     PART A — THEORY (Q1–Q12)
+══════════════════════════════════════════ -->
+<div class="section-divider">
+  <span class="sd-tag">Part A</span>
+  <span class="sd-title">Theory — Concepts &amp; Definitions</span>
+</div>
+
+<!-- Q1 -->
+<div class="q-card" id="qc1">
+  <div class="q-num">Question 01 <span class="q-type-badge badge-theory">Theory</span></div>
+  <div class="q-text">What is the primary purpose of <strong>modeling</strong> in software engineering?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(1,'a')"><span class="opt-letter">A</span>To write the final production code directly</button>
+    <button class="opt-btn" onclick="pick(1,'b')"><span class="opt-letter">B</span>To build an abstraction of reality that ignores irrelevant details and highlights what matters for a specific purpose</button>
+    <button class="opt-btn" onclick="pick(1,'c')"><span class="opt-letter">C</span>To create a complete photographic copy of the real world in software</button>
+    <button class="opt-btn" onclick="pick(1,'d')"><span class="opt-letter">D</span>To replace the need for testing and verification</button>
+  </div>
+  <div class="q-feedback" id="fb1"></div>
+</div>
+
+<!-- Q2 -->
+<div class="q-card" id="qc2">
+  <div class="q-num">Question 02 <span class="q-type-badge badge-theory">Theory</span></div>
+  <div class="q-text">According to the <strong>Pareto (80/20) principle</strong> as applied in UML, which of the following is correct?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(2,'a')"><span class="opt-letter">A</span>80% of UML features solve 20% of all problems</button>
+    <button class="opt-btn" onclick="pick(2,'b')"><span class="opt-letter">B</span>20% of UML features can model 80% of all problems</button>
+    <button class="opt-btn" onclick="pick(2,'c')"><span class="opt-letter">C</span>All UML diagrams are equally important and must be used together</button>
+    <button class="opt-btn" onclick="pick(2,'d')"><span class="opt-letter">D</span>UML is too complex for 80% of software projects</button>
+  </div>
+  <div class="q-feedback" id="fb2"></div>
+</div>
+
+<!-- Q3 -->
+<div class="q-card" id="qc3">
+  <div class="q-num">Question 03 <span class="q-type-badge badge-theory">Theory</span></div>
+  <div class="q-text">Which UML diagram type focuses on the <strong>static structure</strong> of a system — showing classes, attributes, and associations?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(3,'a')"><span class="opt-letter">A</span>Sequence Diagram</button>
+    <button class="opt-btn" onclick="pick(3,'b')"><span class="opt-letter">B</span>State Diagram</button>
+    <button class="opt-btn" onclick="pick(3,'c')"><span class="opt-letter">C</span>Class Diagram</button>
+    <button class="opt-btn" onclick="pick(3,'d')"><span class="opt-letter">D</span>Use Case Diagram</button>
+  </div>
+  <div class="q-feedback" id="fb3"></div>
+</div>
+
+<!-- Q4 -->
+<div class="q-card" id="qc4">
+  <div class="q-num">Question 04 <span class="q-type-badge badge-theory">Theory</span></div>
+  <div class="q-text">An <strong>Interaction Diagram</strong> is built from two inputs. Which answer correctly identifies BOTH inputs?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(4,'a')"><span class="opt-letter">A</span>A deployment diagram and a component diagram</button>
+    <button class="opt-btn" onclick="pick(4,'b')"><span class="opt-letter">B</span>A use case (defining WHAT) and a class diagram (defining WHO)</button>
+    <button class="opt-btn" onclick="pick(4,'c')"><span class="opt-letter">C</span>A state diagram and a database schema</button>
+    <button class="opt-btn" onclick="pick(4,'d')"><span class="opt-letter">D</span>A flowchart and a user interface mockup</button>
+  </div>
+  <div class="q-feedback" id="fb4"></div>
+</div>
+
+<!-- Q5 -->
+<div class="q-card" id="qc5">
+  <div class="q-num">Question 05 <span class="q-type-badge badge-theory">Theory</span></div>
+  <div class="q-text">What is the key difference between a <strong>Sequence Diagram</strong> and a <strong>Communication Diagram</strong>?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(5,'a')"><span class="opt-letter">A</span>Sequence Diagrams show only actors; Communication Diagrams show only objects</button>
+    <button class="opt-btn" onclick="pick(5,'b')"><span class="opt-letter">B</span>Sequence Diagrams emphasize <em>time ordering</em> of messages; Communication Diagrams emphasize <em>structural relationships</em> between objects</button>
+    <button class="opt-btn" onclick="pick(5,'c')"><span class="opt-letter">C</span>They are identical — just different names for the same artifact</button>
+    <button class="opt-btn" onclick="pick(5,'d')"><span class="opt-letter">D</span>Communication Diagrams are more modern and replace Sequence Diagrams</button>
+  </div>
+  <div class="q-feedback" id="fb5"></div>
+</div>
+
+<!-- Q6 -->
+<div class="q-card" id="qc6">
+  <div class="q-num">Question 06 <span class="q-type-badge badge-theory">Theory</span></div>
+  <div class="q-text">In a sequence diagram, what does the <strong>vertical axis</strong> represent?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(6,'a')"><span class="opt-letter">A</span>The number of objects in the system</button>
+    <button class="opt-btn" onclick="pick(6,'b')"><span class="opt-letter">B</span>The priority of each message</button>
+    <button class="opt-btn" onclick="pick(6,'c')"><span class="opt-letter">C</span>Time — messages placed higher occur earlier</button>
+    <button class="opt-btn" onclick="pick(6,'d')"><span class="opt-letter">D</span>The complexity of each operation</button>
+  </div>
+  <div class="q-feedback" id="fb6"></div>
+</div>
+
+<!-- Q7 -->
+<div class="q-card" id="qc7">
+  <div class="q-num">Question 07 <span class="q-type-badge badge-theory">Theory</span></div>
+  <div class="q-text">How is an <strong>actor</strong> represented in an interaction diagram?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(7,'a')"><span class="opt-letter">A</span>A rectangle with an underlined name</button>
+    <button class="opt-btn" onclick="pick(7,'b')"><span class="opt-letter">B</span>A stick-person (stick figure) symbol</button>
+    <button class="opt-btn" onclick="pick(7,'c')"><span class="opt-letter">C</span>A diamond shape at the top of the lifeline</button>
+    <button class="opt-btn" onclick="pick(7,'d')"><span class="opt-letter">D</span>A dashed circle</button>
+  </div>
+  <div class="q-feedback" id="fb7"></div>
+</div>
+
+<!-- Q8 -->
+<div class="q-card" id="qc8">
+  <div class="q-num">Question 08 <span class="q-type-badge badge-theory">Theory</span></div>
+  <div class="q-text">The lifeline notation <code>lecturer[i]:Lecturer</code> means what?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(8,'a')"><span class="opt-letter">A</span>An abstract class called Lecturer that cannot be instantiated</button>
+    <button class="opt-btn" onclick="pick(8,'b')"><span class="opt-letter">B</span>The object <em>lecturer</em> selected by index <em>i</em> from a collection, of class Lecturer</button>
+    <button class="opt-btn" onclick="pick(8,'c')"><span class="opt-letter">C</span>A loop that runs i times over all Lecturer objects</button>
+    <button class="opt-btn" onclick="pick(8,'d')"><span class="opt-letter">D</span>An error message sent to the Lecturer class</button>
+  </div>
+  <div class="q-feedback" id="fb8"></div>
+</div>
+
+<!-- Q9 -->
+<div class="q-card" id="qc9">
+  <div class="q-num">Question 09 <span class="q-type-badge badge-theory">Theory</span></div>
+  <div class="q-text">The heading of a sequence diagram frame is labeled <code>sd IssueBook</code>. What does the keyword <code>sd</code> stand for?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(9,'a')"><span class="opt-letter">A</span>System Design</button>
+    <button class="opt-btn" onclick="pick(9,'b')"><span class="opt-letter">B</span>Static Diagram</button>
+    <button class="opt-btn" onclick="pick(9,'c')"><span class="opt-letter">C</span>Sequence Diagram</button>
+    <button class="opt-btn" onclick="pick(9,'d')"><span class="opt-letter">D</span>Software Diagram</button>
+  </div>
+  <div class="q-feedback" id="fb9"></div>
+</div>
+
+<!-- Q10 -->
+<div class="q-card" id="qc10">
+  <div class="q-num">Question 10 <span class="q-type-badge badge-theory">Theory</span></div>
+  <div class="q-text">Which combined fragment is used when you want to model an <strong>if-only</strong> condition (one path, no else branch)?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(10,'a')"><span class="opt-letter">A</span><code>alt</code></button>
+    <button class="opt-btn" onclick="pick(10,'b')"><span class="opt-letter">B</span><code>loop</code></button>
+    <button class="opt-btn" onclick="pick(10,'c')"><span class="opt-letter">C</span><code>ref</code></button>
+    <button class="opt-btn" onclick="pick(10,'d')"><span class="opt-letter">D</span><code>opt</code></button>
+  </div>
+  <div class="q-feedback" id="fb10"></div>
+</div>
+
+<!-- Q11 -->
+<div class="q-card" id="qc11">
+  <div class="q-num">Question 11 <span class="q-type-badge badge-theory">Theory</span></div>
+  <div class="q-text">Why should you build a <strong>class diagram before</strong> creating a sequence diagram?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(11,'a')"><span class="opt-letter">A</span>Because class diagrams are always simpler to draw</button>
+    <button class="opt-btn" onclick="pick(11,'b')"><span class="opt-letter">B</span>Because the class diagram defines WHO participates (the objects) — you need to know your objects before assigning responsibilities</button>
+    <button class="opt-btn" onclick="pick(11,'c')"><span class="opt-letter">C</span>Because the sequence diagram cannot contain any classes</button>
+    <button class="opt-btn" onclick="pick(11,'d')"><span class="opt-letter">D</span>It is not necessary — the order does not matter</button>
+  </div>
+  <div class="q-feedback" id="fb11"></div>
+</div>
+
+<!-- Q12 -->
+<div class="q-card" id="qc12">
+  <div class="q-num">Question 12 <span class="q-type-badge badge-theory">Theory</span></div>
+  <div class="q-text">One reason to draw a sequence diagram instead of writing code directly is <strong>language independence</strong>. What does this mean?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(12,'a')"><span class="opt-letter">A</span>Sequence diagrams are written in a special diagram language</button>
+    <button class="opt-btn" onclick="pick(12,'b')"><span class="opt-letter">B</span>The same diagram can be implemented in Java, Python, C#, or any OO language</button>
+    <button class="opt-btn" onclick="pick(12,'c')"><span class="opt-letter">C</span>Sequence diagrams replace programming languages entirely</button>
+    <button class="opt-btn" onclick="pick(12,'d')"><span class="opt-letter">D</span>They are automatically translated to code by UML tools</button>
+  </div>
+  <div class="q-feedback" id="fb12"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PART B — NOTATION & ARROWS (Q13–Q20)
+══════════════════════════════════════════ -->
+<div class="section-divider">
+  <span class="sd-tag">Part B</span>
+  <span class="sd-title">Notation, Arrows &amp; Diagram Reading</span>
+</div>
+
+<!-- Q13 — DIAGRAM -->
+<div class="q-card" id="qc13">
+  <div class="q-num">Question 13 <span class="q-type-badge badge-diagram">Diagram</span></div>
+  <div class="diag-label">📐 Study the four arrow types below</div>
+  <div class="diag-wrap">
+    <svg viewBox="0 0 580 160" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono,monospace" font-size="11">
+      <defs>
+        <marker id="mfill" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#0f1117"/></marker>
+        <marker id="mopen" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polyline points="0 0,10 3.5,0 7" fill="none" stroke="#0f1117" stroke-width="1.5"/></marker>
+        <marker id="mdash" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polyline points="0 0,10 3.5,0 7" fill="none" stroke="#7d3c98" stroke-width="1.5"/></marker>
+        <marker id="mcreate" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#1e8449"/></marker>
+      </defs>
+      <!-- Arrow 1 -->
+      <text x="10" y="28" font-size="14" font-weight="700" fill="#e05252">①</text>
+      <line x1="34" y1="24" x2="220" y2="24" stroke="#0f1117" stroke-width="2.5" marker-end="url(#mfill)"/>
+      <text x="240" y="28" fill="#333" font-size="11">Solid line, filled arrowhead</text>
+      <!-- Arrow 2 -->
+      <text x="10" y="65" font-size="14" font-weight="700" fill="#e05252">②</text>
+      <line x1="34" y1="61" x2="220" y2="61" stroke="#0f1117" stroke-width="2.5" marker-end="url(#mopen)"/>
+      <text x="240" y="65" fill="#333" font-size="11">Solid line, open arrowhead</text>
+      <!-- Arrow 3 -->
+      <text x="10" y="102" font-size="14" font-weight="700" fill="#e05252">③</text>
+      <line x1="34" y1="98" x2="220" y2="98" stroke="#7d3c98" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#mdash)"/>
+      <text x="240" y="102" fill="#333" font-size="11">Dashed line, open arrowhead</text>
+      <!-- Arrow 4 -->
+      <text x="10" y="139" font-size="14" font-weight="700" fill="#e05252">④</text>
+      <line x1="34" y1="135" x2="220" y2="135" stroke="#1e8449" stroke-width="2.5" stroke-dasharray="3,3" marker-end="url(#mcreate)"/>
+      <text x="240" y="139" fill="#333" font-size="11">Dashed line, filled arrowhead → new box</text>
+    </svg>
+  </div>
+  <div class="q-text">Arrow <strong>②</strong> (solid line, open arrowhead) represents which type of message?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(13,'a')"><span class="opt-letter">A</span>Synchronous — sender blocks and waits for reply</button>
+    <button class="opt-btn" onclick="pick(13,'b')"><span class="opt-letter">B</span>Asynchronous — sender continues without waiting</button>
+    <button class="opt-btn" onclick="pick(13,'c')"><span class="opt-letter">C</span>Return / reply value going back to caller</button>
+    <button class="opt-btn" onclick="pick(13,'d')"><span class="opt-letter">D</span>Object creation — constructor call</button>
+  </div>
+  <div class="q-feedback" id="fb13"></div>
+</div>
+
+<!-- Q14 — DIAGRAM -->
+<div class="q-card" id="qc14">
+  <div class="q-num">Question 14 <span class="q-type-badge badge-diagram">Diagram</span></div>
+  <div class="diag-label">📐 Same arrow reference as Q13</div>
+  <div class="q-text">In the same arrow reference above, which arrow <strong>number</strong> would you use to show a <strong>return value</strong> coming back from a method call?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(14,'a')"><span class="opt-letter">A</span>Arrow ①</button>
+    <button class="opt-btn" onclick="pick(14,'b')"><span class="opt-letter">B</span>Arrow ②</button>
+    <button class="opt-btn" onclick="pick(14,'c')"><span class="opt-letter">C</span>Arrow ③</button>
+    <button class="opt-btn" onclick="pick(14,'d')"><span class="opt-letter">D</span>Arrow ④</button>
+  </div>
+  <div class="q-feedback" id="fb14"></div>
+</div>
+
+<!-- Q15 — DIAGRAM: lifeline anatomy -->
+<div class="q-card" id="qc15">
+  <div class="q-num">Question 15 <span class="q-type-badge badge-diagram">Diagram</span></div>
+  <div class="diag-label">📐 Study the partial sequence diagram below</div>
+  <div class="diag-wrap">
+    <svg viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono,monospace" font-size="11">
+      <defs><marker id="la1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#0f1117"/></marker></defs>
+      <!-- Object boxes -->
+      <rect x="60" y="20" width="80" height="24" fill="white" stroke="#2471a3" stroke-width="2"/>
+      <text x="100" y="36" text-anchor="middle" fill="#2471a3" font-size="11" text-decoration="underline">:Client</text>
+      <line x1="100" y1="44" x2="100" y2="195" stroke="#2471a3" stroke-width="1.5" stroke-dasharray="5,4"/>
+
+      <rect x="280" y="20" width="100" height="24" fill="white" stroke="#1e8449" stroke-width="2"/>
+      <text x="330" y="36" text-anchor="middle" fill="#1e8449" font-size="11" text-decoration="underline">:Server</text>
+      <line x1="330" y1="44" x2="330" y2="195" stroke="#1e8449" stroke-width="1.5" stroke-dasharray="5,4"/>
+
+      <!-- Activation boxes -->
+      <rect x="96" y="70" width="8" height="100" fill="#eaf2fb" stroke="#2471a3" stroke-width="1"/>
+      <rect x="326" y="90" width="8" height="50" fill="#eafaf1" stroke="#1e8449" stroke-width="1"/>
+
+      <!-- Messages -->
+      <line x1="104" y1="80" x2="324" y2="80" stroke="#0f1117" stroke-width="2" marker-end="url(#la1)"/>
+      <text x="213" y="75" text-anchor="middle" fill="#0f1117" font-size="10">requestData()</text>
+      <line x1="324" y1="140" x2="104" y2="140" stroke="#7d3c98" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#la1)"/>
+      <text x="213" y="136" text-anchor="middle" fill="#7d3c98" font-size="10">data : Response</text>
+
+      <!-- Labels pointing to elements -->
+      <text x="10" y="80" fill="#888" font-size="9" text-anchor="middle">P</text>
+      <line x1="18" y1="78" x2="94" y2="78" stroke="#bbb" stroke-width="0.8"/>
+      <text x="430" y="112" fill="#888" font-size="9">Q</text>
+      <line x1="430" y1="110" x2="336" y2="110" stroke="#bbb" stroke-width="0.8"/>
+    </svg>
+  </div>
+  <div class="q-text">The element labeled <strong>Q</strong> (thin rectangle ON the :Server lifeline) is called what, and what does it indicate?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(15,'a')"><span class="opt-letter">A</span>A guard condition — it blocks messages from passing</button>
+    <button class="opt-btn" onclick="pick(15,'b')"><span class="opt-letter">B</span>An activation box — it shows the :Server object is currently executing a method</button>
+    <button class="opt-btn" onclick="pick(15,'c')"><span class="opt-letter">C</span>A destruction marker — the :Server is being deleted</button>
+    <button class="opt-btn" onclick="pick(15,'d')"><span class="opt-letter">D</span>A class box — it represents the Server class itself</button>
+  </div>
+  <div class="q-feedback" id="fb15"></div>
+</div>
+
+<!-- Q16 — DIAGRAM: opt frame -->
+<div class="q-card" id="qc16">
+  <div class="q-num">Question 16 <span class="q-type-badge badge-diagram">Diagram</span></div>
+  <div class="diag-label">📐 Observe the combined fragment below</div>
+  <div class="diag-wrap">
+    <svg viewBox="0 0 480 140" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono,monospace" font-size="11">
+      <defs><marker id="of1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#0f1117"/></marker></defs>
+      <!-- Objects -->
+      <rect x="40" y="10" width="70" height="22" fill="white" stroke="#2471a3" stroke-width="1.5"/>
+      <text x="75" y="25" text-anchor="middle" fill="#2471a3" font-size="10" text-decoration="underline">:GUI</text>
+      <line x1="75" y1="32" x2="75" y2="135" stroke="#2471a3" stroke-width="1" stroke-dasharray="4,3"/>
+      <rect x="71" y="50" width="8" height="70" fill="#eaf2fb" stroke="#2471a3" stroke-width="1"/>
+
+      <rect x="200" y="10" width="110" height="22" fill="white" stroke="#1e8449" stroke-width="1.5"/>
+      <text x="255" y="25" text-anchor="middle" fill="#1e8449" font-size="10" text-decoration="underline">:LibSystem</text>
+      <line x1="255" y1="32" x2="255" y2="135" stroke="#1e8449" stroke-width="1" stroke-dasharray="4,3"/>
+      <rect x="251" y="70" width="8" height="30" fill="#eafaf1" stroke="#1e8449" stroke-width="1"/>
+
+      <rect x="370" y="10" width="90" height="22" fill="white" stroke="#7d3c98" stroke-width="1.5"/>
+      <text x="415" y="25" text-anchor="middle" fill="#7d3c98" font-size="10" text-decoration="underline">:BookCopy</text>
+      <line x1="415" y1="32" x2="415" y2="135" stroke="#7d3c98" stroke-width="1" stroke-dasharray="4,3"/>
+
+      <!-- opt frame -->
+      <rect x="45" y="60" width="420" height="60" fill="rgba(36,113,163,0.04)" stroke="#2471a3" stroke-width="1.5" stroke-dasharray="6,3"/>
+      <rect x="45" y="60" width="32" height="15" fill="#2471a3"/>
+      <text x="47" y="72" fill="white" font-size="9" font-weight="700">opt</text>
+      <text x="83" y="72" fill="#2471a3" font-size="9">[allowed == Active]</text>
+
+      <!-- messages inside opt -->
+      <line x1="79" y1="80" x2="249" y2="80" stroke="#0f1117" stroke-width="1.5" marker-end="url(#of1)"/>
+      <text x="162" y="76" text-anchor="middle" fill="#0f1117" font-size="9">issueBook(userID, copyID)</text>
+      <line x1="259" y1="92" x2="409" y2="92" stroke="#0f1117" stroke-width="1.5" marker-end="url(#of1)"/>
+      <text x="333" y="88" text-anchor="middle" fill="#0f1117" font-size="9">checkStatus()</text>
+    </svg>
+  </div>
+  <div class="q-text">What happens to the messages inside the <code>opt [allowed == Active]</code> frame if the user's status is <strong>Suspended</strong>?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(16,'a')"><span class="opt-letter">A</span>They always execute regardless of the condition</button>
+    <button class="opt-btn" onclick="pick(16,'b')"><span class="opt-letter">B</span>They are skipped entirely — the block is not executed</button>
+    <button class="opt-btn" onclick="pick(16,'c')"><span class="opt-letter">C</span>An error message is sent to all participants</button>
+    <button class="opt-btn" onclick="pick(16,'d')"><span class="opt-letter">D</span>The diagram restarts from the beginning</button>
+  </div>
+  <div class="q-feedback" id="fb16"></div>
+</div>
+
+<!-- Q17 — DIAGRAM: object creation -->
+<div class="q-card" id="qc17">
+  <div class="q-num">Question 17 <span class="q-type-badge badge-diagram">Diagram</span></div>
+  <div class="diag-label">📐 Object creation mid-interaction</div>
+  <div class="diag-wrap">
+    <svg viewBox="0 0 500 160" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono,monospace" font-size="11">
+      <defs><marker id="cr1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#0f1117"/></marker></defs>
+      <rect x="30" y="10" width="120" height="24" fill="white" stroke="#1e8449" stroke-width="1.5"/>
+      <text x="90" y="26" text-anchor="middle" fill="#1e8449" font-size="11" text-decoration="underline">:CourseSection</text>
+      <line x1="90" y1="34" x2="90" y2="155" stroke="#1e8449" stroke-width="1" stroke-dasharray="4,3"/>
+      <rect x="86" y="60" width="8" height="80" fill="#eafaf1" stroke="#1e8449" stroke-width="1"/>
+
+      <!-- :Registration — created mid-diagram (NOT at top) -->
+      <rect x="295" y="75" width="110" height="24" fill="white" stroke="#c0392b" stroke-width="1.5"/>
+      <text x="350" y="91" text-anchor="middle" fill="#c0392b" font-size="11" text-decoration="underline">:Registration</text>
+      <line x1="350" y1="99" x2="350" y2="155" stroke="#c0392b" stroke-width="1" stroke-dasharray="4,3"/>
+
+      <!-- create message -->
+      <line x1="94" y1="87" x2="293" y2="87" stroke="#0f1117" stroke-width="1.5" stroke-dasharray="4,4" marker-end="url(#cr1)"/>
+      <text x="192" y="82" text-anchor="middle" fill="#0f1117" font-size="10">create()</text>
+
+      <!-- follow-up message -->
+      <line x1="94" y1="115" x2="344" y2="115" stroke="#0f1117" stroke-width="1.5" marker-end="url(#cr1)"/>
+      <text x="218" y="110" text-anchor="middle" fill="#0f1117" font-size="9">addToSchedule()</text>
+
+      <!-- label -->
+      <text x="420" y="85" fill="#c0392b" font-size="9">← created here!</text>
+    </svg>
+  </div>
+  <div class="q-text">The <code>:Registration</code> box appears <em>lower</em> in the diagram than <code>:CourseSection</code>. Why is this significant?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(17,'a')"><span class="opt-letter">A</span>:Registration is less important than :CourseSection</button>
+    <button class="opt-btn" onclick="pick(17,'b')"><span class="opt-letter">B</span>:Registration is created dynamically <em>during</em> the interaction — its box appears at the point in time when creation occurs</button>
+    <button class="opt-btn" onclick="pick(17,'c')"><span class="opt-letter">C</span>:Registration sends more messages than :CourseSection</button>
+    <button class="opt-btn" onclick="pick(17,'d')"><span class="opt-letter">D</span>:Registration is being destroyed at that point</button>
+  </div>
+  <div class="q-feedback" id="fb17"></div>
+</div>
+
+<!-- Q18 — DIAGRAM: destruction -->
+<div class="q-card" id="qc18">
+  <div class="q-num">Question 18 <span class="q-type-badge badge-diagram">Diagram</span></div>
+  <div class="diag-label">📐 Cancel Booking scenario</div>
+  <div class="diag-wrap">
+    <svg viewBox="0 0 460 175" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono,monospace" font-size="11">
+      <defs><marker id="cb1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#0f1117"/></marker></defs>
+      <!-- :SpecificFlight -->
+      <rect x="30" y="10" width="130" height="24" fill="white" stroke="#2471a3" stroke-width="1.5"/>
+      <text x="95" y="26" text-anchor="middle" fill="#2471a3" font-size="11" text-decoration="underline">:SpecificFlight</text>
+      <line x1="95" y1="34" x2="95" y2="170" stroke="#2471a3" stroke-width="1" stroke-dasharray="4,3"/>
+      <rect x="91" y="65" width="8" height="90" fill="#eaf2fb" stroke="#2471a3" stroke-width="1"/>
+      <!-- :Booking -->
+      <rect x="220" y="10" width="80" height="24" fill="white" stroke="#1e8449" stroke-width="1.5"/>
+      <text x="260" y="26" text-anchor="middle" fill="#1e8449" font-size="11" text-decoration="underline">:Booking</text>
+      <line x1="260" y1="34" x2="260" y2="135" stroke="#1e8449" stroke-width="1" stroke-dasharray="4,3"/>
+      <rect x="256" y="80" width="8" height="50" fill="#eafaf1" stroke="#1e8449" stroke-width="1"/>
+      <!-- :PassengerRole -->
+      <rect x="350" y="10" width="100" height="24" fill="white" stroke="#7d3c98" stroke-width="1.5"/>
+      <text x="400" y="26" text-anchor="middle" fill="#7d3c98" font-size="11" text-decoration="underline">:PassengerRole</text>
+      <line x1="400" y1="34" x2="400" y2="170" stroke="#7d3c98" stroke-width="1" stroke-dasharray="4,3"/>
+      <!-- messages -->
+      <line x1="99" y1="75" x2="254" y2="75" stroke="#0f1117" stroke-width="1.5" marker-end="url(#cb1)"/>
+      <text x="175" y="70" text-anchor="middle" fill="#0f1117" font-size="9">cancel()</text>
+      <line x1="264" y1="95" x2="394" y2="95" stroke="#0f1117" stroke-width="1.5" marker-end="url(#cb1)"/>
+      <text x="328" y="90" text-anchor="middle" fill="#0f1117" font-size="9">deleteFromItinerary()</text>
+      <line x1="264" y1="115" x2="99" y2="115" stroke="#0f1117" stroke-width="1.5" marker-end="url(#cb1)"/>
+      <text x="180" y="110" text-anchor="middle" fill="#0f1117" font-size="9">deleteFromPassengerList()</text>
+      <!-- X destruction -->
+      <line x1="244" y1="128" x2="276" y2="148" stroke="#c0392b" stroke-width="3"/>
+      <line x1="276" y1="128" x2="244" y2="148" stroke="#c0392b" stroke-width="3"/>
+      <text x="288" y="148" fill="#c0392b" font-size="10" font-weight="700">← ?</text>
+    </svg>
+  </div>
+  <div class="q-text">The large <strong>✕</strong> symbol at the bottom of the <code>:Booking</code> lifeline (marked with ← ?) represents what?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(18,'a')"><span class="opt-letter">A</span>The booking has been confirmed successfully</button>
+    <button class="opt-btn" onclick="pick(18,'b')"><span class="opt-letter">B</span>An error occurred and the message was lost</button>
+    <button class="opt-btn" onclick="pick(18,'c')"><span class="opt-letter">C</span>The :Booking object is destroyed / deleted at this point in the interaction</button>
+    <button class="opt-btn" onclick="pick(18,'d')"><span class="opt-letter">D</span>The :Booking object is paused and waiting</button>
+  </div>
+  <div class="q-feedback" id="fb18"></div>
+</div>
+
+<!-- Q19 — DIAGRAM: loop -->
+<div class="q-card" id="qc19">
+  <div class="q-num">Question 19 <span class="q-type-badge badge-diagram">Diagram</span></div>
+  <div class="diag-label">📐 Loop fragment — ComputeTotal scenario</div>
+  <div class="diag-wrap">
+    <svg viewBox="0 0 480 175" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono,monospace" font-size="11">
+      <defs>
+        <marker id="lp1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#0f1117"/></marker>
+        <marker id="lp2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polyline points="0 0,10 3.5,0 7" fill="none" stroke="#d4ac0d" stroke-width="1.5"/></marker>
+      </defs>
+      <rect x="30" y="10" width="60" height="22" fill="white" stroke="#2471a3" stroke-width="1.5"/>
+      <text x="60" y="25" text-anchor="middle" fill="#2471a3" font-size="11" text-decoration="underline">:Bill</text>
+      <line x1="60" y1="32" x2="60" y2="170" stroke="#2471a3" stroke-width="1" stroke-dasharray="4,3"/>
+      <rect x="56" y="50" width="8" height="110" fill="#eaf2fb" stroke="#2471a3" stroke-width="1"/>
+      <rect x="195" y="10" width="85" height="22" fill="white" stroke="#1e8449" stroke-width="1.5"/>
+      <text x="237" y="25" text-anchor="middle" fill="#1e8449" font-size="11" text-decoration="underline">:Purchase</text>
+      <line x1="237" y1="32" x2="237" y2="170" stroke="#1e8449" stroke-width="1" stroke-dasharray="4,3"/>
+      <rect x="233" y="75" width="8" height="60" fill="#eafaf1" stroke="#1e8449" stroke-width="1"/>
+      <rect x="370" y="10" width="70" height="22" fill="white" stroke="#d4ac0d" stroke-width="1.5"/>
+      <text x="405" y="25" text-anchor="middle" fill="#d4ac0d" font-size="11" text-decoration="underline">:Item</text>
+      <line x1="405" y1="32" x2="405" y2="170" stroke="#d4ac0d" stroke-width="1" stroke-dasharray="4,3"/>
+      <rect x="401" y="92" width="8" height="28" fill="#fef9e7" stroke="#d4ac0d" stroke-width="1"/>
+      <!-- loop frame -->
+      <rect x="30" y="62" width="440" height="90" fill="rgba(30,132,73,0.03)" stroke="#1e8449" stroke-width="1.5" stroke-dasharray="6,3"/>
+      <rect x="30" y="62" width="36" height="14" fill="#1e8449"/>
+      <text x="32" y="73" fill="white" font-size="9" font-weight="700">loop</text>
+      <text x="72" y="73" fill="#1e8449" font-size="9">0..numPurchases</text>
+      <!-- messages -->
+      <line x1="64" y1="80" x2="231" y2="80" stroke="#0f1117" stroke-width="1.5" marker-end="url(#lp1)"/>
+      <text x="145" y="75" text-anchor="middle" fill="#0f1117" font-size="9">getSubtotal()</text>
+      <line x1="241" y1="96" x2="399" y2="96" stroke="#0f1117" stroke-width="1.5" marker-end="url(#lp1)"/>
+      <text x="319" y="91" text-anchor="middle" fill="#0f1117" font-size="9">getUnitPrice()</text>
+      <line x1="399" y1="120" x2="241" y2="120" stroke="#d4ac0d" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#lp2)"/>
+      <line x1="233" y1="135" x2="64" y2="135" stroke="#1e8449" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#lp1)"/>
+    </svg>
+  </div>
+  <div class="q-text">The label <code>loop 0..numPurchases</code> inside the dashed frame means:</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(19,'a')"><span class="opt-letter">A</span>The messages inside execute exactly once for the first purchase only</button>
+    <button class="opt-btn" onclick="pick(19,'b')"><span class="opt-letter">B</span>The messages repeat for each purchase — from index 0 to numPurchases</button>
+    <button class="opt-btn" onclick="pick(19,'c')"><span class="opt-letter">C</span>The loop runs infinitely until manually stopped</button>
+    <button class="opt-btn" onclick="pick(19,'d')"><span class="opt-letter">D</span>Zero purchases exist and the block is always skipped</button>
+  </div>
+  <div class="q-feedback" id="fb19"></div>
+</div>
+
+<!-- Q20 — Lifeline naming -->
+<div class="q-card" id="qc20">
+  <div class="q-num">Question 20 <span class="q-type-badge badge-theory">Theory</span></div>
+  <div class="q-text">A lifeline box is labeled <code>:Lecturer</code> (note the colon before the name). What does this notation mean?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(20,'a')"><span class="opt-letter">A</span>A named object called "Lecturer" with unknown class</button>
+    <button class="opt-btn" onclick="pick(20,'b')"><span class="opt-letter">B</span>An anonymous object (no specific name) of class Lecturer</button>
+    <button class="opt-btn" onclick="pick(20,'c')"><span class="opt-letter">C</span>The Lecturer class itself — not an instance</button>
+    <button class="opt-btn" onclick="pick(20,'d')"><span class="opt-letter">D</span>A destroyed Lecturer object</button>
+  </div>
+  <div class="q-feedback" id="fb20"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PART C — FULL DIAGRAM READING (Q21–Q28)
+══════════════════════════════════════════ -->
+<div class="section-divider">
+  <span class="sd-tag">Part C</span>
+  <span class="sd-title">Full Diagram Reading — Library System</span>
+</div>
+
+<!-- Big IssueBook diagram used for Q21-Q26 -->
+<div class="q-card" style="border-color: var(--gold);">
+  <div class="q-num" style="color: var(--gold);">Reference Diagram — sd IssueBook <span class="q-type-badge badge-diagram">Use for Q21–Q26</span></div>
+  <div class="diag-label">📐 Study this complete Library System sequence diagram carefully</div>
+  <div class="diag-wrap">
+    <svg viewBox="0 0 750 315" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono,monospace" font-size="10">
+      <defs>
+        <marker id="ib1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#0f1117"/></marker>
+        <marker id="ib2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polyline points="0 0,10 3.5,0 7" fill="none" stroke="#7d3c98" stroke-width="1.5"/></marker>
+        <marker id="ib3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polyline points="0 0,10 3.5,0 7" fill="none" stroke="#1e8449" stroke-width="1.5"/></marker>
+      </defs>
+      <rect x="4" y="4" width="742" height="307" fill="none" stroke="#0f1117" stroke-width="1.5"/>
+      <rect x="4" y="4" width="90" height="18" fill="#0f1117"/>
+      <text x="8" y="17" fill="white" font-size="9">sd IssueBook</text>
+      <!-- Librarian actor -->
+      <circle cx="38" cy="50" r="8" fill="none" stroke="#c0392b" stroke-width="1.5"/>
+      <line x1="38" y1="58" x2="38" y2="73" stroke="#c0392b" stroke-width="1.5"/>
+      <line x1="26" y1="66" x2="50" y2="66" stroke="#c0392b" stroke-width="1.5"/>
+      <line x1="38" y1="73" x2="29" y2="84" stroke="#c0392b" stroke-width="1.5"/>
+      <line x1="38" y1="73" x2="47" y2="84" stroke="#c0392b" stroke-width="1.5"/>
+      <text x="12" y="97" fill="#c0392b" font-size="9">Librarian</text>
+      <line x1="38" y1="90" x2="38" y2="307" stroke="#c0392b" stroke-width="1" stroke-dasharray="4,3"/>
+      <!-- :GUI -->
+      <rect x="98" y="33" width="62" height="22" fill="white" stroke="#2471a3" stroke-width="1.5"/>
+      <text x="129" y="48" text-anchor="middle" fill="#2471a3" font-size="10" text-decoration="underline">:GUI</text>
+      <line x1="129" y1="55" x2="129" y2="307" stroke="#2471a3" stroke-width="1" stroke-dasharray="4,3"/>
+      <!-- :LibrarySystem -->
+      <rect x="206" y="33" width="118" height="22" fill="white" stroke="#1e8449" stroke-width="1.5"/>
+      <text x="265" y="48" text-anchor="middle" fill="#1e8449" font-size="10" text-decoration="underline">:LibrarySystem</text>
+      <line x1="265" y1="55" x2="265" y2="307" stroke="#1e8449" stroke-width="1" stroke-dasharray="4,3"/>
+      <!-- aUser:User -->
+      <rect x="372" y="33" width="95" height="22" fill="white" stroke="#7d3c98" stroke-width="1.5"/>
+      <text x="419" y="48" text-anchor="middle" fill="#7d3c98" font-size="10" text-decoration="underline">aUser:User</text>
+      <line x1="419" y1="55" x2="419" y2="307" stroke="#7d3c98" stroke-width="1" stroke-dasharray="4,3"/>
+      <!-- :BookCopy -->
+      <rect x="505" y="33" width="88" height="22" fill="white" stroke="#d4ac0d" stroke-width="1.5"/>
+      <text x="549" y="48" text-anchor="middle" fill="#d4ac0d" font-size="10" text-decoration="underline">:BookCopy</text>
+      <line x1="549" y1="55" x2="549" y2="307" stroke="#d4ac0d" stroke-width="1" stroke-dasharray="4,3"/>
+      <!-- :Record (created) -->
+      <rect x="625" y="33" width="78" height="22" fill="white" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <text x="664" y="48" text-anchor="middle" fill="#c0392b" font-size="10" text-decoration="underline">:Record</text>
+      <line x1="664" y1="55" x2="664" y2="307" stroke="#c0392b" stroke-width="1" stroke-dasharray="4,3" opacity="0.4"/>
+      <!-- Activation boxes -->
+      <rect x="34" y="92" width="8" height="202" fill="#fdebd0" stroke="#c0392b" stroke-width="1"/>
+      <rect x="125" y="103" width="8" height="185" fill="#eaf2fb" stroke="#2471a3" stroke-width="1"/>
+      <rect x="261" y="116" width="8" height="158" fill="#eafaf1" stroke="#1e8449" stroke-width="1"/>
+      <rect x="415" y="130" width="8" height="28" fill="#f5eef8" stroke="#7d3c98" stroke-width="1"/>
+      <rect x="545" y="188" width="8" height="28" fill="#fef9e7" stroke="#d4ac0d" stroke-width="1"/>
+      <rect x="660" y="215" width="8" height="38" fill="#fdf2f2" stroke="#c0392b" stroke-width="1"/>
+      <!-- M1: Librarian → GUI -->
+      <line x1="42" y1="103" x2="123" y2="103" stroke="#0f1117" stroke-width="1.5" marker-end="url(#ib1)"/>
+      <text x="80" y="99" text-anchor="middle" fill="#0f1117" font-size="8">checkUserStatus(ID)</text>
+      <!-- M2: GUI → LibSys -->
+      <line x1="133" y1="116" x2="259" y2="116" stroke="#0f1117" stroke-width="1.5" marker-end="url(#ib1)"/>
+      <text x="194" y="112" text-anchor="middle" fill="#0f1117" font-size="8">checkUserStatus(ID)</text>
+      <!-- M3: LibSys → aUser -->
+      <line x1="269" y1="130" x2="413" y2="130" stroke="#0f1117" stroke-width="1.5" marker-end="url(#ib1)"/>
+      <text x="340" y="126" text-anchor="middle" fill="#0f1117" font-size="8">allowed := checkStatus()</text>
+      <!-- Reply from user -->
+      <line x1="413" y1="158" x2="269" y2="158" stroke="#7d3c98" stroke-width="1" stroke-dasharray="3,3" marker-end="url(#ib2)"/>
+      <text x="340" y="154" text-anchor="middle" fill="#7d3c98" font-size="8">UserStatus</text>
+      <!-- Reply to GUI -->
+      <line x1="261" y1="172" x2="133" y2="172" stroke="#1e8449" stroke-width="1" stroke-dasharray="3,3" marker-end="url(#ib3)"/>
+      <text x="195" y="168" text-anchor="middle" fill="#1e8449" font-size="8">allowed</text>
+      <!-- opt frame -->
+      <rect x="92" y="182" width="598" height="98" fill="rgba(36,113,163,0.03)" stroke="#2471a3" stroke-width="1.5" stroke-dasharray="6,3"/>
+      <rect x="92" y="182" width="28" height="14" fill="#2471a3"/>
+      <text x="94" y="193" fill="white" font-size="8">opt</text>
+      <text x="125" y="193" fill="#2471a3" font-size="8">[allowed == Active]</text>
+      <!-- issueBook -->
+      <line x1="133" y1="198" x2="259" y2="198" stroke="#0f1117" stroke-width="1.5" marker-end="url(#ib1)"/>
+      <text x="194" y="194" text-anchor="middle" fill="#0f1117" font-size="8">issueBook(userID, copyID)</text>
+      <!-- checkStatus on BookCopy -->
+      <line x1="269" y1="213" x2="543" y2="213" stroke="#0f1117" stroke-width="1.5" marker-end="url(#ib1)"/>
+      <text x="405" y="209" text-anchor="middle" fill="#0f1117" font-size="8">checkStatus()</text>
+      <!-- create Record -->
+      <line x1="269" y1="228" x2="658" y2="228" stroke="#0f1117" stroke-width="1.5" stroke-dasharray="3,3" marker-end="url(#ib1)"/>
+      <text x="462" y="224" text-anchor="middle" fill="#0f1117" font-size="8">create Record</text>
+      <!-- borrowBook -->
+      <line x1="269" y1="243" x2="413" y2="243" stroke="#0f1117" stroke-width="1.5" marker-end="url(#ib1)"/>
+      <text x="340" y="239" text-anchor="middle" fill="#0f1117" font-size="8">borrowBook(copy)</text>
+      <!-- setAvailable -->
+      <line x1="269" y1="258" x2="543" y2="258" stroke="#0f1117" stroke-width="1.5" marker-end="url(#ib1)"/>
+      <text x="405" y="254" text-anchor="middle" fill="#0f1117" font-size="8">setAvailable(false)</text>
+      <!-- reply to actor -->
+      <line x1="125" y1="290" x2="42" y2="290" stroke="#2471a3" stroke-width="1" stroke-dasharray="3,3" marker-end="url(#ib3)"/>
+      <text x="80" y="286" text-anchor="middle" fill="#2471a3" font-size="8">display success</text>
+    </svg>
+  </div>
+</div>
+
+<!-- Q21 -->
+<div class="q-card" id="qc21">
+  <div class="q-num">Question 21 <span class="q-type-badge badge-diagram">Diagram</span></div>
+  <div class="q-text">In the <strong>sd IssueBook</strong> diagram above, what is the very first message sent by the Librarian?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(21,'a')"><span class="opt-letter">A</span><code>issueBook(userID, copyID)</code></button>
+    <button class="opt-btn" onclick="pick(21,'b')"><span class="opt-letter">B</span><code>checkUserStatus(ID)</code></button>
+    <button class="opt-btn" onclick="pick(21,'c')"><span class="opt-letter">C</span><code>checkStatus()</code></button>
+    <button class="opt-btn" onclick="pick(21,'d')"><span class="opt-letter">D</span><code>create Record</code></button>
+  </div>
+  <div class="q-feedback" id="fb21"></div>
+</div>
+
+<!-- Q22 -->
+<div class="q-card" id="qc22">
+  <div class="q-num">Question 22 <span class="q-type-badge badge-diagram">Diagram</span></div>
+  <div class="q-text">Which object in the diagram is created <em>during</em> the interaction (not present at the start)?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(22,'a')"><span class="opt-letter">A</span><code>:GUI</code></button>
+    <button class="opt-btn" onclick="pick(22,'b')"><span class="opt-letter">B</span><code>aUser:User</code></button>
+    <button class="opt-btn" onclick="pick(22,'c')"><span class="opt-letter">C</span><code>:Record</code></button>
+    <button class="opt-btn" onclick="pick(22,'d')"><span class="opt-letter">D</span><code>:LibrarySystem</code></button>
+  </div>
+  <div class="q-feedback" id="fb22"></div>
+</div>
+
+<!-- Q23 -->
+<div class="q-card" id="qc23">
+  <div class="q-num">Question 23 <span class="q-type-badge badge-diagram">Diagram</span></div>
+  <div class="q-text">The <code>opt [allowed == Active]</code> block in the diagram contains which operations? (Select the best answer)</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(23,'a')"><span class="opt-letter">A</span>Only <code>checkUserStatus(ID)</code> and the reply</button>
+    <button class="opt-btn" onclick="pick(23,'b')"><span class="opt-letter">B</span><code>issueBook()</code>, <code>checkStatus()</code>, <code>create Record</code>, <code>borrowBook()</code>, and <code>setAvailable(false)</code></button>
+    <button class="opt-btn" onclick="pick(23,'c')"><span class="opt-letter">C</span>Only the <code>create Record</code> message</button>
+    <button class="opt-btn" onclick="pick(23,'d')"><span class="opt-letter">D</span>The <code>display success</code> reply only</button>
+  </div>
+  <div class="q-feedback" id="fb23"></div>
+</div>
+
+<!-- Q24 -->
+<div class="q-card" id="qc24">
+  <div class="q-num">Question 24 <span class="q-type-badge badge-diagram">Diagram</span></div>
+  <div class="q-text">Looking at the diagram, which object calls <code>setAvailable(false)</code>?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(24,'a')"><span class="opt-letter">A</span><code>:GUI</code></button>
+    <button class="opt-btn" onclick="pick(24,'b')"><span class="opt-letter">B</span><code>aUser:User</code></button>
+    <button class="opt-btn" onclick="pick(24,'c')"><span class="opt-letter">C</span><code>:LibrarySystem</code></button>
+    <button class="opt-btn" onclick="pick(24,'d')"><span class="opt-letter">D</span><code>:Record</code></button>
+  </div>
+  <div class="q-feedback" id="fb24"></div>
+</div>
+
+<!-- Q25 -->
+<div class="q-card" id="qc25">
+  <div class="q-num">Question 25 <span class="q-type-badge badge-diagram">Diagram</span></div>
+  <div class="q-text">The dashed line from <code>aUser:User</code> back to <code>:LibrarySystem</code> (labeled "UserStatus") represents what type of message?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(25,'a')"><span class="opt-letter">A</span>A new synchronous method call</button>
+    <button class="opt-btn" onclick="pick(25,'b')"><span class="opt-letter">B</span>A return / reply message carrying the user's status back to the caller</button>
+    <button class="opt-btn" onclick="pick(25,'c')"><span class="opt-letter">C</span>An asynchronous fire-and-forget signal</button>
+    <button class="opt-btn" onclick="pick(25,'d')"><span class="opt-letter">D</span>A create message for a new object</button>
+  </div>
+  <div class="q-feedback" id="fb25"></div>
+</div>
+
+<!-- Q26 -->
+<div class="q-card" id="qc26">
+  <div class="q-num">Question 26 <span class="q-type-badge badge-diagram">Diagram</span></div>
+  <div class="q-text">After completing the IssueBook scenario, a developer notices methods like <code>borrowBook(copy)</code> and <code>setAvailable(false)</code> that don't yet exist in the class diagram. What should be done?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(26,'a')"><span class="opt-letter">A</span>Ignore them — sequence diagrams and class diagrams are independent artifacts</button>
+    <button class="opt-btn" onclick="pick(26,'b')"><span class="opt-letter">B</span>Update the class diagram to add these new methods — both artifacts must stay consistent</button>
+    <button class="opt-btn" onclick="pick(26,'c')"><span class="opt-letter">C</span>Delete the sequence diagram and start over</button>
+    <button class="opt-btn" onclick="pick(26,'d')"><span class="opt-letter">D</span>Only add the methods when the code is written — not in the diagram</button>
+  </div>
+  <div class="q-feedback" id="fb26"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PART D — DESIGN & BEST PRACTICES (Q27–Q30)
+══════════════════════════════════════════ -->
+<div class="section-divider">
+  <span class="sd-tag">Part D</span>
+  <span class="sd-title">Design Decisions &amp; Best Practices</span>
+</div>
+
+<!-- Q27 -->
+<div class="q-card" id="qc27">
+  <div class="q-num">Question 27 <span class="q-type-badge badge-theory">Theory</span></div>
+  <div class="q-text">Which of the following is stated as a best practice for <strong>dynamic modeling</strong>?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(27,'a')"><span class="opt-letter">A</span>Always start coding immediately, then derive diagrams from the code</button>
+    <button class="opt-btn" onclick="pick(27,'b')"><span class="opt-letter">B</span>Work iteratively: build class diagrams, use cases, interaction diagrams, and state diagrams — then verify consistency</button>
+    <button class="opt-btn" onclick="pick(27,'c')"><span class="opt-letter">C</span>One senior developer should create all diagrams alone without review</button>
+    <button class="opt-btn" onclick="pick(27,'d')"><span class="opt-letter">D</span>Sequence diagrams should be the very first artifact created, before use cases</button>
+  </div>
+  <div class="q-feedback" id="fb27"></div>
+</div>
+
+<!-- Q28 -->
+<div class="q-card" id="qc28">
+  <div class="q-num">Question 28 <span class="q-type-badge badge-theory">Theory</span></div>
+  <div class="q-text">A non-technical business analyst needs to validate a system design. Why are sequence diagrams more suitable than reading source code?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(28,'a')"><span class="opt-letter">A</span>Sequence diagrams always run faster than code</button>
+    <button class="opt-btn" onclick="pick(28,'b')"><span class="opt-letter">B</span>Business analysts, architects, and stakeholders who don't code can still read, validate, and contribute to sequence diagrams</button>
+    <button class="opt-btn" onclick="pick(28,'c')"><span class="opt-letter">C</span>Source code is always wrong and diagrams are always correct</button>
+    <button class="opt-btn" onclick="pick(28,'d')"><span class="opt-letter">D</span>Sequence diagrams automatically generate correct code</button>
+  </div>
+  <div class="q-feedback" id="fb28"></div>
+</div>
+
+<!-- Q29 -->
+<div class="q-card" id="qc29">
+  <div class="q-num">Question 29 <span class="q-type-badge badge-theory">Theory</span></div>
+  <div class="q-text">A sequence diagram is considered "close to code level" but deliberately stays slightly above it. Which advantage does this give?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(29,'a')"><span class="opt-letter">A</span>It can only be implemented in one specific programming language</button>
+    <button class="opt-btn" onclick="pick(29,'b')"><span class="opt-letter">B</span>It captures logic and intent without implementation detail — making it language-independent and readable to non-coders</button>
+    <button class="opt-btn" onclick="pick(29,'c')"><span class="opt-letter">C</span>It eliminates the need for testing</button>
+    <button class="opt-btn" onclick="pick(29,'d')"><span class="opt-letter">D</span>It replaces the class diagram entirely</button>
+  </div>
+  <div class="q-feedback" id="fb29"></div>
+</div>
+
+<!-- Q30 — DIAGRAM: alt frame -->
+<div class="q-card" id="qc30">
+  <div class="q-num">Question 30 <span class="q-type-badge badge-diagram">Diagram</span></div>
+  <div class="diag-label">📐 Observe the alt (alternative) fragment below</div>
+  <div class="diag-wrap">
+    <svg viewBox="0 0 480 180" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono,monospace" font-size="11">
+      <defs><marker id="alt1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#0f1117"/></marker></defs>
+      <rect x="30" y="10" width="70" height="22" fill="white" stroke="#2471a3" stroke-width="1.5"/>
+      <text x="65" y="25" text-anchor="middle" fill="#2471a3" font-size="10" text-decoration="underline">:GUI</text>
+      <line x1="65" y1="32" x2="65" y2="175" stroke="#2471a3" stroke-width="1" stroke-dasharray="4,3"/>
+      <rect x="61" y="50" width="8" height="110" fill="#eaf2fb" stroke="#2471a3" stroke-width="1"/>
+      <rect x="230" y="10" width="110" height="22" fill="white" stroke="#1e8449" stroke-width="1.5"/>
+      <text x="285" y="25" text-anchor="middle" fill="#1e8449" font-size="10" text-decoration="underline">:LibrarySystem</text>
+      <line x1="285" y1="32" x2="285" y2="175" stroke="#1e8449" stroke-width="1" stroke-dasharray="4,3"/>
+      <!-- alt frame -->
+      <rect x="40" y="42" width="420" height="125" fill="rgba(212,168,67,0.03)" stroke="#d4ac0d" stroke-width="1.5" stroke-dasharray="6,3"/>
+      <rect x="40" y="42" width="28" height="14" fill="#d4ac0d"/>
+      <text x="42" y="53" fill="white" font-size="9" font-weight="700">alt</text>
+      <text x="74" y="53" fill="#d4ac0d" font-size="9">[userFound]</text>
+      <!-- divider between alt branches -->
+      <line x1="40" y1="110" x2="460" y2="110" stroke="#d4ac0d" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="74" y="121" fill="#d4ac0d" font-size="9">[else]</text>
+      <!-- Branch 1 -->
+      <rect x="281" y="65" width="8" height="35" fill="#eafaf1" stroke="#1e8449" stroke-width="1"/>
+      <line x1="69" y1="72" x2="279" y2="72" stroke="#0f1117" stroke-width="1.5" marker-end="url(#alt1)"/>
+      <text x="172" y="67" text-anchor="middle" fill="#0f1117" font-size="9">issueBook(userID, copyID)</text>
+      <line x1="279" y1="88" x2="69" y2="88" stroke="#1e8449" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#alt1)"/>
+      <text x="172" y="84" text-anchor="middle" fill="#1e8449" font-size="9">success</text>
+      <!-- Branch 2 -->
+      <line x1="69" y1="128" x2="279" y2="128" stroke="#c0392b" stroke-width="1.5" marker-end="url(#alt1)"/>
+      <text x="172" y="123" text-anchor="middle" fill="#c0392b" font-size="9">displayError("User not found")</text>
+    </svg>
+  </div>
+  <div class="q-text">The <code>alt</code> fragment above has two branches separated by a dashed line. What does the lower branch labeled <code>[else]</code> represent?</div>
+  <div class="options">
+    <button class="opt-btn" onclick="pick(30,'a')"><span class="opt-letter">A</span>A loop that repeats when the user is not found</button>
+    <button class="opt-btn" onclick="pick(30,'b')"><span class="opt-letter">B</span>The alternative path — executed when the condition <code>[userFound]</code> is false (user does not exist)</button>
+    <button class="opt-btn" onclick="pick(30,'c')"><span class="opt-letter">C</span>An optional block that may or may not execute</button>
+    <button class="opt-btn" onclick="pick(30,'d')"><span class="opt-letter">D</span>A reference to another sequence diagram</button>
+  </div>
+  <div class="q-feedback" id="fb30"></div>
+</div>
+
+<!-- ── ACTION BAR ── -->
+<div class="action-bar">
+  <p style="color:var(--ink2);font-size:14px;margin-bottom:20px;">Answer all 30 questions before submitting.</p>
+  <button class="submit-btn" id="submitBtn" onclick="submitExam()" disabled>Submit Exam</button>
+  <div class="result-panel" id="resultPanel">
+    <div class="result-score-big" id="scoreDisplay">—</div>
+    <div class="result-grade" id="gradeDisplay">—</div>
+    <div class="result-sub" id="subDisplay">—</div>
+    <div class="result-breakdown">
+      <div class="rb-item"><div class="rb-num" id="rbCorrect">—</div><div class="rb-lbl">Correct</div></div>
+      <div class="rb-item"><div class="rb-num" id="rbWrong">—</div><div class="rb-lbl">Wrong</div></div>
+      <div class="rb-item"><div class="rb-num" id="rbPct">—</div><div class="rb-lbl">Percentage</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ESSAY QUESTIONS
+══════════════════════════════════════════ -->
+<div class="essay-section">
+  <span class="essay-tag">Essay Questions — Practice</span>
+  <div class="essay-title">Open-Ended Drawing &amp; Analysis</div>
+  <p class="essay-intro">Answer both questions on paper. Diagrams must follow proper UML sequence diagram notation.</p>
+
+  <!-- Essay Q1 -->
+  <div class="essay-q">
+    <div class="essay-q-num">Essay Question 01 — Drawing</div>
+    <div class="essay-q-text">
+      Consider the following use case for an <strong>ATM System</strong>:<br><br>
+      <em>"A Customer inserts their card. The ATM requests a PIN. The Customer enters the PIN. The ATM system validates the PIN with the Bank. If the PIN is valid, the Customer requests a withdrawal amount. The ATM checks the account balance. If sufficient funds exist, the ATM dispenses the cash and updates the account balance. Finally, the ATM returns the card and prints a receipt."</em>
+    </div>
+    <div class="essay-diag">
+      <svg viewBox="0 0 700 80" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono,monospace" font-size="10">
+        <text x="10" y="20" fill="#555" font-size="11" font-weight="700">Participants hint (place these at the top of your diagram):</text>
+        <rect x="10" y="30" width="90" height="30" fill="#fdebd0" stroke="#c0392b" stroke-width="1.5" rx="2"/>
+        <text x="55" y="50" text-anchor="middle" fill="#c0392b" font-size="10">Customer</text>
+        <rect x="115" y="30" width="90" height="30" fill="#eaf2fb" stroke="#2471a3" stroke-width="1.5" rx="2"/>
+        <text x="160" y="50" text-anchor="middle" fill="#2471a3" font-size="10" text-decoration="underline">:ATM</text>
+        <rect x="220" y="30" width="90" height="30" fill="#eafaf1" stroke="#1e8449" stroke-width="1.5" rx="2"/>
+        <text x="265" y="50" text-anchor="middle" fill="#1e8449" font-size="10" text-decoration="underline">:ATMSystem</text>
+        <rect x="325" y="30" width="90" height="30" fill="#fef9e7" stroke="#d4ac0d" stroke-width="1.5" rx="2"/>
+        <text x="370" y="50" text-anchor="middle" fill="#d4ac0d" font-size="10" text-decoration="underline">:Bank</text>
+        <rect x="430" y="30" width="90" height="30" fill="#f5eef8" stroke="#7d3c98" stroke-width="1.5" rx="2"/>
+        <text x="475" y="50" text-anchor="middle" fill="#7d3c98" font-size="10" text-decoration="underline">:Account</text>
+        <rect x="535" y="30" width="90" height="30" fill="#fdf2f2" stroke="#c0392b" stroke-width="1.5" rx="2" stroke-dasharray="4,3"/>
+        <text x="580" y="50" text-anchor="middle" fill="#c0392b" font-size="10" text-decoration="underline">:Receipt</text>
+      </svg>
+    </div>
+    <ul class="essay-parts">
+      <li><span class="ep-num">1</span>Draw a complete UML sequence diagram (sd WithdrawCash) for the normal flow described above. Include: the sd frame, all lifelines, activation boxes, synchronous messages, return messages, and at least ONE combined fragment (opt or alt) to handle the PIN validation or balance check condition.</li>
+      <li><span class="ep-num">2</span>Label all arrows with appropriate method names (e.g., <code>validatePIN(pin)</code>, <code>checkBalance()</code>, <code>dispense(amount)</code>).</li>
+      <li><span class="ep-num">3</span>Show the <code>:Receipt</code> object being <em>created</em> during the interaction using a create message (dashed arrow → filled head).</li>
+    </ul>
+    <div class="essay-marks">
+      <span>Drawing: <b>8 marks</b></span>
+      <span>Fragments: <b>4 marks</b></span>
+      <span>Notation accuracy: <b>3 marks</b></span>
+      <span>Total: <b>15 marks</b></span>
+    </div>
+  </div>
+
+  <!-- Essay Q2 -->
+  <div class="essay-q">
+    <div class="essay-q-num">Essay Question 02 — Analysis &amp; Reading</div>
+    <div class="essay-q-text">
+      Study the sequence diagram below for a <strong>Hotel Check-In System</strong>. Then answer the analysis questions that follow.
+    </div>
+    <div class="essay-diag">
+      <svg viewBox="0 0 720 310" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono,monospace" font-size="10">
+        <defs>
+          <marker id="es1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#0f1117"/></marker>
+          <marker id="es2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polyline points="0 0,10 3.5,0 7" fill="none" stroke="#7d3c98" stroke-width="1.5"/></marker>
+        </defs>
+        <rect x="4" y="4" width="712" height="302" fill="none" stroke="#0f1117" stroke-width="1.5"/>
+        <rect x="4" y="4" width="110" height="18" fill="#0f1117"/>
+        <text x="8" y="17" fill="white" font-size="9">sd HotelCheckIn</text>
+        <!-- Guest -->
+        <circle cx="40" cy="48" r="8" fill="none" stroke="#c0392b" stroke-width="1.5"/>
+        <line x1="40" y1="56" x2="40" y2="70" stroke="#c0392b" stroke-width="1.5"/>
+        <line x1="28" y1="63" x2="52" y2="63" stroke="#c0392b" stroke-width="1.5"/>
+        <line x1="40" y1="70" x2="32" y2="80" stroke="#c0392b" stroke-width="1.5"/>
+        <line x1="40" y1="70" x2="48" y2="80" stroke="#c0392b" stroke-width="1.5"/>
+        <text x="16" y="92" fill="#c0392b" font-size="8">:Guest</text>
+        <line x1="40" y1="85" x2="40" y2="300" stroke="#c0392b" stroke-width="1" stroke-dasharray="4,3"/>
+        <!-- :ReceptionDesk -->
+        <rect x="90" y="30" width="115" height="22" fill="white" stroke="#2471a3" stroke-width="1.5"/>
+        <text x="147" y="45" text-anchor="middle" fill="#2471a3" font-size="10" text-decoration="underline">:ReceptionDesk</text>
+        <line x1="147" y1="52" x2="147" y2="300" stroke="#2471a3" stroke-width="1" stroke-dasharray="4,3"/>
+        <!-- :HotelSystem -->
+        <rect x="255" y="30" width="110" height="22" fill="white" stroke="#1e8449" stroke-width="1.5"/>
+        <text x="310" y="45" text-anchor="middle" fill="#1e8449" font-size="10" text-decoration="underline">:HotelSystem</text>
+        <line x1="310" y1="52" x2="310" y2="300" stroke="#1e8449" stroke-width="1" stroke-dasharray="4,3"/>
+        <!-- :Room -->
+        <rect x="420" y="30" width="75" height="22" fill="white" stroke="#7d3c98" stroke-width="1.5"/>
+        <text x="457" y="45" text-anchor="middle" fill="#7d3c98" font-size="10" text-decoration="underline">:Room</text>
+        <line x1="457" y1="52" x2="457" y2="300" stroke="#7d3c98" stroke-width="1" stroke-dasharray="4,3"/>
+        <!-- :Invoice (created) -->
+        <rect x="560" y="30" width="80" height="22" fill="white" stroke="#d4ac0d" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <text x="600" y="45" text-anchor="middle" fill="#d4ac0d" font-size="10" text-decoration="underline">:Invoice</text>
+        <line x1="600" y1="52" x2="600" y2="300" stroke="#d4ac0d" stroke-width="1" stroke-dasharray="4,3" opacity="0.4"/>
+        <!-- Activation boxes -->
+        <rect x="36" y="90" width="8" height="196" fill="#fdebd0" stroke="#c0392b" stroke-width="1"/>
+        <rect x="143" y="100" width="8" height="178" fill="#eaf2fb" stroke="#2471a3" stroke-width="1"/>
+        <rect x="306" y="114" width="8" height="148" fill="#eafaf1" stroke="#1e8449" stroke-width="1"/>
+        <rect x="453" y="130" width="8" height="30" fill="#f5eef8" stroke="#7d3c98" stroke-width="1"/>
+        <rect x="596" y="188" width="8" height="40" fill="#fef9e7" stroke="#d4ac0d" stroke-width="1"/>
+        <!-- M1 -->
+        <line x1="44" y1="100" x2="141" y2="100" stroke="#0f1117" stroke-width="1.5" marker-end="url(#es1)"/>
+        <text x="90" y="96" text-anchor="middle" fill="#0f1117" font-size="8">checkIn(guestID)</text>
+        <!-- M2 -->
+        <line x1="151" y1="114" x2="304" y2="114" stroke="#0f1117" stroke-width="1.5" marker-end="url(#es1)"/>
+        <text x="226" y="110" text-anchor="middle" fill="#0f1117" font-size="8">verifyReservation(guestID)</text>
+        <!-- M3 -->
+        <line x1="314" y1="130" x2="451" y2="130" stroke="#0f1117" stroke-width="1.5" marker-end="url(#es1)"/>
+        <text x="381" y="126" text-anchor="middle" fill="#0f1117" font-size="8">getRoomStatus()</text>
+        <!-- reply from room -->
+        <line x1="451" y1="160" x2="314" y2="160" stroke="#7d3c98" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#es2)"/>
+        <text x="381" y="156" text-anchor="middle" fill="#7d3c98" font-size="8">roomAvailable: Boolean</text>
+        <!-- opt frame -->
+        <rect x="108" y="172" width="572" height="110" fill="rgba(30,132,73,0.03)" stroke="#1e8449" stroke-width="1.5" stroke-dasharray="6,3"/>
+        <rect x="108" y="172" width="28" height="14" fill="#1e8449"/>
+        <text x="110" y="183" fill="white" font-size="8">opt</text>
+        <text x="142" y="183" fill="#1e8449" font-size="8">[roomAvailable == true]</text>
+        <!-- M4: assignRoom -->
+        <line x1="314" y1="194" x2="451" y2="194" stroke="#0f1117" stroke-width="1.5" marker-end="url(#es1)"/>
+        <text x="381" y="190" text-anchor="middle" fill="#0f1117" font-size="8">assignRoom(guestID)</text>
+        <!-- M5: create Invoice -->
+        <line x1="314" y1="210" x2="594" y2="210" stroke="#0f1117" stroke-width="1.5" stroke-dasharray="4,4" marker-end="url(#es1)"/>
+        <text x="452" y="206" text-anchor="middle" fill="#0f1117" font-size="8">create Invoice(guestID, roomID)</text>
+        <!-- M6: updateStatus -->
+        <line x1="314" y1="228" x2="451" y2="228" stroke="#0f1117" stroke-width="1.5" marker-end="url(#es1)"/>
+        <text x="381" y="224" text-anchor="middle" fill="#0f1117" font-size="8">setOccupied(true)</text>
+        <!-- M7: notify -->
+        <line x1="151" y1="266" x2="44" y2="266" stroke="#2471a3" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#es1)"/>
+        <text x="93" y="262" text-anchor="middle" fill="#2471a3" font-size="8">displayCheckInSuccess()</text>
+      </svg>
+    </div>
+    <ul class="essay-parts">
+      <li><span class="ep-num">1</span>List ALL the objects/participants in the diagram and identify which one is created dynamically during the interaction.</li>
+      <li><span class="ep-num">2</span>What condition controls the <code>opt</code> block? What happens if <code>roomAvailable == false</code>?</li>
+      <li><span class="ep-num">3</span>Identify the message that triggers <code>:Invoice</code> creation. What type of arrow is used (synchronous, asynchronous, or create)? How can you tell?</li>
+      <li><span class="ep-num">4</span>A new requirement states: <em>"If the guest has a VIP membership, upgrade the room automatically."</em> What combined fragment would you add, and where in the diagram would it go?</li>
+      <li><span class="ep-num">5</span>Which methods discovered in this diagram should be added back to the <strong>class diagram</strong> for the <code>Room</code> class?</li>
+    </ul>
+    <div class="essay-marks">
+      <span>Part 1: <b>2 marks</b></span>
+      <span>Part 2: <b>3 marks</b></span>
+      <span>Part 3: <b>3 marks</b></span>
+      <span>Part 4: <b>3 marks</b></span>
+      <span>Part 5: <b>2 marks</b></span>
+      <span>Total: <b>13 marks</b></span>
+    </div>
+  </div>
+</div>
+
+</div><!-- /exam-body -->
+
+<footer class="exam-footer">
+  CS251 — Software Engineering · Winter 2026<br>
+  Lecture 6: Sequence Diagrams · Mohammad El-Ramly, PhD · Cairo University<br>
+  Based on: Lethbridge &amp; Laganière, Object-Oriented Software Engineering, 2nd Edition, Chapter 8
+</footer>
+
+<script>
+// ── ANSWER KEY ──────────────────────────────
+const ANSWERS = {
+  1:'b', 2:'b', 3:'c', 4:'b', 5:'b',
+  6:'c', 7:'b', 8:'b', 9:'c', 10:'d',
+  11:'b', 12:'b', 13:'b', 14:'c', 15:'b',
+  16:'b', 17:'b', 18:'c', 19:'b', 20:'b',
+  21:'b', 22:'c', 23:'b', 24:'c', 25:'b',
+  26:'b', 27:'b', 28:'b', 29:'b', 30:'b'
+};
+
+const EXPLANATIONS = {
+  1: "Modeling = building an abstraction of reality — simplified to highlight what matters for a purpose.",
+  2: "The 80/20 rule: 20% of UML features handle 80% of all problems. Focus on the critical subset.",
+  3: "Class Diagrams show the static structure: classes, attributes, methods, and associations.",
+  4: "An Interaction Diagram needs: (1) a Use Case defining WHAT, and (2) a Class Diagram defining WHO.",
+  5: "Sequence Diagrams: time ordering (vertical axis). Communication Diagrams: structural relationships.",
+  6: "In a sequence diagram the vertical axis = time. Higher = earlier. Lower = later.",
+  7: "Actors are represented by the stick-person symbol — same as in use case diagrams.",
+  8: "lecturer[i]:Lecturer = the object 'lecturer' at index i from a collection, of class Lecturer.",
+  9: "'sd' is the keyword meaning 'sequence diagram' — it labels the frame's tab.",
+  10: "'opt' = optional (if-only, no else). 'alt' = alternative (if/else). 'loop' = repeated. 'ref' = reference.",
+  11: "The class diagram defines WHO participates. You must know your objects before assigning responsibilities.",
+  12: "Language independence: the same diagram can be implemented in Java, Python, C#, or any OO language.",
+  13: "Solid line + open arrowhead = Asynchronous message (sender continues without waiting for reply).",
+  14: "Arrow ③: dashed line + open arrowhead = Return/Reply message carrying a value back to the caller.",
+  15: "The thin rectangle ON a lifeline is an Activation Box — it shows the object is currently executing.",
+  16: "'opt' blocks are skipped entirely when the condition is false — no messages inside are sent.",
+  17: "An object created mid-interaction has its box placed at the point in time when 'create' is sent.",
+  18: "A large ✕ at the end of a lifeline = the object is destroyed/deleted at that point in the interaction.",
+  19: "loop 0..numPurchases repeats the messages inside for each purchase, from index 0 to numPurchases.",
+  20: "':Lecturer' (colon prefix, no object name) = an anonymous object of class Lecturer.",
+  21: "The first arrow from Librarian goes to :GUI with message checkUserStatus(ID).",
+  22: ":Record is created mid-interaction — its box appears lower (inside the opt frame) via a 'create' message.",
+  23: "The opt block contains all the book issuing logic: issueBook, checkStatus, create Record, borrowBook, setAvailable.",
+  24: ":LibrarySystem calls setAvailable(false) on :BookCopy — the arrow originates from its lifeline.",
+  25: "A dashed line going back = a return/reply message. It carries the UserStatus value back to :LibrarySystem.",
+  26: "Sequence diagrams and class diagrams must stay consistent. New methods discovered = update the class diagram.",
+  27: "Best practice: work iteratively — develop class diagrams, use cases, interaction diagrams, state diagrams, then verify consistency.",
+  28: "Non-coders (business analysts, architects, stakeholders) can read and validate sequence diagrams — not source code.",
+  29: "Slightly above code level = captures intent without implementation detail = language-independent + readable to non-coders.",
+  30: "In 'alt', the [else] branch executes when the main condition is false — here when userFound is false (user doesn't exist)."
+};
+
+// ── STATE ────────────────────────────────────
+const selected = {};
+let submitted = false;
+
+function pick(qNum, letter) {
+  if (submitted) return;
+  selected[qNum] = letter;
+
+  const card = document.getElementById('qc' + qNum);
+  const btns = card.querySelectorAll('.opt-btn');
+  btns.forEach(b => b.classList.remove('selected'));
+
+  const letters = ['a','b','c','d'];
+  btns[letters.indexOf(letter)].classList.add('selected');
+
+  card.classList.add('answered');
+  card.classList.remove('wrong-answered');
+
+  updateProgress();
+}
+
+function updateProgress() {
+  const count = Object.keys(selected).length;
+  document.getElementById('progCount').textContent = count;
+  document.getElementById('progBar').style.width = (count / 30 * 100) + '%';
+  document.getElementById('submitBtn').disabled = count < 30;
+}
+
+function submitExam() {
+  if (submitted) return;
+  submitted = true;
+  document.getElementById('submitBtn').disabled = true;
+
+  let correct = 0;
+  const letters = ['a','b','c','d'];
+
+  for (let i = 1; i <= 30; i++) {
+    const card = document.getElementById('qc' + i);
+    const btns = card.querySelectorAll('.opt-btn');
+    const userAnswer = selected[i];
+    const rightAnswer = ANSWERS[i];
+    const fb = document.getElementById('fb' + i);
+
+    btns.forEach(b => b.classList.remove('selected'));
+    btns.forEach((b, idx) => {
+      if (letters[idx] === rightAnswer) b.classList.add(userAnswer === rightAnswer ? 'correct' : 'reveal-correct');
+    });
+
+    if (userAnswer === rightAnswer) {
+      correct++;
+      btns[letters.indexOf(userAnswer)].classList.add('correct');
+      card.classList.remove('wrong-answered');
+      card.classList.add('answered');
+      fb.textContent = '✓ Correct — ' + EXPLANATIONS[i];
+      fb.className = 'q-feedback show ok';
+    } else {
+      btns[letters.indexOf(userAnswer)].classList.add('wrong');
+      card.classList.remove('answered');
+      card.classList.add('wrong-answered');
+      fb.textContent = '✗ Incorrect — ' + EXPLANATIONS[i];
+      fb.className = 'q-feedback show err';
+    }
+  }
+
+  const pct = Math.round(correct / 30 * 100);
+  let grade = '';
+  if (pct >= 90) grade = 'Excellent — A';
+  else if (pct >= 80) grade = 'Very Good — B';
+  else if (pct >= 70) grade = 'Good — C';
+  else if (pct >= 60) grade = 'Pass — D';
+  else grade = 'Fail — retake recommended';
+
+  document.getElementById('scoreDisplay').innerHTML = correct + '<span> / 30</span>';
+  document.getElementById('gradeDisplay').textContent = grade;
+  document.getElementById('subDisplay').textContent = 'EXAM COMPLETED';
+  document.getElementById('rbCorrect').textContent = correct;
+  document.getElementById('rbWrong').textContent = 30 - correct;
+  document.getElementById('rbPct').textContent = pct + '%';
+  document.getElementById('resultPanel').classList.add('show');
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+updateProgress();
+</script>
+</body>
+</html>

@@ -1,0 +1,2601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS251 · Lecture 17 · Software Configuration Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f1a;
+    --surface: #141628;
+    --surface2: #1c1f38;
+    --border: #2a2d4a;
+    --accent: #6c63ff;
+    --accent2: #ff6b6b;
+    --accent3: #43e97b;
+    --accent4: #f7971e;
+    --text: #e8eaf6;
+    --text-muted: #7b7fa8;
+    --text-dim: #4a4e7a;
+    --code-bg: #0a0c1a;
+    --correct: #43e97b;
+    --wrong: #ff6b6b;
+    --quiz-bg: #151830;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Crimson Pro', Georgia, serif;
+    font-size: 18px;
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    position: fixed;
+    left: 0; top: 0;
+    width: 260px; height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    z-index: 100;
+    padding: 24px 0;
+    transition: transform 0.3s ease;
+  }
+
+  #sidebar .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding: 0 24px 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+
+  #sidebar .logo span { color: var(--text-muted); display: block; font-size: 10px; margin-top: 4px; font-weight: 400; }
+
+  #sidebar nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 24px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    border-left: 2px solid transparent;
+  }
+
+  #sidebar nav a:hover,
+  #sidebar nav a.active {
+    color: var(--text);
+    background: rgba(108,99,255,0.08);
+    border-left-color: var(--accent);
+  }
+
+  #sidebar nav a .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    min-width: 20px;
+  }
+
+  /* ── MAIN CONTENT ── */
+  #main {
+    margin-left: 260px;
+    min-height: 100vh;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #0d0f1a 0%, #141628 50%, #1a1040 100%);
+    padding: 80px 64px 60px;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -40%;
+    right: -10%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(108,99,255,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(32px, 4vw, 52px);
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+
+  .hero h1 span { color: var(--accent); }
+
+  .hero p {
+    font-size: 18px;
+    color: var(--text-muted);
+    max-width: 600px;
+    margin-bottom: 32px;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  .hero-stat {
+    text-align: center;
+  }
+
+  .hero-stat .val {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .hero-stat .lbl {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 1px;
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 260px;
+    height: 3px;
+    background: var(--accent);
+    width: 0%;
+    z-index: 200;
+    transition: width 0.1s;
+  }
+
+  /* ── SECTIONS ── */
+  .section {
+    padding: 60px 64px;
+    border-bottom: 1px solid var(--border);
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .section.visible { opacity: 1; transform: translateY(0); }
+
+  .section-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    margin-top: 6px;
+    white-space: nowrap;
+  }
+
+  .section h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 28px;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .section h2 .accent { color: var(--accent); }
+
+  .section h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 19px;
+    color: var(--text);
+    margin: 32px 0 12px;
+  }
+
+  .section p { color: var(--text-muted); margin-bottom: 16px; }
+
+  /* Cards */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+  }
+
+  .card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    position: relative;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+  .card .card-icon {
+    font-size: 24px;
+    margin-bottom: 10px;
+  }
+
+  .card h4 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .card p { font-size: 15px; color: var(--text-muted); margin: 0; }
+
+  /* Highlight box */
+  .highlight {
+    background: rgba(108,99,255,0.08);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 16px 20px;
+    margin: 20px 0;
+  }
+
+  .highlight.warn {
+    background: rgba(255,107,107,0.08);
+    border-left-color: var(--accent2);
+  }
+
+  .highlight.success {
+    background: rgba(67,233,123,0.08);
+    border-left-color: var(--accent3);
+  }
+
+  .highlight.info {
+    background: rgba(247,151,30,0.08);
+    border-left-color: var(--accent4);
+  }
+
+  .highlight strong { color: var(--text); font-family: 'Syne', sans-serif; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; display: block; margin-bottom: 6px; }
+
+  /* Code block */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    color: #a8b3d8;
+    margin: 20px 0;
+    overflow-x: auto;
+    position: relative;
+  }
+
+  .code-block .c-keyword { color: #c792ea; }
+  .code-block .c-cmd { color: #82aaff; }
+  .code-block .c-comment { color: #546e7a; font-style: italic; }
+  .code-block .c-string { color: #c3e88d; }
+  .code-block .c-flag { color: #f78c6c; }
+  .code-block .code-label {
+    position: absolute;
+    top: 8px; right: 12px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; margin: 20px 0; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+
+  th {
+    background: var(--surface2);
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+
+  tr:hover td { background: rgba(108,99,255,0.04); }
+
+  td code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 3px;
+    color: #82aaff;
+  }
+
+  /* Diagram: SCM Activities */
+  .diagram-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    margin: 24px 0;
+    text-align: center;
+  }
+
+  /* Flow chart */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 24px 0;
+  }
+
+  .flow-step {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    text-align: center;
+    min-width: 120px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    position: relative;
+    transition: border-color 0.2s;
+  }
+
+  .flow-step:hover { border-color: var(--accent); }
+
+  .flow-step .step-sub {
+    font-family: 'Crimson Pro', serif;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 400;
+    margin-top: 4px;
+  }
+
+  .flow-arrow {
+    color: var(--accent);
+    font-size: 20px;
+    padding: 0 8px;
+  }
+
+  .flow-step.highlight-step { border-color: var(--accent); background: rgba(108,99,255,0.1); }
+
+  /* Badge */
+  .badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(108,99,255,0.15);
+    color: var(--accent);
+    border: 1px solid rgba(108,99,255,0.3);
+    margin: 2px;
+  }
+
+  .badge.green { background: rgba(67,233,123,0.12); color: var(--accent3); border-color: rgba(67,233,123,0.3); }
+  .badge.red { background: rgba(255,107,107,0.12); color: var(--accent2); border-color: rgba(255,107,107,0.3); }
+  .badge.orange { background: rgba(247,151,30,0.12); color: var(--accent4); border-color: rgba(247,151,30,0.3); }
+
+  /* ── SCM DIAGRAM: Software Families Tree ── */
+  .tree-diagram {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 32px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin: 24px 0;
+  }
+
+  .tree-row { display: flex; gap: 20px; align-items: center; justify-content: center; }
+
+  .tree-node {
+    background: var(--surface);
+    border: 2px solid var(--accent);
+    border-radius: 24px;
+    padding: 10px 20px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    text-align: center;
+    min-width: 100px;
+    position: relative;
+  }
+
+  .tree-node.secondary { border-color: var(--accent4); }
+  .tree-node.leaf { border-color: var(--accent3); font-size: 12px; min-width: 80px; }
+
+  .tree-connector {
+    width: 2px;
+    height: 24px;
+    background: var(--border);
+    margin: 0 auto;
+  }
+
+  .tree-h-connector {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0;
+  }
+
+  /* ── CHANGE CONTROL FLOW ── */
+  .flowchart {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 24px 0;
+  }
+
+  .fc-node {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    position: relative;
+  }
+
+  .fc-node.diamond {
+    background: rgba(247,151,30,0.1);
+    border-color: var(--accent4);
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    padding: 28px 14px;
+  }
+
+  .fc-node.oval {
+    background: rgba(108,99,255,0.1);
+    border-color: var(--accent);
+    border-radius: 50px;
+  }
+
+  .fc-node.rect-accent { border-color: var(--accent3); background: rgba(67,233,123,0.08); }
+
+  /* ── GIT BRANCHING DIAGRAM ── */
+  .git-branch-diagram {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px 24px;
+    margin: 24px 0;
+    overflow-x: auto;
+  }
+
+  .branch-row {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 6px;
+  }
+
+  .branch-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    min-width: 80px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    text-align: center;
+    margin-right: 12px;
+    font-weight: 600;
+  }
+
+  .bl-master { background: #f7971e33; color: #f7971e; }
+  .bl-hotfix { background: #ff6b6b22; color: #ff6b6b; }
+  .bl-release { background: #c792ea22; color: #c792ea; }
+  .bl-develop { background: #43e97b22; color: #43e97b; }
+  .bl-feature { background: #82aaff22; color: #82aaff; }
+
+  .commit-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid;
+    margin: 0 4px;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .commit-dot.master { border-color: #f7971e; background: #f7971e55; }
+  .commit-dot.hotfix { border-color: #ff6b6b; background: #ff6b6b55; }
+  .commit-dot.release { border-color: #c792ea; background: #c792ea55; }
+  .commit-dot.develop { border-color: #43e97b; background: #43e97b55; }
+  .commit-dot.feature { border-color: #82aaff; background: #82aaff55; }
+
+  .commit-line {
+    height: 2px;
+    background: var(--border);
+    flex: 1;
+    min-width: 16px;
+    max-width: 32px;
+  }
+
+  .branch-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    margin: 0 4px;
+  }
+
+  .bt-v { background: #f7971e33; color: #f7971e; }
+
+  /* ── QUIZ ── */
+  .quiz-section {
+    background: var(--quiz-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    margin: 40px 0;
+  }
+
+  .quiz-section .quiz-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .quiz-section .quiz-subtitle {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .quiz-q {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+
+  .quiz-q.answered { border-color: var(--border); }
+
+  .quiz-q .q-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text);
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+
+  .quiz-q .q-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .option {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 16px;
+    cursor: pointer;
+    font-size: 15px;
+    color: var(--text-muted);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Crimson Pro', serif;
+  }
+
+  .option:hover:not(.locked) {
+    border-color: var(--accent);
+    color: var(--text);
+    background: rgba(108,99,255,0.06);
+  }
+
+  .option .opt-key {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .option.correct {
+    background: rgba(67,233,123,0.1);
+    border-color: var(--correct);
+    color: var(--text);
+  }
+
+  .option.correct .opt-key { background: var(--correct); color: #000; border-color: var(--correct); }
+
+  .option.wrong {
+    background: rgba(255,107,107,0.1);
+    border-color: var(--wrong);
+    color: var(--text-muted);
+    text-decoration: line-through;
+  }
+
+  .option.wrong .opt-key { background: var(--wrong); color: #fff; border-color: var(--wrong); }
+
+  .option.reveal-correct {
+    background: rgba(67,233,123,0.05);
+    border-color: rgba(67,233,123,0.4);
+    color: var(--text-muted);
+  }
+
+  .option.locked { cursor: default; }
+
+  .q-feedback {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    display: none;
+  }
+
+  .q-feedback.correct { background: rgba(67,233,123,0.1); color: var(--correct); border: 1px solid rgba(67,233,123,0.2); }
+  .q-feedback.wrong { background: rgba(255,107,107,0.1); color: var(--accent2); border: 1px solid rgba(255,107,107,0.2); }
+  .q-feedback.show { display: block; }
+
+  .quiz-result {
+    text-align: center;
+    padding: 20px;
+    border-radius: 10px;
+    margin-top: 20px;
+    font-family: 'Syne', sans-serif;
+    display: none;
+  }
+
+  .quiz-result.show { display: block; }
+
+  .quiz-result .score-big {
+    font-size: 48px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .quiz-result .score-label {
+    font-size: 14px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .quiz-result .score-msg {
+    font-size: 16px;
+    color: var(--text-muted);
+    margin-top: 10px;
+    font-family: 'Crimson Pro', serif;
+  }
+
+  /* Exam section */
+  #exam-section {
+    background: linear-gradient(135deg, #0d0f1a 0%, #1a1040 100%);
+    border-top: 2px solid var(--accent);
+    padding: 60px 64px;
+  }
+
+  .exam-header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .exam-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 36px;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .exam-header h2 span { color: var(--accent2); }
+
+  .exam-header p {
+    color: var(--text-muted);
+    font-size: 16px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .exam-timer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0 40px;
+  }
+
+  .timer-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--accent4);
+    min-width: 80px;
+    text-align: center;
+  }
+
+  .timer-sep { font-size: 24px; color: var(--text-muted); }
+
+  #start-exam-btn, .retry-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 14px 32px;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: block;
+    margin: 0 auto;
+  }
+
+  #start-exam-btn:hover, .retry-btn:hover {
+    background: #7c75ff;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(108,99,255,0.3);
+  }
+
+  .exam-questions { display: none; }
+  .exam-questions.active { display: block; }
+
+  .exam-q-counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    text-align: right;
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+  }
+
+  #submit-exam-btn {
+    background: var(--accent2);
+    color: white;
+    border: none;
+    padding: 16px 48px;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: block;
+    margin: 32px auto 0;
+  }
+
+  #submit-exam-btn:hover {
+    background: #ff4757;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(255,107,107,0.3);
+  }
+
+  .exam-result-panel {
+    text-align: center;
+    padding: 48px;
+    display: none;
+  }
+
+  .exam-result-panel.show { display: block; }
+
+  .exam-score-circle {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: conic-gradient(var(--accent) var(--pct, 0%), var(--surface2) 0%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    position: relative;
+  }
+
+  .exam-score-circle::before {
+    content: '';
+    position: absolute;
+    inset: 12px;
+    background: var(--bg);
+    border-radius: 50%;
+  }
+
+  .exam-score-inner {
+    position: relative;
+    z-index: 1;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 32px;
+    color: var(--text);
+  }
+
+  .exam-grade {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 48px;
+    margin-bottom: 8px;
+  }
+
+  .grade-A { color: var(--accent3); }
+  .grade-B { color: var(--accent); }
+  .grade-C { color: var(--accent4); }
+  .grade-D, .grade-F { color: var(--accent2); }
+
+  .exam-breakdown {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    max-width: 500px;
+    margin: 24px auto;
+  }
+
+  .breakdown-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .breakdown-item .b-val {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    color: var(--accent);
+  }
+
+  .breakdown-item .b-lbl {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  /* List styles */
+  ul.styled, ol.styled {
+    padding-left: 24px;
+    margin: 16px 0;
+    color: var(--text-muted);
+  }
+
+  ul.styled li, ol.styled li {
+    margin-bottom: 8px;
+    padding-left: 4px;
+  }
+
+  ul.styled li::marker { color: var(--accent); }
+  ol.styled li::marker { color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+
+  strong { color: var(--text); font-weight: 600; }
+
+  /* Separator */
+  .sep {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 40px 0;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .sep::before, .sep::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Mobile toggle */
+  #menu-toggle {
+    display: none;
+    position: fixed;
+    top: 16px; left: 16px;
+    z-index: 300;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 18px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @media (max-width: 900px) {
+    #sidebar { transform: translateX(-260px); }
+    #sidebar.open { transform: translateX(0); }
+    #main { margin-left: 0; }
+    .progress-bar { left: 0; }
+    .section, .hero { padding: 40px 24px; }
+    #exam-section { padding: 40px 24px; }
+    #menu-toggle { display: flex; }
+    .flowchart { grid-template-columns: 1fr; }
+    .exam-breakdown { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero > * { animation: fadeUp 0.6s ease both; }
+  .hero .tag { animation-delay: 0.1s; }
+  .hero h1 { animation-delay: 0.2s; }
+  .hero p { animation-delay: 0.3s; }
+  .hero-stats { animation-delay: 0.4s; }
+
+  /* Tooltip */
+  .tooltip-wrap { position: relative; display: inline-block; }
+  .tooltip-wrap .tip {
+    display: none;
+    position: absolute;
+    bottom: 100%; left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    white-space: nowrap;
+    z-index: 50;
+    font-family: 'Crimson Pro', serif;
+  }
+  .tooltip-wrap:hover .tip { display: block; }
+
+  /* SCM Lifecycle SVG embed area */
+  .svg-container {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+    overflow: hidden;
+  }
+
+  .svg-container svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+
+  /* Inline note */
+  .inline-note {
+    display: inline;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    color: #82aaff;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+<button id="menu-toggle" onclick="toggleSidebar()">☰</button>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="logo">CS251 · L17<span>Software Config. Mgmt.</span></div>
+  <nav>
+    <a href="#sec-intro" class="nav-link"><span class="num">01</span>Introduction</a>
+    <a href="#sec-scm-def" class="nav-link"><span class="num">02</span>SCM Definition</a>
+    <a href="#sec-sci" class="nav-link"><span class="num">03</span>Config Items (SCI)</a>
+    <a href="#sec-baseline" class="nav-link"><span class="num">04</span>Baselines</a>
+    <a href="#sec-version" class="nav-link"><span class="num">05</span>Version Control</a>
+    <a href="#sec-git" class="nav-link"><span class="num">06</span>Git in Depth</a>
+    <a href="#sec-change" class="nav-link"><span class="num">07</span>Change Management</a>
+    <a href="#sec-release" class="nav-link"><span class="num">08</span>Release Planning</a>
+    <a href="#sec-backup" class="nav-link"><span class="num">09</span>Backup Strategy</a>
+    <a href="#exam-section" class="nav-link"><span class="num">★</span>Final Exam (30Q)</a>
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<main id="main">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="tag">CS251 · Winter 2026 · Dr. Mohammad El-Ramly</div>
+    <h1>Lecture 17<br><span>Software Configuration</span><br>Management</h1>
+    <p>A complete interactive study guide with diagrams, code, mini-quizzes, and a final 30-question exam.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="val">5</div><div class="lbl">Main Topics</div></div>
+      <div class="hero-stat"><div class="val">5</div><div class="lbl">Mini Quizzes</div></div>
+      <div class="hero-stat"><div class="val">30</div><div class="lbl">Exam Questions</div></div>
+      <div class="hero-stat"><div class="val">78</div><div class="lbl">Slides Covered</div></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 1 · INTRODUCTION / WHY SCM
+       ═══════════════════════════════════════════════════════ -->
+  <section class="section" id="sec-intro">
+    <div class="section-header">
+      <div class="section-num">01</div>
+      <h2>Why Does <span class="accent">Software Change</span>?</h2>
+    </div>
+
+    <p>Software is never static. From the moment a project starts, code, documents, and data are continuously updated. Without discipline, this leads to chaos.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">🐛</div>
+        <h4>Defect Fixes</h4>
+        <p>Bugs discovered after release must be patched — every patch changes something.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">✨</div>
+        <h4>New Features</h4>
+        <p>Customer needs evolve; the software must grow with them.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🏗️</div>
+        <h4>Refactoring</h4>
+        <p>Improving internal structure without changing external behavior.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🌍</div>
+        <h4>Environment Changes</h4>
+        <p>OS upgrades, new hardware, framework changes force adaptations.</p>
+      </div>
+    </div>
+
+    <h3>The Core Problems Without SCM</h3>
+    <p>The lecture identifies four classic pain points that SCM solves:</p>
+
+    <div class="highlight warn">
+      <strong>⚠ The Four SCM Problems</strong>
+      <ul class="styled">
+        <li><strong>Who changed this?</strong> — No authorship tracking means no accountability.</li>
+        <li><strong>"This bug was not there!"</strong> — Without history, you can't verify when or why a regression was introduced.</li>
+        <li><strong>My changes are now lost!</strong> — A collaborator overwrote your work because there was no coordination.</li>
+        <li><strong>Working on a separate copy — how do I merge?</strong> — Parallel development without a merge strategy is a nightmare.</li>
+      </ul>
+    </div>
+
+    <h3>Where SCM Fits in the Course</h3>
+    <p>The lecture positions SCM inside the wider software lifecycle. Note the staircase from Requirements → Analysis → Design → Implement → Test, and the management activities layered on top:</p>
+
+    <div class="flow" style="flex-wrap:wrap; gap:10px 0;">
+      <div class="flow-step">Process<br>Management<div class="step-sub">How we work</div></div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-step">Project<br>Management<div class="step-sub">Plan & track</div></div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-step highlight-step">Configuration<br>Management<div class="step-sub">← WE ARE HERE</div></div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-step">Quality<br>Assurance<div class="step-sub">Verify & validate</div></div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-step">Professional<br>Ethics<div class="step-sub">Responsibility</div></div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-step">Software<br>Economics<div class="step-sub">Cost models</div></div>
+    </div>
+
+    <!-- MINI QUIZ 1 -->
+    <div class="quiz-section" id="quiz1">
+      <div class="quiz-title">⚡ Mini Quiz 1</div>
+      <div class="quiz-subtitle">// Section: Introduction & Motivation · 3 Questions</div>
+
+      <div class="quiz-q" id="q1_1">
+        <div class="q-num">Q 1.1</div>
+        <div class="q-text">Which of the following is NOT one of the four core problems addressed by Software Configuration Management according to the lecture?</div>
+        <div class="options">
+          <div class="option" onclick="answer(this,'q1_1','wrong')"><span class="opt-key">A</span> "Who changed this file?"</div>
+          <div class="option" onclick="answer(this,'q1_1','wrong')"><span class="opt-key">B</span> "This bug was not there before!"</div>
+          <div class="option" onclick="answer(this,'q1_1','correct')"><span class="opt-key">C</span> "The software is too slow to compile."</div>
+          <div class="option" onclick="answer(this,'q1_1','wrong')"><span class="opt-key">D</span> "I worked on a separate copy — how do I merge?"</div>
+        </div>
+        <div class="q-feedback correct">✓ Correct! Compilation speed is a build concern, not an SCM concern.</div>
+        <div class="q-feedback wrong">✗ Wrong. That IS one of the four problems. "Too slow to compile" is not.</div>
+      </div>
+
+      <div class="quiz-q" id="q1_2">
+        <div class="q-num">Q 1.2</div>
+        <div class="q-text">In the course roadmap shown in the lecture, Configuration Management comes directly AFTER which topic?</div>
+        <div class="options">
+          <div class="option" onclick="answer(this,'q1_2','wrong')"><span class="opt-key">A</span> Quality Assurance</div>
+          <div class="option" onclick="answer(this,'q1_2','correct')"><span class="opt-key">B</span> Project Management</div>
+          <div class="option" onclick="answer(this,'q1_2','wrong')"><span class="opt-key">C</span> Software Economics</div>
+          <div class="option" onclick="answer(this,'q1_2','wrong')"><span class="opt-key">D</span> Professional Ethics</div>
+        </div>
+        <div class="q-feedback correct">✓ Correct! The order is: Process Mgmt → Project Mgmt → Configuration Mgmt → QA → Ethics → Economics.</div>
+        <div class="q-feedback wrong">✗ Incorrect. Refer to the course roadmap on slide 4.</div>
+      </div>
+
+      <div class="quiz-q" id="q1_3">
+        <div class="q-num">Q 1.3</div>
+        <div class="q-text">The diagram "Software Changes Over Time" (slide 10) shows two system states labeled 1 and 2. What do these numbers represent?</div>
+        <div class="options">
+          <div class="option" onclick="answer(this,'q1_3','wrong')"><span class="opt-key">A</span> Two different developers working in parallel</div>
+          <div class="option" onclick="answer(this,'q1_3','wrong')"><span class="opt-key">B</span> Two modules inside one release</div>
+          <div class="option" onclick="answer(this,'q1_3','correct')"><span class="opt-key">C</span> Two consecutive releases of the same system (before and after change)</div>
+          <div class="option" onclick="answer(this,'q1_3','wrong')"><span class="opt-key">D</span> Two different testing environments</div>
+        </div>
+        <div class="q-feedback correct">✓ Correct! The diagram shows a system's state evolving from release 1 to release 2 after code changes.</div>
+        <div class="q-feedback wrong">✗ Not quite. The diagram illustrates the system evolving over time between two release points.</div>
+      </div>
+
+      <div class="quiz-result" id="quiz1-result"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 2 · SCM DEFINITION & ACTIVITIES
+       ═══════════════════════════════════════════════════════ -->
+  <section class="section" id="sec-scm-def">
+    <div class="section-header">
+      <div class="section-num">02</div>
+      <h2>SCM — <span class="accent">Definition & Activities</span></h2>
+    </div>
+
+    <div class="highlight">
+      <strong>📖 IEEE Definition</strong>
+      Software Configuration Management (SCM) is the discipline of identifying, organizing, and controlling changes to the software being built. It encompasses all activities from identifying what to control, to managing baselines, versions, and releases.
+    </div>
+
+    <h3>The Five SCM Activity Areas (Lecture Outline)</h3>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">🔖</div>
+        <h4>1. Definition of SCM</h4>
+        <p>What is SCM? What are Software Configuration Items? How do we identify and name them?</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🌿</div>
+        <h4>2. Version Control</h4>
+        <p>Managing multiple versions of SCIs using VCS tools like Git, SVN, CVS, and Perforce.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔄</div>
+        <h4>3. Change Management</h4>
+        <p>Controlled process for requesting, evaluating, approving, and tracking changes via CCB.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">💾</div>
+        <h4>4. Backup Plan</h4>
+        <p>Ensuring no work is ever permanently lost through systematic backups.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🚀</div>
+        <h4>5. Release Planning</h4>
+        <p>Packaging and delivering a coherent, tested set of SCIs to users.</p>
+      </div>
+    </div>
+
+    <!-- MINI QUIZ 2 -->
+    <div class="quiz-section" id="quiz2">
+      <div class="quiz-title">⚡ Mini Quiz 2</div>
+      <div class="quiz-subtitle">// Section: SCM Definition & Activities · 3 Questions</div>
+
+      <div class="quiz-q" id="q2_1">
+        <div class="q-num">Q 2.1</div>
+        <div class="q-text">How many major activity areas does this lecture's outline divide SCM into?</div>
+        <div class="options">
+          <div class="option" onclick="answer(this,'q2_1','wrong')"><span class="opt-key">A</span> 3</div>
+          <div class="option" onclick="answer(this,'q2_1','wrong')"><span class="opt-key">B</span> 4</div>
+          <div class="option" onclick="answer(this,'q2_1','correct')"><span class="opt-key">C</span> 5</div>
+          <div class="option" onclick="answer(this,'q2_1','wrong')"><span class="opt-key">D</span> 6</div>
+        </div>
+        <div class="q-feedback correct">✓ Correct! The five areas are: Definition of SCM, Version Control, Change Management, Backup Plan, Release Planning.</div>
+        <div class="q-feedback wrong">✗ Wrong. The lecture outline lists exactly 5 areas.</div>
+      </div>
+
+      <div class="quiz-q" id="q2_2">
+        <div class="q-num">Q 2.2</div>
+        <div class="q-text">Which SCM activity is responsible for deciding WHO can request a change and HOW it gets approved?</div>
+        <div class="options">
+          <div class="option" onclick="answer(this,'q2_2','wrong')"><span class="opt-key">A</span> Version Control</div>
+          <div class="option" onclick="answer(this,'q2_2','wrong')"><span class="opt-key">B</span> Backup Plan</div>
+          <div class="option" onclick="answer(this,'q2_2','correct')"><span class="opt-key">C</span> Change Management</div>
+          <div class="option" onclick="answer(this,'q2_2','wrong')"><span class="opt-key">D</span> Release Planning</div>
+        </div>
+        <div class="q-feedback correct">✓ Correct! Change Management handles requests, approvals, impact evaluation, and the CCB process.</div>
+        <div class="q-feedback wrong">✗ Incorrect. Change Management is the SCM activity that governs who can change what and how.</div>
+      </div>
+
+      <div class="quiz-q" id="q2_3">
+        <div class="q-num">Q 2.3</div>
+        <div class="q-text">SCM is concerned with controlling changes to the software being built. According to the IEEE-aligned definition, which of the following best captures the FULL scope of SCM?</div>
+        <div class="options">
+          <div class="option" onclick="answer(this,'q2_3','wrong')"><span class="opt-key">A</span> Only source code files and their versions</div>
+          <div class="option" onclick="answer(this,'q2_3','wrong')"><span class="opt-key">B</span> Source code plus executable binaries</div>
+          <div class="option" onclick="answer(this,'q2_3','wrong')"><span class="opt-key">C</span> All artifacts produced and used during development, including code, documents, and data</div>
+          <div class="option" onclick="answer(this,'q2_3','correct')"><span class="opt-key">D</span> Identifying, organizing, and controlling changes across code, documents, data, and tools throughout the lifecycle</div>
+        </div>
+        <div class="q-feedback correct">✓ Correct! SCM covers the full lifecycle and all artifact types — not just source code.</div>
+        <div class="q-feedback wrong">✗ Partially correct but incomplete. SCM's scope includes all lifecycle artifacts and the entire change control discipline.</div>
+      </div>
+
+      <div class="quiz-result" id="quiz2-result"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 3 · SOFTWARE CONFIGURATION ITEMS (SCI)
+       ═══════════════════════════════════════════════════════ -->
+  <section class="section" id="sec-sci">
+    <div class="section-header">
+      <div class="section-num">03</div>
+      <h2>Software <span class="accent">Configuration Items (SCI)</span></h2>
+    </div>
+
+    <div class="highlight">
+      <strong>📖 Definition</strong>
+      A Software Configuration Item (SCI) is any information object created or used during the software engineering process that is placed under configuration management. Every SCI must be uniquely identified and versioned.
+    </div>
+
+    <h3>Three Categories of SCIs</h3>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">💻</div>
+        <h4>Computer Programs</h4>
+        <p>Both <strong>source code</strong> (human-readable) and <strong>executable</strong> (compiled binary) are SCIs. Also includes prototype software.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">📄</div>
+        <h4>Documentation</h4>
+        <p>Both <strong>technical</strong> docs (SRD, CDD, STP…) and <strong>user</strong> docs (user manuals, installation guides) are SCIs.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🗂️</div>
+        <h4>Data</h4>
+        <p>Data <strong>within</strong> a program (configuration parameters, lookup tables) and <strong>external</strong> to it (test data files, seed databases).</p>
+      </div>
+    </div>
+
+    <h3>Detailed SCI Examples (from slide 22)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Category</th><th>Specific SCI Examples</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Software Code</strong></td><td>Source code, Object code, Prototype software</td></tr>
+          <tr><td><strong>Data Files</strong></td><td>Test cases &amp; scripts, Parameter/config files</td></tr>
+          <tr><td><strong>Dev Tools</strong></td><td>Compilers, Debuggers, Application generators, CASE tools <em>(version-pinned!)</em></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Design Documents as SCIs (slide 23)</h3>
+    <p>Every formal document produced in the lifecycle is an SCI. They are all version-controlled:</p>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin:16px 0;">
+      <span class="badge">SDP</span>
+      <span class="badge">SRD</span>
+      <span class="badge">CDD</span>
+      <span class="badge">STP</span>
+      <span class="badge">STPR</span>
+      <span class="badge">STR</span>
+      <span class="badge">SIP</span>
+      <span class="badge orange">SCRs</span>
+      <span class="badge orange">SCOs</span>
+      <span class="badge green">VDD</span>
+      <span class="badge">User Manual</span>
+      <span class="badge">Maintenance Manual</span>
+    </div>
+
+    <h3>The PMT Example — Tracking SCI Versions (slide 25)</h3>
+    <p>The "Pepper Mountain Travel" (PMT) system shows how each SCI has an independent version number per release:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>SCI</th><th>PMT v6.0 (Jan 2002)</th><th>PMT v7.0 (Jan 2003)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>SRD</td><td>Ver. 1</td><td>Ver. 1 (unchanged)</td></tr>
+          <tr><td>CDD</td><td>Ver. 3</td><td>Ver. 4</td></tr>
+          <tr><td>STP</td><td>Ver. 3</td><td>Ver. 4</td></tr>
+          <tr><td>SIP</td><td>Ver. 2</td><td>Ver. 2 (unchanged)</td></tr>
+          <tr><td>VDD</td><td>Ver. 6</td><td>Ver. 7</td></tr>
+          <tr><td>Code Module 1</td><td>Ver. 3</td><td>Ver. 5</td></tr>
+          <tr><td>Code Module 2</td><td>Ver. 8</td><td>Ver. 8 (unchanged)</td></tr>
+          <tr><td>Code Module 3</td><td>Ver. 2</td><td>Ver. 2 (unchanged)</td></tr>
+          <tr><td>Test Cases File</td><td>Ver. 3</td><td>Ver. 4</td></tr>
+          <tr><td>CL Compiler</td><td>Ver. 5</td><td>Ver. 7</td></tr>
+          <tr><td>SW User Manual</td><td>Ver. 6</td><td>Ver. 7</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="highlight info">
+      <strong>💡 Key Insight</strong>
+      A <em>product release</em> is a snapshot of a specific set of SCI versions. Some SCIs (e.g., SRD, SIP, Code Module 2) may not change between releases — only the ones that were modified carry a new version number.
+    </div>
+
+    <!-- MINI QUIZ 3 -->
+    <div class="quiz-section" id="quiz3">
+      <div class="quiz-title">⚡ Mini Quiz 3</div>
+      <div class="quiz-subtitle">// Section: Software Configuration Items (SCI) · 4 Questions</div>
+
+      <div class="quiz-q" id="q3_1">
+        <div class="q-num">Q 3.1</div>
+        <div class="q-text">According to the lecture (slide 20), which three main types make up a Software Configuration Item?</div>
+        <div class="options">
+          <div class="option" onclick="answer(this,'q3_1','wrong')"><span class="opt-key">A</span> Source code, Object code, and Prototype software</div>
+          <div class="option" onclick="answer(this,'q3_1','correct')"><span class="opt-key">B</span> Computer programs, Documentation, and Data</div>
+          <div class="option" onclick="answer(this,'q3_1','wrong')"><span class="opt-key">C</span> Source code, Test scripts, and User manuals</div>
+          <div class="option" onclick="answer(this,'q3_1','wrong')"><span class="opt-key">D</span> Executable files, Design documents, and Database schemas</div>
+        </div>
+        <div class="q-feedback correct">✓ Correct! The three categories are: Computer Programs, Documentation, and Data.</div>
+        <div class="q-feedback wrong">✗ Incorrect. Those are examples within one category. The three top-level SCI categories are: Programs, Documentation, and Data.</div>
+      </div>
+
+      <div class="quiz-q" id="q3_2">
+        <div class="q-num">Q 3.2</div>
+        <div class="q-text">In the PMT example (slide 25), between release v6.0 (Jan 2002) and release v7.0 (Jan 2003), the SRD version stayed the same (Ver. 1). What does this tell us?</div>
+        <div class="options">
+          <div class="option" onclick="answer(this,'q3_2','wrong')"><span class="opt-key">A</span> The SRD is not under version control</div>
+          <div class="option" onclick="answer(this,'q3_2','correct')"><span class="opt-key">B</span> The software requirements did not change between the two releases</div>
+          <div class="option" onclick="answer(this,'q3_2','wrong')"><span class="opt-key">C</span> The SRD was accidentally omitted from the release package</div>
+          <div class="option" onclick="answer(this,'q3_2','wrong')"><span class="opt-key">D</span> Requirements were merged into the CDD</div>
+        </div>
+        <div class="q-feedback correct">✓ Correct! An unchanged version number means that SCI was not modified between releases.</div>
+        <div class="q-feedback wrong">✗ Incorrect. An unchanged version number simply means that SCI had no modifications between the two releases.</div>
+      </div>
+
+      <div class="quiz-q" id="q3_3">
+        <div class="q-num">Q 3.3</div>
+        <div class="q-text">Why are software DEVELOPMENT TOOLS (compilers, debuggers) considered SCIs that need to be version-controlled?</div>
+        <div class="options">
+          <div class="option" onclick="answer(this,'q3_3','wrong')"><span class="opt-key">A</span> Because they are the most expensive items</div>
+          <div class="option" onclick="answer(this,'q3_3','correct')"><span class="opt-key">B</span> Because different compiler versions can produce different executable behaviour; knowing which version was used is essential for reproducing builds</div>
+          <div class="option" onclick="answer(this,'q3_3','wrong')"><span class="opt-key">C</span> Because tools change more frequently than source code</div>
+          <div class="option" onclick="answer(this,'q3_3','wrong')"><span class="opt-key">D</span> To satisfy audit requirements only</div>
+        </div>
+        <div class="q-feedback correct">✓ Correct! Reproducible builds require knowing exactly which tool versions were used.</div>
+        <div class="q-feedback wrong">✗ Incorrect. The critical reason is build reproducibility — different compiler/tool versions can change behavior.</div>
+      </div>
+
+      <div class="quiz-q" id="q3_4">
+        <div class="q-num">Q 3.4</div>
+        <div class="q-text">The VDD (Version Description Document) is listed as an SCI in the design documents. What is its PRIMARY purpose?</div>
+        <div class="options">
+          <div class="option" onclick="answer(this,'q3_4','wrong')"><span class="opt-key">A</span> It replaces the SRD for small projects</div>
+          <div class="option" onclick="answer(this,'q3_4','wrong')"><span class="opt-key">B</span> It documents all bugs found during testing</div>
+          <div class="option" onclick="answer(this,'q3_4','correct')"><span class="opt-key">C</span> It describes what SCI versions are included in a particular software release</div>
+          <div class="option" onclick="answer(this,'q3_4','wrong')"><span class="opt-key">D</span> It tracks developer working hours</div>
+        </div>
+        <div class="q-feedback correct">✓ Correct! The VDD lists the exact version of every SCI that constitutes a given product release.</div>
+        <div class="q-feedback wrong">✗ Incorrect. The VDD's role is to declare which SCI versions make up a specific release — it's the release manifest.</div>
+      </div>
+
+      <div class="quiz-result" id="quiz3-result"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 4 · BASELINES & SOFTWARE FAMILIES
+       ═══════════════════════════════════════════════════════ -->
+  <section class="section" id="sec-baseline">
+    <div class="section-header">
+      <div class="section-num">04</div>
+      <h2>Baselines &amp; <span class="accent">Software Families</span></h2>
+    </div>
+
+    <div class="highlight">
+      <strong>📖 Baseline</strong>
+      A <em>baseline</em> is a formally reviewed and agreed-upon specification or product that serves as the basis for further development. Once established, it can only be changed through formal change control procedures.
+    </div>
+
+    <h3>Why Baselines Matter</h3>
+    <ul class="styled">
+      <li>They define a <strong>stable reference point</strong> from which change is measured.</li>
+      <li>They enable <strong>parallel development</strong> — each team works from the same baseline.</li>
+      <li>They support <strong>regression testing</strong> — you can always return to a known good state.</li>
+      <li>Without baselines, every release is built on shifting sand.</li>
+    </ul>
+
+    <h3>Software Families — Diagram (Slide 35)</h3>
+    <p>A single baseline can spawn a <em>family</em> of variants for different environments:</p>
+
+    <div class="tree-diagram">
+      <div class="tree-row"><div class="tree-node">Initial System</div></div>
+      <div class="tree-connector"></div>
+      <div class="tree-row" style="gap:40px">
+        <div class="tree-node secondary">HP Version</div>
+        <div class="tree-node secondary">PC Version</div>
+        <div class="tree-node secondary">Sun Version</div>
+      </div>
+      <div class="tree-connector"></div>
+      <div class="tree-row" style="gap:24px">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+          <div class="tree-node leaf">Windows XP</div>
+          <div class="tree-connector"></div>
+          <div class="tree-row" style="gap:12px">
+            <div class="tree-node leaf" style="min-width:80px;font-size:11px">Desktop</div>
+            <div class="tree-node leaf" style="min-width:80px;font-size:11px">Server</div>
+          </div>
+        </div>
+        <div class="tree-node leaf" style="align-self:flex-start">Linux</div>
+      </div>
+    </div>
+
+    <div class="highlight info">
+      <strong>💡 Insight</strong>
+      Each leaf node in the software family tree is a <em>variant</em> — different SCIs may differ, but they all share a common ancestry (the initial baseline). Version control tools make it possible to branch and merge these families efficiently.
+    </div>
+
+    <h3>How to Name Versions (Slide 41)</h3>
+    <p>The lecture shows the Windows versioning history as a real-world example of version naming strategies:</p>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">🔢</div>
+        <h4>Sequential Numbering</h4>
+        <p>Simple incrementing: <code>1.0 → 2.0 → 3.0</code>. Used by early Windows (3.0, 3.11, 95, 98).</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">📅</div>
+        <h4>Year-Based</h4>
+        <p>Signals when the release was made: <code>Windows 2000, Server 2003, Server 2008</code>.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🏷️</div>
+        <h4>Marketing Names</h4>
+        <p>Codenames or product names: <code>Vista, XP (Experience), RT</code>.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">⚙️</div>
+        <h4>Internal NT Kernel Numbers</h4>
+        <p>Technical baseline: <code>NT 3.1, 4.0, 5.0 (2000), 5.1 (XP), 6.0 (Vista)</code>…</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 5 · VERSION CONTROL
+       ═══════════════════════════════════════════════════════ -->
+  <section class="section" id="sec-version">
+    <div class="section-header">
+      <div class="section-num">05</div>
+      <h2>Version Control <span class="accent">Systems (VCS)</span></h2>
+    </div>
+
+    <p>A Version Control System (VCS) automates the tracking of changes to SCIs over time. It answers the "who, what, when, and why" of every change.</p>
+
+    <h3>Types of VCS</h3>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">🖥️</div>
+        <h4>Local VCS</h4>
+        <p>Simple database on one machine. RCS (Revision Control System) is the classic example. Single point of failure.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🌐</div>
+        <h4>Centralized VCS</h4>
+        <p>Single server holds all versions. Examples: <strong>CVS, SVN, Perforce</strong>. Easier admin but server = single point of failure.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔀</div>
+        <h4>Distributed VCS</h4>
+        <p>Every client mirrors the full repository. Examples: <strong>Git, Mercurial</strong>. No single point of failure; enables powerful branching.</p>
+      </div>
+    </div>
+
+    <h3>Popular VCS Tools (Slide 38)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Tool</th><th>Type</th><th>Notable Characteristic</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Git</strong></td><td><span class="badge green">Distributed</span></td><td>Industry standard; exceptional branching model; created 2005 by Linus Torvalds</td></tr>
+          <tr><td><strong>SVN (Subversion)</strong></td><td><span class="badge orange">Centralized</span></td><td>Popular successor to CVS; atomic commits</td></tr>
+          <tr><td><strong>CVS</strong></td><td><span class="badge orange">Centralized</span></td><td>Historic standard; largely replaced by SVN and Git</td></tr>
+          <tr><td><strong>Mercurial (Hg)</strong></td><td><span class="badge green">Distributed</span></td><td>Similar to Git; simpler model; used by Facebook historically</td></tr>
+          <tr><td><strong>Perforce Helix</strong></td><td><span class="badge orange">Centralized</span></td><td>Enterprise-grade; excels at large binary files (game dev)</td></tr>
+          <tr><td><strong>Rational ClearCase</strong></td><td><span class="badge orange">Centralized</span></td><td>IBM product; common in aerospace &amp; defense</td></tr>
+          <tr><td><strong>MS TFS / Azure DevOps</strong></td><td><span class="badge">Both</span></td><td>Microsoft ecosystem; integrates with Visual Studio</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Git vs. GitHub (Slide 39)</h3>
+    <div class="svg-container">
+      <svg viewBox="0 0 700 260" xmlns="http://www.w3.org/2000/svg" style="font-family:'Syne',sans-serif;">
+        <!-- Background panels -->
+        <rect x="10" y="10" width="330" height="240" rx="10" fill="#0a0c1a" stroke="#2a2d4a"/>
+        <rect x="360" y="10" width="330" height="240" rx="10" fill="#0a0c1a" stroke="#6c63ff55"/>
+
+        <!-- Labels -->
+        <text x="30" y="38" font-size="20" font-weight="800" fill="#e8eaf6">Git</text>
+        <text x="390" y="38" font-size="20" font-weight="800" fill="#6c63ff">GitHub</text>
+
+        <!-- Git bullets -->
+        <circle cx="30" cy="60" r="4" fill="#f7971e"/>
+        <text x="42" y="65" font-size="12" fill="#7b7fa8">First developed in 2005</text>
+        <circle cx="30" cy="88" r="4" fill="#f7971e"/>
+        <text x="42" y="93" font-size="12" fill="#7b7fa8">Installed on your local machine</text>
+        <circle cx="30" cy="116" r="4" fill="#f7971e"/>
+        <text x="42" y="121" font-size="12" fill="#7b7fa8">Powerful branching model</text>
+        <circle cx="30" cy="144" r="4" fill="#f7971e"/>
+        <text x="42" y="149" font-size="12" fill="#7b7fa8">High-quality version control system</text>
+        <rect x="15" y="195" width="280" height="26" rx="6" fill="#f7971e22"/>
+        <text x="155" y="212" text-anchor="middle" font-size="12" font-weight="700" fill="#f7971e">VCS (Version Control System)</text>
+
+        <!-- GitHub bullets -->
+        <circle cx="380" cy="60" r="4" fill="#6c63ff"/>
+        <text x="392" y="65" font-size="12" fill="#7b7fa8">Exclusively cloud-based</text>
+        <circle cx="380" cy="88" r="4" fill="#6c63ff"/>
+        <text x="392" y="93" font-size="12" fill="#7b7fa8">Git repository hosting service</text>
+        <circle cx="380" cy="116" r="4" fill="#6c63ff"/>
+        <text x="392" y="121" font-size="12" fill="#7b7fa8">Share code with others</text>
+        <circle cx="380" cy="144" r="4" fill="#6c63ff"/>
+        <text x="392" y="149" font-size="12" fill="#7b7fa8">Allow others to make revisions</text>
+        <rect x="365" y="195" width="280" height="26" rx="6" fill="#6c63ff22"/>
+        <text x="505" y="212" text-anchor="middle" font-size="12" font-weight="700" fill="#6c63ff">Cloud-based Hosting Service</text>
+
+        <!-- VS badge -->
+        <circle cx="350" cy="130" r="22" fill="#141628" stroke="#2a2d4a"/>
+        <text x="350" y="135" text-anchor="middle" font-size="14" font-weight="800" fill="#e8eaf6">vs</text>
+      </svg>
+    </div>
+
+    <!-- MINI QUIZ 4 -->
+    <div class="quiz-section" id="quiz4">
+      <div class="quiz-title">⚡ Mini Quiz 4</div>
+      <div class="quiz-subtitle">// Section: Version Control & VCS Tools · 4 Questions</div>
+
+      <div class="quiz-q" id="q4_1">
+        <div class="q-num">Q 4.1</div>
+        <div class="q-text">What is the key architectural difference between a Centralized VCS (e.g., SVN) and a Distributed VCS (e.g., Git)?</div>
+        <div class="options">
+          <div class="option" onclick="answer(this,'q4_1','wrong')"><span class="opt-key">A</span> Centralized VCS supports branching; Distributed VCS does not</div>
+          <div class="option" onclick="answer(this,'q4_1','correct')"><span class="opt-key">B</span> In a Distributed VCS, every client has a full copy of the repository history; in Centralized, history lives only on the server</div>
+          <div class="option" onclick="answer(this,'q4_1','wrong')"><span class="opt-key">C</span> Distributed VCS requires an internet connection; Centralized does not</div>
+          <div class="option" onclick="answer(this,'q4_1','wrong')"><span class="opt-key">D</span> Centralized VCS uses deltas; Distributed VCS stores full file snapshots</div>
+        </div>
+        <div class="q-feedback correct">✓ Correct! This full-mirror property is what eliminates the single point of failure in DVCS.</div>
+        <div class="q-feedback wrong">✗ Incorrect. The defining difference is that every DVCS clone contains the complete repository history.</div>
+      </div>
+
+      <div class="quiz-q" id="q4_2">
+        <div class="q-num">Q 4.2</div>
+        <div class="q-text">According to slide 39, which statement correctly distinguishes Git from GitHub?</div>
+        <div class="options">
+          <div class="option" onclick="answer(this,'q4_2','wrong')"><span class="opt-key">A</span> Git is cloud-based; GitHub is installed locally</div>
+          <div class="option" onclick="answer(this,'q4_2','wrong')"><span class="opt-key">B</span> Git and GitHub are the same product with different names</div>
+          <div class="option" onclick="answer(this,'q4_2','correct')"><span class="opt-key">C</span> Git is a local version control system; GitHub is a cloud-based hosting service for Git repositories</div>
+          <div class="option" onclick="answer(this,'q4_2','wrong')"><span class="opt-key">D</span> GitHub was created before Git in 2003</div>
+        </div>
+        <div class="q-feedback correct">✓ Correct! Git = the tool (installed locally); GitHub = the hosting platform (cloud).</div>
+        <div class="q-feedback wrong">✗ Incorrect. Git is the VCS tool (local), GitHub is a remote hosting service built on top of Git.</div>
+      </div>
+
+      <div class="quiz-q" id="q4_3">
+        <div class="q-num">Q 4.3</div>
+        <div class="q-text">Which VCS tool shown in the lecture (slide 38) is particularly associated with ENTERPRISE use cases involving large binary files, such as in game development?</div>
+        <div class="options">
+          <div class="option" onclick="answer(this,'q4_3','wrong')"><span class="opt-key">A</span> Git</div>
+          <div class="option" onclick="answer(this,'q4_3','wrong')"><span class="opt-key">B</span> Mercurial</div>
+          <div class="option" onclick="answer(this,'q4_3','correct')"><span class="opt-key">C</span> Perforce Helix Core</div>
+          <div class="option" onclick="answer(this,'q4_3','wrong')"><span class="opt-key">D</span> CVS</div>
+        </div>
+        <div class="q-feedback correct">✓ Correct! Perforce is widely used in game development and aerospace for its handling of large binary assets.</div>
+        <div class="q-feedback wrong">✗ Incorrect. While Git is most popular generally, Perforce Helix is the enterprise tool shown in the lecture known for binary file handling.</div>
+      </div>
+
+      <div class="quiz-q" id="q4_4">
+        <div class="q-num">Q 4.4</div>
+        <div class="q-text">The three remote repository hosting platforms listed in slide 69 are Github, Gitlab, and:</div>
+        <div class="options">
+          <div class="option" onclick="answer(this,'q4_4','wrong')"><span class="opt-key">A</span> Bitbucket</div>
+          <div class="option" onclick="answer(this,'q4_4','correct')"><span class="opt-key">B</span> Gitea</div>
+          <div class="option" onclick="answer(this,'q4_4','wrong')"><span class="opt-key">C</span> Azure Repos</div>
+          <div class="option" onclick="answer(this,'q4_4','wrong')"><span class="opt-key">D</span> SourceForge</div>
+        </div>
+        <div class="q-feedback correct">✓ Correct! Slide 69 lists Github, Gitlab, and Gitea as the three remote repo hosting options.</div>
+        <div class="q-feedback wrong">✗ Incorrect. Slide 69 specifically lists GitHub, GitLab, and Gitea.</div>
+      </div>
+
+      <div class="quiz-result" id="quiz4-result"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 6 · GIT IN DEPTH
+       ═══════════════════════════════════════════════════════ -->
+  <section class="section" id="sec-git">
+    <div class="section-header">
+      <div class="section-num">06</div>
+      <h2>Git — <span class="accent">Commands &amp; Branching</span></h2>
+    </div>
+
+    <h3>Git Local Repo Operations (Slides 71–76)</h3>
+    <p>The lecture summarizes Git operations in six steps: Create, Check Status, Stage, Un-stage, Commit, Un-commit.</p>
+
+    <h3>① Create a Repo</h3>
+    <div class="code-block">
+      <span class="code-label">BASH</span>
+<span class="c-cmd">mkdir</span> site          <span class="c-comment"># create project folder</span>
+<span class="c-cmd">cd</span> site
+<span class="c-cmd">git init</span>            <span class="c-comment"># initialise empty repo → creates .git/</span>
+<span class="c-cmd">cd</span> .git
+<span class="c-cmd">ls -R</span>              <span class="c-comment"># inspect the .git internals</span>
+    </div>
+
+    <h3>② Check Status</h3>
+    <div class="code-block">
+      <span class="code-label">BASH</span>
+<span class="c-cmd">git status</span>          <span class="c-comment"># shows tracked/untracked/staged files</span>
+    </div>
+
+    <h3>③ Stage (Track) Files</h3>
+    <p>Staging adds a file to the <em>index</em> — Git's staging area. Git will now track changes to it.</p>
+    <div class="code-block">
+      <span class="code-label">BASH</span>
+<span class="c-cmd">touch</span> myfile          <span class="c-comment"># create a file in the working dir</span>
+<span class="c-cmd">git add</span> myfile        <span class="c-comment"># stage it (add to index)</span>
+<span class="c-cmd">cat</span> myfile            <span class="c-comment"># verify file content</span>
+    </div>
+
+    <h3>④ Un-stage (Untrack) Files</h3>
+    <div class="code-block">
+      <span class="code-label">BASH</span>
+<span class="c-cmd">git rm --cached</span> myfile  <span class="c-comment"># removes from staging area, keeps working copy</span>
+    </div>
+
+    <h3>⑤ Commit Changes</h3>
+    <div class="code-block">
+      <span class="code-label">BASH</span>
+<span class="c-cmd">git commit</span> <span class="c-flag">-a</span> <span class="c-flag">-m</span> <span class="c-string">"mm"</span>  <span class="c-comment"># -a: stage all modified tracked files, -m: commit message</span>
+    </div>
+
+    <h3>⑥ Un-commit (Amend Last Commit)</h3>
+    <div class="code-block">
+      <span class="code-label">BASH</span>
+<span class="c-cmd">git commit --amend</span>   <span class="c-comment"># edit the last commit (message or content)</span>
+<span class="c-cmd">git status</span>           <span class="c-comment"># verify state after amend</span>
+    </div>
+
+    <div class="highlight warn">
+      <strong>⚠ Never amend a commit that has already been pushed to a shared remote!</strong>
+      Amending rewrites history. If others have already pulled the original commit, this will cause conflicts.
+    </div>
+
+    <h3>Git Branching (Slide 62)</h3>
+    <p>Git's branching model is what makes it stand out. Branches are lightweight pointers to commits. The standard Gitflow branching strategy uses:</p>
+
+    <div class="git-branch-diagram">
+      <div style="margin-bottom:16px">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+          <span class="badge orange">Master / Main</span>
+          <span class="badge red">Hotfix</span>
+          <span class="badge" style="background:#c792ea22;color:#c792ea;border-color:#c792ea44">Release</span>
+          <span class="badge green">Develop</span>
+          <span class="badge" style="background:#82aaff22;color:#82aaff;border-color:#82aaff44">Feature A</span>
+          <span class="badge" style="background:#82aaff22;color:#82aaff;border-color:#82aaff44">Feature B</span>
+        </div>
+      </div>
+
+      <!-- Visual branch diagram -->
+      <div style="overflow-x:auto">
+        <div style="min-width:540px">
+          <div class="branch-row">
+            <span class="branch-label bl-master">master</span>
+            <span class="branch-tag bt-v">v0.1</span>
+            <div class="commit-dot master"></div>
+            <div class="commit-line"></div>
+            <div class="commit-dot master" style="opacity:0.3"></div>
+            <div class="commit-line"></div>
+            <span class="branch-tag bt-v">v0.2</span>
+            <div class="commit-dot master"></div>
+            <div class="commit-line"></div>
+            <div class="commit-dot master" style="opacity:0.3"></div>
+            <div class="commit-line"></div>
+            <div class="commit-dot master" style="opacity:0.3"></div>
+            <div class="commit-line"></div>
+            <span class="branch-tag bt-v">v1.0</span>
+            <div class="commit-dot master"></div>
+          </div>
+          <div class="branch-row" style="margin-top:8px">
+            <span class="branch-label bl-hotfix">hotfix</span>
+            <div style="width:80px"></div>
+            <div class="commit-dot hotfix"></div>
+            <div class="commit-line"></div>
+            <div class="commit-dot hotfix"></div>
+          </div>
+          <div class="branch-row" style="margin-top:8px">
+            <span class="branch-label bl-release" style="background:#c792ea22;color:#c792ea">release</span>
+            <div style="width:200px"></div>
+            <div class="commit-dot release"></div>
+            <div class="commit-line"></div>
+            <div class="commit-dot release"></div>
+          </div>
+          <div class="branch-row" style="margin-top:8px">
+            <span class="branch-label bl-develop">develop</span>
+            <div class="commit-dot develop"></div>
+            <div class="commit-line"></div>
+            <div class="commit-dot develop"></div>
+            <div class="commit-line"></div>
+            <div class="commit-dot develop"></div>
+            <div class="commit-line"></div>
+            <div class="commit-dot develop"></div>
+            <div class="commit-line"></div>
+            <div class="commit-dot develop"></div>
+            <div class="commit-line"></div>
+            <div class="commit-dot develop"></div>
+          </div>
+          <div class="branch-row" style="margin-top:8px">
+            <span class="branch-label bl-feature">feature-A</span>
+            <div style="width:40px"></div>
+            <div class="commit-dot feature"></div>
+            <div class="commit-line"></div>
+            <div class="commit-dot feature"></div>
+            <div class="commit-line"></div>
+            <div class="commit-dot feature"></div>
+          </div>
+          <div class="branch-row" style="margin-top:8px">
+            <span class="branch-label bl-feature">feature-B</span>
+            <div style="width:120px"></div>
+            <div class="commit-dot feature"></div>
+            <div class="commit-line"></div>
+            <div class="commit-dot feature"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Branch</th><th>Purpose</th><th>Merges Into</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="badge orange">master</span></td><td>Production-ready code only. Every commit is a release.</td><td>—</td></tr>
+          <tr><td><span class="badge green">develop</span></td><td>Integration branch for features. Always the latest delivered development changes.</td><td>release</td></tr>
+          <tr><td><span class="badge" style="background:#82aaff22;color:#82aaff;border-color:#82aaff44">feature/*</span></td><td>One branch per new feature. Isolated development.</td><td>develop</td></tr>
+          <tr><td><span class="badge" style="background:#c792ea22;color:#c792ea;border-color:#c792ea44">release/*</span></td><td>Stabilization before release. Only bug fixes allowed.</td><td>master + develop</td></tr>
+          <tr><td><span class="badge red">hotfix/*</span></td><td>Emergency production fix. Branched from master.</td><td>master + develop</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Working with Remote Repositories</h3>
+    <div class="code-block">
+      <span class="code-label">BASH · REMOTE</span>
+<span class="c-cmd">git remote add</span> origin https://github.com/user/repo.git
+<span class="c-cmd">git push</span> <span class="c-flag">-u</span> origin main     <span class="c-comment"># push local main to remote (first time)</span>
+<span class="c-cmd">git pull</span> origin main         <span class="c-comment"># fetch + merge from remote</span>
+<span class="c-cmd">git clone</span> &lt;url&gt;              <span class="c-comment"># copy entire repo (with history) locally</span>
+<span class="c-cmd">git fetch</span>                    <span class="c-comment"># download remote changes without merging</span>
+    </div>
+
+    <h3>Key Git Concepts Summary</h3>
+    <div class="card-grid">
+      <div class="card"><div class="card-icon">📸</div><h4>Snapshot, not Diff</h4><p>Git stores snapshots of the entire project at each commit, not file-by-file diffs.</p></div>
+      <div class="card"><div class="card-icon">🏠</div><h4>Three Areas</h4><p><strong>Working Directory</strong> → <strong>Staging Area (Index)</strong> → <strong>Repository (.git)</strong></p></div>
+      <div class="card"><div class="card-icon">#️⃣</div><h4>SHA-1 Hashes</h4><p>Every commit is identified by a unique 40-char SHA-1 hash. Immutable content addressing.</p></div>
+      <div class="card"><div class="card-icon">📌</div><h4>HEAD</h4><p>A pointer to the current branch's latest commit. Detached HEAD = pointing to a specific commit directly.</p></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 7 · CHANGE MANAGEMENT
+       ═══════════════════════════════════════════════════════ -->
+  <section class="section" id="sec-change">
+    <div class="section-header">
+      <div class="section-num">07</div>
+      <h2>Change <span class="accent">Management</span></h2>
+    </div>
+
+    <p>Change is inevitable. SCM's change management discipline ensures changes are controlled, traceable, and reversible.</p>
+
+    <div class="card-grid">
+      <div class="card"><div class="card-icon">❓</div><h4>Who can request?</h4><p>Any stakeholder — developer, tester, customer, manager — but through a formal SCR (Software Change Request).</p></div>
+      <div class="card"><div class="card-icon">✅</div><h4>Who approves?</h4><p>The <strong>Change Control Board (CCB)</strong> — a committee with authority to accept or reject changes.</p></div>
+      <div class="card"><div class="card-icon">📊</div><h4>How to evaluate?</h4><p>Impact on other SCIs, schedule delay, cost estimate, risk assessment.</p></div>
+      <div class="card"><div class="card-icon">🗺️</div><h4>What process?</h4><p>Formal CCB workflow: SCR → Evaluate → CCB Review → Assign → Implement → Complete.</p></div>
+    </div>
+
+    <h3>The Software Change Request (SCR) — Contents (Slide 44)</h3>
+
+    <div class="highlight">
+      <strong>📋 Change Principles</strong>
+      <ul class="styled">
+        <li>The initiator (who raised the SCR)</li>
+        <li>The date the SCR was presented</li>
+        <li>The character of the change (enhancement/defect/etc.)</li>
+        <li>The goals of the change</li>
+        <li>Expected contribution to the project/system</li>
+        <li>The urgency of performance</li>
+      </ul>
+    </div>
+
+    <div class="highlight info">
+      <strong>📋 Change Details</strong>
+      <ul class="styled">
+        <li>Description of the proposed change</li>
+        <li>A list of the SCIs to be changed</li>
+        <li>Expected effect on interfaces with other software systems and hardware/firmware</li>
+        <li>Expected delays in development completion, schedule, and disturbances to customers</li>
+      </ul>
+    </div>
+
+    <div class="highlight success">
+      <strong>📋 Change Timetable &amp; Resource Estimates</strong>
+      <ul class="styled">
+        <li>Timetable for implementation</li>
+        <li>Estimated required professional resources</li>
+        <li>Other resources required</li>
+        <li>Estimated total cost of the requested change</li>
+      </ul>
+    </div>
+
+    <h3>Change Control Process Flow (Slide 46)</h3>
+
+    <div class="svg-container">
+      <svg viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg" style="font-family:'Syne',sans-serif;font-size:11px;">
+        <!-- Oval: Need for Change -->
+        <ellipse cx="80" cy="160" rx="60" ry="32" fill="#6c63ff22" stroke="#6c63ff" stroke-width="1.5"/>
+        <text x="80" y="155" text-anchor="middle" fill="#e8eaf6" font-weight="700">Need for</text>
+        <text x="80" y="170" text-anchor="middle" fill="#e8eaf6" font-weight="700">Change</text>
+
+        <!-- Arrow -->
+        <line x1="140" y1="160" x2="175" y2="160" stroke="#4a4e7a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <!-- Rect: Change identified -->
+        <rect x="178" y="136" width="110" height="48" rx="6" fill="#1c1f38" stroke="#2a2d4a" stroke-width="1.5"/>
+        <text x="233" y="155" text-anchor="middle" fill="#e8eaf6" font-weight="700">Change identified</text>
+        <text x="233" y="170" text-anchor="middle" fill="#7b7fa8">for controlled item</text>
+
+        <!-- Arrow down -->
+        <line x1="233" y1="184" x2="233" y2="215" stroke="#4a4e7a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <!-- Rect: SCR generated -->
+        <rect x="178" y="218" width="110" height="48" rx="6" fill="#1c1f38" stroke="#2a2d4a" stroke-width="1.5"/>
+        <text x="233" y="237" text-anchor="middle" fill="#e8eaf6" font-weight="700">SCR generated</text>
+        <text x="233" y="252" text-anchor="middle" fill="#7b7fa8">or updated</text>
+
+        <!-- Arrow right -->
+        <line x1="288" y1="242" x2="315" y2="242" stroke="#4a4e7a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <!-- Diamond: SCR Evaluated -->
+        <polygon points="355,210 400,242 355,274 310,242" fill="#f7971e22" stroke="#f7971e" stroke-width="1.5"/>
+        <text x="355" y="237" text-anchor="middle" fill="#f7971e" font-weight="700">SCR</text>
+        <text x="355" y="251" text-anchor="middle" fill="#f7971e" font-weight="700">Evaluated</text>
+
+        <!-- Incomplete arrow up -->
+        <line x1="355" y1="210" x2="355" y2="184" stroke="#4a4e7a" stroke-width="1.5" marker-end="url(#arr)"/>
+        <text x="365" y="200" fill="#7b7fa8">Incomplete</text>
+        <line x1="355" y1="184" x2="233" y2="184" stroke="#4a4e7a" stroke-width="1.5"/>
+
+        <!-- Complete arrow right -->
+        <line x1="400" y1="242" x2="430" y2="242" stroke="#4a4e7a" stroke-width="1.5" marker-end="url(#arr)"/>
+        <text x="412" y="236" fill="#7b7fa8" font-size="9">Complete</text>
+
+        <!-- Rect: Preliminary Investigation -->
+        <rect x="433" y="218" width="110" height="48" rx="6" fill="#1c1f38" stroke="#2a2d4a" stroke-width="1.5"/>
+        <text x="488" y="237" text-anchor="middle" fill="#e8eaf6" font-weight="700">Preliminary</text>
+        <text x="488" y="252" text-anchor="middle" fill="#7b7fa8">Investigation</text>
+
+        <!-- Arrow up to CCB -->
+        <line x1="488" y1="218" x2="488" y2="184" stroke="#4a4e7a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <!-- Diamond: CCB Review -->
+        <polygon points="488,80 540,130 488,180 436,130" fill="#43e97b22" stroke="#43e97b" stroke-width="1.5"/>
+        <text x="488" y="125" text-anchor="middle" fill="#43e97b" font-weight="700">CCB</text>
+        <text x="488" y="139" text-anchor="middle" fill="#43e97b" font-weight="700">Review</text>
+
+        <!-- Rejected arrow up -->
+        <line x1="488" y1="80" x2="488" y2="50" stroke="#ff6b6b" stroke-width="1.5" marker-end="url(#arr)"/>
+        <text x="496" y="68" fill="#ff6b6b" font-size="9">Rejected</text>
+
+        <!-- Rect: Inform Requester -->
+        <rect x="433" y="10" width="110" height="35" rx="6" fill="#ff6b6b22" stroke="#ff6b6b" stroke-width="1.5"/>
+        <text x="488" y="28" text-anchor="middle" fill="#ff6b6b" font-weight="700">Inform</text>
+        <text x="488" y="40" text-anchor="middle" fill="#ff6b6b">Requester</text>
+
+        <!-- Approved arrow right -->
+        <line x1="540" y1="130" x2="575" y2="130" stroke="#43e97b" stroke-width="1.5" marker-end="url(#arr)"/>
+        <text x="552" y="122" fill="#43e97b" font-size="9">Approved</text>
+
+        <!-- Rect: Assign to SE -->
+        <rect x="578" y="106" width="100" height="48" rx="6" fill="#43e97b22" stroke="#43e97b" stroke-width="1.5"/>
+        <text x="628" y="125" text-anchor="middle" fill="#e8eaf6" font-weight="700">Assign to</text>
+        <text x="628" y="140" text-anchor="middle" fill="#7b7fa8">Software Eng.</text>
+
+        <!-- Arrow down -->
+        <line x1="628" y1="154" x2="628" y2="175" stroke="#4a4e7a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <!-- Rect: Schedule design -->
+        <rect x="578" y="178" width="100" height="48" rx="6" fill="#43e97b22" stroke="#43e97b" stroke-width="1.5"/>
+        <text x="628" y="197" text-anchor="middle" fill="#e8eaf6" font-weight="700">Schedule,</text>
+        <text x="628" y="211" text-anchor="middle" fill="#7b7fa8">design, test,</text>
+        <text x="628" y="222" text-anchor="middle" fill="#7b7fa8">complete change</text>
+
+        <!-- Arrow definitions -->
+        <defs>
+          <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#4a4e7a"/>
+          </marker>
+        </defs>
+      </svg>
+    </div>
+
+    <h3>Bug Tracking Systems (Slide 47)</h3>
+    <p>Change requests (especially defect reports) are managed through dedicated bug tracking / issue management systems:</p>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;margin:16px 0;">
+      <span class="badge green">Bugzilla</span>
+      <span class="badge">JIRA</span>
+      <span class="badge orange">Rational ClearQuest</span>
+      <span class="badge">Trac</span>
+      <span class="badge red">Redmine</span>
+      <span class="badge" style="background:#43e97b22;color:#43e97b;border-color:#43e97b44">MantisBT</span>
+    </div>
+
+    <!-- MINI QUIZ 5 -->
+    <div class="quiz-section" id="quiz5">
+      <div class="quiz-title">⚡ Mini Quiz 5</div>
+      <div class="quiz-subtitle">// Section: Change Management · 4 Questions</div>
+
+      <div class="quiz-q" id="q5_1">
+        <div class="q-num">Q 5.1</div>
+        <div class="q-text">In the Change Control Process (slide 46), what happens when an SCR is evaluated as "Incomplete"?</div>
+        <div class="options">
+          <div class="option" onclick="answer(this,'q5_1','wrong')"><span class="opt-key">A</span> It is immediately rejected and the requester is informed</div>
+          <div class="option" onclick="answer(this,'q5_1','correct')"><span class="opt-key">B</span> It loops back to be regenerated or updated before proceeding to Preliminary Investigation</div>
+          <div class="option" onclick="answer(this,'q5_1','wrong')"><span class="opt-key">C</span> It skips directly to CCB Review</div>
+          <div class="option" onclick="answer(this,'q5_1','wrong')"><span class="opt-key">D</span> A software engineer is immediately assigned to complete it</div>
+        </div>
+        <div class="q-feedback correct">✓ Correct! The "Incomplete" path loops back to "SCR generated or updated" for refinement.</div>
+        <div class="q-feedback wrong">✗ Incorrect. An incomplete SCR goes back to the SCR update step, not directly to rejection or CCB.</div>
+      </div>
+
+      <div class="quiz-q" id="q5_2">
+        <div class="q-num">Q 5.2</div>
+        <div class="q-text">The Change Control Board (CCB) can either APPROVE or REJECT an SCR. If rejected, what is the next step in the process shown in slide 46?</div>
+        <div class="options">
+          <div class="option" onclick="answer(this,'q5_2','wrong')"><span class="opt-key">A</span> The change is implemented anyway at lower priority</div>
+          <div class="option" onclick="answer(this,'q5_2','wrong')"><span class="opt-key">B</span> The SCR is archived and never revisited</div>
+          <div class="option" onclick="answer(this,'q5_2','correct')"><span class="opt-key">C</span> The requester is informed of the rejection</div>
+          <div class="option" onclick="answer(this,'q5_2','wrong')"><span class="opt-key">D</span> Preliminary Investigation is repeated</div>
+        </div>
+        <div class="q-feedback correct">✓ Correct! A rejection leads to "Inform Requester" — they are notified of the decision.</div>
+        <div class="q-feedback wrong">✗ Incorrect. The flowchart shows that a CCB rejection leads directly to informing the requester.</div>
+      </div>
+
+      <div class="quiz-q" id="q5_3">
+        <div class="q-num">Q 5.3</div>
+        <div class="q-text">Which THREE sections make up the contents of a Software Change Request (SCR) as described in slide 44?</div>
+        <div class="options">
+          <div class="option" onclick="answer(this,'q5_3','wrong')"><span class="opt-key">A</span> Change Principles, Change Summary, Change Closure Report</div>
+          <div class="option" onclick="answer(this,'q5_3','correct')"><span class="opt-key">B</span> Change Principles, Change Details, Change Timetable &amp; Resource Estimates</div>
+          <div class="option" onclick="answer(this,'q5_3','wrong')"><span class="opt-key">C</span> Change Request, Change Review, Change Implementation</div>
+          <div class="option" onclick="answer(this,'q5_3','wrong')"><span class="opt-key">D</span> Change Log, Change Audit, Change Verification</div>
+        </div>
+        <div class="q-feedback correct">✓ Correct! The three sections are: (1) Change Principles, (2) Change Details, (3) Change Timetable &amp; Resources.</div>
+        <div class="q-feedback wrong">✗ Incorrect. The three SCR sections from slide 44 are: Change Principles, Change Details, and Change Timetable &amp; Resource Estimates.</div>
+      </div>
+
+      <div class="quiz-q" id="q5_4">
+        <div class="q-num">Q 5.4</div>
+        <div class="q-text">Which of the following bug tracking tools shown in slide 47 is a product by IBM Rational?</div>
+        <div class="options">
+          <div class="option" onclick="answer(this,'q5_4','wrong')"><span class="opt-key">A</span> JIRA</div>
+          <div class="option" onclick="answer(this,'q5_4','wrong')"><span class="opt-key">B</span> Bugzilla</div>
+          <div class="option" onclick="answer(this,'q5_4','correct')"><span class="opt-key">C</span> Rational ClearQuest</div>
+          <div class="option" onclick="answer(this,'q5_4','wrong')"><span class="opt-key">D</span> Trac</div>
+        </div>
+        <div class="q-feedback correct">✓ Correct! IBM Rational ClearQuest is shown in slide 47 alongside JIRA, Bugzilla, Trac, Redmine, and Mantis.</div>
+        <div class="q-feedback wrong">✗ Incorrect. Rational ClearQuest is the IBM Rational product shown in the bug tracking tools slide.</div>
+      </div>
+
+      <div class="quiz-result" id="quiz5-result"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 8 · RELEASE PLANNING
+       ═══════════════════════════════════════════════════════ -->
+  <section class="section" id="sec-release">
+    <div class="section-header">
+      <div class="section-num">08</div>
+      <h2>Release <span class="accent">Planning</span></h2>
+    </div>
+
+    <div class="highlight">
+      <strong>📖 A Software Release</strong>
+      A release is a coherent, tested, versioned package of SCIs delivered to users. It is described by a Version Description Document (VDD) that lists exactly which version of each SCI is included.
+    </div>
+
+    <h3>What Goes Into a Release?</h3>
+    <ul class="styled">
+      <li>All changed SCIs (code modules, documents, data files)</li>
+      <li>The VDD — the release manifest</li>
+      <li>Release notes — what changed, known issues</li>
+      <li>Installation instructions (SIP)</li>
+      <li>Updated user documentation</li>
+    </ul>
+
+    <h3>Release Types</h3>
+    <div class="card-grid">
+      <div class="card"><div class="card-icon">🎯</div><h4>Major Release (X.0)</h4><p>Significant new functionality. May break backward compatibility. Example: Windows XP → Vista.</p></div>
+      <div class="card"><div class="card-icon">➕</div><h4>Minor Release (X.Y)</h4><p>New features added in a backward-compatible manner. Example: v2.3 → v2.4.</p></div>
+      <div class="card"><div class="card-icon">🩹</div><h4>Patch Release (X.Y.Z)</h4><p>Bug fixes only, backward compatible. Example: v2.4.0 → v2.4.1.</p></div>
+      <div class="card"><div class="card-icon">🔥</div><h4>Hotfix / Emergency</h4><p>Critical security patch or production fix. Follows the hotfix branch in Gitflow.</p></div>
+    </div>
+
+    <h3>Semantic Versioning</h3>
+    <div class="code-block">
+      <span class="code-label">SEMVER</span>
+MAJOR.MINOR.PATCH  →  e.g., <span class="c-string">2.4.1</span>
+
+MAJOR: <span class="c-comment">incompatible API changes</span>
+MINOR: <span class="c-comment">backward-compatible new features</span>
+PATCH: <span class="c-comment">backward-compatible bug fixes</span>
+
+<span class="c-comment"># Pre-release labels:</span>
+<span class="c-string">1.0.0-alpha</span>, <span class="c-string">1.0.0-beta</span>, <span class="c-string">1.0.0-rc.1</span>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 9 · BACKUP STRATEGY
+       ═══════════════════════════════════════════════════════ -->
+  <section class="section" id="sec-backup">
+    <div class="section-header">
+      <div class="section-num">09</div>
+      <h2>Backup <span class="accent">Strategy</span></h2>
+    </div>
+
+    <div class="highlight warn">
+      <strong>⚠ "My changes are now LOST!"</strong>
+      This is one of the four SCM horror stories. A robust backup strategy prevents permanent data loss.
+    </div>
+
+    <h3>The 3-2-1 Backup Rule</h3>
+    <div class="card-grid">
+      <div class="card"><div class="card-icon">3️⃣</div><h4>3 Copies of Data</h4><p>One primary (working), two backups. If one fails you still have two more.</p></div>
+      <div class="card"><div class="card-icon">2️⃣</div><h4>2 Different Media</h4><p>Different storage types (SSD + external drive, or disk + cloud). Protects against media-specific failures.</p></div>
+      <div class="card"><div class="card-icon">1️⃣</div><h4>1 Off-Site Copy</h4><p>At least one copy in a different location (cloud, different building). Protects against disaster.</p></div>
+    </div>
+
+    <h3>Git as a Backup Mechanism</h3>
+    <p>Git's distributed nature means every clone is implicitly a backup. Pushing to a remote (GitHub/GitLab) achieves the "off-site" requirement. Key habits:</p>
+    <div class="code-block">
+      <span class="code-label">BASH · BACKUP HABITS</span>
+<span class="c-cmd">git commit</span> <span class="c-flag">-m</span> <span class="c-string">"WIP: end of day"</span>  <span class="c-comment"># commit frequently</span>
+<span class="c-cmd">git push</span> origin main               <span class="c-comment"># push to remote daily (off-site backup)</span>
+<span class="c-cmd">git branch</span> backup/<span class="c-flag">$(date +%F)</span>      <span class="c-comment"># tag a dated backup branch</span>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════
+       FINAL EXAM — 30 QUESTIONS
+       ═══════════════════════════════════════════════════════ -->
+  <section id="exam-section">
+    <div class="exam-header">
+      <div class="tag" style="font-family:'JetBrains Mono';font-size:11px;color:var(--accent2);letter-spacing:3px;text-transform:uppercase;margin-bottom:12px">Final Assessment</div>
+      <h2>Final <span>Exam</span></h2>
+      <p>30 Questions · Theory · Code · Diagrams · Equal Difficulty</p>
+    </div>
+
+    <div id="exam-start-panel">
+      <div style="text-align:center;margin-bottom:24px">
+        <div class="exam-timer">
+          <div class="timer-box" id="timer-min">45</div>
+          <div class="timer-sep">:</div>
+          <div class="timer-box" id="timer-sec">00</div>
+        </div>
+        <p style="color:var(--text-muted);font-family:'JetBrains Mono',monospace;font-size:13px;margin-bottom:24px">45 minutes · Answer all 30 questions · Click to reveal your grade</p>
+        <button id="start-exam-btn" onclick="startExam()">▶ START EXAM</button>
+      </div>
+    </div>
+
+    <div class="exam-questions" id="exam-questions">
+      <div class="exam-q-counter" id="exam-counter">0 / 30 answered</div>
+      <div id="exam-qs-container"></div>
+      <button id="submit-exam-btn" onclick="submitExam()">SUBMIT EXAM</button>
+    </div>
+
+    <div class="exam-result-panel" id="exam-result"></div>
+  </section>
+
+</main>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const examQuestions = [
+  // Theory
+  {
+    q:"Which of the following is the BEST definition of Software Configuration Management (SCM)?",
+    opts:["The process of writing software requirements","The discipline of identifying, organizing, and controlling changes to software artifacts across the lifecycle","A method for estimating project cost","A testing technique for finding defects"],
+    ans:1, cat:"Theory"
+  },
+  {
+    q:"A Baseline in SCM is best described as:",
+    opts:["A line of code that must never be changed","A formally reviewed and agreed-upon specification that serves as the basis for further development, changeable only through formal control","The first commit in a Git repository","A backup copy of the source code"],
+    ans:1, cat:"Theory"
+  },
+  {
+    q:"According to the lecture's course roadmap (slide 4), which activity immediately PRECEDES Configuration Management?",
+    opts:["Quality Assurance","Process Management","Project Management","Software Economics"],
+    ans:2, cat:"Diagram"
+  },
+  {
+    q:"The three top-level categories of a Software Configuration Item (SCI) are:",
+    opts:["Source code, Object code, and Documentation","Computer Programs, Documentation, and Data","Source code, Test scripts, and Database","Executables, User manuals, and Test cases"],
+    ans:1, cat:"Theory"
+  },
+  {
+    q:"In the PMT example (slide 25), Code Module 2 had version Ver. 8 in PMT v6.0 (Jan 2002). What version did Code Module 2 have in PMT v7.0 (Jan 2003)?",
+    opts:["Ver. 9","Ver. 10","Ver. 8 (unchanged)","Ver. 5"],
+    ans:2, cat:"Diagram"
+  },
+  {
+    q:"What does the VDD (Version Description Document) describe?",
+    opts:["The design decisions for a new feature","Which version of each SCI is included in a specific software release","The development schedule for the next sprint","The test cases for a module"],
+    ans:1, cat:"Theory"
+  },
+  {
+    q:"In Git, the command 'git rm --cached myfile' performs which operation from the lecture?",
+    opts:["Commit","Stage","Un-stage (remove from tracking)","Delete the file from disk"],
+    ans:2, cat:"Practical"
+  },
+  {
+    q:"Which Git command adds ALL modified tracked files to the staging area AND commits them with a message in one step?",
+    opts:["git add . && git commit -m 'msg'","git commit -a -m 'msg'","git push -a -m 'msg'","git stage -all -m 'msg'"],
+    ans:1, cat:"Practical"
+  },
+  {
+    q:"In Gitflow branching strategy (slide 62), which branch should ONLY contain production-ready code, and every commit on it represents a tagged release?",
+    opts:["develop","feature/*","release/*","master / main"],
+    ans:3, cat:"Diagram"
+  },
+  {
+    q:"A hotfix branch in Gitflow is branched FROM which branch, and merges back INTO which branches?",
+    opts:["Branched from develop; merged into master only","Branched from master; merged into master AND develop","Branched from release; merged into develop only","Branched from feature; merged into master"],
+    ans:1, cat:"Diagram"
+  },
+  {
+    q:"The key characteristic that makes Distributed VCS (like Git) different from Centralized VCS (like SVN) is:",
+    opts:["DVCS is always faster","DVCS does not support branching","Every DVCS client has a full copy of the entire repository history","DVCS requires constant internet access"],
+    ans:2, cat:"Theory"
+  },
+  {
+    q:"According to slide 39, GitHub is BEST described as:",
+    opts:["A version control system installed locally","A programming language for web development","A cloud-based hosting service for Git repositories","A build automation tool"],
+    ans:2, cat:"Diagram"
+  },
+  {
+    q:"In the Change Control Process flow (slide 46), when an SCR is evaluated as 'Incomplete', what happens next?",
+    opts:["The CCB immediately reviews it","It is sent to Preliminary Investigation","It loops back to SCR generated/updated for refinement","The requester is notified of rejection"],
+    ans:2, cat:"Diagram"
+  },
+  {
+    q:"What is the role of the CCB (Change Control Board) in Software Configuration Management?",
+    opts:["To write the code changes","To test the changes before deployment","A committee with authority to approve or reject Software Change Requests","To manage the project budget"],
+    ans:2, cat:"Theory"
+  },
+  {
+    q:"The three sections of a Software Change Request (SCR) documented in slide 44 are:",
+    opts:["Problem description, Solution plan, Test report","Change Principles, Change Details, Change Timetable & Resource Estimates","Request overview, Technical analysis, Sign-off","SCR header, SCR body, SCR footer"],
+    ans:1, cat:"Theory"
+  },
+  {
+    q:"Which of the following is NOT listed as a design document SCI in slide 23?",
+    opts:["SRD (Software Requirements Document)","CDD (Critical Design Document)","STP (Software Test Plan)","ERD (Entity Relationship Diagram)"],
+    ans:3, cat:"Theory"
+  },
+  {
+    q:"In the Software Families tree diagram (slide 35), the 'Initial System' can evolve into variants for different platforms. Which of the following platform variants is shown branching from 'PC version'?",
+    opts:["HP version and Sun version","Windows XP version and Linux version","Desktop version and Server version","All of the above directly"],
+    ans:1, cat:"Diagram"
+  },
+  {
+    q:"From the Windows version history diagram (slide 41), which internal NT kernel version corresponds to Windows Vista?",
+    opts:["NT 5.0","NT 5.1","NT 5.2","NT 6.0"],
+    ans:3, cat:"Diagram"
+  },
+  {
+    q:"What does 'git init' do when run in a directory?",
+    opts:["Clones a repository from GitHub","Creates a new empty Git repository by initialising a .git subdirectory","Stages all files for the first commit","Connects the directory to a remote repository"],
+    ans:1, cat:"Practical"
+  },
+  {
+    q:"To UNDO (amend) the last commit in Git without pushing it yet, which command is used?",
+    opts:["git revert HEAD","git reset HEAD~1","git commit --amend","git undo last"],
+    ans:2, cat:"Practical"
+  },
+  {
+    q:"Which of the following bug tracking tools shown in slide 47 is produced by Atlassian and is widely used with agile teams?",
+    opts:["Bugzilla","Trac","Redmine","JIRA"],
+    ans:3, cat:"Theory"
+  },
+  {
+    q:"Why are software development TOOLS (e.g., the compiler) themselves managed as SCIs?",
+    opts:["Because tools are always the most expensive part of a project","Because different tool versions can produce different build outputs, making version-pinning essential for reproducibility","Because tools must be tested just like source code","To satisfy government licensing requirements"],
+    ans:1, cat:"Theory"
+  },
+  {
+    q:"In Semantic Versioning (SemVer), a version bump from 2.4.1 to 3.0.0 indicates:",
+    opts:["A minor new feature was added","A critical bug was patched","A breaking, incompatible API change (major release)","A documentation update only"],
+    ans:2, cat:"Practical"
+  },
+  {
+    q:"The three remote repository hosting platforms listed in slide 69 are:",
+    opts:["GitHub, Bitbucket, Azure Repos","GitHub, GitLab, Gitea","GitHub, SourceForge, Launchpad","GitLab, Gitea, Perforce"],
+    ans:1, cat:"Diagram"
+  },
+  {
+    q:"In the Git summary (slide 73), 'Staging' is described as:",
+    opts:["Pushing code to a remote server","Committing code to the local repository","Adding a file to the repo so Git tracks it (adding to the index)","Creating a new branch for development"],
+    ans:2, cat:"Practical"
+  },
+  {
+    q:"The SCM activity that addresses 'What process to follow when a change is needed, who can request it, and how to evaluate its cost' is:",
+    opts:["Version Control","Backup Planning","Release Planning","Change Management"],
+    ans:3, cat:"Theory"
+  },
+  {
+    q:"According to the lecture's five SCM outline items, which activity ensures that no work is permanently lost?",
+    opts:["Version Control","Change Management","Backup Plan","Release Planning"],
+    ans:2, cat:"Theory"
+  },
+  {
+    q:"In the Change Control Process (slide 46), after the CCB APPROVES an SCR, the immediate next step is:",
+    opts:["Inform Requester","Schedule, design, test, complete change","Assign to Software Engineer","Generate a new SCR"],
+    ans:2, cat:"Diagram"
+  },
+  {
+    q:"Which of the following Git commands is used to download changes from a remote repository AND automatically merge them into the current branch?",
+    opts:["git fetch","git push","git pull","git clone"],
+    ans:2, cat:"Practical"
+  },
+  {
+    q:"The 'develop' branch in the Gitflow model serves as:",
+    opts:["The branch where final releases are tagged","An emergency fix branch for production issues","The integration branch for completed features, representing the latest delivered development state","A read-only archive of old releases"],
+    ans:2, cat:"Diagram"
+  }
+];
+
+// ── MINI QUIZ LOGIC ────────────────────────────────────────────────────────────
+const quizScores = {};
+const quizAnswered = {};
+
+function answer(el, qid, result) {
+  const q = document.getElementById(qid);
+  if (q.classList.contains('answered')) return;
+  q.classList.add('answered');
+  const opts = q.querySelectorAll('.option');
+  opts.forEach(o => o.classList.add('locked'));
+
+  const feedbacks = q.querySelectorAll('.q-feedback');
+  if (result === 'correct') {
+    el.classList.add('correct');
+    feedbacks[0].classList.add('show');
+    if (!quizScores[qid]) quizScores[qid] = 1;
+  } else {
+    el.classList.add('wrong');
+    feedbacks[1].classList.add('show');
+    // reveal correct
+    opts.forEach(o => {
+      if (o.querySelector('.opt-key')) {
+        const fn = o.getAttribute('onclick');
+        if (fn && fn.includes("'correct'")) o.classList.add('reveal-correct');
+      }
+    });
+    if (!quizScores[qid]) quizScores[qid] = 0;
+  }
+
+  // Track quiz completion
+  const quizId = qid.split('_')[0];
+  if (!quizAnswered[quizId]) quizAnswered[quizId] = new Set();
+  quizAnswered[quizId].add(qid);
+
+  updateQuizResult(quizId);
+}
+
+function updateQuizResult(quizId) {
+  const section = document.getElementById(quizId);
+  const qs = section.querySelectorAll('.quiz-q');
+  const answered = quizAnswered[quizId] ? quizAnswered[quizId].size : 0;
+  if (answered < qs.length) return;
+
+  let correct = 0;
+  qs.forEach(q => { if (quizScores[q.id]) correct++; });
+  const total = qs.length;
+  const pct = Math.round((correct/total)*100);
+
+  const resultEl = document.getElementById(quizId + '-result');
+  let msg = pct === 100 ? '🎉 Perfect! You mastered this section.' :
+            pct >= 67 ? '👍 Good job! Review the explanations above.' :
+            '📚 Review the section material carefully.';
+
+  resultEl.innerHTML = `
+    <div class="score-big">${correct}/${total}</div>
+    <div class="score-label">${pct}% Correct</div>
+    <div class="score-msg">${msg}</div>
+  `;
+  resultEl.classList.add('show');
+}
+
+// ── PROGRESS BAR ──────────────────────────────────────────────────────────────
+window.addEventListener('scroll', () => {
+  const el = document.getElementById('main');
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = (scrollTop / docHeight) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+});
+
+// ── INTERSECTION OBSERVER for section fade-in ─────────────────────────────────
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.section').forEach(s => observer.observe(s));
+
+// ── SIDEBAR ACTIVE LINK ───────────────────────────────────────────────────────
+const navLinks = document.querySelectorAll('.nav-link');
+const sectionEls = document.querySelectorAll('section[id], .hero');
+
+window.addEventListener('scroll', () => {
+  let current = '';
+  sectionEls.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 200) current = s.id || '';
+  });
+  navLinks.forEach(l => {
+    l.classList.toggle('active', l.getAttribute('href') === '#' + current);
+  });
+});
+
+// ── SIDEBAR MOBILE ─────────────────────────────────────────────────────────────
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ── EXAM ──────────────────────────────────────────────────────────────────────
+let examTimer;
+let examSeconds = 45 * 60;
+let examStarted = false;
+const examUserAnswers = {};
+
+function startExam() {
+  examStarted = true;
+  document.getElementById('exam-start-panel').style.display = 'none';
+  document.getElementById('exam-questions').classList.add('active');
+  renderExamQuestions();
+  runTimer();
+}
+
+function runTimer() {
+  examTimer = setInterval(() => {
+    examSeconds--;
+    const m = Math.floor(examSeconds / 60);
+    const s = examSeconds % 60;
+    document.getElementById('timer-min').textContent = String(m).padStart(2,'0');
+    document.getElementById('timer-sec').textContent = String(s).padStart(2,'0');
+    if (examSeconds <= 0) {
+      clearInterval(examTimer);
+      submitExam();
+    }
+  }, 1000);
+}
+
+function renderExamQuestions() {
+  const container = document.getElementById('exam-qs-container');
+  let html = '';
+  examQuestions.forEach((q, i) => {
+    html += `<div class="quiz-q" id="eq${i}">
+      <div class="q-num" style="display:flex;gap:8px;align-items:center">
+        Q ${i+1} <span class="badge ${q.cat==='Practical'?'green':q.cat==='Diagram'?'orange':''}">${q.cat}</span>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <div class="options" id="eopts${i}">
+        ${q.opts.map((o,j) => `<div class="option" onclick="examAnswer(${i},${j})" id="eopt${i}_${j}"><span class="opt-key">${String.fromCharCode(65+j)}</span>${o}</div>`).join('')}
+      </div>
+    </div>`;
+  });
+  container.innerHTML = html;
+}
+
+function examAnswer(qIdx, optIdx) {
+  const q = document.getElementById('eq' + qIdx);
+  if (q.classList.contains('answered')) return;
+  q.classList.add('answered');
+  examUserAnswers[qIdx] = optIdx;
+  const opts = q.querySelectorAll('.option');
+  opts.forEach(o => o.classList.add('locked'));
+  opts[optIdx].classList.add(optIdx === examQuestions[qIdx].ans ? 'correct' : 'wrong');
+
+  // Update counter
+  const answered = Object.keys(examUserAnswers).length;
+  document.getElementById('exam-counter').textContent = `${answered} / 30 answered`;
+}
+
+function submitExam() {
+  clearInterval(examTimer);
+  document.getElementById('exam-questions').style.display = 'none';
+
+  // Reveal all answers
+  examQuestions.forEach((q, i) => {
+    const el = document.getElementById('eq' + i);
+    if (el && !el.classList.contains('answered')) {
+      const opts = el.querySelectorAll('.option');
+      opts.forEach(o => o.classList.add('locked'));
+      opts[q.ans].classList.add('reveal-correct');
+    } else if (el) {
+      const chosen = examUserAnswers[i];
+      if (chosen !== undefined && chosen !== q.ans) {
+        const opts = el.querySelectorAll('.option');
+        opts[q.ans].classList.add('reveal-correct');
+      }
+    }
+  });
+
+  // Calculate results
+  let correct = 0;
+  let byCategory = { Theory: [0,0], Practical: [0,0], Diagram: [0,0] };
+
+  examQuestions.forEach((q, i) => {
+    const cat = q.cat;
+    byCategory[cat][1]++;
+    if (examUserAnswers[i] === q.ans) {
+      correct++;
+      byCategory[cat][0]++;
+    }
+  });
+
+  const pct = Math.round((correct / 30) * 100);
+  const grade = pct >= 90 ? 'A' : pct >= 80 ? 'B' : pct >= 70 ? 'C' : pct >= 60 ? 'D' : 'F';
+  const gradeMsg = {
+    A: '🎉 Excellent! Outstanding mastery of SCM concepts.',
+    B: '👍 Very Good! Solid understanding with minor gaps.',
+    C: '📚 Good. Review the diagrams and Git commands sections.',
+    D: '⚠ Passing. Significant review needed across all sections.',
+    F: '📖 Needs work. Re-read the full lecture material.'
+  };
+
+  const resultEl = document.getElementById('exam-result');
+  resultEl.style.setProperty('--pct', pct * 3.6 + 'deg');
+
+  resultEl.innerHTML = `
+    <div class="exam-score-circle" style="background: conic-gradient(var(--accent) ${pct * 3.6}deg, var(--surface2) 0%)">
+      <div class="exam-score-inner">${pct}%</div>
+    </div>
+    <div class="exam-grade grade-${grade}">${grade}</div>
+    <div style="font-family:'Syne',sans-serif;font-size:18px;color:var(--text-muted);margin-bottom:20px">${gradeMsg[grade]}</div>
+    <div style="font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--text);margin-bottom:8px">${correct} / 30</div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text-muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:24px">Questions Correct</div>
+    <div class="exam-breakdown">
+      <div class="breakdown-item">
+        <div class="b-val">${byCategory.Theory[0]}/${byCategory.Theory[1]}</div>
+        <div class="b-lbl">Theory</div>
+      </div>
+      <div class="breakdown-item">
+        <div class="b-val">${byCategory.Practical[0]}/${byCategory.Practical[1]}</div>
+        <div class="b-lbl">Practical</div>
+      </div>
+      <div class="breakdown-item">
+        <div class="b-val">${byCategory.Diagram[0]}/${byCategory.Diagram[1]}</div>
+        <div class="b-lbl">Diagrams</div>
+      </div>
+    </div>
+    <button class="retry-btn" onclick="retakeExam()" style="margin-top:24px">↺ RETAKE EXAM</button>
+  `;
+  resultEl.classList.add('show');
+}
+
+function retakeExam() {
+  Object.keys(examUserAnswers).forEach(k => delete examUserAnswers[k]);
+  examSeconds = 45 * 60;
+  document.getElementById('timer-min').textContent = '45';
+  document.getElementById('timer-sec').textContent = '00';
+  document.getElementById('exam-result').classList.remove('show');
+  document.getElementById('exam-result').innerHTML = '';
+  document.getElementById('exam-questions').style.display = 'block';
+  document.getElementById('exam-questions').classList.add('active');
+  document.getElementById('exam-counter').textContent = '0 / 30 answered';
+  renderExamQuestions();
+  runTimer();
+}
+</script>
+</body>
+</html>

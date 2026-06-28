@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lecture 3 – Requirements Engineering</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #21262d;
+    --border: #30363d;
+    --accent: #f0a500;
+    --accent2: #58a6ff;
+    --accent3: #3fb950;
+    --accent4: #ff7b72;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --text-subtle: #6e7681;
+    --radius: 12px;
+    --radius-lg: 20px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #0d1117 0%, #161b22 50%, #0d1f2d 100%);
+    padding: 80px 24px 64px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(88,166,255,.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-label {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .78rem;
+    color: var(--accent2);
+    border: 1px solid rgba(88,166,255,.35);
+    background: rgba(88,166,255,.07);
+    border-radius: 40px;
+    padding: 6px 18px;
+    letter-spacing: .12em;
+    margin-bottom: 24px;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -.02em;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #e6edf3 30%, #f0a500);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero p {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    max-width: 560px;
+    margin: 0 auto 36px;
+  }
+  .hero-meta {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: .85rem;
+    color: var(--text-subtle);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .hero-meta span {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 12px;
+  }
+
+  /* ── NAV ── */
+  .toc-nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(13,17,23,.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .toc-nav::-webkit-scrollbar { display: none; }
+  .toc-nav ul {
+    display: inline-flex;
+    list-style: none;
+    gap: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .toc-nav a {
+    display: block;
+    padding: 16px 18px;
+    font-size: .82rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    transition: color .2s, border-color .2s;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: .03em;
+  }
+  .toc-nav a:hover { color: var(--text); border-color: var(--accent); }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 900px; margin: 0 auto; padding: 0 24px; }
+
+  section {
+    padding: 72px 0 56px;
+    border-bottom: 1px solid var(--border);
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity .6s ease, transform .6s ease;
+  }
+  section.visible { opacity: 1; transform: none; }
+
+  .section-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .72rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 20px;
+    line-height: 1.2;
+  }
+  h3 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--accent2);
+    margin: 28px 0 10px;
+    letter-spacing: -.01em;
+  }
+  p { color: var(--text-muted); margin-bottom: 14px; }
+  p strong { color: var(--text); font-weight: 600; }
+
+  /* ── CARDS ── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    transition: border-color .2s, transform .2s, box-shadow .2s;
+  }
+  .card:hover { border-color: var(--accent2); transform: translateY(-3px); box-shadow: var(--shadow); }
+  .card-icon { font-size: 1.5rem; margin-bottom: 10px; }
+  .card h4 { font-size: .95rem; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+  .card p { font-size: .88rem; color: var(--text-muted); margin: 0; }
+
+  /* ── CALLOUT ── */
+  .callout {
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin: 20px 0;
+    border-left: 3px solid;
+    font-size: .93rem;
+  }
+  .callout.blue { background: rgba(88,166,255,.07); border-color: var(--accent2); }
+  .callout.yellow { background: rgba(240,165,0,.07); border-color: var(--accent); }
+  .callout.green { background: rgba(63,185,80,.07); border-color: var(--accent3); }
+  .callout.red { background: rgba(255,123,114,.07); border-color: var(--accent4); }
+  .callout strong { color: var(--text); }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .82rem;
+    color: #cdd9e5;
+    overflow-x: auto;
+    margin: 16px 0;
+    line-height: 1.6;
+    white-space: pre;
+  }
+  .code-block .kw { color: #ff7b72; }
+  .code-block .str { color: #a5d6ff; }
+  .code-block .cm { color: var(--text-subtle); font-style: italic; }
+
+  /* ── DIAGRAM: SW Key Stages ── */
+  .sw-stages {
+    display: flex;
+    gap: 20px;
+    align-items: flex-end;
+    margin: 28px 0;
+    flex-wrap: wrap;
+  }
+  .stages-left {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .stage-block {
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-size: .88rem;
+    font-weight: 600;
+    width: 160px;
+    text-align: center;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    transition: background .2s;
+  }
+  .stage-block.highlight { background: var(--accent); color: #0d1117; }
+  .stages-right {
+    display: flex;
+    gap: 10px;
+  }
+  .stage-vertical {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    width: 56px;
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    transform: rotate(180deg);
+    letter-spacing: .08em;
+    transition: background .2s;
+  }
+  .stage-vertical:hover { background: var(--surface2); color: var(--text); }
+
+  /* ── USE CASE DIAGRAM ── */
+  .uc-diagram {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 32px 24px;
+    margin: 24px 0;
+    overflow-x: auto;
+  }
+  .uc-diagram svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+
+  /* ── RE PROCESS ── */
+  .re-process {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 24px 0;
+    position: relative;
+  }
+  .re-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    position: relative;
+  }
+  .re-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 20px;
+    top: 48px;
+    width: 2px;
+    height: calc(100% - 10px);
+    background: var(--border);
+  }
+  .re-step-num {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #0d1117;
+    font-weight: 700;
+    font-size: .9rem;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    z-index: 1;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .re-step-body { padding: 8px 0 28px; }
+  .re-step-body h4 { font-size: 1rem; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .re-step-body p { font-size: .9rem; color: var(--text-muted); margin: 0; }
+
+  /* ── REQUIREMENTS TABLE ── */
+  .req-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: .88rem;
+  }
+  .req-table th {
+    background: var(--surface2);
+    color: var(--text);
+    font-weight: 600;
+    padding: 12px 16px;
+    text-align: left;
+    border: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .8rem;
+    letter-spacing: .05em;
+  }
+  .req-table td {
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    vertical-align: top;
+  }
+  .req-table tr:hover td { background: var(--surface); }
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: .75rem;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .badge.blue { background: rgba(88,166,255,.15); color: var(--accent2); }
+  .badge.green { background: rgba(63,185,80,.15); color: var(--accent3); }
+  .badge.yellow { background: rgba(240,165,0,.15); color: var(--accent); }
+  .badge.red { background: rgba(255,123,114,.15); color: var(--accent4); }
+
+  /* ── USER STORY CARD ── */
+  .user-story-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    margin: 20px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .user-story-card::before {
+    content: '"';
+    position: absolute;
+    top: -10px; left: 16px;
+    font-family: 'Playfair Display', serif;
+    font-size: 8rem;
+    color: rgba(88,166,255,.08);
+    line-height: 1;
+    pointer-events: none;
+  }
+  .user-story-card .as-a { color: var(--accent2); font-weight: 600; font-size: .9rem; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+  .user-story-card .story-text { font-size: 1.05rem; color: var(--text); line-height: 1.5; margin-bottom: 18px; }
+  .user-story-card .criteria-list { list-style: none; }
+  .user-story-card .criteria-list li {
+    padding: 6px 0 6px 24px;
+    position: relative;
+    font-size: .9rem;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .user-story-card .criteria-list li:last-child { border-bottom: none; }
+  .user-story-card .criteria-list li::before {
+    content: '✓';
+    position: absolute; left: 0;
+    color: var(--accent3);
+    font-weight: 700;
+  }
+
+  /* ── EARS ── */
+  .ears-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin: 20px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .9rem;
+    line-height: 2;
+  }
+  .ears-kw { color: var(--accent); font-weight: 600; }
+  .ears-cond { color: var(--accent2); }
+  .ears-resp { color: var(--accent3); }
+
+  /* ── GOOD/BAD ── */
+  .compare-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .compare-box {
+    border-radius: var(--radius);
+    padding: 16px;
+    font-size: .88rem;
+    color: var(--text-muted);
+  }
+  .compare-box.bad { background: rgba(255,123,114,.07); border: 1px solid rgba(255,123,114,.25); }
+  .compare-box.good { background: rgba(63,185,80,.07); border: 1px solid rgba(63,185,80,.25); }
+  .compare-box .label { font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 8px; font-family: 'JetBrains Mono', monospace; }
+  .compare-box.bad .label { color: var(--accent4); }
+  .compare-box.good .label { color: var(--accent3); }
+
+  /* ── QUIZ ── */
+  .quiz-box {
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    margin: 40px 0 0;
+  }
+  .quiz-box h3 {
+    color: var(--accent);
+    font-size: 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin: 0 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .quiz-q { margin-bottom: 24px; }
+  .quiz-q p { color: var(--text); font-weight: 500; margin-bottom: 12px; font-size: .95rem; }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    color: var(--text-muted);
+    font-size: .88rem;
+    text-align: left;
+    cursor: pointer;
+    transition: all .18s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--accent2); color: var(--text); background: rgba(88,166,255,.06); }
+  .opt-btn.correct { background: rgba(63,185,80,.12); border-color: var(--accent3); color: var(--accent3); }
+  .opt-btn.wrong { background: rgba(255,123,114,.1); border-color: var(--accent4); color: var(--accent4); }
+  .quiz-fb { font-size: .85rem; margin-top: 8px; padding: 8px 12px; border-radius: 6px; font-weight: 500; }
+  .quiz-fb.ok { background: rgba(63,185,80,.1); color: var(--accent3); }
+  .quiz-fb.no { background: rgba(255,123,114,.1); color: var(--accent4); }
+
+  .essay-q { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
+  .essay-q p { color: var(--text); font-weight: 500; margin-bottom: 12px; font-size: .95rem; }
+  .essay-q textarea {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px; color: var(--text); font-size: .88rem;
+    font-family: 'DM Sans', sans-serif; resize: vertical; min-height: 90px;
+    transition: border-color .2s;
+  }
+  .essay-q textarea:focus { outline: none; border-color: var(--accent2); }
+  .show-answer-btn {
+    margin-top: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 16px;
+    color: var(--accent2);
+    font-size: .85rem;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all .18s;
+  }
+  .show-answer-btn:hover { background: rgba(88,166,255,.1); border-color: var(--accent2); }
+  .sample-answer {
+    display: none;
+    background: rgba(88,166,255,.06);
+    border: 1px solid rgba(88,166,255,.2);
+    border-radius: 8px;
+    padding: 14px;
+    margin-top: 10px;
+    font-size: .87rem;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+
+  /* ── FINAL EXAM ── */
+  #final-exam {
+    border-bottom: none;
+    padding-bottom: 80px;
+  }
+  .exam-header {
+    background: linear-gradient(135deg, var(--surface) 0%, #0d1f2d 100%);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    margin-bottom: 36px;
+    text-align: center;
+  }
+  .exam-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .exam-header p { color: var(--text-muted); font-size: .9rem; margin: 0; }
+  .exam-mcq-grid { display: flex; flex-direction: column; gap: 24px; margin-bottom: 36px; }
+  .exam-q {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+  .exam-q .q-label { font-family: 'JetBrains Mono', monospace; font-size: .72rem; color: var(--text-subtle); margin-bottom: 8px; }
+  .exam-q p { color: var(--text); font-weight: 500; margin-bottom: 14px; font-size: .95rem; }
+  .exam-q .options { flex-direction: column; gap: 8px; }
+
+  .exam-essay-section { margin-top: 36px; }
+  .exam-essay-section h3 { color: var(--accent2); font-size: 1.1rem; margin-bottom: 20px; }
+  .exam-essay-q { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin-bottom: 20px; }
+  .exam-essay-q p { color: var(--text); font-weight: 500; margin-bottom: 12px; }
+  .exam-essay-q textarea {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px; color: var(--text); font-size: .88rem;
+    font-family: 'DM Sans', sans-serif; resize: vertical; min-height: 120px;
+    transition: border-color .2s;
+  }
+  .exam-essay-q textarea:focus { outline: none; border-color: var(--accent2); }
+
+  .submit-exam-btn {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    margin-top: 32px;
+    background: var(--accent);
+    color: #0d1117;
+    font-weight: 700;
+    font-size: 1rem;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: .04em;
+    transition: opacity .2s, transform .1s;
+  }
+  .submit-exam-btn:hover { opacity: .9; transform: translateY(-1px); }
+
+  #exam-results {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    margin-top: 28px;
+    text-align: center;
+  }
+  .result-score {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .result-pct { font-size: 1.2rem; color: var(--text-muted); margin-bottom: 24px; }
+  .result-breakdown {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .result-breakdown .rb-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    text-align: center;
+    min-width: 120px;
+  }
+  .rb-item .rb-num { font-size: 1.5rem; font-weight: 700; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+  .rb-item .rb-label { font-size: .78rem; color: var(--text-muted); margin-top: 4px; }
+
+  .answers-review { margin: 24px 0; text-align: left; }
+  .answers-review h4 { color: var(--text); font-size: .95rem; margin-bottom: 14px; }
+  .review-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: .88rem;
+  }
+  .review-item:last-child { border-bottom: none; }
+  .review-icon { font-size: 1rem; flex-shrink: 0; margin-top: 2px; }
+  .review-item .qtext { color: var(--text-muted); flex: 1; }
+  .review-item .correct-ans { color: var(--accent3); font-size: .8rem; margin-top: 3px; }
+  .review-item .your-ans { font-size: .8rem; margin-top: 3px; }
+  .review-item .your-ans.wrong-ans { color: var(--accent4); }
+  .review-item .your-ans.right-ans { color: var(--accent3); }
+
+  .reset-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 28px;
+    color: var(--text);
+    font-size: .9rem;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    transition: all .18s;
+    margin-top: 12px;
+  }
+  .reset-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  /* ── LIBRARY DIAGRAM ── */
+  .lib-diagram { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; overflow-x: auto; margin: 20px 0; }
+  .lib-diagram svg { display: block; margin: 0 auto; }
+
+  /* ── MISC ── */
+  ul.styled { padding-left: 20px; }
+  ul.styled li { color: var(--text-muted); font-size: .93rem; margin-bottom: 6px; line-height: 1.55; }
+  ul.styled li strong { color: var(--text); }
+
+  .pill-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+  .pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 40px;
+    padding: 5px 14px;
+    font-size: .83rem;
+    color: var(--text-muted);
+    transition: all .15s;
+  }
+  .pill:hover { border-color: var(--accent2); color: var(--text); }
+
+  .domain-sections { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 20px 0; }
+  .domain-section-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    font-size: .88rem;
+    color: var(--text-muted);
+    transition: all .15s;
+  }
+  .domain-section-card:hover { border-color: var(--accent); color: var(--text); }
+  .domain-section-card strong { display: block; color: var(--text); font-size: .8rem; margin-bottom: 4px; font-family: 'JetBrains Mono', monospace; letter-spacing: .04em; }
+
+  @media (max-width: 600px) {
+    .compare-row { grid-template-columns: 1fr; }
+    .sw-stages { flex-direction: column; align-items: flex-start; }
+    .stages-right { flex-wrap: wrap; }
+    .result-breakdown { flex-direction: column; align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════ HERO -->
+<div class="hero">
+  <div class="hero-label">CS251 · Software Engineering · Lecture 3</div>
+  <h1>Requirements Engineering</h1>
+  <p>Understand what to build before you build it — the art and science of capturing software needs.</p>
+  <div class="hero-meta">
+    <span>📍 Cairo University</span>
+    <span>👨‍🏫 Dr. Mohammad El-Ramly</span>
+    <span>📅 Winter 2025</span>
+    <span>📄 106 Slides</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ TOC NAV -->
+<nav class="toc-nav">
+  <ul>
+    <li><a href="#types">1. Types of SW</a></li>
+    <li><a href="#pre-project">2. Pre-Project</a></li>
+    <li><a href="#domain">3. Domain Analysis</a></li>
+    <li><a href="#re">4. RE Process</a></li>
+    <li><a href="#requirements-types">5. Req. Types</a></li>
+    <li><a href="#quality">6. Good Reqs</a></li>
+    <li><a href="#methods">7. Methods</a></li>
+    <li><a href="#use-cases">8. Use Cases</a></li>
+    <li><a href="#final-exam">🎓 Final Exam</a></li>
+  </ul>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════ SECTION 1 -->
+<section id="types">
+  <div class="container">
+    <div class="section-tag">Section 01</div>
+    <h2>Types of Software Products</h2>
+    <p>Before any engineering work begins, you need to understand <strong>what kind of software</strong> you're building. This shapes every decision that follows — from planning to requirements gathering to deployment.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">🔧</div>
+        <h4>Custom-Made Software</h4>
+        <p>Built for a specific client to solve their unique problem. Think enterprise systems, government portals, or internal company tools.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🏢</div>
+        <h4>B2B Product (Business-to-Business)</h4>
+        <p>A narrow product sold to other businesses — like accounting software, CRM tools, or HR platforms targeting specific industries.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🌐</div>
+        <h4>B2C Product (Business-to-Consumer)</h4>
+        <p>General-purpose platforms for the public: apps like Uber (tech-based service), Microsoft Word (personal app), or Google Docs (cloud-based).</p>
+      </div>
+    </div>
+
+    <div class="callout yellow">
+      <strong>💡 Why it matters:</strong> The type of software determines the next steps — who your stakeholders are, how you gather requirements, and what business model applies.
+    </div>
+
+    <!-- QUIZ 1 -->
+    <div class="quiz-box" id="q-types">
+      <h3>⚡ Quick Check — Types of Software</h3>
+      <div class="quiz-q">
+        <p>Q1. A hospital hires a software company to build a custom patient records system exclusively for their hospital. This is an example of:</p>
+        <div class="options" id="qq1">
+          <button class="opt-btn" onclick="checkOpt('qq1',0,2,this)">A. A B2C platform serving the general public</button>
+          <button class="opt-btn" onclick="checkOpt('qq1',1,2,this)">B. A narrow B2B product sold across hospitals</button>
+          <button class="opt-btn" onclick="checkOpt('qq1',2,2,this)">C. A custom-made software built for a specific client</button>
+          <button class="opt-btn" onclick="checkOpt('qq1',3,2,this)">D. An open-source community-driven application</button>
+        </div>
+        <div class="quiz-fb" id="qq1-fb"></div>
+      </div>
+      <div class="quiz-q">
+        <p>Q2. Uber is best described as which type of software product?</p>
+        <div class="options" id="qq2">
+          <button class="opt-btn" onclick="checkOpt('qq2',0,0,this)">A. A tech-based service B2C platform</button>
+          <button class="opt-btn" onclick="checkOpt('qq2',1,0,this)">B. A custom-made software for taxi drivers</button>
+          <button class="opt-btn" onclick="checkOpt('qq2',2,0,this)">C. A narrow B2B product for transport companies</button>
+          <button class="opt-btn" onclick="checkOpt('qq2',3,0,this)">D. A government-commissioned custom system</button>
+        </div>
+        <div class="quiz-fb" id="qq2-fb"></div>
+      </div>
+      <div class="essay-q">
+        <p>Essay: Explain why knowing the type of software product matters before starting development. Give one example.</p>
+        <textarea placeholder="Write your answer here..."></textarea>
+        <button class="show-answer-btn" onclick="toggleAnswer(this)">Show Sample Answer</button>
+        <div class="sample-answer">Knowing the software type determines who the stakeholders are, how requirements are gathered, and what business model applies. For example, a B2C product like a budgeting app requires broad market research, user surveys, and understanding of diverse demographics. In contrast, a custom system built for a single client requires deep interviews with that specific client's team. The type also affects monetization: a B2B product may use licensing, while B2C might use subscription or freemium models. Starting without this clarity leads to misaligned features, wasted effort, and products that don't fit their market.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ SECTION 2 -->
+<section id="pre-project">
+  <div class="container">
+    <div class="section-tag">Section 02</div>
+    <h2>Pre-Project Activities</h2>
+    <p>Before writing a single line of code — even before writing requirements — there are critical activities that validate whether the project is worth building at all.</p>
+
+    <div class="re-process">
+      <div class="re-step">
+        <div class="re-step-num">1</div>
+        <div class="re-step-body">
+          <h4>Market / Gap Analysis</h4>
+          <p>Research what already exists and identify missing opportunities. Look at global practices (e.g., mobile payment adoption in Kenya) and local landscape (e.g., Egypt's mobile wallets). Gap analysis finds the difference between the current state and the desired future state.</p>
+        </div>
+      </div>
+      <div class="re-step">
+        <div class="re-step-num">2</div>
+        <div class="re-step-body">
+          <h4>Market Segmentation Research</h4>
+          <p>Understand your target users: Who are they? Age, income, education, tech literacy. For example: Are you serving unbanked populations, university students, or SMEs? Demographics shape everything from UI design to feature priorities.</p>
+        </div>
+      </div>
+      <div class="re-step">
+        <div class="re-step-num">3</div>
+        <div class="re-step-body">
+          <h4>Feasibility Study</h4>
+          <p>Assess four dimensions before committing resources:</p>
+          <div class="card-grid" style="margin-top:14px;">
+            <div class="card"><div class="card-icon">⚙️</div><h4>Technical</h4><p>Can it be built with available technology and skills?</p></div>
+            <div class="card"><div class="card-icon">💰</div><h4>Economic</h4><p>Is it financially worth it? ROI, cost estimation, revenue projection.</p></div>
+            <div class="card"><div class="card-icon">⚖️</div><h4>Legal</h4><p>Does it comply with laws, regulations, and industry standards?</p></div>
+            <div class="card"><div class="card-icon">🗓️</div><h4>Schedule</h4><p>Can it be completed within the available time and resources?</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="re-step">
+        <div class="re-step-num">4</div>
+        <div class="re-step-body">
+          <h4>High-Level Business Plan</h4>
+          <p>Three components define this plan:</p>
+          <ul class="styled" style="margin-top:10px;">
+            <li><strong>Project Goals:</strong> Should be SMART — Specific, Measurable, Achievable, Relevant, Time-bound. Example: "Achieve 100,000 active users in the first year."</li>
+            <li><strong>Value Proposition:</strong> What makes your product uniquely better than existing solutions? E.g., "AI-powered automatic spending categorization."</li>
+            <li><strong>Financial Outlook:</strong> Development costs, operational expenses, revenue streams, and projected ROI. Example: Dev cost $150K, $5/month subscription model targeting 20,000 users = $1.2M annual revenue.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ 2 -->
+    <div class="quiz-box">
+      <h3>⚡ Quick Check — Pre-Project Activities</h3>
+      <div class="quiz-q">
+        <p>Q1. A team discovers that existing apps don't serve rural Egyptian farmers for crop trading. Which pre-project activity does this represent?</p>
+        <div class="options" id="qq3">
+          <button class="opt-btn" onclick="checkOpt('qq3',0,1,this)">A. Economic feasibility analysis of the product</button>
+          <button class="opt-btn" onclick="checkOpt('qq3',1,1,this)">B. Market gap analysis identifying an unserved need</button>
+          <button class="opt-btn" onclick="checkOpt('qq3',2,1,this)">C. Writing the Software Requirements Specification</button>
+          <button class="opt-btn" onclick="checkOpt('qq3',3,1,this)">D. Domain analysis of the agricultural sector</button>
+        </div>
+        <div class="quiz-fb" id="qq3-fb"></div>
+      </div>
+      <div class="quiz-q">
+        <p>Q2. What does "SMART" stand for in the context of project goals?</p>
+        <div class="options" id="qq4">
+          <button class="opt-btn" onclick="checkOpt('qq4',0,3,this)">A. Simple, Manageable, Agile, Realistic, Timed</button>
+          <button class="opt-btn" onclick="checkOpt('qq4',1,3,this)">B. Scalable, Meaningful, Automated, Repeatable, Tested</button>
+          <button class="opt-btn" onclick="checkOpt('qq4',2,3,this)">C. Synchronized, Modular, Agile, Reasonable, Tracked</button>
+          <button class="opt-btn" onclick="checkOpt('qq4',3,3,this)">D. Specific, Measurable, Achievable, Relevant, Time-bound</button>
+        </div>
+        <div class="quiz-fb" id="qq4-fb"></div>
+      </div>
+      <div class="essay-q">
+        <p>Essay: Describe the four types of feasibility and explain why each is important before starting a software project.</p>
+        <textarea placeholder="Write your answer here..."></textarea>
+        <button class="show-answer-btn" onclick="toggleAnswer(this)">Show Sample Answer</button>
+        <div class="sample-answer">1. Technical Feasibility: Ensures the required technology, tools, and team skills exist to build the system. Without it, a project may start and fail midway because a critical capability is unavailable. 2. Economic Feasibility: Checks if the expected revenue and ROI justify the development and operating costs. A technically brilliant product that loses money is not viable. 3. Legal/Regulatory Feasibility: Confirms compliance with relevant laws and standards (e.g., GDPR for data privacy). Non-compliance can result in fines or shutdowns after launch. 4. Schedule Feasibility: Assesses whether the project can be completed within given deadlines and resources. Unrealistic timelines lead to burnout, cutting corners, and poor quality. Together, these four dimensions form a safety net that prevents investing resources in a doomed project.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ SECTION 3 -->
+<section id="domain">
+  <div class="container">
+    <div class="section-tag">Section 03</div>
+    <h2>Domain Analysis</h2>
+    <p>Before you can understand what the software needs to do, you need to deeply understand <strong>the world in which it will operate</strong>. Domain analysis is the process of learning about the field (domain) your software targets.</p>
+
+    <div class="callout blue">
+      <strong>🎓 Domain Expert:</strong> A person with deep knowledge of the domain — the business, industry, or problem space. In a hospital system, that's a doctor or administrator; in a bank system, that's a financial analyst.
+    </div>
+
+    <h3>Why Domain Analysis?</h3>
+    <div class="card-grid">
+      <div class="card"><div class="card-icon">⚡</div><h4>Faster Development</h4><p>Understanding domain concepts reduces back-and-forth with clients.</p></div>
+      <div class="card"><div class="card-icon">🎯</div><h4>Better System</h4><p>Solutions that align with real domain workflows are more effective.</p></div>
+      <div class="card"><div class="card-icon">🤝</div><h4>Avoid Misunderstanding</h4><p>Shared vocabulary prevents misinterpretation of requirements.</p></div>
+      <div class="card"><div class="card-icon">🔮</div><h4>Anticipate Extensions</h4><p>Domain knowledge helps predict future needs and design for them.</p></div>
+    </div>
+
+    <h3>Domain Analysis Document Structure</h3>
+    <div class="domain-sections">
+      <div class="domain-section-card"><strong>A.</strong> Introduction — purpose of the document</div>
+      <div class="domain-section-card"><strong>B.</strong> Glossary — key terms defined</div>
+      <div class="domain-section-card"><strong>C.</strong> General Domain Knowledge — how the field works</div>
+      <div class="domain-section-card"><strong>D.</strong> Customers &amp; Users — who uses the system</div>
+      <div class="domain-section-card"><strong>E.</strong> Environment — technical and physical context</div>
+      <div class="domain-section-card"><strong>F.</strong> Current Tasks — how things are done today</div>
+      <div class="domain-section-card"><strong>G.</strong> Competing Software — what already exists</div>
+      <div class="domain-section-card"><strong>H.</strong> Similar Domains — cross-domain insights</div>
+    </div>
+
+    <h3>Example: Event Management System</h3>
+    <div class="callout yellow">
+      A university wants to replace paper notice boards and email with a centralized events app. Users can view upcoming events by date, see a calendar, and authorized users can add/modify/delete events. Outdated events are auto-removed.
+    </div>
+
+    <h3>Glossary Example (Event Types)</h3>
+    <table class="req-table">
+      <thead><tr><th>Term</th><th>Definition</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Open Event</strong></td><td>Starts at a precise time with no fixed end</td><td>Meetings, celebrations</td></tr>
+        <tr><td><strong>Fixed Event</strong></td><td>Precise start and end time</td><td>Course lectures, seminars</td></tr>
+        <tr><td><strong>Day Event</strong></td><td>Associated with a day, no precise times</td><td>Audit visits</td></tr>
+        <tr><td><strong>Recurrent Event</strong></td><td>Repeats on a regular schedule</td><td>Weekly team meeting</td></tr>
+        <tr><td><strong>Composite Event</strong></td><td>Made up of sub-events of different types</td><td>Training: registration + seminars + celebration</td></tr>
+      </tbody>
+    </table>
+
+    <!-- QUIZ 3 -->
+    <div class="quiz-box">
+      <h3>⚡ Quick Check — Domain Analysis</h3>
+      <div class="quiz-q">
+        <p>Q1. Which section of a Domain Analysis document defines the vocabulary used in the domain?</p>
+        <div class="options" id="qq5">
+          <button class="opt-btn" onclick="checkOpt('qq5',0,2,this)">A. Section F: Tasks and procedures currently performed</button>
+          <button class="opt-btn" onclick="checkOpt('qq5',1,2,this)">B. Section H: Similarities to other domains</button>
+          <button class="opt-btn" onclick="checkOpt('qq5',2,2,this)">C. Section B: Glossary of key domain terms</button>
+          <button class="opt-btn" onclick="checkOpt('qq5',3,2,this)">D. Section A: Introduction to the document</button>
+        </div>
+        <div class="quiz-fb" id="qq5-fb"></div>
+      </div>
+      <div class="quiz-q">
+        <p>Q2. A training program that includes a registration period, weekly seminars, and a final celebration party is an example of:</p>
+        <div class="options" id="qq6">
+          <button class="opt-btn" onclick="checkOpt('qq6',0,3,this)">A. An open event with no predetermined end time</button>
+          <button class="opt-btn" onclick="checkOpt('qq6',1,3,this)">B. A fixed event with a specific start and end time</button>
+          <button class="opt-btn" onclick="checkOpt('qq6',2,3,this)">C. A recurrent event that repeats on a schedule</button>
+          <button class="opt-btn" onclick="checkOpt('qq6',3,3,this)">D. A composite event made of multiple sub-events</button>
+        </div>
+        <div class="quiz-fb" id="qq6-fb"></div>
+      </div>
+      <div class="essay-q">
+        <p>Essay: What is domain analysis, and what are its main benefits for software development? Use the event management system as an example.</p>
+        <textarea placeholder="Write your answer here..."></textarea>
+        <button class="show-answer-btn" onclick="toggleAnswer(this)">Show Sample Answer</button>
+        <div class="sample-answer">Domain analysis is the process by which a software engineer learns about the domain — the business field or industry — to better understand the problem they are solving. It results in a document covering the glossary, general knowledge, users, environment, current tasks, and competing systems. Benefits include: (1) Faster development — the team understands terminology and workflows from day one; (2) Better system quality — the software matches real-world needs rather than developer assumptions; (3) Avoiding misunderstanding — a shared glossary prevents confusion (e.g., everyone agrees on what a "fixed event" vs "open event" means); (4) Anticipating extensions — knowledge of event categories (open, fixed, day, recurrent, composite) allows the system to be designed flexibly enough to handle future types. Without domain analysis, the team might build an event system that only handles simple meetings and fails when users try to create complex composite events.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ SECTION 4 -->
+<section id="re">
+  <div class="container">
+    <div class="section-tag">Section 04</div>
+    <h2>Requirements Engineering</h2>
+    <blockquote style="border-left:3px solid var(--accent);padding:12px 20px;margin:0 0 24px;font-style:italic;color:var(--text-muted);font-size:1.05rem;">"If you do not know where you are going, no effort or speed will take you there." — Dr. M. El-Ramly</blockquote>
+
+    <p>Requirements Engineering (RE) is the process of defining, documenting, and maintaining the requirements for a system. It is the foundation of the entire software development lifecycle — get it wrong, and everything built on top will be wrong too.</p>
+
+    <h3>Key Stages of Producing Software</h3>
+    <div class="sw-stages">
+      <div class="stages-left">
+        <div class="stage-block highlight">Requirement</div>
+        <div class="stage-block">Analysis</div>
+        <div class="stage-block">Design</div>
+        <div class="stage-block">Implement</div>
+        <div class="stage-block">Test</div>
+      </div>
+      <div class="stages-right">
+        <div class="stage-vertical">Project Management</div>
+        <div class="stage-vertical">Process Management</div>
+        <div class="stage-vertical">Configuration Management</div>
+        <div class="stage-vertical">Quality Assurance</div>
+      </div>
+    </div>
+    <p style="font-size:.85rem;color:var(--text-subtle);margin-top:-4px;">Requirements is the first and most critical stage — highlighted in gold above.</p>
+
+    <h3>What is a Requirement?</h3>
+    <p>A requirement is a statement describing either:</p>
+    <ul class="styled">
+      <li>An <strong>aspect of what the proposed system must do</strong>, OR</li>
+      <li>A <strong>constraint on the system's development</strong></li>
+    </ul>
+    <p>The full set of requirements represents a <strong>negotiated agreement among all stakeholders</strong>. Together they form the Software Requirements Specification (SRS).</p>
+
+    <h3>Who are Stakeholders?</h3>
+    <div class="pill-list">
+      <span class="pill">💼 Business Owner</span>
+      <span class="pill">👤 End Users</span>
+      <span class="pill">💻 Developers</span>
+      <span class="pill">📋 Project Managers</span>
+      <span class="pill">🏛️ Regulatory Bodies</span>
+      <span class="pill">🖥️ IT Department</span>
+    </div>
+
+    <h3>The Requirements Engineering Process</h3>
+    <div class="re-process">
+      <div class="re-step">
+        <div class="re-step-num">S1</div>
+        <div class="re-step-body">
+          <h4>Requirements Elicitation</h4>
+          <p>Gathering information from all stakeholders through interviews, surveys, workshops, brainstorming, observation, and prototyping.</p>
+        </div>
+      </div>
+      <div class="re-step">
+        <div class="re-step-num">S2</div>
+        <div class="re-step-body">
+          <h4>Requirements Analysis &amp; Negotiation</h4>
+          <p>Examining gathered requirements for feasibility, clarity, and consistency. Resolving conflicts, categorizing, and prioritizing requirements.</p>
+        </div>
+      </div>
+      <div class="re-step">
+        <div class="re-step-num">S3</div>
+        <div class="re-step-body">
+          <h4>Requirements Specification / Documentation</h4>
+          <p>Formally documenting all functional and non-functional requirements using natural language, models (UML), formal notation, or user stories.</p>
+        </div>
+      </div>
+      <div class="re-step">
+        <div class="re-step-num">S4</div>
+        <div class="re-step-body">
+          <h4>Requirements Validation</h4>
+          <p>Ensuring that documented requirements match actual stakeholder needs through reviews, prototyping, walkthroughs, and user feedback.</p>
+        </div>
+      </div>
+      <div class="re-step">
+        <div class="re-step-num">S5</div>
+        <div class="re-step-body">
+          <h4>Requirements Management</h4>
+          <p>Ongoing tracking of changes, version control, traceability — ensuring requirements remain aligned as the project evolves.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ 4 -->
+    <div class="quiz-box">
+      <h3>⚡ Quick Check — RE Process</h3>
+      <div class="quiz-q">
+        <p>Q1. During which RE step would you identify conflicting requirements between the marketing department and the IT security team?</p>
+        <div class="options" id="qq7">
+          <button class="opt-btn" onclick="checkOpt('qq7',0,1,this)">A. Requirements elicitation from stakeholder interviews</button>
+          <button class="opt-btn" onclick="checkOpt('qq7',1,1,this)">B. Requirements analysis and negotiation phase</button>
+          <button class="opt-btn" onclick="checkOpt('qq7',2,1,this)">C. Requirements validation through walkthroughs</button>
+          <button class="opt-btn" onclick="checkOpt('qq7',3,1,this)">D. Requirements management and version control</button>
+        </div>
+        <div class="quiz-fb" id="qq7-fb"></div>
+      </div>
+      <div class="quiz-q">
+        <p>Q2. A stakeholder requests a new feature six months into development. Which RE activity handles this situation?</p>
+        <div class="options" id="qq8">
+          <button class="opt-btn" onclick="checkOpt('qq8',0,3,this)">A. Re-running the requirements elicitation process</button>
+          <button class="opt-btn" onclick="checkOpt('qq8',1,3,this)">B. Performing another complete feasibility study</button>
+          <button class="opt-btn" onclick="checkOpt('qq8',2,3,this)">C. Creating an entirely new SRS document from scratch</button>
+          <button class="opt-btn" onclick="checkOpt('qq8',3,3,this)">D. Requirements management — change tracking and approval</button>
+        </div>
+        <div class="quiz-fb" id="qq8-fb"></div>
+      </div>
+      <div class="essay-q">
+        <p>Essay: Describe the five steps of the Requirements Engineering process and explain why each step is necessary.</p>
+        <textarea placeholder="Write your answer here..."></textarea>
+        <button class="show-answer-btn" onclick="toggleAnswer(this)">Show Sample Answer</button>
+        <div class="sample-answer">The five RE steps are: (1) Elicitation — gathering requirements from stakeholders via interviews, surveys, workshops, and prototyping. Necessary because requirements don't exist in a vacuum; they must be actively discovered. (2) Analysis — reviewing requirements for feasibility, conflicts, and ambiguity. Necessary because raw gathered requirements often contradict each other or are unclear. (3) Specification — formally documenting requirements in SRS, use cases, or user stories. Necessary because undocumented requirements are easily forgotten or misinterpreted by developers. (4) Validation — confirming with stakeholders that documented requirements match their actual needs. Necessary because even careful specification can miss the point; early feedback is cheaper than post-release fixes. (5) Management — tracking changes, tracing requirements to design elements, maintaining versions. Necessary because requirements always change over a project's life; without management, the team loses control of scope and quality.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ SECTION 5 -->
+<section id="requirements-types">
+  <div class="container">
+    <div class="section-tag">Section 05</div>
+    <h2>Types of Requirements</h2>
+
+    <h3>Functional Requirements (FR)</h3>
+    <p>Describe <strong>what the system should do</strong> — specific behaviors, functions, and actions.</p>
+    <div class="callout green">
+      <strong>Example (E-Commerce):</strong><br/>
+      R1.1 — Users can create an account by entering email, username, and password.<br/>
+      R2.1 — Users can search products and filter by price, brand, rating, and size.<br/>
+      R3.1 — Users can add items to a cart and proceed to checkout.
+    </div>
+
+    <h3>Non-Functional Requirements (NFR)</h3>
+    <p>Describe <strong>how the system performs</strong> — quality attributes, not features.</p>
+    <table class="req-table">
+      <thead><tr><th>Category</th><th>Description</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>Performance</td><td>Speed and responsiveness</td><td>Process 1,000 transactions/second</td></tr>
+        <tr><td>Security</td><td>Access control, encryption</td><td>AES-256 password encryption</td></tr>
+        <tr><td>Scalability</td><td>Handle growth in load</td><td>Support 10× user growth without redesign</td></tr>
+        <tr><td>Usability</td><td>User-friendliness</td><td>New users complete registration in &lt;3 min</td></tr>
+        <tr><td>Accessibility</td><td>Usable by all people</td><td>ALT text on all images for screen readers</td></tr>
+        <tr><td>Compliance</td><td>Regulatory adherence</td><td>GDPR data storage requirements</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Other Requirement Types</h3>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">📊</div>
+        <h4>Business Requirements</h4>
+        <p>High-level organizational goals. "Increase customer engagement by 20% in Year 1."</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔄</div>
+        <h4>Transition Requirements</h4>
+        <p>Temporary needs for moving from old to new system: data migration, staff training, parallel operation.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">👥</div>
+        <h4>Stakeholder Requirements</h4>
+        <p>Specific needs of individual groups: "Ambulance drivers must receive audio, not screen, instructions."</p>
+      </div>
+    </div>
+
+    <!-- QUIZ 5 -->
+    <div class="quiz-box">
+      <h3>⚡ Quick Check — Types of Requirements</h3>
+      <div class="quiz-q">
+        <p>Q1. "The system must encrypt all passwords using AES-256 before storing them in the database." — This is best classified as:</p>
+        <div class="options" id="qq9">
+          <button class="opt-btn" onclick="checkOpt('qq9',0,1,this)">A. A functional requirement describing login behavior</button>
+          <button class="opt-btn" onclick="checkOpt('qq9',1,1,this)">B. A non-functional security requirement</button>
+          <button class="opt-btn" onclick="checkOpt('qq9',2,1,this)">C. A business requirement set by the product owner</button>
+          <button class="opt-btn" onclick="checkOpt('qq9',3,1,this)">D. A transition requirement for system migration</button>
+        </div>
+        <div class="quiz-fb" id="qq9-fb"></div>
+      </div>
+      <div class="quiz-q">
+        <p>Q2. "Convert all existing customer data to the new database format before go-live." — Which type of requirement is this?</p>
+        <div class="options" id="qq10">
+          <button class="opt-btn" onclick="checkOpt('qq10',0,2,this)">A. A functional requirement for data management</button>
+          <button class="opt-btn" onclick="checkOpt('qq10',1,2,this)">B. A non-functional performance requirement</button>
+          <button class="opt-btn" onclick="checkOpt('qq10',2,2,this)">C. A transition requirement for the migration period</button>
+          <button class="opt-btn" onclick="checkOpt('qq10',3,2,this)">D. A business requirement from executive leadership</button>
+        </div>
+        <div class="quiz-fb" id="qq10-fb"></div>
+      </div>
+      <div class="essay-q">
+        <p>Essay: Compare functional and non-functional requirements. Why are non-functional requirements often harder to specify but equally important?</p>
+        <textarea placeholder="Write your answer here..."></textarea>
+        <button class="show-answer-btn" onclick="toggleAnswer(this)">Show Sample Answer</button>
+        <div class="sample-answer">Functional requirements (FR) describe what a system does — specific behaviors like login, search, or checkout. They are usually concrete and easy to test: either the feature works or it doesn't. Non-functional requirements (NFR) describe how well the system performs — qualities like speed, security, scalability, and usability. NFRs are harder to specify because they require measurable thresholds (e.g., "the page must load in under 2 seconds for 95% of users under normal load") rather than simple descriptions. They're also harder to test because they often require load testing, security audits, or user studies. Despite this difficulty, NFRs are equally important: a system that does everything functionally but crashes under load, has poor usability, or exposes user data is a failure. In fact, many high-profile software failures (crashes, security breaches) are NFR failures, not FR failures.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ SECTION 6 -->
+<section id="quality">
+  <div class="container">
+    <div class="section-tag">Section 06</div>
+    <h2>Characteristics of Good Requirements</h2>
+    <p>A well-written requirement has five key properties. Each one prevents a different category of downstream problem.</p>
+
+    <div class="card-grid">
+      <div class="card"><div class="card-icon">✅</div><h4>Complete</h4><p>Provides all necessary information to implement and test it — no missing pieces.</p></div>
+      <div class="card"><div class="card-icon">🎯</div><h4>Unambiguous</h4><p>Has exactly one clear interpretation — not open to multiple readings.</p></div>
+      <div class="card"><div class="card-icon">🔗</div><h4>Consistent</h4><p>Does not contradict other requirements or project goals.</p></div>
+      <div class="card"><div class="card-icon">🧪</div><h4>Verifiable</h4><p>Can be tested — measured or observed to confirm it's met.</p></div>
+      <div class="card"><div class="card-icon">📍</div><h4>Traceable</h4><p>Linked back to its origin — a business goal, regulation, or stakeholder need.</p></div>
+    </div>
+
+    <h3>Good vs. Bad Examples</h3>
+
+    <p><strong>Completeness:</strong></p>
+    <div class="compare-row">
+      <div class="compare-box bad"><div class="label">❌ Incomplete</div>The system should allow users to log in.</div>
+      <div class="compare-box good"><div class="label">✅ Complete</div>Users enter a valid username and password. If correct: access is granted. If wrong: error shown, max 3 attempts before temporary account lock.</div>
+    </div>
+
+    <p><strong>Ambiguity:</strong></p>
+    <div class="compare-row">
+      <div class="compare-box bad"><div class="label">❌ Ambiguous</div>The system shall show the name somewhere on the homepage.</div>
+      <div class="compare-box good"><div class="label">✅ Unambiguous</div>The system will display the user's full name in the top-right corner of the homepage immediately after login.</div>
+    </div>
+
+    <p><strong>Verifiability:</strong></p>
+    <div class="compare-row">
+      <div class="compare-box bad"><div class="label">❌ Not Verifiable</div>The system should be fast and efficient.</div>
+      <div class="compare-box good"><div class="label">✅ Verifiable</div>The system shall process 1,000 transactions per second under normal operating conditions.</div>
+    </div>
+
+    <p><strong>Consistency:</strong></p>
+    <div class="compare-row">
+      <div class="compare-box bad"><div class="label">❌ Contradictory</div>R1: Allow one-click shopping using stored credit card. R2: The system must NOT store credit card details after purchase.</div>
+      <div class="compare-box good"><div class="label">✅ Consistent</div>Requirements reference the same card tokenization policy and agree on what data is stored.</div>
+    </div>
+
+    <p><strong>Traceability:</strong></p>
+    <div class="compare-row">
+      <div class="compare-box bad"><div class="label">❌ Not Traceable</div>The system shall encrypt user data.</div>
+      <div class="compare-box good"><div class="label">✅ Traceable</div>The system shall encrypt all user data using AES-256 to comply with GDPR requirements [Req ID: GDPR-001].</div>
+    </div>
+
+    <!-- QUIZ 6 -->
+    <div class="quiz-box">
+      <h3>⚡ Quick Check — Good Requirements</h3>
+      <div class="quiz-q">
+        <p>Q1. Which characteristic of a good requirement ensures it can be tested and confirmed through measurement or observation?</p>
+        <div class="options" id="qq11">
+          <button class="opt-btn" onclick="checkOpt('qq11',0,2,this)">A. Completeness — all details are included in the requirement</button>
+          <button class="opt-btn" onclick="checkOpt('qq11',1,2,this)">B. Consistency — no contradictions with other requirements</button>
+          <button class="opt-btn" onclick="checkOpt('qq11',2,2,this)">C. Verifiability — can be tested or measured to confirm it's met</button>
+          <button class="opt-btn" onclick="checkOpt('qq11',3,2,this)">D. Traceability — linked back to its business origin</button>
+        </div>
+        <div class="quiz-fb" id="qq11-fb"></div>
+      </div>
+      <div class="quiz-q">
+        <p>Q2. Two requirements conflict: one requires one-click checkout using stored cards; another prohibits storing card details. This violates which quality?</p>
+        <div class="options" id="qq12">
+          <button class="opt-btn" onclick="checkOpt('qq12',0,1,this)">A. Completeness — key information is missing from each requirement</button>
+          <button class="opt-btn" onclick="checkOpt('qq12',1,1,this)">B. Consistency — the requirements directly contradict each other</button>
+          <button class="opt-btn" onclick="checkOpt('qq12',2,1,this)">C. Unambiguity — the requirements are open to interpretation</button>
+          <button class="opt-btn" onclick="checkOpt('qq12',3,1,this)">D. Traceability — neither requirement has a source identifier</button>
+        </div>
+        <div class="quiz-fb" id="qq12-fb"></div>
+      </div>
+      <div class="essay-q">
+        <p>Essay: Choose any two characteristics of good requirements and explain them with a concrete bad example and improved version.</p>
+        <textarea placeholder="Write your answer here..."></textarea>
+        <button class="show-answer-btn" onclick="toggleAnswer(this)">Show Sample Answer</button>
+        <div class="sample-answer">1. Verifiability: A requirement must be testable — it should define measurable conditions that allow developers and testers to objectively confirm it's been met. Bad example: "The system should be secure." This is unverifiable because "secure" is subjective. Improved: "The system must encrypt all stored passwords using AES-256 encryption; all API calls must use HTTPS; brute-force login must be blocked after 5 failed attempts." Now a tester can write specific test cases. 2. Completeness: A requirement must provide all necessary information to implement and test it, with no gaps. Bad example: "The system should allow users to log in." This doesn't specify what credentials are used, what happens on failure, or how many attempts are allowed. Improved: "Users log in with email and password. On success, they're redirected to their dashboard. On failure, an error message is shown. After 5 failed attempts, the account is locked for 30 minutes." This version gives developers and testers everything they need.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ SECTION 7 -->
+<section id="methods">
+  <div class="container">
+    <div class="section-tag">Section 07</div>
+    <h2>Methods for Specifying Requirements</h2>
+    <p>There are multiple ways to document requirements, each with different tradeoffs. Choosing the right method depends on the project, team, and audience.</p>
+
+    <h3>1. Natural Language</h3>
+    <p>Writing requirements as plain prose — simple but can be ambiguous.</p>
+    <div class="callout blue">
+      "The system allows users to log in by entering their username and password. If correct, access is granted and the user is redirected to the dashboard. If incorrect, an error message is shown and the user may try again."
+    </div>
+
+    <h3>2. IEEE SRS Document (IEEE 830-1998)</h3>
+    <p>A formal template structure for comprehensive software documentation. Three main sections:</p>
+    <table class="req-table">
+      <thead><tr><th>Section</th><th>Contents</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Section 1: Introduction</strong></td><td>Purpose, scope, definitions, references, overview of the document</td></tr>
+        <tr><td><strong>Section 2: Overall Description</strong></td><td>Product perspective, functions, user characteristics, constraints, assumptions, Use Case Diagram</td></tr>
+        <tr><td><strong>Section 3: Specific Requirements</strong></td><td>All functional requirements (in great detail), performance, design constraints, quality, external interfaces</td></tr>
+      </tbody>
+    </table>
+
+    <h3>3. Formal Specifications</h3>
+    <p>Using mathematical or formal notation for precise, unambiguous requirements — ideal for safety-critical systems.</p>
+    <div class="code-block"><span class="cm">// Pseudocode Example</span>
+<span class="kw">Login</span>: User × String → Bool
+<span class="kw">Login</span>(username, password) =
+  <span class="kw">IF</span> (username = correct) <span class="kw">AND</span> (password = correct)
+  <span class="kw">THEN</span> True
+  <span class="kw">ELSE</span> False
+
+Post-Conditions:
+  <span class="str">- True → user granted access to Dashboard</span>
+  <span class="str">- False → error message is displayed</span></div>
+
+    <h3>4. User Stories</h3>
+    <p>A lightweight, Agile-friendly format that centers on the user's goal.</p>
+    <div class="user-story-card">
+      <div class="as-a">User Story</div>
+      <div class="story-text">As a <strong>registered user</strong>, I want to <strong>log into the application</strong>, so that I can <strong>access my dashboard securely</strong>.</div>
+      <div style="font-size:.82rem;font-weight:600;color:var(--text-muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.08em;font-family:'JetBrains Mono',monospace;">Acceptance Criteria</div>
+      <ul class="criteria-list">
+        <li>System must accept username &amp; password input</li>
+        <li>System must authenticate the credentials</li>
+        <li>If valid: user is redirected to the dashboard</li>
+        <li>If invalid: an error message is displayed</li>
+      </ul>
+    </div>
+
+    <div class="callout yellow"><strong>Enriched User Story:</strong> An extended version that combines the user story with a prototype wireframe, data dictionary, textual use case, and acceptance criteria — giving the full team a complete shared understanding.</div>
+
+    <h3>5. EARS Method</h3>
+    <p>Easy Approach to Requirements Syntax — structured natural language that is precise and testable.</p>
+    <div class="ears-block">
+<span class="ears-kw">WHEN</span> <span class="ears-cond">a user enters their username and password</span>
+<span class="ears-kw">THEN</span> <span class="ears-resp">the system shall check the credentials</span>
+
+<span class="ears-kw">IF</span> <span class="ears-cond">the credentials are valid</span>
+<span class="ears-kw">THEN</span> <span class="ears-resp">the user is granted access to the dashboard</span>
+
+<span class="ears-kw">ELSE</span> <span class="ears-resp">the system displays an error message and allows retry</span></div>
+
+    <h3>Comparison Table</h3>
+    <table class="req-table">
+      <thead><tr><th>Method</th><th>Format</th><th>Characteristics</th><th>Best Used For</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge yellow">Natural Language</span></td><td>Prose</td><td>Simple, understandable, but can be ambiguous</td><td>Initial discussions, general audiences</td></tr>
+        <tr><td><span class="badge blue">Formal Specs</span></td><td>Mathematical notation</td><td>Precise, machine-readable, rigorous</td><td>Critical systems, formal validation</td></tr>
+        <tr><td><span class="badge green">User Stories</span></td><td>Template-based prose</td><td>User-centric, with acceptance criteria</td><td>Agile development, product backlog</td></tr>
+        <tr><td><span class="badge blue">Use Cases</span></td><td>Structured steps</td><td>Describes actor-system interaction in steps</td><td>Object-oriented design, UML modeling</td></tr>
+        <tr><td><span class="badge yellow">EARS</span></td><td>When-Then-If-Else</td><td>Structured, precise, user-friendly</td><td>Precise but accessible requirements</td></tr>
+        <tr><td><span class="badge red">IEEE SRS</span></td><td>Formal document template</td><td>Comprehensive, standardized</td><td>Large formal projects</td></tr>
+      </tbody>
+    </table>
+
+    <!-- QUIZ 7 -->
+    <div class="quiz-box">
+      <h3>⚡ Quick Check — Specifying Requirements</h3>
+      <div class="quiz-q">
+        <p>Q1. Which requirements method would be most appropriate for a safety-critical medical device control system?</p>
+        <div class="options" id="qq13">
+          <button class="opt-btn" onclick="checkOpt('qq13',0,1,this)">A. Natural language prose — easy for all stakeholders to read</button>
+          <button class="opt-btn" onclick="checkOpt('qq13',1,1,this)">B. Formal specifications — precise, unambiguous, machine-readable</button>
+          <button class="opt-btn" onclick="checkOpt('qq13',2,1,this)">C. User stories — lightweight and flexible for rapid changes</button>
+          <button class="opt-btn" onclick="checkOpt('qq13',3,1,this)">D. EARS method — structured but human-friendly syntax</button>
+        </div>
+        <div class="quiz-fb" id="qq13-fb"></div>
+      </div>
+      <div class="quiz-q">
+        <p>Q2. "WHEN a user enters their bank PIN, THEN the system shall verify it against the stored encrypted value." — This follows which method?</p>
+        <div class="options" id="qq14">
+          <button class="opt-btn" onclick="checkOpt('qq14',0,2,this)">A. IEEE SRS Section 3 functional requirement format</button>
+          <button class="opt-btn" onclick="checkOpt('qq14',1,2,this)">B. User Story with acceptance criteria format</button>
+          <button class="opt-btn" onclick="checkOpt('qq14',2,2,this)">C. EARS (Easy Approach to Requirements Syntax)</button>
+          <button class="opt-btn" onclick="checkOpt('qq14',3,2,this)">D. Formal specification using Z language notation</button>
+        </div>
+        <div class="quiz-fb" id="qq14-fb"></div>
+      </div>
+      <div class="essay-q">
+        <p>Essay: Compare user stories and use cases as requirement methods. What are the strengths and weaknesses of each?</p>
+        <textarea placeholder="Write your answer here..."></textarea>
+        <button class="show-answer-btn" onclick="toggleAnswer(this)">Show Sample Answer</button>
+        <div class="sample-answer">User Stories are brief, user-centric descriptions: "As a [role], I want [goal], so that [benefit]." Strengths: Easy for non-technical stakeholders to read and write; fit naturally into Agile sprints; paired with acceptance criteria, they are testable. Weaknesses: Can be vague without acceptance criteria; don't naturally capture complex system flows, exceptions, or interactions between components. Use Cases are more detailed structured documents listing the actor, preconditions, main flow, alternative flows, and postconditions. Strengths: Capture complete interaction sequences including exceptional flows; work well in object-oriented design; naturally map to UML diagrams. Weaknesses: More time-consuming to write; can become bureaucratic in Agile environments; less readable for business stakeholders. In practice, Agile teams often use enriched user stories (combining both approaches) to get the brevity of user stories with the completeness of use cases. The best choice depends on the project context, team size, and how formal the delivery process is.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ SECTION 8 -->
+<section id="use-cases">
+  <div class="container">
+    <div class="section-tag">Section 08</div>
+    <h2>More on Use Cases</h2>
+    <p>Use case analysis models the system from the user's point of view — <strong>how users interact with the system while trying to achieve their goals, and how the system responds</strong>.</p>
+
+    <h3>What Makes a Good Use Case?</h3>
+    <ul class="styled">
+      <li>Covers the <strong>full sequence</strong> of steps from beginning to end of a task</li>
+      <li>Describes the <strong>user's interaction</strong> with the system (not internal computations)</li>
+      <li>Written to be <strong>independent of UI design</strong> where possible</li>
+      <li>Only captures <strong>user-computer actions</strong> (not manual steps or internal processing)</li>
+    </ul>
+
+    <h3>Step 1: Identify Actors</h3>
+    <p>An <strong>actor</strong> is any entity that interacts with or exchanges information with the system. Ask:</p>
+    <div class="pill-list">
+      <span class="pill">Who uses the system?</span>
+      <span class="pill">Who starts or shuts down the system?</span>
+      <span class="pill">Who maintains it?</span>
+      <span class="pill">What other systems connect to it?</span>
+      <span class="pill">Who gets information from it?</span>
+      <span class="pill">Who provides information to it?</span>
+    </div>
+
+    <h3>Step 2: Identify Use Cases</h3>
+    <p>For each actor, ask:</p>
+    <ul class="styled">
+      <li>What functions will this actor need?</li>
+      <li>What will they create, read, update, or delete?</li>
+      <li>Are there external events the system must respond to?</li>
+    </ul>
+
+    <h3>Step 3: Use Case Diagram — Registration System</h3>
+    <div class="uc-diagram">
+      <svg viewBox="0 0 640 420" width="640" height="420" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans,sans-serif">
+        <!-- System boundary -->
+        <rect x="160" y="30" width="310" height="360" rx="18" fill="none" stroke="#30363d" stroke-width="2"/>
+        <text x="315" y="20" text-anchor="middle" fill="#8b949e" font-size="13" font-weight="600">Course Registration System</text>
+
+        <!-- Use case ellipses -->
+        <ellipse cx="315" cy="100" rx="90" ry="26" fill="#21262d" stroke="#58a6ff" stroke-width="1.5"/>
+        <text x="315" y="104" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="500">Add Course Offering</text>
+
+        <ellipse cx="315" cy="175" rx="70" ry="26" fill="#21262d" stroke="#58a6ff" stroke-width="1.5"/>
+        <text x="315" y="179" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="500">Add Course</text>
+
+        <ellipse cx="315" cy="250" rx="80" ry="26" fill="#21262d" stroke="#58a6ff" stroke-width="1.5"/>
+        <text x="315" y="247" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="500">Register in</text>
+        <text x="315" y="262" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="500">Course</text>
+
+        <ellipse cx="315" cy="325" rx="90" ry="26" fill="#21262d" stroke="#58a6ff" stroke-width="1.5"/>
+        <text x="315" y="322" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="500">Find Information</text>
+        <text x="315" y="337" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="500">About Course</text>
+
+        <!-- Registrar Actor -->
+        <circle cx="60" cy="100" r="16" fill="none" stroke="#f0a500" stroke-width="2"/>
+        <line x1="60" y1="116" x2="60" y2="155" stroke="#f0a500" stroke-width="2"/>
+        <line x1="35" y1="135" x2="85" y2="135" stroke="#f0a500" stroke-width="2"/>
+        <line x1="60" y1="155" x2="40" y2="180" stroke="#f0a500" stroke-width="2"/>
+        <line x1="60" y1="155" x2="80" y2="180" stroke="#f0a500" stroke-width="2"/>
+        <text x="60" y="198" text-anchor="middle" fill="#f0a500" font-size="12" font-weight="600">Registrar</text>
+        <text x="60" y="212" text-anchor="middle" fill="#f0a500" font-size="11">Actor</text>
+
+        <!-- Student Actor -->
+        <circle cx="580" cy="250" r="16" fill="none" stroke="#3fb950" stroke-width="2"/>
+        <line x1="580" y1="266" x2="580" y2="305" stroke="#3fb950" stroke-width="2"/>
+        <line x1="555" y1="285" x2="605" y2="285" stroke="#3fb950" stroke-width="2"/>
+        <line x1="580" y1="305" x2="560" y2="330" stroke="#3fb950" stroke-width="2"/>
+        <line x1="580" y1="305" x2="600" y2="330" stroke="#3fb950" stroke-width="2"/>
+        <text x="580" y="348" text-anchor="middle" fill="#3fb950" font-size="12" font-weight="600">Student</text>
+        <text x="580" y="362" text-anchor="middle" fill="#3fb950" font-size="11">Actor</text>
+
+        <!-- Professor Actor (Enter Grade) -->
+        <ellipse cx="315" cy="390" rx="80" ry="22" fill="#21262d" stroke="#58a6ff" stroke-width="1.5"/>
+        <text x="315" y="387" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="500">Enter Grade</text>
+        <text x="315" y="401" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="500">for Course</text>
+
+        <!-- Prof Actor -->
+        <circle cx="580" cy="390" r="16" fill="none" stroke="#ff7b72" stroke-width="2"/>
+        <line x1="580" y1="406" x2="580" y2="445" stroke="#ff7b72" stroke-width="2"/>
+        <line x1="555" y1="425" x2="605" y2="425" stroke="#ff7b72" stroke-width="2"/>
+        <line x1="580" y1="445" x2="560" y2="470" stroke="#ff7b72" stroke-width="2"/>
+        <line x1="580" y1="445" x2="600" y2="470" stroke="#ff7b72" stroke-width="2"/>
+        <text x="580" y="463" text-anchor="middle" fill="#ff7b72" font-size="12" font-weight="600">Professor</text>
+        <text x="580" y="477" text-anchor="middle" fill="#ff7b72" font-size="11">Actor</text>
+
+        <!-- Lines: Registrar -->
+        <line x1="76" y1="100" x2="225" y2="100" stroke="#f0a500" stroke-width="1.5" stroke-dasharray="0"/>
+        <line x1="76" y1="115" x2="225" y2="170" stroke="#f0a500" stroke-width="1.5"/>
+
+        <!-- Lines: Student -->
+        <line x1="564" y1="250" x2="395" y2="250" stroke="#3fb950" stroke-width="1.5"/>
+        <line x1="564" y1="262" x2="405" y2="325" stroke="#3fb950" stroke-width="1.5"/>
+
+        <!-- Lines: Professor -->
+        <line x1="564" y1="393" x2="395" y2="393" stroke="#ff7b72" stroke-width="1.5"/>
+      </svg>
+    </div>
+
+    <h3>Describing a Single Use Case</h3>
+    <table class="req-table">
+      <thead><tr><th>Element</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><strong>A. Name</strong></td><td>Short descriptive name for the use case</td></tr>
+        <tr><td><strong>B. Actors</strong></td><td>Who performs this use case</td></tr>
+        <tr><td><strong>C. Goal</strong></td><td>What the actor is trying to achieve</td></tr>
+        <tr><td><strong>D. Preconditions</strong></td><td>System state required before the use case begins</td></tr>
+        <tr><td><strong>E. Summary</strong></td><td>Short informal description</td></tr>
+        <tr><td><strong>F. Related Use Cases</strong></td><td>Links to extends/includes relationships</td></tr>
+        <tr><td><strong>G. Steps</strong></td><td>Two-column format: Actor actions | System responses ← <em>Most important</em></td></tr>
+        <tr><td><strong>H. Postconditions</strong></td><td>System state after successful completion</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Library System — UC#1: Check Out Item</h3>
+    <div class="callout blue">
+      <strong>Actor:</strong> Clerk &nbsp;|&nbsp; <strong>Goal:</strong> Lend a book to a borrower<br/>
+      <strong>Pre:</strong> User is allowed to borrow &nbsp;|&nbsp; <strong>Post:</strong> Item checked out, recorded on user's borrowing records
+    </div>
+    <table class="req-table">
+      <thead><tr><th style="width:50%">Actor</th><th>System</th></tr></thead>
+      <tbody>
+        <tr><td>1. Enter/scan user's ID</td><td>2. Open user page</td></tr>
+        <tr><td>3. Choose "Borrow an item"</td><td></td></tr>
+        <tr><td>4. Enter/scan book barcode → click Borrow</td><td>5. Add book to user's records; display due date</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Library System — Full Use Case Diagram</h3>
+    <div class="lib-diagram">
+      <svg viewBox="0 0 700 480" width="700" height="480" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans,sans-serif" font-size="11">
+        <!-- Boundary -->
+        <rect x="130" y="30" width="440" height="420" rx="18" fill="none" stroke="#30363d" stroke-width="2"/>
+        <text x="350" y="20" text-anchor="middle" fill="#8b949e" font-size="13" font-weight="600">Library System</text>
+
+        <!-- Use Cases -->
+        <ellipse cx="350" cy="75" rx="85" ry="22" fill="#21262d" stroke="#58a6ff" stroke-width="1.5"/><text x="350" y="79" text-anchor="middle" fill="#e6edf3">Search for a Book</text>
+        <ellipse cx="350" cy="130" rx="75" ry="22" fill="#21262d" stroke="#58a6ff" stroke-width="1.5"/><text x="350" y="134" text-anchor="middle" fill="#e6edf3">Reserve a Book</text>
+        <ellipse cx="270" cy="195" rx="85" ry="22" fill="#21262d" stroke="#58a6ff" stroke-width="1.5"/><text x="270" y="199" text-anchor="middle" fill="#e6edf3">Check Personal Info</text>
+        <ellipse cx="350" cy="260" rx="65" ry="22" fill="#21262d" stroke="#58a6ff" stroke-width="1.5"/><text x="350" y="264" text-anchor="middle" fill="#e6edf3">Renew an Item</text>
+        <ellipse cx="270" cy="325" rx="80" ry="22" fill="#21262d" stroke="#58a6ff" stroke-width="1.5"/><text x="270" y="329" text-anchor="middle" fill="#e6edf3">Record Fine Payment</text>
+        <ellipse cx="200" cy="390" rx="55" ry="20" fill="#21262d" stroke="#58a6ff" stroke-width="1.5"/><text x="200" y="394" text-anchor="middle" fill="#e6edf3">Login</text>
+        <ellipse cx="290" cy="390" rx="60" ry="20" fill="#21262d" stroke="#58a6ff" stroke-width="1.5"/><text x="290" y="394" text-anchor="middle" fill="#e6edf3">Suspend User</text>
+        <ellipse cx="390" cy="390" rx="65" ry="20" fill="#21262d" stroke="#58a6ff" stroke-width="1.5"/><text x="390" y="394" text-anchor="middle" fill="#e6edf3">Update User Info</text>
+        <ellipse cx="490" cy="390" rx="55" ry="20" fill="#21262d" stroke="#58a6ff" stroke-width="1.5"/><text x="490" y="394" text-anchor="middle" fill="#e6edf3">Add User</text>
+
+        <ellipse cx="480" cy="195" rx="60" ry="22" fill="#21262d" stroke="#3fb950" stroke-width="1.5"/><text x="480" y="199" text-anchor="middle" fill="#a7f3d0">Check Out Item</text>
+        <ellipse cx="480" cy="260" rx="55" ry="22" fill="#21262d" stroke="#3fb950" stroke-width="1.5"/><text x="480" y="264" text-anchor="middle" fill="#a7f3d0">Check In Item</text>
+
+        <!-- User actor -->
+        <circle cx="60" cy="130" r="15" fill="none" stroke="#58a6ff" stroke-width="2"/>
+        <line x1="60" y1="145" x2="60" y2="180" stroke="#58a6ff" stroke-width="2"/>
+        <line x1="40" y1="162" x2="80" y2="162" stroke="#58a6ff" stroke-width="2"/>
+        <line x1="60" y1="180" x2="42" y2="200" stroke="#58a6ff" stroke-width="2"/>
+        <line x1="60" y1="180" x2="78" y2="200" stroke="#58a6ff" stroke-width="2"/>
+        <text x="60" y="216" text-anchor="middle" fill="#58a6ff" font-weight="600">User</text>
+        <text x="60" y="229" text-anchor="middle" fill="#58a6ff">Actor</text>
+
+        <!-- Clerk actor -->
+        <circle cx="640" cy="195" r="15" fill="none" stroke="#f0a500" stroke-width="2"/>
+        <line x1="640" y1="210" x2="640" y2="245" stroke="#f0a500" stroke-width="2"/>
+        <line x1="620" y1="227" x2="660" y2="227" stroke="#f0a500" stroke-width="2"/>
+        <line x1="640" y1="245" x2="622" y2="265" stroke="#f0a500" stroke-width="2"/>
+        <line x1="640" y1="245" x2="658" y2="265" stroke="#f0a500" stroke-width="2"/>
+        <text x="640" y="281" text-anchor="middle" fill="#f0a500" font-weight="600">Clerk</text>
+        <text x="640" y="294" text-anchor="middle" fill="#f0a500">Actor</text>
+
+        <!-- Librarian actor -->
+        <circle cx="640" cy="390" r="15" fill="none" stroke="#ff7b72" stroke-width="2"/>
+        <line x1="640" y1="405" x2="640" y2="440" stroke="#ff7b72" stroke-width="2"/>
+        <line x1="620" y1="422" x2="660" y2="422" stroke="#ff7b72" stroke-width="2"/>
+        <line x1="640" y1="440" x2="622" y2="460" stroke="#ff7b72" stroke-width="2"/>
+        <line x1="640" y1="440" x2="658" y2="460" stroke="#ff7b72" stroke-width="2"/>
+        <text x="640" y="476" text-anchor="middle" fill="#ff7b72" font-weight="600">Librarian</text>
+        <text x="640" y="490" text-anchor="middle" fill="#ff7b72">Actor</text>
+
+        <!-- Connection lines -->
+        <line x1="75" y1="120" x2="265" y2="80" stroke="#58a6ff" stroke-width="1" opacity=".6"/>
+        <line x1="75" y1="130" x2="275" y2="130" stroke="#58a6ff" stroke-width="1" opacity=".6"/>
+        <line x1="75" y1="140" x2="185" y2="195" stroke="#58a6ff" stroke-width="1" opacity=".6"/>
+        <line x1="75" y1="145" x2="190" y2="260" stroke="#58a6ff" stroke-width="1" opacity=".6"/>
+        <line x1="75" y1="150" x2="190" y2="325" stroke="#58a6ff" stroke-width="1" opacity=".6"/>
+        <line x1="625" y1="195" x2="540" y2="195" stroke="#f0a500" stroke-width="1" opacity=".6"/>
+        <line x1="625" y1="200" x2="535" y2="255" stroke="#f0a500" stroke-width="1" opacity=".6"/>
+        <line x1="625" y1="190" x2="415" y2="260" stroke="#f0a500" stroke-width="1" opacity=".6"/>
+        <line x1="625" y1="390" x2="555" y2="390" stroke="#ff7b72" stroke-width="1" opacity=".6"/>
+        <line x1="625" y1="395" x2="460" y2="395" stroke="#ff7b72" stroke-width="1" opacity=".6"/>
+        <line x1="625" y1="398" x2="360" y2="397" stroke="#ff7b72" stroke-width="1" opacity=".6"/>
+      </svg>
+    </div>
+
+    <!-- QUIZ 8 -->
+    <div class="quiz-box">
+      <h3>⚡ Quick Check — Use Cases</h3>
+      <div class="quiz-q">
+        <p>Q1. In use case modeling, which section is most critical and describes each interaction step in a two-column Actor | System format?</p>
+        <div class="options" id="qq15">
+          <button class="opt-btn" onclick="checkOpt('qq15',0,2,this)">A. Preconditions — the required state before the use case starts</button>
+          <button class="opt-btn" onclick="checkOpt('qq15',1,2,this)">B. Goal — explaining what the actor is trying to achieve</button>
+          <button class="opt-btn" onclick="checkOpt('qq15',2,2,this)">C. Steps — the two-column actor/system interaction sequence</button>
+          <button class="opt-btn" onclick="checkOpt('qq15',3,2,this)">D. Postconditions — the system state after the use case ends</button>
+        </div>
+        <div class="quiz-fb" id="qq15-fb"></div>
+      </div>
+      <div class="quiz-q">
+        <p>Q2. An actor in a use case diagram represents:</p>
+        <div class="options" id="qq16">
+          <button class="opt-btn" onclick="checkOpt('qq16',0,1,this)">A. A specific database table that stores system information</button>
+          <button class="opt-btn" onclick="checkOpt('qq16',1,1,this)">B. Any entity that interacts with or exchanges information with the system</button>
+          <button class="opt-btn" onclick="checkOpt('qq16',2,1,this)">C. A software module or component inside the system boundary</button>
+          <button class="opt-btn" onclick="checkOpt('qq16',3,1,this)">D. A class in the object-oriented design of the application</button>
+        </div>
+        <div class="quiz-fb" id="qq16-fb"></div>
+      </div>
+      <div class="essay-q">
+        <p>Essay: For a university library system, identify at least 3 actors and 4 use cases. Briefly describe one use case in full format (Name, Actor, Precondition, Steps, Postcondition).</p>
+        <textarea placeholder="Write your answer here..."></textarea>
+        <button class="show-answer-btn" onclick="toggleAnswer(this)">Show Sample Answer</button>
+        <div class="sample-answer">Actors: (1) Student — borrows and returns books; (2) Librarian — manages catalog and user accounts; (3) Clerk — handles checkout/return at the desk. Use Cases: Search for a Book, Check Out Item, Renew an Item, Add New Book to Catalog. Full Use Case — "Renew an Item": Name: Renew an Item. Actor: Clerk. Preconditions: User is registered; user is not suspended; the item is not reserved by another user. Steps: (1) Clerk enters/scans user ID → (2) System opens user page showing borrowed books → (3) Clerk clicks Renew on selected item → (4) System displays new due date. Postconditions: The item's return date is extended by the standard renewal period; the renewal is recorded in the user's borrowing history. Exceptional Flow: If the item is reserved by another user, the Renew button is disabled and the clerk must inform the user they cannot renew.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ FINAL EXAM -->
+<section id="final-exam">
+  <div class="container">
+    <div class="exam-header">
+      <div class="section-tag" style="margin-bottom:12px;">🎓 Final Assessment</div>
+      <h2>Final Exam</h2>
+      <p>15 MCQ (1 mark each) + 2 Essay questions (7.5 marks each) = 30 total marks</p>
+    </div>
+
+    <div id="exam-form">
+      <h3 style="color:var(--accent2);margin-bottom:20px;font-size:1.1rem;">Part A: Multiple Choice Questions <span style="color:var(--text-subtle);font-size:.85rem;">(15 marks)</span></h3>
+      <div class="exam-mcq-grid">
+
+        <div class="exam-q">
+          <div class="q-label">MCQ 01</div>
+          <p>Which type of software product is best described as a general-purpose platform that provides services to the public, such as Google Docs?</p>
+          <div class="options" id="eq1">
+            <button class="opt-btn" onclick="selectExamOpt('eq1',0,this)">A. A custom-made system built for a single organization</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq1',1,this)">B. A narrow B2B product designed for specific industries</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq1',2,this)">C. A B2C platform offering cloud-based services to the public</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq1',3,this)">D. An open-source project developed by a community</button>
+          </div>
+        </div>
+
+        <div class="exam-q">
+          <div class="q-label">MCQ 02</div>
+          <p>Which pre-project activity specifically identifies the gap between the current state of a system or market and the desired future state?</p>
+          <div class="options" id="eq2">
+            <button class="opt-btn" onclick="selectExamOpt('eq2',0,this)">A. Market segmentation and demographics research</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq2',1,this)">B. Technical feasibility assessment of available tools</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq2',2,this)">C. Gap analysis comparing current and desired states</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq2',3,this)">D. Financial outlook and revenue projection planning</button>
+          </div>
+        </div>
+
+        <div class="exam-q">
+          <div class="q-label">MCQ 03</div>
+          <p>A project team discovers their country's banking regulations prohibit storing biometric data in foreign cloud servers. Which feasibility dimension is most directly relevant?</p>
+          <div class="options" id="eq3">
+            <button class="opt-btn" onclick="selectExamOpt('eq3',0,this)">A. Technical feasibility — skills and technology availability</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq3',1,this)">B. Economic feasibility — whether the project is cost-effective</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq3',2,this)">C. Schedule feasibility — timeline and resource availability</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq3',3,this)">D. Legal and regulatory feasibility — compliance with laws</button>
+          </div>
+        </div>
+
+        <div class="exam-q">
+          <div class="q-label">MCQ 04</div>
+          <p>In domain analysis, who is a "domain expert"?</p>
+          <div class="options" id="eq4">
+            <button class="opt-btn" onclick="selectExamOpt('eq4',0,this)">A. A senior software engineer with 10+ years of coding experience</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq4',1,this)">B. A person with deep knowledge of the business or technology field</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq4',2,this)">C. The project manager responsible for timeline and budget</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq4',3,this)">D. The lead architect who designs the system's structure</button>
+          </div>
+        </div>
+
+        <div class="exam-q">
+          <div class="q-label">MCQ 05</div>
+          <p>Requirements Engineering (RE) is best described as:</p>
+          <div class="options" id="eq5">
+            <button class="opt-btn" onclick="selectExamOpt('eq5',0,this)">A. The process of writing clean, efficient code for a system</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq5',1,this)">B. The process of designing database schemas and APIs</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq5',2,this)">C. The process of defining, documenting, and maintaining system requirements</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq5',3,this)">D. The process of testing software against acceptance criteria</button>
+          </div>
+        </div>
+
+        <div class="exam-q">
+          <div class="q-label">MCQ 06</div>
+          <p>Which requirements type addresses system qualities like speed, security, scalability, and usability, rather than specific features?</p>
+          <div class="options" id="eq6">
+            <button class="opt-btn" onclick="selectExamOpt('eq6',0,this)">A. Functional requirements that describe system behavior</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq6',1,this)">B. Non-functional requirements that address system qualities</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq6',2,this)">C. Business requirements that define high-level objectives</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq6',3,this)">D. Transition requirements that support the migration process</button>
+          </div>
+        </div>
+
+        <div class="exam-q">
+          <div class="q-label">MCQ 07</div>
+          <p>The requirement "The system shall be secure" violates which characteristic of good requirements?</p>
+          <div class="options" id="eq7">
+            <button class="opt-btn" onclick="selectExamOpt('eq7',0,this)">A. Completeness — critical implementation details are missing</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq7',1,this)">B. Consistency — it conflicts with another security requirement</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq7',2,this)">C. Verifiability — it cannot be objectively tested or measured</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq7',3,this)">D. Traceability — it has no identifier or source reference</button>
+          </div>
+        </div>
+
+        <div class="exam-q">
+          <div class="q-label">MCQ 08</div>
+          <p>During requirements elicitation, which technique involves showing users a mock-up of the UI to gather feedback before building the actual system?</p>
+          <div class="options" id="eq8">
+            <button class="opt-btn" onclick="selectExamOpt('eq8',0,this)">A. One-on-one stakeholder interviews with open questions</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq8',1,this)">B. Brainstorming sessions with a round-table format</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq8',2,this)">C. Prototyping — showing a mock-up to clarify expectations</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq8',3,this)">D. Online surveys distributed to a broad user base</button>
+          </div>
+        </div>
+
+        <div class="exam-q">
+          <div class="q-label">MCQ 09</div>
+          <p>In the IEEE 830-1998 SRS standard, where would you find detailed description of all specific functional requirements?</p>
+          <div class="options" id="eq9">
+            <button class="opt-btn" onclick="selectExamOpt('eq9',0,this)">A. Section 1: Introduction — scope and definitions</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq9',1,this)">B. Section 2: Overall Description — product perspective</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq9',2,this)">C. Section 3: Specific Requirements — functional detail</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq9',3,this)">D. Appendix A: Glossary and term definitions</button>
+          </div>
+        </div>
+
+        <div class="exam-q">
+          <div class="q-label">MCQ 10</div>
+          <p>A user story follows the template: "As a [role], I want [goal], so that [benefit]." What is the main advantage of this format?</p>
+          <div class="options" id="eq10">
+            <button class="opt-btn" onclick="selectExamOpt('eq10',0,this)">A. It is mathematically precise and machine-verifiable</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq10',1,this)">B. It is user-centric and easy for non-technical stakeholders to understand</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq10',2,this)">C. It covers full exceptional flows and alternative paths</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq10',3,this)">D. It maps directly to database schema design</button>
+          </div>
+        </div>
+
+        <div class="exam-q">
+          <div class="q-label">MCQ 11</div>
+          <p>The EARS method uses a specific syntax. Which keyword in EARS introduces a negative or opposite system response?</p>
+          <div class="options" id="eq11">
+            <button class="opt-btn" onclick="selectExamOpt('eq11',0,this)">A. WHEN — introduces the triggering precondition event</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq11',1,this)">B. IF — introduces a conditional check on state</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq11',2,this)">C. THEN — describes the expected system response</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq11',3,this)">D. ELSE — introduces the negative or alternative response</button>
+          </div>
+        </div>
+
+        <div class="exam-q">
+          <div class="q-label">MCQ 12</div>
+          <p>In a use case diagram, what does the oval/ellipse shape represent?</p>
+          <div class="options" id="eq12">
+            <button class="opt-btn" onclick="selectExamOpt('eq12',0,this)">A. An actor — a person or system interacting with the application</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq12',1,this)">B. A use case — a function or service the system provides</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq12',2,this)">C. A database entity storing system information</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq12',3,this)">D. A constraint on the system's operating environment</button>
+          </div>
+        </div>
+
+        <div class="exam-q">
+          <div class="q-label">MCQ 13</div>
+          <p>Requirements Management (Step 5 of RE) primarily ensures:</p>
+          <div class="options" id="eq13">
+            <button class="opt-btn" onclick="selectExamOpt('eq13',0,this)">A. That requirements are gathered from all stakeholders initially</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq13',1,this)">B. That requirements are free from ambiguity when first written</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq13',2,this)">C. That changes are tracked, approved, and requirements stay current</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq13',3,this)">D. That requirements are validated against stakeholder needs</button>
+          </div>
+        </div>
+
+        <div class="exam-q">
+          <div class="q-label">MCQ 14</div>
+          <p>A value proposition in a business plan describes:</p>
+          <div class="options" id="eq14">
+            <button class="opt-btn" onclick="selectExamOpt('eq14',0,this)">A. The total development and operational cost of the project</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq14',1,this)">B. The unique benefit your product offers compared to existing solutions</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq14',2,this)">C. The target market segment defined by age and income</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq14',3,this)">D. The technical architecture and platform requirements</button>
+          </div>
+        </div>
+
+        <div class="exam-q">
+          <div class="q-label">MCQ 15</div>
+          <p>Which of the following is an example of a transition requirement?</p>
+          <div class="options" id="eq15">
+            <button class="opt-btn" onclick="selectExamOpt('eq15',0,this)">A. The system must encrypt all passwords using AES-256</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq15',1,this)">B. Staff must be trained on the new CRM system before go-live</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq15',2,this)">C. The system should process 500 requests per second under load</button>
+            <button class="opt-btn" onclick="selectExamOpt('eq15',3,this)">D. Users must be able to reset their password via email link</button>
+          </div>
+        </div>
+
+      </div><!-- end exam-mcq-grid -->
+
+      <div class="exam-essay-section">
+        <h3>Part B: Essay Questions <span style="color:var(--text-subtle);font-size:.85rem;">(7.5 marks each)</span></h3>
+
+        <div class="exam-essay-q">
+          <p><strong>Essay 1:</strong> You are assigned to build a mobile banking app for a local Egyptian bank. Walk through the complete Requirements Engineering process (all 5 steps) as you would apply it to this specific project. For each step, name the activity and describe at least two concrete actions or outputs you would produce.</p>
+          <textarea placeholder="Write your essay answer here... (Aim for 200-300 words)"></textarea>
+        </div>
+
+        <div class="exam-essay-q">
+          <p><strong>Essay 2:</strong> Compare at least three requirements specification methods (e.g., Natural Language, User Stories, Use Cases, EARS, Formal Specs, IEEE SRS). For each, describe its format, strengths, weaknesses, and give a scenario where it is the best choice. Conclude with a recommendation for a large safety-critical healthcare system.</p>
+          <textarea placeholder="Write your essay answer here... (Aim for 250-350 words)"></textarea>
+        </div>
+      </div>
+
+      <button class="submit-exam-btn" onclick="submitExam()">Submit Final Exam</button>
+    </div>
+
+    <div id="exam-results">
+      <div class="result-score" id="result-score-display">—</div>
+      <div class="result-pct" id="result-pct-display">out of 30 marks</div>
+      <div class="result-breakdown">
+        <div class="rb-item"><div class="rb-num" id="mcq-score-display">0</div><div class="rb-label">MCQ Score (/ 15)</div></div>
+        <div class="rb-item"><div class="rb-num" id="essay-notice">7.5</div><div class="rb-label">Essay (Self-Graded)</div></div>
+        <div class="rb-item"><div class="rb-num" id="result-pct-num">0%</div><div class="rb-label">MCQ Percentage</div></div>
+      </div>
+
+      <div class="answers-review" id="answers-review"></div>
+
+      <p style="font-size:.85rem;color:var(--text-subtle);margin-top:16px;">📝 Essay questions require instructor or self-grading. MCQ score is calculated automatically.</p>
+      <button class="reset-btn" onclick="resetExam()">↺ Reset Exam</button>
+    </div>
+
+  </div>
+</section>
+
+<script>
+// ══════════════════════════ QUICK CHECK QUIZ LOGIC ══════════════════════════
+function checkOpt(groupId, chosen, correct, btn) {
+  const group = document.getElementById(groupId);
+  const buttons = group.querySelectorAll('.opt-btn');
+  buttons.forEach(b => b.disabled = true);
+
+  const fbEl = document.getElementById(groupId + '-fb');
+  if (chosen === correct) {
+    btn.classList.add('correct');
+    fbEl.textContent = '✅ Correct!';
+    fbEl.className = 'quiz-fb ok';
+  } else {
+    btn.classList.add('wrong');
+    buttons[correct].classList.add('correct');
+    fbEl.textContent = '❌ Incorrect. The highlighted option is correct.';
+    fbEl.className = 'quiz-fb no';
+  }
+}
+
+function toggleAnswer(btn) {
+  const ans = btn.nextElementSibling;
+  if (ans.style.display === 'block') {
+    ans.style.display = 'none';
+    btn.textContent = 'Show Sample Answer';
+  } else {
+    ans.style.display = 'block';
+    btn.textContent = 'Hide Sample Answer';
+  }
+}
+
+// ══════════════════════════ FINAL EXAM LOGIC ══════════════════════════
+const examAnswers = {
+  eq1: 2, eq2: 2, eq3: 3, eq4: 1, eq5: 2,
+  eq6: 1, eq7: 2, eq8: 2, eq9: 2, eq10: 1,
+  eq11: 3, eq12: 1, eq13: 2, eq14: 1, eq15: 1
+};
+
+const examQuestions = {
+  eq1: "Which type is a general-purpose public platform like Google Docs?",
+  eq2: "Which activity identifies the gap between current and desired state?",
+  eq3: "Banking regulations restrict foreign cloud storage — which feasibility?",
+  eq4: "Who is a 'domain expert'?",
+  eq5: "RE is best described as:",
+  eq6: "Which requirement type addresses speed, security, scalability?",
+  eq7: "'The system shall be secure' violates which characteristic?",
+  eq8: "Which elicitation technique shows a UI mock-up to gather feedback?",
+  eq9: "In IEEE SRS, where are detailed functional requirements found?",
+  eq10: "What is the main advantage of the user story format?",
+  eq11: "Which EARS keyword introduces the negative/alternative response?",
+  eq12: "What does the oval/ellipse represent in a use case diagram?",
+  eq13: "Requirements Management (Step 5) primarily ensures:",
+  eq14: "A value proposition describes:",
+  eq15: "Which is an example of a transition requirement?"
+};
+
+const examChoices = {
+  eq1: ["A custom-made system for a single organization","A narrow B2B product for specific industries","A B2C platform offering cloud-based services to the public","An open-source community-developed project"],
+  eq2: ["Market segmentation and demographics research","Technical feasibility of available tools","Gap analysis comparing current and desired states","Financial outlook and revenue projection"],
+  eq3: ["Technical feasibility — skills and tools","Economic feasibility — cost-effectiveness","Schedule feasibility — timeline and resources","Legal and regulatory feasibility — compliance"],
+  eq4: ["A senior software engineer with 10+ years","A person with deep knowledge of the business field","The project manager for timeline and budget","The lead architect who designs the system"],
+  eq5: ["The process of writing clean, efficient code","The process of designing database schemas","The process of defining, documenting, and maintaining requirements","The process of testing software against acceptance criteria"],
+  eq6: ["Functional requirements describing system behavior","Non-functional requirements addressing system qualities","Business requirements defining high-level objectives","Transition requirements supporting migration"],
+  eq7: ["Completeness — implementation details are missing","Consistency — conflicts with another requirement","Verifiability — cannot be objectively tested or measured","Traceability — no identifier or source reference"],
+  eq8: ["One-on-one stakeholder interviews","Brainstorming sessions with round-table format","Prototyping — showing a mock-up to clarify expectations","Online surveys distributed to a broad user base"],
+  eq9: ["Section 1: Introduction — scope and definitions","Section 2: Overall Description — product perspective","Section 3: Specific Requirements — functional detail","Appendix A: Glossary and term definitions"],
+  eq10: ["It is mathematically precise and machine-verifiable","It is user-centric and easy for non-technical stakeholders","It covers full exceptional flows and alternative paths","It maps directly to database schema design"],
+  eq11: ["WHEN — introduces the triggering precondition","IF — introduces a conditional check","THEN — describes the expected system response","ELSE — introduces the negative or alternative response"],
+  eq12: ["An actor — a person or system interacting with the app","A use case — a function or service the system provides","A database entity storing system information","A constraint on the system's environment"],
+  eq13: ["Requirements are gathered from all stakeholders initially","Requirements are free from ambiguity when first written","Changes are tracked, approved, requirements stay current","Requirements are validated against stakeholder needs"],
+  eq14: ["Total development and operational cost of the project","The unique benefit your product offers vs. existing solutions","Target market segment by age and income","Technical architecture and platform requirements"],
+  eq15: ["System must encrypt all passwords using AES-256","Staff must be trained on the new CRM before go-live","System should process 500 requests per second under load","Users must be able to reset their password via email"]
+};
+
+const selectedExamOpts = {};
+
+function selectExamOpt(groupId, chosen, btn) {
+  const group = document.getElementById(groupId);
+  const buttons = group.querySelectorAll('.opt-btn');
+  buttons.forEach(b => { b.style.background=''; b.style.borderColor=''; b.style.color=''; });
+  btn.style.background = 'rgba(88,166,255,.12)';
+  btn.style.borderColor = 'var(--accent2)';
+  btn.style.color = 'var(--text)';
+  selectedExamOpts[groupId] = chosen;
+}
+
+function submitExam() {
+  let mcqScore = 0;
+  const reviewHTML = [];
+
+  Object.keys(examAnswers).forEach(qid => {
+    const chosen = selectedExamOpts[qid] ?? -1;
+    const correct = examAnswers[qid];
+    const isCorrect = chosen === correct;
+    if (isCorrect) mcqScore++;
+
+    const choiceLabels = ['A','B','C','D'];
+    const yourAns = chosen >= 0 ? `${choiceLabels[chosen]}. ${examChoices[qid][chosen]}` : 'Not answered';
+    const correctAns = `${choiceLabels[correct]}. ${examChoices[qid][correct]}`;
+
+    reviewHTML.push(`
+      <div class="review-item">
+        <div class="review-icon">${isCorrect ? '✅' : '❌'}</div>
+        <div>
+          <div class="qtext">${examQuestions[qid]}</div>
+          <div class="your-ans ${isCorrect ? 'right-ans' : 'wrong-ans'}">Your answer: ${yourAns}</div>
+          ${!isCorrect ? `<div class="correct-ans">Correct answer: ${correctAns}</div>` : ''}
+        </div>
+      </div>
+    `);
+  });
+
+  const totalDisplay = mcqScore + 7.5; // essay auto 7.5 for display
+  const pct = Math.round((mcqScore / 15) * 100);
+
+  document.getElementById('result-score-display').textContent = mcqScore + '/15 MCQ';
+  const scoreEl = document.getElementById('result-score-display');
+  scoreEl.style.color = pct >= 70 ? 'var(--accent3)' : pct >= 50 ? 'var(--accent)' : 'var(--accent4)';
+  document.getElementById('result-pct-display').textContent = `MCQ Score | ${pct}% correct`;
+  document.getElementById('mcq-score-display').textContent = mcqScore;
+  document.getElementById('result-pct-num').textContent = pct + '%';
+
+  document.getElementById('answers-review').innerHTML = `
+    <h4>Answer Review (MCQ)</h4>
+    ${reviewHTML.join('')}
+  `;
+
+  document.getElementById('exam-form').style.display = 'none';
+  const results = document.getElementById('exam-results');
+  results.style.display = 'block';
+  results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function resetExam() {
+  Object.keys(selectedExamOpts).forEach(k => delete selectedExamOpts[k]);
+  document.getElementById('exam-form').style.display = 'block';
+  document.getElementById('exam-results').style.display = 'none';
+
+  // Reset button styles
+  document.querySelectorAll('.exam-q .opt-btn').forEach(btn => {
+    btn.style.background = '';
+    btn.style.borderColor = '';
+    btn.style.color = '';
+  });
+
+  // Clear textareas
+  document.querySelectorAll('.exam-essay-q textarea').forEach(t => t.value = '');
+
+  document.getElementById('exam-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ══════════════════════════ SCROLL ANIMATIONS ══════════════════════════
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.05 });
+
+document.querySelectorAll('section').forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

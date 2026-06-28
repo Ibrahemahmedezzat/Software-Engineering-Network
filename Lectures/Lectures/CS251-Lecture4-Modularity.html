@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS251 – Lecture 4: Software Design & Modularity</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #1f2937;
+    --border: #30363d;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #f78166;
+    --accent4: #ffa657;
+    --accent5: #bc8cff;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --text3: #6e7681;
+    --card: #161b22;
+    --good: #238636;
+    --good-bg: #0f2c19;
+    --bad: #da3633;
+    --bad-bg: #2c0f0e;
+    --warn: #9e6a03;
+    --warn-bg: #2c1e05;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 16px;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(13,17,23,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; gap: 1rem;
+    overflow-x: auto; white-space: nowrap;
+    height: 52px;
+  }
+  nav a {
+    color: var(--text2); text-decoration: none; font-size: .8rem;
+    font-weight: 500; padding: .3rem .6rem; border-radius: 6px;
+    transition: all .2s; flex-shrink: 0;
+  }
+  nav a:hover { color: var(--accent); background: rgba(88,166,255,.08); }
+  .nav-logo { color: var(--accent); font-weight: 700; font-size: .9rem; margin-right: .5rem; flex-shrink: 0; }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #0d1117 0%, #101825 50%, #0d1117 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 5rem 2rem 4rem;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(88,166,255,.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-block;
+    background: rgba(88,166,255,.12); border: 1px solid rgba(88,166,255,.3);
+    color: var(--accent); font-size: .75rem; font-weight: 600;
+    padding: .3rem .8rem; border-radius: 99px; margin-bottom: 1.2rem;
+    letter-spacing: .05em; text-transform: uppercase;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 800; line-height: 1.15;
+    background: linear-gradient(135deg, #e6edf3 30%, #58a6ff 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 1rem;
+  }
+  .hero p { color: var(--text2); font-size: 1.05rem; max-width: 600px; margin: 0 auto 2rem; }
+  .hero-meta { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; }
+  .hero-meta span {
+    color: var(--text3); font-size: .8rem; display: flex; align-items: center; gap: .4rem;
+  }
+  .hero-meta span::before { content: '▸'; color: var(--accent); }
+
+  /* ── LAYOUT ── */
+  main { max-width: 900px; margin: 0 auto; padding: 3rem 1.5rem 6rem; }
+  section { margin-bottom: 5rem; animation: fadeUp .5s ease both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── SECTION HEADERS ── */
+  .section-header {
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 2rem; padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .85rem; font-weight: 700; flex-shrink: 0;
+  }
+  .num-blue { background: rgba(88,166,255,.15); color: var(--accent); border: 1px solid rgba(88,166,255,.3); }
+  .num-green { background: rgba(63,185,80,.15); color: var(--accent2); border: 1px solid rgba(63,185,80,.3); }
+  .num-orange { background: rgba(255,166,87,.15); color: var(--accent4); border: 1px solid rgba(255,166,87,.3); }
+  .num-purple { background: rgba(188,140,255,.15); color: var(--accent5); border: 1px solid rgba(188,140,255,.3); }
+  .num-red { background: rgba(247,129,102,.15); color: var(--accent3); border: 1px solid rgba(247,129,102,.3); }
+  .section-header h2 { font-size: 1.5rem; font-weight: 700; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.5rem; margin-bottom: 1.2rem;
+  }
+  .card h3 { font-size: 1rem; font-weight: 600; margin-bottom: .6rem; }
+  .card p, .card li { color: var(--text2); font-size: .95rem; }
+  .card ul { padding-left: 1.2rem; }
+  .card ul li { margin-bottom: .3rem; }
+
+  .highlight-card {
+    background: rgba(88,166,255,.07);
+    border-color: rgba(88,166,255,.25);
+  }
+  .highlight-card p { color: var(--text); }
+
+  /* ── CODE BLOCKS ── */
+  .code-block {
+    background: #0d1117; border: 1px solid var(--border);
+    border-radius: 10px; margin: 1rem 0; overflow: hidden;
+  }
+  .code-header {
+    background: var(--bg2); padding: .5rem 1rem;
+    font-size: .75rem; color: var(--text3); font-family: 'JetBrains Mono', monospace;
+    border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: .5rem;
+  }
+  .code-header::before { content: '●●●'; color: var(--text3); letter-spacing: 2px; }
+  pre {
+    padding: 1.2rem; font-family: 'JetBrains Mono', monospace;
+    font-size: .82rem; line-height: 1.6; overflow-x: auto; color: #e6edf3;
+  }
+  .kw { color: #ff7b72; }
+  .fn { color: #d2a8ff; }
+  .str { color: #a5d6ff; }
+  .cm { color: #8b949e; font-style: italic; }
+  .ty { color: #ffa657; }
+
+  /* ── COHESION SCALE ── */
+  .cohesion-scale { display: flex; flex-direction: column; gap: .5rem; }
+  .cohesion-item {
+    display: flex; align-items: center; gap: 1rem;
+    padding: .7rem 1rem; border-radius: 8px;
+    border: 1px solid var(--border); transition: transform .2s;
+  }
+  .cohesion-item:hover { transform: translateX(4px); }
+  .cohesion-rank {
+    width: 28px; height: 28px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .8rem; font-weight: 700; flex-shrink: 0;
+  }
+  .cohesion-label { font-size: .9rem; font-weight: 600; flex: 1; }
+  .cohesion-desc { font-size: .78rem; color: var(--text2); }
+  .cohesion-badge {
+    font-size: .7rem; font-weight: 600; padding: .2rem .6rem; border-radius: 99px;
+  }
+  .good-badge { background: var(--good-bg); color: var(--accent2); border: 1px solid rgba(63,185,80,.3); }
+  .bad-badge { background: var(--bad-bg); color: var(--accent3); border: 1px solid rgba(247,129,102,.3); }
+  .ok-badge { background: var(--warn-bg); color: var(--accent4); border: 1px solid rgba(255,166,87,.3); }
+
+  /* ── COUPLING DIAGRAM ── */
+  .coupling-diagram {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin: 1.5rem 0;
+  }
+  .coupling-box {
+    border-radius: 10px; padding: 1.2rem; text-align: center; border: 1px solid;
+  }
+  .coupling-box svg { display: block; margin: 0 auto .8rem; }
+  .coupling-box .c-label { font-size: .8rem; font-weight: 700; margin-bottom: .2rem; }
+  .coupling-box .c-desc { font-size: .72rem; color: var(--text2); }
+  .c-uncoupled { border-color: rgba(63,185,80,.3); background: rgba(63,185,80,.05); }
+  .c-loose { border-color: rgba(255,166,87,.3); background: rgba(255,166,87,.05); }
+  .c-tight { border-color: rgba(247,129,102,.3); background: rgba(247,129,102,.05); }
+
+  /* ── COMPLEXITY TABLE ── */
+  .complexity-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .88rem; }
+  .complexity-table th {
+    background: var(--bg2); color: var(--text2); font-weight: 600;
+    padding: .7rem 1rem; text-align: left; border: 1px solid var(--border);
+    font-size: .8rem; text-transform: uppercase; letter-spacing: .05em;
+  }
+  .complexity-table td { padding: .7rem 1rem; border: 1px solid var(--border); color: var(--text2); }
+  .complexity-table tr:hover td { background: rgba(255,255,255,.02); }
+  .c-val { font-family: 'JetBrains Mono'; color: var(--accent); font-weight: 700; }
+
+  /* ── CYCLOMATIC DIAGRAM ── */
+  .graph-diagram {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.5rem; margin: 1.2rem 0;
+    text-align: center;
+  }
+
+  /* ── COUPLING TYPES ── */
+  .coupling-types { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin: 1rem 0; }
+  .ct-card {
+    padding: 1rem; border-radius: 10px; border: 1px solid;
+    font-size: .85rem;
+  }
+  .ct-card strong { display: block; margin-bottom: .3rem; font-size: .9rem; }
+  .ct-card p { font-size: .8rem; color: var(--text2); }
+
+  /* ── QUIZ ── */
+  .quiz-block {
+    background: linear-gradient(135deg, rgba(88,166,255,.06) 0%, rgba(188,140,255,.04) 100%);
+    border: 1px solid rgba(88,166,255,.2);
+    border-radius: 14px; padding: 2rem; margin-top: 2.5rem;
+  }
+  .quiz-title {
+    font-size: .75rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .1em; color: var(--accent); margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: .5rem;
+  }
+  .quiz-title::before { content: '⚡'; }
+  .quiz-q { margin-bottom: 1.5rem; }
+  .quiz-q p { font-size: .95rem; font-weight: 600; margin-bottom: .8rem; color: var(--text); }
+  .quiz-options { display: flex; flex-direction: column; gap: .5rem; }
+  .quiz-opt {
+    padding: .65rem 1rem; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--bg);
+    cursor: pointer; font-size: .88rem; color: var(--text2);
+    transition: all .2s; text-align: left;
+    font-family: 'Sora', sans-serif;
+  }
+  .quiz-opt:hover { border-color: var(--accent); color: var(--text); background: rgba(88,166,255,.06); }
+  .quiz-opt.correct { border-color: var(--accent2) !important; background: var(--good-bg) !important; color: var(--accent2) !important; }
+  .quiz-opt.wrong { border-color: var(--accent3) !important; background: var(--bad-bg) !important; color: var(--accent3) !important; }
+  .quiz-opt:disabled { cursor: not-allowed; }
+  .quiz-feedback { font-size: .83rem; margin-top: .6rem; font-weight: 500; min-height: 1.2rem; }
+  .feedback-ok { color: var(--accent2); }
+  .feedback-fail { color: var(--accent3); }
+  .essay-q { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+  .essay-q p { font-size: .95rem; font-weight: 600; color: var(--text); margin-bottom: .8rem; }
+  .show-answer-btn {
+    background: rgba(188,140,255,.12); border: 1px solid rgba(188,140,255,.3);
+    color: var(--accent5); padding: .5rem 1rem; border-radius: 8px;
+    cursor: pointer; font-size: .83rem; font-weight: 600; font-family: 'Sora';
+    transition: all .2s;
+  }
+  .show-answer-btn:hover { background: rgba(188,140,255,.2); }
+  .sample-answer {
+    display: none; margin-top: .8rem;
+    background: var(--bg2); border: 1px solid rgba(188,140,255,.2);
+    border-radius: 8px; padding: 1rem; font-size: .85rem; color: var(--text2); line-height: 1.7;
+  }
+
+  /* ── FINAL EXAM ── */
+  #final-exam {
+    background: linear-gradient(135deg, rgba(188,140,255,.07) 0%, rgba(88,166,255,.04) 100%);
+    border: 1px solid rgba(188,140,255,.3); border-radius: 16px; padding: 2.5rem;
+  }
+  .exam-title {
+    font-size: 1.3rem; font-weight: 800; color: var(--accent5);
+    margin-bottom: .5rem;
+  }
+  .exam-subtitle { color: var(--text2); font-size: .88rem; margin-bottom: 2rem; }
+  .exam-q { margin-bottom: 2rem; }
+  .exam-q-num { font-size: .72rem; color: var(--accent5); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-bottom: .4rem; }
+  .exam-q p { font-size: .95rem; font-weight: 600; margin-bottom: .8rem; }
+  .exam-essay textarea {
+    width: 100%; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: .8rem 1rem; color: var(--text);
+    font-size: .88rem; font-family: 'Sora'; resize: vertical; min-height: 120px;
+    transition: border-color .2s;
+  }
+  .exam-essay textarea:focus { outline: none; border-color: var(--accent5); }
+  .submit-exam-btn {
+    background: linear-gradient(135deg, #bc8cff, #58a6ff);
+    border: none; color: white; padding: .9rem 2.5rem; border-radius: 10px;
+    font-size: .95rem; font-weight: 700; cursor: pointer; font-family: 'Sora';
+    transition: opacity .2s; margin-top: 1rem;
+  }
+  .submit-exam-btn:hover { opacity: .88; }
+  .exam-results {
+    display: none; margin-top: 2rem;
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 2rem;
+  }
+  .score-display {
+    text-align: center; margin-bottom: 2rem;
+  }
+  .score-big { font-size: 3.5rem; font-weight: 800; }
+  .score-label { font-size: .9rem; color: var(--text2); margin-top: .3rem; }
+  .score-pct { font-size: 1.2rem; color: var(--accent); font-weight: 600; margin-top: .2rem; }
+  .review-item { margin-bottom: 1rem; padding: 1rem; border-radius: 8px; font-size: .88rem; }
+  .review-correct { background: var(--good-bg); border: 1px solid rgba(63,185,80,.3); }
+  .review-wrong { background: var(--bad-bg); border: 1px solid rgba(247,129,102,.3); }
+  .review-item .rv-q { font-weight: 600; margin-bottom: .3rem; }
+  .review-item .rv-ans { color: var(--text2); font-size: .82rem; }
+  .review-correct .rv-ans span { color: var(--accent2); }
+  .review-wrong .rv-ans span { color: var(--accent3); }
+  .reset-btn {
+    background: var(--bg3); border: 1px solid var(--border); color: var(--text);
+    padding: .7rem 2rem; border-radius: 8px; cursor: pointer; font-family: 'Sora';
+    font-size: .88rem; font-weight: 600; margin-top: 1.5rem; transition: all .2s;
+    display: block;
+  }
+  .reset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media(max-width: 640px) {
+    .grid2 { grid-template-columns: 1fr; }
+    .coupling-diagram { grid-template-columns: 1fr; }
+    .coupling-types { grid-template-columns: 1fr; }
+  }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+  .tag {
+    display: inline-block; font-size: .72rem; font-weight: 600; padding: .15rem .5rem;
+    border-radius: 4px; margin-right: .3rem; font-family: 'JetBrains Mono';
+  }
+  .tag-blue { background: rgba(88,166,255,.15); color: var(--accent); }
+  .tag-green { background: rgba(63,185,80,.15); color: var(--accent2); }
+  .tag-red { background: rgba(247,129,102,.15); color: var(--accent3); }
+
+  .formula-box {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-left: 3px solid var(--accent4); border-radius: 8px;
+    padding: .8rem 1.2rem; margin: .8rem 0; font-family: 'JetBrains Mono';
+    font-size: .88rem; color: var(--accent4);
+  }
+
+  .info-row { display: flex; gap: .5rem; align-items: flex-start; margin-bottom: .6rem; }
+  .info-row .icon { flex-shrink: 0; margin-top: 2px; }
+  .info-row p { font-size: .9rem; color: var(--text2); }
+
+  .sand-lego {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0;
+  }
+  .sl-box {
+    padding: 1.2rem; border-radius: 10px; border: 1px solid; text-align: center;
+  }
+  .sl-box .sl-icon { font-size: 2.5rem; margin-bottom: .6rem; }
+  .sl-box h4 { font-size: .95rem; font-weight: 700; margin-bottom: .4rem; }
+  .sl-box p { font-size: .8rem; color: var(--text2); }
+  .sl-bad { border-color: rgba(247,129,102,.3); background: rgba(247,129,102,.05); }
+  .sl-good { border-color: rgba(63,185,80,.3); background: rgba(63,185,80,.05); }
+
+  .temporal-diagram {
+    display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem; align-items: center; margin: 1.5rem 0;
+  }
+  .td-box { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
+  .td-box h5 { font-size: .8rem; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .6rem; }
+  .td-inner { background: var(--bg3); border-radius: 6px; padding: .5rem .7rem; font-size: .78rem; color: var(--text2); margin-bottom: .4rem; }
+  .td-arrow { text-align: center; font-size: 1.5rem; color: var(--accent2); }
+  .td-outer { background: var(--bg2); border: 1px solid var(--accent2); border-radius: 8px; padding: 1rem; }
+  .td-outer h5 { font-size: .8rem; font-weight: 700; color: var(--accent2); margin-bottom: .8rem; }
+  .td-group { background: rgba(63,185,80,.07); border: 1px solid rgba(63,185,80,.2); border-radius: 6px; padding: .5rem .7rem; margin-bottom: .5rem; }
+  .td-group span { font-size: .72rem; color: var(--text3); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .td-group p { font-size: .78rem; color: var(--text2); margin-top: .2rem; }
+  .better-label { text-align: right; font-size: .75rem; color: var(--accent2); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-logo">CS251</span>
+  <a href="#section-design">Design</a>
+  <a href="#section-modularity">Modularity</a>
+  <a href="#section-complexity">Complexity</a>
+  <a href="#section-cohesion">Cohesion</a>
+  <a href="#section-coupling">Coupling</a>
+  <a href="#final-exam">Final Exam</a>
+</nav>
+
+<div class="hero">
+  <div class="hero-tag">CS251 · Lecture 4</div>
+  <h1>Software Design<br>& Modularity</h1>
+  <p>Master the art of building well-structured, maintainable software through modularity, cohesion, and coupling principles.</p>
+  <div class="hero-meta">
+    <span>Cairo University – Faculty of Computers & AI</span>
+    <span>Dr. Mohammad El-Ramly</span>
+    <span>Winter 2026</span>
+  </div>
+</div>
+
+<main>
+
+<!-- ─────────────────────────────────────────────
+     SECTION 1: DESIGN
+───────────────────────────────────────────── -->
+<section id="section-design">
+  <div class="section-header">
+    <div class="section-num num-blue">01</div>
+    <h2>Software Design Knowledge Area</h2>
+  </div>
+
+  <div class="card highlight-card">
+    <p>Software design is the process of <strong>transforming requirements into a blueprint</strong> for building the system. It answers: "How do we build it?" — covering everything from the big-picture architecture down to individual component interactions.</p>
+  </div>
+
+  <p style="color:var(--text2); margin-bottom:1.2rem;">According to <strong>SWEBOK</strong> (Software Engineering Body of Knowledge), design covers several key areas:</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>🏗️ Design Fundamentals</h3>
+      <ul>
+        <li>Modularity — breaking into pieces</li>
+        <li>Abstraction — hiding detail</li>
+        <li>Separation of Concerns</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>📐 Design Process</h3>
+      <ul>
+        <li><strong>High-level:</strong> System architecture & components</li>
+        <li><strong>Low-level:</strong> Detailed component internals & interactions</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>📊 Design Models</h3>
+      <ul>
+        <li>UML diagrams (Class, Sequence, State)</li>
+        <li>Entity-Relationship Diagrams</li>
+        <li>Prototypes & mockups</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🔒 Design Quality</h3>
+      <ul>
+        <li>Reviews & metrics</li>
+        <li>Performance & security</li>
+        <li>Usability & accessibility</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1rem;">
+    <h3>📦 What needs to be designed?</h3>
+    <p>A complete software system requires design at multiple levels: <strong>Architecture</strong> (overall structure), <strong>Modules/Classes</strong> (individual components & interactions), <strong>Algorithms</strong> (logic), <strong>Database</strong> (data storage), and <strong>User Interface</strong>.</p>
+  </div>
+
+  <!-- QUIZ 1 -->
+  <div class="quiz-block">
+    <div class="quiz-title">Quick Check — Section 1</div>
+
+    <div class="quiz-q" id="q1_1">
+      <p>Q1. Which SWEBOK design area is responsible for defining the overall system structure and addressing non-functional requirements?</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkMCQ(this,'q1_1',false)">Design Fundamentals</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q1_1',false)">UI Design</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q1_1',true)">Software Architecture</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q1_1',false)">Design Evaluation</button>
+      </div>
+      <div class="quiz-feedback" id="fb_q1_1"></div>
+    </div>
+
+    <div class="quiz-q" id="q1_2">
+      <p>Q2. "High-level design" in the design process refers to:</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkMCQ(this,'q1_2',false)">Writing unit tests for individual functions</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q1_2',true)">Defining system architecture and main components</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q1_2',false)">Detailing the internal logic of each method</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q1_2',false)">Creating database schemas and table structures</button>
+      </div>
+      <div class="quiz-feedback" id="fb_q1_2"></div>
+    </div>
+
+    <div class="essay-q">
+      <p>✍️ Essay: Why is software design considered a bridge between requirements and implementation? Give an example.</p>
+      <button class="show-answer-btn" onclick="toggleAnswer(this)">Show Sample Answer</button>
+      <div class="sample-answer">
+        Software design bridges requirements and implementation by translating "what the system should do" (requirements) into "how it will be built" (blueprint). Without design, developers would write code directly from requirements, often producing unstructured, unmaintainable systems. For example, a requirement stating "the system must process customer orders" doesn't tell a developer how to structure the code — design steps in to define an <em>OrderProcessor</em> class with specific methods, interactions with a <em>Database</em> module, and a clear data flow. This blueprint guides developers, reduces errors, and makes the system easier to maintain.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────────
+     SECTION 2: MODULARITY
+───────────────────────────────────────────── -->
+<section id="section-modularity">
+  <div class="section-header">
+    <div class="section-num num-green">02</div>
+    <h2>Software Modularity</h2>
+  </div>
+
+  <div class="card highlight-card">
+    <h3>📌 David Parnas (1972) defined modularity as:</h3>
+    <p style="font-family:'Lora',serif; font-style:italic; font-size:1.05rem; margin-top:.5rem;">"A mechanism for improving the flexibility and comprehensibility of a system while allowing the shortening of its development time."</p>
+  </div>
+
+  <div class="sand-lego">
+    <div class="sl-box sl-bad">
+      <div class="sl-icon">🏖️</div>
+      <h4>Sand Castle</h4>
+      <p>One solid monolithic structure. If part of it collapses, the whole thing may crumble. You can't pick up a section and move it.</p>
+    </div>
+    <div class="sl-box sl-good">
+      <div class="sl-icon">🧱</div>
+      <h4>LEGO Castle</h4>
+      <p>Modular! Each brick can be removed, replaced, or reused elsewhere. Change one section without touching the rest.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>✅ Why Modularity Matters</h3>
+    <div class="info-row">
+      <span class="icon">🔄</span>
+      <p><strong>Replaceability:</strong> Individual modules can be swapped out or upgraded without affecting the whole system.</p>
+    </div>
+    <div class="info-row">
+      <span class="icon">♻️</span>
+      <p><strong>Reusability:</strong> A module built for one project can be reused in another.</p>
+    </div>
+    <div class="info-row">
+      <span class="icon">🔍</span>
+      <p><strong>Understandability:</strong> Each small piece can be studied and understood in isolation, rather than grasping the entire system at once.</p>
+    </div>
+    <div class="info-row">
+      <span class="icon">⚡</span>
+      <p><strong>Faster Development:</strong> Teams can work on separate modules in parallel.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>❓ What Is a Module?</h3>
+    <p style="color:var(--text2);">A module can be defined in several equivalent ways:</p>
+    <ul style="color:var(--text2); padding-left:1.2rem; margin-top:.6rem;">
+      <li>"A program unit that is discrete and identifiable with respect to compiling, combining with other units, and loading"</li>
+      <li>"A logically separable part of a program"</li>
+      <li>"A set of source code files under version control that can be manipulated as one"</li>
+      <li>"A collection of both data and the routines that act on it"</li>
+    </ul>
+    <p style="margin-top:.8rem; color:var(--text2);">In practice: a <strong>class</strong>, a <strong>package</strong>, a <strong>library</strong>, or a <strong>microservice</strong> can all be modules.</p>
+  </div>
+
+  <!-- QUIZ 2 -->
+  <div class="quiz-block">
+    <div class="quiz-title">Quick Check — Section 2</div>
+
+    <div class="quiz-q" id="q2_1">
+      <p>Q1. According to Parnas, what is the primary benefit of modularity?</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkMCQ(this,'q2_1',false)">Reducing the number of bugs in code automatically</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q2_1',false)">Making code run faster at runtime</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q2_1',true)">Improving flexibility, comprehensibility, and shortening development time</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q2_1',false)">Replacing the need for documentation entirely</button>
+      </div>
+      <div class="quiz-feedback" id="fb_q2_1"></div>
+    </div>
+
+    <div class="quiz-q" id="q2_2">
+      <p>Q2. Which analogy from the slides best illustrates the concept of modular software?</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkMCQ(this,'q2_2',false)">A sand castle — easy to build from scratch quickly</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q2_2',true)">A LEGO castle — made of replaceable, reusable interlocking pieces</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q2_2',false)">A painting — each stroke is permanently part of the whole</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q2_2',false)">A river — continuously flowing without fixed boundaries</button>
+      </div>
+      <div class="quiz-feedback" id="fb_q2_2"></div>
+    </div>
+
+    <div class="essay-q">
+      <p>✍️ Essay: What is a software module? Describe three properties that define one and give a real-world example.</p>
+      <button class="show-answer-btn" onclick="toggleAnswer(this)">Show Sample Answer</button>
+      <div class="sample-answer">
+        A software module is a discrete, self-contained unit of code. Three key properties: (1) <strong>Identifiability</strong> — it has a clear name and boundary, like a Java class or a Python package. (2) <strong>Logical cohesion</strong> — all elements inside it are related to a single purpose. (3) <strong>Interoperability</strong> — it can be combined with, replaced by, or reused alongside other modules. A real-world example: an <em>AuthenticationModule</em> that handles login, logout, and token validation. It is clearly named, all its functions are related to authentication, and it can be plugged into any application that needs login functionality without rewriting it from scratch.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────────
+     SECTION 3: COMPLEXITY
+───────────────────────────────────────────── -->
+<section id="section-complexity">
+  <div class="section-header">
+    <div class="section-num num-orange">03</div>
+    <h2>Module Complexity</h2>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>🌀 Complexity</h3>
+      <p>The degree to which a system's design or code is <strong>difficult to understand</strong> because of numerous components or complex relationships. Hard to understand = hard to maintain.</p>
+    </div>
+    <div class="card">
+      <h3>✨ Simplicity</h3>
+      <p>The degree to which a system has a design that is <strong>straightforward and easy to understand</strong>. This is what we aim for in good design.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1rem;">
+    <h3>📏 Three Measures of Module Complexity</h3>
+    <p style="color:var(--text2);">
+      <span class="tag tag-blue">Cyclomatic Complexity</span> — measures control flow paths<br>
+      <span class="tag tag-green">Cohesion</span> — measures relatedness within a module<br>
+      <span class="tag tag-red">Coupling</span> — measures dependencies between modules
+    </p>
+  </div>
+
+  <h3 style="margin:2rem 0 1rem; font-size:1.15rem;">🔁 McCabe Cyclomatic Complexity</h3>
+
+  <div class="card">
+    <p>Developed by Thomas McCabe in 1974. It counts the number of <strong>independent paths</strong> through a piece of code — essentially, how many different ways execution can flow.</p>
+    <div class="formula-box" style="margin-top:1rem;">
+      V(G) = Edges − Nodes + (2 × Connected Components)<br>
+      <span style="color:var(--text2); font-size:.8rem;">Simpler: V(G) = Number of binary decisions + 1</span><br>
+      <span style="color:var(--text2); font-size:.8rem;">Or: Number of enclosed regions + 1</span>
+    </div>
+    <p style="color:var(--text2); margin-top:.8rem;"><strong>Important:</strong> A "simple decision" is any binary choice (if/else, while condition). A switch with 3 cases is NOT a simple decision — it must be converted to nested if/else pairs first.</p>
+  </div>
+
+  <!-- Cyclomatic diagram SVG -->
+  <div class="graph-diagram">
+    <p style="color:var(--text2); font-size:.85rem; margin-bottom:1rem;">Example graph: V(G) = Edges − Nodes + 2 = 9 − 7 + 2 = <strong style="color:var(--accent4)">4</strong></p>
+    <svg viewBox="0 0 420 280" width="100%" max-width="420" style="max-width:420px;">
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#8b949e"/>
+        </marker>
+      </defs>
+      <!-- Nodes -->
+      <circle cx="210" cy="30" r="18" fill="#1f6feb" stroke="#58a6ff" stroke-width="2"/>
+      <text x="210" y="35" text-anchor="middle" fill="white" font-size="14" font-family="JetBrains Mono" font-weight="700">1</text>
+
+      <circle cx="210" cy="100" r="18" fill="#1f2937" stroke="#30363d" stroke-width="2"/>
+      <text x="210" y="105" text-anchor="middle" fill="#e6edf3" font-size="14" font-family="JetBrains Mono">2</text>
+
+      <circle cx="130" cy="165" r="18" fill="#1f2937" stroke="#30363d" stroke-width="2"/>
+      <text x="130" y="170" text-anchor="middle" fill="#e6edf3" font-size="14" font-family="JetBrains Mono">3</text>
+
+      <circle cx="290" cy="165" r="18" fill="#1f2937" stroke="#30363d" stroke-width="2"/>
+      <text x="290" y="170" text-anchor="middle" fill="#e6edf3" font-size="14" font-family="JetBrains Mono">4</text>
+
+      <circle cx="90" cy="230" r="18" fill="#1f2937" stroke="#30363d" stroke-width="2"/>
+      <text x="90" y="235" text-anchor="middle" fill="#e6edf3" font-size="14" font-family="JetBrains Mono">5</text>
+
+      <circle cx="170" cy="230" r="18" fill="#1f2937" stroke="#30363d" stroke-width="2"/>
+      <text x="170" y="235" text-anchor="middle" fill="#e6edf3" font-size="14" font-family="JetBrains Mono">6</text>
+
+      <circle cx="230" cy="230" r="18" fill="#1f2937" stroke="#30363d" stroke-width="2"/>
+      <text x="230" y="235" text-anchor="middle" fill="#e6edf3" font-size="14" font-family="JetBrains Mono">7</text>
+
+      <!-- Edges -->
+      <line x1="210" y1="48" x2="210" y2="82" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="198" y1="115" x2="143" y2="150" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="222" y1="115" x2="278" y2="150" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="118" y1="178" x2="100" y2="215" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="136" y1="183" x2="162" y2="215" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="282" y1="183" x2="240" y2="215" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+      <!-- back edges -->
+      <path d="M 100 248 Q 50 260 40 165 Q 35 100 195 100" stroke="#ffa657" stroke-width="1.5" fill="none" stroke-dasharray="4" marker-end="url(#arr)"/>
+
+      <text x="210" y="270" text-anchor="middle" fill="#8b949e" font-size="11" font-family="JetBrains Mono">Paths: 1→2→3→5, 1→2→3→6, 1→2→4→7, loop back</text>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h3>📋 Complexity Scale</h3>
+    <table class="complexity-table">
+      <thead>
+        <tr>
+          <th>V(G) Range</th>
+          <th>Risk Level</th>
+          <th>Recommendation</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="c-val">1 – 10</td><td><span class="tag tag-green">Low</span></td><td>Simple, easy to test. Ideal.</td></tr>
+        <tr><td class="c-val">11 – 20</td><td><span class="tag" style="background:rgba(255,166,87,.15);color:var(--accent4);">Medium</span></td><td>More testing needed; consider refactoring.</td></tr>
+        <tr><td class="c-val">21 – 50</td><td><span class="tag tag-red">High</span></td><td>Challenging to maintain. Candidate for refactoring.</td></tr>
+        <tr><td class="c-val">&gt; 50</td><td><span class="tag tag-red">Very High</span></td><td>🚨 Red flag. Must be refactored.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card" style="margin-top:1rem;">
+    <h3>💡 Example: categorize() function has V(G) = 6</h3>
+    <p style="color:var(--text2); font-size:.85rem; margin-bottom:.8rem;">Five <code>if/else-if</code> branches + 1 final else = <strong>5 decisions + 1 = 6</strong></p>
+    <div class="code-block">
+      <div class="code-header">C++ — categorize.cpp</div>
+      <pre><span class="ty">std::string</span> <span class="fn">categorize</span>(<span class="ty">int</span> value) {
+  <span class="kw">if</span> (value > 100) {
+    <span class="kw">return</span> <span class="str">"Very High"</span>;
+  } <span class="kw">else if</span> (value > 75) {
+    <span class="kw">return</span> <span class="str">"High"</span>;
+  } <span class="kw">else if</span> (value > 50) {
+    <span class="kw">return</span> <span class="str">"Medium High"</span>;
+  } <span class="kw">else if</span> (value > 25) {
+    <span class="kw">return</span> <span class="str">"Medium Low"</span>;
+  } <span class="kw">else if</span> (value > 0) {
+    <span class="kw">return</span> <span class="str">"Low"</span>;
+  } <span class="kw">else</span> {
+    <span class="kw">return</span> <span class="str">"Negative"</span>;
+  }
+} <span class="cm">// V(G) = 5 decisions + 1 = 6</span></pre>
+    </div>
+  </div>
+
+  <!-- QUIZ 3 -->
+  <div class="quiz-block">
+    <div class="quiz-title">Quick Check — Section 3</div>
+
+    <div class="quiz-q" id="q3_1">
+      <p>Q1. A function has 3 if-statements and 1 while-loop. What is its Cyclomatic Complexity?</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkMCQ(this,'q3_1',false)">3</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q3_1',true)">5</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q3_1',false)">4</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q3_1',false)">8</button>
+      </div>
+      <div class="quiz-feedback" id="fb_q3_1"></div>
+    </div>
+
+    <div class="quiz-q" id="q3_2">
+      <p>Q2. A module's Cyclomatic Complexity is measured at 35. What should a developer do?</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkMCQ(this,'q3_2',false)">Nothing — 35 is an acceptable complexity level</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q3_2',false)">Add more comments to explain the code</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q3_2',true)">Consider refactoring or breaking the module into smaller parts</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q3_2',false)">Double the number of test cases and move on</button>
+      </div>
+      <div class="quiz-feedback" id="fb_q3_2"></div>
+    </div>
+
+    <div class="essay-q">
+      <p>✍️ Essay: Explain the concept of Cyclomatic Complexity and why keeping it low is important in software design.</p>
+      <button class="show-answer-btn" onclick="toggleAnswer(this)">Show Sample Answer</button>
+      <div class="sample-answer">
+        Cyclomatic Complexity (V(G)), introduced by Thomas McCabe in 1974, measures the number of linearly independent paths through a program's source code. It is calculated as: number of binary decisions + 1, or equivalently Edges − Nodes + 2 in the program's control flow graph. A high complexity value means there are many possible execution paths, which makes the code harder to understand, test, and maintain. For example, a function with V(G) = 25 requires at least 25 distinct test cases to achieve full path coverage. Low complexity (≤10) is ideal because such functions are easy to reason about, test thoroughly, and modify safely. Keeping complexity low forces developers to break large, complex functions into smaller, single-purpose functions — a direct path toward better design.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────────
+     SECTION 4: COHESION
+───────────────────────────────────────────── -->
+<section id="section-cohesion">
+  <div class="section-header">
+    <div class="section-num num-purple">04</div>
+    <h2>Module Cohesion</h2>
+  </div>
+
+  <div class="card highlight-card">
+    <p>Cohesion measures <strong>how strongly related the elements inside a single module are to each other</strong>. It's about the module's internal focus. The more focused and single-purpose a module is, the higher its cohesion.</p>
+  </div>
+
+  <div class="card">
+    <h3>🎯 Key Insight</h3>
+    <p style="color:var(--text2);">Things inside a module should <strong>belong together</strong>. If unrelated things are grouped in the same module, they will have unrelated reasons to change — making the module unpredictable and hard to maintain. Such a module needs to be refactored.</p>
+  </div>
+
+  <h3 style="margin:2rem 0 1rem; font-size:1.1rem;">📊 The Cohesion Scale (from Best to Worst)</h3>
+
+  <div class="cohesion-scale">
+    <div class="cohesion-item" style="background:rgba(63,185,80,.07); border-color:rgba(63,185,80,.25);">
+      <div class="cohesion-rank" style="background:rgba(63,185,80,.2); color:var(--accent2);">6</div>
+      <div style="flex:1;">
+        <div class="cohesion-label" style="color:var(--accent2);">Functional Cohesion</div>
+        <div class="cohesion-desc">Module performs a single, well-defined function. All parts work toward one goal.</div>
+      </div>
+      <span class="cohesion-badge good-badge">⬆ Best</span>
+    </div>
+    <div class="cohesion-item" style="background:rgba(63,185,80,.04); border-color:rgba(63,185,80,.15);">
+      <div class="cohesion-rank" style="background:rgba(63,185,80,.15); color:#7ee787;">5</div>
+      <div style="flex:1;">
+        <div class="cohesion-label">Sequential Cohesion</div>
+        <div class="cohesion-desc">Output of one part is input to the next — a data pipeline flow.</div>
+      </div>
+      <span class="cohesion-badge good-badge">✔ Good</span>
+    </div>
+    <div class="cohesion-item" style="background:rgba(63,185,80,.03); border-color:rgba(63,185,80,.12);">
+      <div class="cohesion-rank" style="background:rgba(63,185,80,.12); color:#7ee787;">4</div>
+      <div style="flex:1;">
+        <div class="cohesion-label">Communicational Cohesion</div>
+        <div class="cohesion-desc">All functions operate on the same data or contribute to the same output.</div>
+      </div>
+      <span class="cohesion-badge good-badge">✔ Good</span>
+    </div>
+    <div class="cohesion-item" style="background:rgba(255,166,87,.04); border-color:rgba(255,166,87,.2);">
+      <div class="cohesion-rank" style="background:rgba(255,166,87,.15); color:var(--accent4);">3</div>
+      <div style="flex:1;">
+        <div class="cohesion-label" style="color:var(--accent4);">Procedural Cohesion</div>
+        <div class="cohesion-desc">Functions follow a required execution sequence, but may be unrelated in purpose.</div>
+      </div>
+      <span class="cohesion-badge ok-badge">⚠ Fair</span>
+    </div>
+    <div class="cohesion-item" style="background:rgba(247,129,102,.04); border-color:rgba(247,129,102,.2);">
+      <div class="cohesion-rank" style="background:rgba(247,129,102,.15); color:var(--accent3);">2</div>
+      <div style="flex:1;">
+        <div class="cohesion-label" style="color:var(--accent3);">Temporal Cohesion</div>
+        <div class="cohesion-desc">Functions are grouped because they run at the same time (e.g., system startup).</div>
+      </div>
+      <span class="cohesion-badge bad-badge">✘ Bad</span>
+    </div>
+    <div class="cohesion-item" style="background:rgba(247,129,102,.05); border-color:rgba(247,129,102,.2);">
+      <div class="cohesion-rank" style="background:rgba(247,129,102,.15); color:var(--accent3);">1</div>
+      <div style="flex:1;">
+        <div class="cohesion-label" style="color:var(--accent3);">Logical Cohesion</div>
+        <div class="cohesion-desc">Similar logic, but operates on unrelated data (e.g., "process all data types").</div>
+      </div>
+      <span class="cohesion-badge bad-badge">✘ Bad</span>
+    </div>
+    <div class="cohesion-item" style="background:rgba(247,129,102,.08); border-color:rgba(247,129,102,.3);">
+      <div class="cohesion-rank" style="background:rgba(247,129,102,.2); color:var(--accent3);">0</div>
+      <div style="flex:1;">
+        <div class="cohesion-label" style="color:var(--accent3);">Coincidental Cohesion</div>
+        <div class="cohesion-desc">Completely unrelated functions randomly grouped together. No logical purpose.</div>
+      </div>
+      <span class="cohesion-badge bad-badge">⬇ Worst</span>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <h3 style="margin-bottom:1.2rem; font-size:1.1rem;">📝 Detailed Examples</h3>
+
+  <!-- Functional -->
+  <div class="card" style="border-color:rgba(63,185,80,.2);">
+    <h3 style="color:var(--accent2);">✅ Functional Cohesion — Best Form</h3>
+    <p style="color:var(--text2); margin-bottom:.8rem;">Every function in the module serves a single well-defined goal. The module has one responsibility and one reason to change.</p>
+    <div class="code-block">
+      <div class="code-header">C++ — Single Responsibility: Circle</div>
+      <pre><span class="kw">class</span> <span class="ty">Circle</span> {
+  <span class="kw">private</span>: <span class="ty">double</span> radius;
+  <span class="kw">public</span>:
+    <span class="fn">Circle</span>(<span class="ty">double</span> r = 0) : radius(r) {}
+    <span class="ty">double</span> <span class="fn">area</span>() { <span class="kw">return</span> 3.14 * radius * radius; }
+    <span class="ty">double</span> <span class="fn">circumference</span>() { <span class="kw">return</span> 2 * 3.14 * radius; }
+}; <span class="cm">// Everything relates to a Circle. Functionally cohesive!</span></pre>
+    </div>
+  </div>
+
+  <!-- Sequential -->
+  <div class="card">
+    <h3>🔗 Sequential Cohesion — Data Flows Through</h3>
+    <p style="color:var(--text2); margin-bottom:.8rem;">Output from one step becomes input to the next — like an assembly line or data pipeline.</p>
+    <div class="code-block">
+      <div class="code-header">C++ — DataPipeline</div>
+      <pre><span class="kw">class</span> <span class="ty">DataPipeline</span> {
+  <span class="kw">public</span>:
+    <span class="kw">void</span> <span class="fn">processData</span>() {
+      <span class="kw">auto</span> data = <span class="fn">readData</span>();          <span class="cm">// Step 1</span>
+      <span class="kw">auto</span> processed = <span class="fn">transformData</span>(data); <span class="cm">// Step 2 uses Step 1's output</span>
+      <span class="fn">saveData</span>(processed);               <span class="cm">// Step 3 uses Step 2's output</span>
+    }
+};</pre>
+    </div>
+  </div>
+
+  <!-- Communicational -->
+  <div class="card">
+    <h3>🗂️ Communicational Cohesion — Same Data</h3>
+    <p style="color:var(--text2); margin-bottom:.8rem;">All methods operate on the same data (e.g., the same orderId). They're related by the data they share.</p>
+    <div class="code-block">
+      <div class="code-header">C++ — OrderProcessor</div>
+      <pre><span class="kw">class</span> <span class="ty">OrderProcessor</span> {
+  <span class="kw">void</span> <span class="fn">readOrder</span>(<span class="ty">int</span> orderId) { ... }
+  <span class="kw">void</span> <span class="fn">calculateTotal</span>(<span class="ty">int</span> orderId) { ... }
+  <span class="kw">void</span> <span class="fn">printInvoice</span>(<span class="ty">int</span> orderId) { ... }
+  <span class="cm">// All operate on the SAME orderId — communicationally cohesive</span>
+};</pre>
+    </div>
+  </div>
+
+  <!-- Temporal -->
+  <div class="card" style="border-color:rgba(247,129,102,.2);">
+    <h3 style="color:var(--accent4);">⏰ Temporal Cohesion — Same Time, Different Purpose</h3>
+    <p style="color:var(--text2); margin-bottom:.8rem;">Functions are grouped because they all run during startup (or shutdown), but they serve unrelated purposes. The <em>better</em> approach is to move each startup task into its respective module.</p>
+    <div class="temporal-diagram">
+      <div class="td-box">
+        <h5>(i) Temporal — Bad</h5>
+        <div class="td-inner">System Startup</div>
+        <div class="td-inner" style="margin-left:.5rem;">OM Startup</div>
+        <div class="td-inner" style="margin-left:.5rem;">PIM Startup</div>
+        <div class="td-inner" style="margin-left:.5rem;">IM Startup</div>
+      </div>
+      <div class="td-arrow">→</div>
+      <div class="td-outer">
+        <h5>(ii) Better Design</h5>
+        <div class="td-group">
+          <span>Order Management</span>
+          <p>Own Startup method</p>
+        </div>
+        <div class="td-group">
+          <span>Product Info Mgmt</span>
+          <p>Own Startup method</p>
+        </div>
+        <div class="td-group">
+          <span>Inventory Mgmt</span>
+          <p>Own Startup method</p>
+        </div>
+        <div class="better-label">⬆ Better</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Coincidental -->
+  <div class="card" style="border-color:rgba(247,129,102,.3);">
+    <h3 style="color:var(--accent3);">💀 Coincidental Cohesion — Worst</h3>
+    <p style="color:var(--text2); margin-bottom:.8rem;">Completely random grouping. The "Utility" class anti-pattern: print a message, add numbers, log an error — nothing in common.</p>
+    <div class="code-block">
+      <div class="code-header">C++ — Utility (Anti-pattern!)</div>
+      <pre><span class="kw">class</span> <span class="ty">Utility</span> {          <span class="cm">// ❌ What does "Utility" even mean?</span>
+  <span class="kw">void</span> <span class="fn">printMessage</span>() { ... }  <span class="cm">// unrelated to...</span>
+  <span class="ty">int</span>  <span class="fn">add</span>(<span class="ty">int</span> a, <span class="ty">int</span> b) { ... }  <span class="cm">// ...which is unrelated to...</span>
+  <span class="kw">void</span> <span class="fn">logError</span>() { ... }     <span class="cm">// ...this!</span>
+};</pre>
+    </div>
+  </div>
+
+  <!-- QUIZ 4 -->
+  <div class="quiz-block">
+    <div class="quiz-title">Quick Check — Section 4</div>
+
+    <div class="quiz-q" id="q4_1">
+      <p>Q1. A class called <code>ReportGenerator</code> has methods: <code>fetchData()</code>, <code>formatReport()</code>, and <code>exportToPDF()</code>. Where the output of each feeds into the next. What type of cohesion does this represent?</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkMCQ(this,'q4_1',false)">Functional cohesion — single well-defined function</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q4_1',true)">Sequential cohesion — output of one is input to next</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q4_1',false)">Temporal cohesion — all run at the same time</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q4_1',false)">Coincidental cohesion — no meaningful relationship</button>
+      </div>
+      <div class="quiz-feedback" id="fb_q4_1"></div>
+    </div>
+
+    <div class="quiz-q" id="q4_2">
+      <p>Q2. On the cohesion ordinal scale (0–6), which type ranks the lowest (worst)?</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkMCQ(this,'q4_2',false)">Temporal cohesion — ranked 2</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q4_2',false)">Logical cohesion — ranked 1</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q4_2',true)">Coincidental cohesion — ranked 0</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q4_2',false)">Procedural cohesion — ranked 3</button>
+      </div>
+      <div class="quiz-feedback" id="fb_q4_2"></div>
+    </div>
+
+    <div class="essay-q">
+      <p>✍️ Essay: Compare Functional and Coincidental cohesion with code examples. Why is the difference important for maintainability?</p>
+      <button class="show-answer-btn" onclick="toggleAnswer(this)">Show Sample Answer</button>
+      <div class="sample-answer">
+        <strong>Functional cohesion</strong> is the highest level — a module has a single, well-defined purpose and all its elements contribute to that one goal. Example: a <em>PasswordHasher</em> class with methods <em>hash()</em> and <em>verify()</em> — every method relates to password hashing. <br><br>
+        <strong>Coincidental cohesion</strong> is the worst level — elements are grouped randomly with no meaningful relationship. Example: a <em>Utilities</em> class with <em>printBanner()</em>, <em>sendEmail()</em>, and <em>calculateTax()</em>.<br><br>
+        The difference matters greatly for maintainability: a functionally cohesive module has one reason to change (only when password hashing requirements change), making it predictable and safe to modify. A coincidentally cohesive module has many unrelated reasons to change — a bug fix in the tax calculation might accidentally break the email sender. It also makes reuse impossible, since you'd have to import unrelated functionality along with what you actually need.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────────
+     SECTION 5: COUPLING
+───────────────────────────────────────────── -->
+<section id="section-coupling">
+  <div class="section-header">
+    <div class="section-num num-red">05</div>
+    <h2>Module Coupling</h2>
+  </div>
+
+  <div class="card highlight-card">
+    <p>Coupling measures the <strong>degree of interdependence between modules</strong>. It answers: "How much do modules know about each other?" Lower coupling = more independent = easier to change, test, and reuse.</p>
+  </div>
+
+  <!-- Coupling diagram -->
+  <div class="coupling-diagram">
+    <div class="coupling-box c-uncoupled">
+      <svg viewBox="0 0 100 90" width="90">
+        <circle cx="30" cy="25" r="18" fill="none" stroke="#3fb950" stroke-width="2"/>
+        <circle cx="70" cy="25" r="18" fill="none" stroke="#3fb950" stroke-width="2"/>
+        <circle cx="30" cy="65" r="18" fill="none" stroke="#3fb950" stroke-width="2"/>
+        <circle cx="70" cy="65" r="18" fill="none" stroke="#3fb950" stroke-width="2"/>
+      </svg>
+      <div class="c-label" style="color:var(--accent2);">(a) Uncoupled</div>
+      <div class="c-desc">No dependencies between modules</div>
+    </div>
+    <div class="coupling-box c-loose">
+      <svg viewBox="0 0 100 90" width="90">
+        <circle cx="25" cy="25" r="18" fill="none" stroke="#ffa657" stroke-width="2"/>
+        <circle cx="75" cy="25" r="18" fill="none" stroke="#ffa657" stroke-width="2"/>
+        <circle cx="25" cy="65" r="18" fill="none" stroke="#ffa657" stroke-width="2"/>
+        <circle cx="75" cy="65" r="18" fill="none" stroke="#ffa657" stroke-width="2"/>
+        <line x1="43" y1="25" x2="57" y2="25" stroke="#ffa657" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="57" y1="65" x2="43" y2="65" stroke="#ffa657" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="25" y1="43" x2="25" y2="47" stroke="#ffa657" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="75" y1="47" x2="75" y2="43" stroke="#ffa657" stroke-width="1.5" marker-end="url(#arr)"/>
+      </svg>
+      <div class="c-label" style="color:var(--accent4);">(b) Loosely Coupled</div>
+      <div class="c-desc">Some dependencies — desirable</div>
+    </div>
+    <div class="coupling-box c-tight">
+      <svg viewBox="0 0 100 90" width="90">
+        <circle cx="25" cy="25" r="16" fill="none" stroke="#f78166" stroke-width="2"/>
+        <circle cx="75" cy="25" r="16" fill="none" stroke="#f78166" stroke-width="2"/>
+        <circle cx="25" cy="65" r="16" fill="none" stroke="#f78166" stroke-width="2"/>
+        <circle cx="75" cy="65" r="16" fill="none" stroke="#f78166" stroke-width="2"/>
+        <line x1="41" y1="25" x2="59" y2="25" stroke="#f78166" stroke-width="1.2" marker-end="url(#arr)"/>
+        <line x1="59" y1="28" x2="41" y2="62" stroke="#f78166" stroke-width="1.2" marker-end="url(#arr)"/>
+        <line x1="59" y1="65" x2="41" y2="65" stroke="#f78166" stroke-width="1.2" marker-end="url(#arr)"/>
+        <line x1="41" y1="62" x2="59" y2="28" stroke="#f78166" stroke-width="1.2" marker-end="url(#arr)"/>
+        <line x1="25" y1="41" x2="25" y2="49" stroke="#f78166" stroke-width="1.2" marker-end="url(#arr)"/>
+        <line x1="28" y1="41" x2="72" y2="49" stroke="#f78166" stroke-width="1.2" marker-end="url(#arr)"/>
+        <line x1="75" y1="49" x2="75" y2="41" stroke="#f78166" stroke-width="1.2" marker-end="url(#arr)"/>
+        <line x1="72" y1="49" x2="28" y2="41" stroke="#f78166" stroke-width="1.2" marker-end="url(#arr)"/>
+      </svg>
+      <div class="c-label" style="color:var(--accent3);">(c) Highly Coupled</div>
+      <div class="c-desc">Many dependencies — problematic</div>
+    </div>
+  </div>
+
+  <h3 style="margin:2rem 0 1rem; font-size:1.1rem;">🔌 Types of Coupling (Worst to Best)</h3>
+
+  <div class="coupling-types">
+    <div class="ct-card" style="border-color:rgba(247,129,102,.35); background:rgba(247,129,102,.06);">
+      <strong style="color:var(--accent3);">💀 Pathological Coupling</strong>
+      <p>Modules are deeply intertwined; one module directly affects another's internal implementation. Any change cascades everywhere.</p>
+      <span class="tag tag-red">Very Bad</span>
+    </div>
+    <div class="ct-card" style="border-color:rgba(247,129,102,.3); background:rgba(247,129,102,.04);">
+      <strong style="color:var(--accent3);">🔓 Content Coupling</strong>
+      <p>One module directly reads or writes another's private data — violates encapsulation. Fragile design.</p>
+      <span class="tag tag-red">Bad</span>
+    </div>
+    <div class="ct-card" style="border-color:rgba(255,166,87,.3); background:rgba(255,166,87,.04);">
+      <strong style="color:var(--accent4);">🌍 Common Environment Coupling</strong>
+      <p>Modules share global variables. A change in the global state can have unintended effects on all modules.</p>
+      <span class="tag" style="background:rgba(255,166,87,.15);color:var(--accent4);">Mixed</span>
+    </div>
+    <div class="ct-card" style="border-color:rgba(255,166,87,.25); background:rgba(255,166,87,.03);">
+      <strong style="color:var(--accent4);">🎛️ Control Coupling</strong>
+      <p>One module passes flags or control variables to tell another what to do. Creates dependency on internal logic.</p>
+      <span class="tag" style="background:rgba(255,166,87,.15);color:var(--accent4);">Acceptable</span>
+    </div>
+    <div class="ct-card" style="border-color:rgba(63,185,80,.3); background:rgba(63,185,80,.05); grid-column: 1 / -1;">
+      <strong style="color:var(--accent2);">✅ Data Coupling — The Goal</strong>
+      <p>Modules interact only through parameters passed between them. No shared state, no internal access. Each module is independent. This is the most desirable form of coupling.</p>
+      <span class="tag tag-green">Best</span>
+    </div>
+  </div>
+
+  <!-- Code examples -->
+  <div class="card" style="margin-top:1rem;">
+    <h3>🔴 Common Environment Coupling (Bad)</h3>
+    <div class="code-block">
+      <div class="code-header">JavaScript — Shared global state</div>
+      <pre><span class="kw">let</span> globalCounter = 0; <span class="cm">// ❌ Global — anyone can touch this</span>
+
+<span class="kw">class</span> <span class="ty">ModuleA</span> {
+  <span class="fn">increment</span>() { globalCounter++; }
+}
+<span class="kw">class</span> <span class="ty">ModuleB</span> {
+  <span class="fn">display</span>() { console.<span class="fn">log</span>(<span class="str">"Counter: "</span> + globalCounter); }
+}
+<span class="cm">// If you rename globalCounter, BOTH classes break!</span></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🟡 Control Coupling → 🟢 Refactored to Data Coupling</h3>
+    <div class="code-block">
+      <div class="code-header">C++ — Control (Bad) vs Direct Method Call (Better)</div>
+      <pre><span class="cm">// ❌ Control Coupling — caller controls internal behaviour via flag</span>
+<span class="kw">class</span> <span class="ty">ModuleA</span> {
+  <span class="fn">process</span>(action) {
+    <span class="kw">if</span> (action === 1) { <span class="cm">/* ... */</span> }
+    <span class="kw">else if</span> (action === 2) { <span class="cm">/* ... */</span> }
+  }
+}
+<span class="kw">class</span> <span class="ty">ModuleB</span> {
+  <span class="fn">execute</span>(a) { a.<span class="fn">process</span>(1); } <span class="cm">// B knows A's internal flag system</span>
+}
+
+<span class="cm">// ✅ Better — each action is its own method</span>
+<span class="kw">class</span> <span class="ty">ModuleA</span> {
+  <span class="fn">doActionOne</span>() { <span class="cm">/* logic */</span> }
+  <span class="fn">doActionTwo</span>() { <span class="cm">/* logic */</span> }
+}
+<span class="kw">class</span> <span class="ty">ModuleB</span> {
+  <span class="fn">execute</span>(a) { a.<span class="fn">doActionOne</span>(); } <span class="cm">// Clear, no flags needed</span>
+}</pre>
+    </div>
+  </div>
+
+  <div class="card" style="border-color:rgba(63,185,80,.25);">
+    <h3 style="color:var(--accent2);">🟢 Data Coupling (Best)</h3>
+    <div class="code-block">
+      <div class="code-header">JavaScript — Only parameters, no shared state</div>
+      <pre><span class="kw">class</span> <span class="ty">ModuleA</span> {
+  <span class="fn">calculate</span>(value) {
+    <span class="kw">return</span> value * 2; <span class="cm">// ✅ Works on passed parameter only</span>
+  }
+}
+<span class="kw">class</span> <span class="ty">ModuleB</span> {
+  <span class="fn">display</span>(a) {
+    <span class="kw">const</span> result = a.<span class="fn">calculate</span>(5); <span class="cm">// ✅ Only passes data, no flags</span>
+    console.<span class="fn">log</span>(<span class="str">"Result: "</span> + result);
+  }
+}</pre>
+    </div>
+  </div>
+
+  <!-- QUIZ 5 -->
+  <div class="quiz-block">
+    <div class="quiz-title">Quick Check — Section 5</div>
+
+    <div class="quiz-q" id="q5_1">
+      <p>Q1. Module A stores a shared global variable <code>config</code> that both Module B and Module C read. This is an example of:</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkMCQ(this,'q5_1',false)">Content coupling — B modifies A's private data</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q5_1',true)">Common environment coupling — sharing global state</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q5_1',false)">Data coupling — modules exchange through parameters</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q5_1',false)">Control coupling — a flag controls another module</button>
+      </div>
+      <div class="quiz-feedback" id="fb_q5_1"></div>
+    </div>
+
+    <div class="quiz-q" id="q5_2">
+      <p>Q2. Which form of coupling is considered the most desirable?</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkMCQ(this,'q5_2',false)">Control coupling — using flags for flexibility</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q5_2',false)">Common environment coupling — shared global access</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q5_2',false)">Content coupling — direct access to internals</button>
+        <button class="quiz-opt" onclick="checkMCQ(this,'q5_2',true)">Data coupling — communicating only via parameters</button>
+      </div>
+      <div class="quiz-feedback" id="fb_q5_2"></div>
+    </div>
+
+    <div class="essay-q">
+      <p>✍️ Essay: Explain Content Coupling and Pathological Coupling. Why are they both dangerous, and how can they be avoided?</p>
+      <button class="show-answer-btn" onclick="toggleAnswer(this)">Show Sample Answer</button>
+      <div class="sample-answer">
+        <strong>Content Coupling</strong> occurs when one module directly accesses or modifies the private data of another module, violating encapsulation. Example: <em>ModuleB</em> accessing <em>moduleA.data = 10</em> directly. This is dangerous because any internal renaming or restructuring of ModuleA immediately breaks ModuleB. It creates a fragile design where modules cannot evolve independently.<br><br>
+        <strong>Pathological Coupling</strong> is even more extreme — modules are so intertwined that one affects the internal state or execution flow of another in complex, unpredictable ways. A change in one module triggers cascading failures across many others.<br><br>
+        Both can be avoided by enforcing <strong>encapsulation</strong>: making data private and providing public accessor methods (getters/setters). This way, modules interact only through defined interfaces, not through each other's internals. Transitioning toward <strong>data coupling</strong> (passing parameters explicitly) ensures each module is independent and can be tested, modified, or replaced without affecting others.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────────
+     FINAL EXAM
+───────────────────────────────────────────── -->
+<section>
+  <div id="final-exam">
+    <div class="exam-title">🎓 Final Exam</div>
+    <div class="exam-subtitle">15 MCQ (1 mark each) + 2 Essays (7.5 marks each) = 30 marks total</div>
+
+    <!-- MCQ Section -->
+    <div id="exam-mcq-section">
+
+      <!-- Q1 -->
+      <div class="exam-q" id="eq1">
+        <div class="exam-q-num">MCQ Question 1 / 15</div>
+        <p>What does SWEBOK stand for?</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq1',false)">Software Web Engineering Body of Knowledge</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq1',true)">Software Engineering Body of Knowledge</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq1',false)">Standard Web-Based Engineering and Operations Knowledge</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq1',false)">System Wide Engineering Benchmark of Knowledge</button>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="exam-q" id="eq2">
+        <div class="exam-q-num">MCQ Question 2 / 15</div>
+        <p>David Parnas introduced the concept of modularity in which year?</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq2',false)">1968</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq2',false)">1984</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq2',true)">1972</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq2',false)">1974</button>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="exam-q" id="eq3">
+        <div class="exam-q-num">MCQ Question 3 / 15</div>
+        <p>Which formula correctly calculates Cyclomatic Complexity for a connected graph?</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq3',false)">V(G) = Nodes − Edges + 2</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq3',false)">V(G) = Edges + Nodes − 1</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq3',true)">V(G) = Edges − Nodes + 2</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq3',false)">V(G) = Nodes − Edges + 1</button>
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="exam-q" id="eq4">
+        <div class="exam-q-num">MCQ Question 4 / 15</div>
+        <p>A module whose Cyclomatic Complexity is 55 should be:</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq4',false)">Left as is — high complexity means rich functionality</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq4',false)">Given more comments to improve readability</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq4',true)">Refactored immediately — it exceeds safe complexity thresholds</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq4',false)">Split into exactly 55 separate files</button>
+        </div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="exam-q" id="eq5">
+        <div class="exam-q-num">MCQ Question 5 / 15</div>
+        <p>Which cohesion type has the highest rank (6) on the ordinal scale?</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq5',false)">Sequential cohesion</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq5',true)">Functional cohesion</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq5',false)">Communicational cohesion</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq5',false)">Procedural cohesion</button>
+        </div>
+      </div>
+
+      <!-- Q6 -->
+      <div class="exam-q" id="eq6">
+        <div class="exam-q-num">MCQ Question 6 / 15</div>
+        <p>A class <code>DataProcessor</code> has methods <code>processStudentData()</code>, <code>processCourseData()</code>, and <code>processInstructorData()</code>. The methods perform similar operations on different, unrelated data. This is:</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq6',false)">Functional cohesion — all perform processing</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq6',false)">Communicational cohesion — all handle the same data</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq6',true)">Logical cohesion — similar logic on unrelated data</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq6',false)">Sequential cohesion — output feeds to next method</button>
+        </div>
+      </div>
+
+      <!-- Q7 -->
+      <div class="exam-q" id="eq7">
+        <div class="exam-q-num">MCQ Question 7 / 15</div>
+        <p>The key difference between Sequential and Procedural cohesion is:</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq7',false)">Sequential is always worse than procedural on the scale</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq7',true)">Sequential involves data flowing from one step to the next; procedural involves a required execution order without data flow</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq7',false)">Procedural is specific to functional programming only</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq7',false)">They are essentially the same concept with different names</button>
+        </div>
+      </div>
+
+      <!-- Q8 -->
+      <div class="exam-q" id="eq8">
+        <div class="exam-q-num">MCQ Question 8 / 15</div>
+        <p>An <code>Initialization</code> class contains <code>setupDatabase()</code>, <code>loadConfiguration()</code>, and <code>initializeLogger()</code> — all called once at startup but serving unrelated purposes. This is:</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq8',false)">Functional cohesion — everything runs once</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq8',false)">Procedural cohesion — follows a sequence</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq8',true)">Temporal cohesion — grouped by time, not purpose</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq8',false)">Communicational cohesion — all use the same data</button>
+        </div>
+      </div>
+
+      <!-- Q9 -->
+      <div class="exam-q" id="eq9">
+        <div class="exam-q-num">MCQ Question 9 / 15</div>
+        <p>In the coupling hierarchy, which is the MOST desirable (lowest coupling) form?</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq9',false)">Control coupling — using flags to direct behavior</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq9',false)">Common environment coupling — shared global data</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq9',true)">Data coupling — communicating only through parameters</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq9',false)">Content coupling — accessing another's internal data</button>
+        </div>
+      </div>
+
+      <!-- Q10 -->
+      <div class="exam-q" id="eq10">
+        <div class="exam-q-num">MCQ Question 10 / 15</div>
+        <p>ModuleB does <code>moduleA.data = 10</code> to directly modify Module A's private field. This is:</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq10',false)">Data coupling — passing a value as parameter</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq10',false)">Control coupling — controlling behaviour with a value</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq10',true)">Content coupling — directly accessing internal data</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq10',false)">Common environment coupling — using a shared global</button>
+        </div>
+      </div>
+
+      <!-- Q11 -->
+      <div class="exam-q" id="eq11">
+        <div class="exam-q-num">MCQ Question 11 / 15</div>
+        <p>Which of the following is a benefit of high cohesion in software modules?</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq11',false)">Modules become tightly interdependent, enabling faster integration</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq11',false)">All code is consolidated into a single large module</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq11',true)">Easier maintenance, better reusability, and clearer understanding</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq11',false)">More global variables are available system-wide</button>
+        </div>
+      </div>
+
+      <!-- Q12 -->
+      <div class="exam-q" id="eq12">
+        <div class="exam-q-num">MCQ Question 12 / 15</div>
+        <p>Cyclomatic Complexity was developed by Thomas McCabe in:</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq12',false)">1968</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq12',false)">1972</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq12',true)">1974</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq12',false)">1980</button>
+        </div>
+      </div>
+
+      <!-- Q13 -->
+      <div class="exam-q" id="eq13">
+        <div class="exam-q-num">MCQ Question 13 / 15</div>
+        <p>When one module passes a flag or control variable to direct another module's internal behavior, this is called:</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq13',false)">Common environment coupling</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq13',false)">Data coupling</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq13',false)">Content coupling</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq13',true)">Control coupling</button>
+        </div>
+      </div>
+
+      <!-- Q14 -->
+      <div class="exam-q" id="eq14">
+        <div class="exam-q-num">MCQ Question 14 / 15</div>
+        <p>A class <code>Utility</code> containing <code>printMessage()</code>, <code>add(a,b)</code>, and <code>logError()</code> with no relationship between methods is an example of:</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq14',false)">Functional cohesion — all are utility functions</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq14',false)">Logical cohesion — all perform different operations</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq14',true)">Coincidental cohesion — no meaningful relationship</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq14',false)">Temporal cohesion — all run at the same time</button>
+        </div>
+      </div>
+
+      <!-- Q15 -->
+      <div class="exam-q" id="eq15">
+        <div class="exam-q-num">MCQ Question 15 / 15</div>
+        <p>Which design area in SWEBOK focuses on ensuring usability and accessibility of a system?</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq15',false)">Software Architecture</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq15',false)">Design Evaluation</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq15',true)">UI Design</button>
+          <button class="quiz-opt" onclick="selectExamMCQ(this,'eq15',false)">Design Fundamentals</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Essay Section -->
+    <div style="margin-top:2.5rem; padding-top:2rem; border-top:1px solid var(--border);">
+      <div style="font-size:.8rem; color:var(--accent5); font-weight:700; text-transform:uppercase; letter-spacing:.08em; margin-bottom:1.5rem;">✍️ Essay Section — 7.5 marks each</div>
+
+      <div class="exam-q exam-essay">
+        <div class="exam-q-num">Essay Question 1</div>
+        <p>Compare and contrast Cohesion and Coupling in software design. Explain the ideal combination and provide a concrete code example that demonstrates both high cohesion and low coupling.</p>
+        <textarea id="essay1" placeholder="Write your answer here..."></textarea>
+      </div>
+
+      <div class="exam-q exam-essay">
+        <div class="exam-q-num">Essay Question 2</div>
+        <p>You are reviewing a software module called <code>SystemManager</code> that handles user authentication, generates PDF reports, sends emails, and manages database connections — all in one class. Identify the design problems, name the cohesion and coupling issues, and propose a refactored design.</p>
+        <textarea id="essay2" placeholder="Write your answer here..."></textarea>
+      </div>
+    </div>
+
+    <button class="submit-exam-btn" onclick="submitExam()">Submit Exam</button>
+
+    <div class="exam-results" id="exam-results">
+      <div class="score-display" id="score-display"></div>
+      <div id="mcq-review"></div>
+
+      <div style="margin-top:2rem; padding-top:1.5rem; border-top:1px solid var(--border);">
+        <div style="font-weight:700; margin-bottom:.8rem; color:var(--accent5);">📝 Essay Sample Answers</div>
+
+        <div class="card" style="margin-bottom:1rem;">
+          <h3>Essay 1 — Sample Answer</h3>
+          <p style="color:var(--text2); font-size:.88rem; line-height:1.8;">
+            <strong>Cohesion</strong> measures the internal relatedness of a module — how focused it is on a single purpose. <strong>Coupling</strong> measures the external dependencies between modules — how much one module knows about and relies on another.<br><br>
+            The ideal combination is <strong>High Cohesion + Low Coupling</strong>. This means each module does one thing well (high cohesion) and interacts with other modules only through clean, minimal interfaces (low coupling).<br><br>
+            <strong>Example:</strong> A <em>PriceCalculator</em> class with only price-related methods (high functional cohesion), communicating with an <em>OrderService</em> only by receiving an order total as a parameter and returning a discounted price (data coupling — low coupling). No shared globals, no access to internals. This module is easy to test in isolation, easy to replace, and its changes won't affect other modules.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>Essay 2 — Sample Answer</h3>
+          <p style="color:var(--text2); font-size:.88rem; line-height:1.8;">
+            <strong>Problems:</strong> The <em>SystemManager</em> class has <strong>coincidental cohesion</strong> — it groups completely unrelated responsibilities: authentication, PDF generation, email, and database management. This violates the Single Responsibility Principle. It will have many unrelated reasons to change (e.g., changing the email library would require touching the same class as authentication logic).<br><br>
+            It also likely suffers from <strong>common environment coupling</strong> if it uses shared global state, or <strong>content coupling</strong> if external classes directly manipulate its fields.<br><br>
+            <strong>Refactored Design:</strong><br>
+            — <em>AuthService</em>: handles only login, logout, token validation (functional cohesion)<br>
+            — <em>ReportGenerator</em>: handles only PDF report creation (functional cohesion)<br>
+            — <em>EmailService</em>: handles only email composition and sending (functional cohesion)<br>
+            — <em>DatabaseManager</em>: handles only connection pooling and queries (functional cohesion)<br><br>
+            Each class communicates with others only through well-defined method parameters (data coupling), making the system maintainable, testable, and extensible.
+          </p>
+        </div>
+      </div>
+
+      <button class="reset-btn" onclick="resetExam()">🔄 Reset Exam</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+// ── MCQ Quick Checks ──────────────────────────────────────
+function checkMCQ(btn, qId, isCorrect) {
+  const container = document.getElementById(qId);
+  const opts = container.querySelectorAll('.quiz-opt');
+  const fb = document.getElementById('fb_' + qId);
+  opts.forEach(o => { o.disabled = true; });
+  if (isCorrect) {
+    btn.classList.add('correct');
+    fb.textContent = '✓ Correct!';
+    fb.className = 'quiz-feedback feedback-ok';
+  } else {
+    btn.classList.add('wrong');
+    fb.textContent = '✗ Incorrect. Try to identify the right answer.';
+    fb.className = 'quiz-feedback feedback-fail';
+    opts.forEach(o => {
+      if (o.onclick && o.onclick.toString().includes('true')) {
+        o.classList.add('correct');
+      }
+    });
+  }
+}
+
+function toggleAnswer(btn) {
+  const ans = btn.nextElementSibling;
+  if (ans.style.display === 'block') {
+    ans.style.display = 'none';
+    btn.textContent = 'Show Sample Answer';
+  } else {
+    ans.style.display = 'block';
+    btn.textContent = 'Hide Sample Answer';
+  }
+}
+
+// ── Final Exam ─────────────────────────────────────────────
+const examAnswers = {};
+
+function selectExamMCQ(btn, qId, isCorrect) {
+  const container = document.getElementById(qId);
+  const opts = container.querySelectorAll('.quiz-opt');
+  opts.forEach(o => o.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  examAnswers[qId] = { selected: btn.textContent.trim(), correct: isCorrect };
+  btn.classList.add('selected-exam');
+}
+
+const correctAnswersText = {
+  eq1: 'Software Engineering Body of Knowledge',
+  eq2: '1972',
+  eq3: 'V(G) = Edges − Nodes + 2',
+  eq4: 'Refactored immediately — it exceeds safe complexity thresholds',
+  eq5: 'Functional cohesion',
+  eq6: 'Logical cohesion — similar logic on unrelated data',
+  eq7: 'Sequential involves data flowing from one step to the next; procedural involves a required execution order without data flow',
+  eq8: 'Temporal cohesion — grouped by time, not purpose',
+  eq9: 'Data coupling — communicating only through parameters',
+  eq10: 'Content coupling — directly accessing internal data',
+  eq11: 'Easier maintenance, better reusability, and clearer understanding',
+  eq12: '1974',
+  eq13: 'Control coupling',
+  eq14: 'Coincidental cohesion — no meaningful relationship',
+  eq15: 'UI Design',
+};
+
+const questionTexts = {
+  eq1: 'What does SWEBOK stand for?',
+  eq2: 'David Parnas introduced modularity in which year?',
+  eq3: 'Which formula correctly calculates Cyclomatic Complexity?',
+  eq4: 'A module with Cyclomatic Complexity of 55 should be...',
+  eq5: 'Which cohesion type ranks highest (6)?',
+  eq6: 'DataProcessor processing student/course/instructor data has which cohesion?',
+  eq7: 'Key difference between Sequential and Procedural cohesion?',
+  eq8: 'Initialization class grouping startup tasks has which cohesion?',
+  eq9: 'Most desirable (lowest) form of coupling?',
+  eq10: 'ModuleB doing moduleA.data = 10 is what type of coupling?',
+  eq11: 'Which is a benefit of high cohesion?',
+  eq12: 'Cyclomatic Complexity was developed by McCabe in?',
+  eq13: 'Passing a flag to direct another module\'s behavior is?',
+  eq14: 'Utility class with printMessage/add/logError has which cohesion?',
+  eq15: 'Which SWEBOK area focuses on usability and accessibility?',
+};
+
+function submitExam() {
+  let mcqScore = 0;
+  const mcqIds = ['eq1','eq2','eq3','eq4','eq5','eq6','eq7','eq8','eq9','eq10','eq11','eq12','eq13','eq14','eq15'];
+
+  let reviewHTML = '<div style="font-weight:700; margin-bottom:1rem; color:var(--accent);">📋 MCQ Review</div>';
+
+  mcqIds.forEach((id, i) => {
+    const ans = examAnswers[id];
+    const correct = ans && ans.correct;
+    if (correct) mcqScore++;
+
+    reviewHTML += `<div class="review-item ${correct ? 'review-correct' : 'review-wrong'}">
+      <div class="rv-q">Q${i+1}. ${questionTexts[id]}</div>
+      <div class="rv-ans">
+        Your answer: <span>${ans ? ans.selected : 'Not answered'}</span><br>
+        ${!correct ? `Correct: <span style="color:var(--accent2);">${correctAnswersText[id]}</span>` : ''}
+      </div>
+    </div>`;
+  });
+
+  const essay1 = document.getElementById('essay1').value.trim();
+  const essay2 = document.getElementById('essay2').value.trim();
+  const essayNote = essay1.length > 20 && essay2.length > 20
+    ? '<div style="color:var(--accent2); font-size:.85rem; margin-top:1rem;">✔ Both essays submitted. Check the sample answers below for self-grading (7.5 marks each = 15 marks total).</div>'
+    : '<div style="color:var(--accent3); font-size:.85rem; margin-top:1rem;">⚠ One or both essays appear incomplete. Write a full response for maximum marks.</div>';
+
+  const total = mcqScore;
+  const pct = Math.round((total / 15) * 100);
+  const totalWithEssay = total + (essay1.length > 50 && essay2.length > 50 ? 15 : 0);
+
+  let grade = pct >= 90 ? '🏆 Excellent' : pct >= 75 ? '✅ Good' : pct >= 60 ? '👍 Pass' : '📚 Needs Review';
+  let scoreColor = pct >= 75 ? 'var(--accent2)' : pct >= 60 ? 'var(--accent4)' : 'var(--accent3)';
+
+  document.getElementById('score-display').innerHTML = `
+    <div class="score-big" style="color:${scoreColor};">${total}<span style="font-size:1.5rem;color:var(--text2);">/15</span></div>
+    <div class="score-label">MCQ Score (Essays self-graded: see below)</div>
+    <div class="score-pct">${pct}% · ${grade}</div>
+    ${essayNote}
+  `;
+
+  document.getElementById('mcq-review').innerHTML = reviewHTML;
+
+  const results = document.getElementById('exam-results');
+  results.style.display = 'block';
+  results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function resetExam() {
+  // Reset MCQ selections
+  document.querySelectorAll('#final-exam .quiz-opt').forEach(btn => {
+    btn.classList.remove('correct','wrong','selected-exam');
+    btn.disabled = false;
+  });
+  // Clear essays
+  document.getElementById('essay1').value = '';
+  document.getElementById('essay2').value = '';
+  // Hide results
+  document.getElementById('exam-results').style.display = 'none';
+  // Clear stored answers
+  for (let k in examAnswers) delete examAnswers[k];
+  // Scroll to exam
+  document.getElementById('final-exam').scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

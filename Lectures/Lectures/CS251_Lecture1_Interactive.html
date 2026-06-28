@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS251 – Introduction to Software Engineering | Lecture 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Source+Sans+3:wght@300;400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f8f6f1;
+  --surface: #ffffff;
+  --accent: #1a3a5c;
+  --accent2: #c0392b;
+  --accent3: #27ae60;
+  --gold: #d4a017;
+  --text: #1c1c1c;
+  --muted: #6b6b6b;
+  --border: #e0ddd5;
+  --correct: #27ae60;
+  --wrong: #c0392b;
+  --info-bg: #eef4fb;
+  --info-border: #2980b9;
+  --warn-bg: #fef9e7;
+  --warn-border: #f39c12;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Source Sans 3', sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; font-size: 17px; }
+
+/* ── HERO ── */
+.hero {
+  background: var(--accent);
+  color: white;
+  padding: 4rem 2rem 3rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(255,255,255,.03) 40px, rgba(255,255,255,.03) 80px);
+}
+.hero-badge { display: inline-block; background: var(--gold); color: #1a1a1a; font-size: .75rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; padding: .3rem .9rem; border-radius: 2px; margin-bottom: 1.2rem; }
+.hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 700; line-height: 1.2; margin-bottom: .8rem; }
+.hero p { font-size: 1.1rem; opacity: .8; max-width: 560px; margin: 0 auto 2rem; }
+.hero-meta { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; font-size: .9rem; opacity: .7; }
+.hero-meta span { display: flex; align-items: center; gap: .4rem; }
+
+/* ── NAV ── */
+.toc-bar {
+  background: var(--surface);
+  border-bottom: 2px solid var(--accent);
+  position: sticky; top: 0; z-index: 100;
+  padding: .6rem 1.5rem;
+  overflow-x: auto; white-space: nowrap;
+}
+.toc-bar a {
+  display: inline-block; color: var(--accent); text-decoration: none;
+  font-size: .82rem; font-weight: 600; letter-spacing: .04em;
+  text-transform: uppercase; padding: .3rem .8rem; border-radius: 3px;
+  transition: background .2s;
+}
+.toc-bar a:hover { background: var(--info-bg); }
+
+/* ── LAYOUT ── */
+.container { max-width: 860px; margin: 0 auto; padding: 0 1.5rem; }
+section { padding: 3.5rem 0 2rem; border-bottom: 1px solid var(--border); }
+section:last-of-type { border-bottom: none; }
+
+h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.9rem; font-weight: 700;
+  color: var(--accent); margin-bottom: 1.2rem;
+  padding-bottom: .5rem;
+  border-bottom: 3px solid var(--gold);
+  display: inline-block;
+}
+h3 { font-size: 1.2rem; font-weight: 600; color: var(--accent); margin: 1.4rem 0 .6rem; }
+p { margin-bottom: 1rem; color: var(--text); }
+ul, ol { padding-left: 1.4rem; margin-bottom: 1rem; }
+li { margin-bottom: .4rem; }
+strong { font-weight: 600; }
+code { font-family: 'JetBrains Mono', monospace; background: #f0ece4; padding: .1em .4em; border-radius: 3px; font-size: .85em; color: var(--accent2); }
+
+/* ── INFO BOXES ── */
+.info-box {
+  background: var(--info-bg); border-left: 4px solid var(--info-border);
+  border-radius: 0 6px 6px 0; padding: 1rem 1.2rem; margin: 1.2rem 0;
+}
+.warn-box {
+  background: var(--warn-bg); border-left: 4px solid var(--warn-border);
+  border-radius: 0 6px 6px 0; padding: 1rem 1.2rem; margin: 1.2rem 0;
+}
+.info-box p, .warn-box p { margin: 0; }
+
+/* ── CARDS GRID ── */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin: 1.4rem 0; }
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 1.2rem;
+  border-top: 4px solid var(--accent);
+  transition: transform .2s, box-shadow .2s;
+}
+.card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,.08); }
+.card-icon { font-size: 1.6rem; margin-bottom: .6rem; }
+.card h4 { font-size: 1rem; font-weight: 600; color: var(--accent); margin-bottom: .4rem; }
+.card p { font-size: .9rem; color: var(--muted); margin: 0; }
+
+/* ── CRASH STORY ── */
+.crash-box {
+  background: #fff8f8; border: 1px solid #f5c6c6;
+  border-radius: 8px; padding: 1.5rem; margin: 1.4rem 0;
+}
+.crash-box h4 { color: var(--accent2); font-weight: 700; margin-bottom: .6rem; font-size: 1.05rem; }
+
+/* ── CODE BLOCK ── */
+.code-block {
+  background: #1e2433; color: #cdd6f4;
+  border-radius: 8px; padding: 1.2rem 1.4rem; margin: 1.2rem 0;
+  font-family: 'JetBrains Mono', monospace; font-size: .82rem;
+  overflow-x: auto; line-height: 1.7;
+}
+.code-block .kw { color: #89dceb; }
+.code-block .str { color: #a6e3a1; }
+.code-block .cm { color: #6c7086; font-style: italic; }
+.code-block .num { color: #fab387; }
+
+/* ── SWEBOK TABLE ── */
+.swebok-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .7rem; margin: 1.2rem 0; }
+.ka-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 6px; padding: .8rem 1rem; display: flex; align-items: flex-start; gap: .7rem;
+}
+.ka-badge {
+  font-family: 'JetBrains Mono', monospace; font-size: .75rem; font-weight: 700;
+  background: var(--accent); color: white; padding: .25rem .5rem; border-radius: 4px;
+  min-width: 42px; text-align: center; flex-shrink: 0;
+}
+.ka-name { font-size: .88rem; color: var(--text); font-weight: 500; }
+
+/* ── SW QUALITY VIEWPOINTS ── */
+.viewpoints { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.2rem 0; }
+@media(max-width:560px){ .viewpoints { grid-template-columns: 1fr; } }
+.vp-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.2rem;
+}
+.vp-card h5 { font-weight: 700; font-size: .95rem; margin-bottom: .4rem; }
+.vp-card.customer h5 { color: #1a3a5c; }
+.vp-card.user h5 { color: #27ae60; }
+.vp-card.dev h5 { color: #8e44ad; }
+.vp-card.mgr h5 { color: #c0392b; }
+.vp-card ul { font-size: .9rem; color: var(--muted); }
+
+/* ── KEY STAGES FLOW ── */
+.flow { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; margin: 1.4rem 0; }
+.flow-step {
+  background: var(--accent); color: white; padding: .5rem 1rem;
+  border-radius: 6px; font-size: .88rem; font-weight: 600; white-space: nowrap;
+}
+.flow-arrow { color: var(--accent); font-size: 1.3rem; font-weight: 700; }
+.flow-side {
+  background: #f0f4f8; border: 1px solid var(--border); padding: .5rem 1rem;
+  border-radius: 6px; font-size: .8rem; color: var(--muted); white-space: nowrap;
+}
+
+/* ── COURSE CONTENT TIMELINE ── */
+.timeline { position: relative; padding-left: 2rem; margin: 1.4rem 0; }
+.timeline::before { content: ''; position: absolute; left: .65rem; top: .3rem; bottom: .3rem; width: 2px; background: var(--border); }
+.tl-item { position: relative; margin-bottom: 1.4rem; }
+.tl-dot {
+  position: absolute; left: -1.65rem; top: .3rem;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--accent); border: 2px solid var(--bg);
+}
+.tl-item h4 { font-weight: 600; font-size: 1rem; color: var(--accent); margin-bottom: .3rem; }
+.tl-item p { font-size: .9rem; color: var(--muted); margin: 0; }
+.tl-week { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+
+/* ── ASSESSMENT CHART ── */
+.assess-bars { margin: 1.2rem 0; }
+.bar-row { display: flex; align-items: center; gap: 1rem; margin-bottom: .7rem; }
+.bar-label { font-size: .9rem; min-width: 140px; color: var(--text); }
+.bar-track { flex: 1; background: var(--border); border-radius: 4px; height: 22px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: .6rem; font-size: .8rem; font-weight: 600; color: white; transition: width 1s ease; }
+.bar-pct { font-size: .85rem; font-weight: 600; min-width: 40px; text-align: right; color: var(--muted); }
+
+/* ── QUIZ ── */
+.quiz-block {
+  background: var(--surface); border: 2px solid var(--accent);
+  border-radius: 10px; padding: 1.5rem; margin: 2.5rem 0;
+}
+.quiz-block h3 { color: var(--accent2); font-size: 1.05rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--border); padding-bottom: .6rem; }
+.q-label { font-weight: 600; margin-bottom: .6rem; font-size: .95rem; }
+.choices { list-style: none; padding: 0; margin-bottom: .5rem; }
+.choices li { margin-bottom: .4rem; }
+.choice-btn {
+  width: 100%; text-align: left; padding: .65rem 1rem;
+  background: var(--bg); border: 1.5px solid var(--border);
+  border-radius: 6px; font-size: .92rem; cursor: pointer;
+  font-family: 'Source Sans 3', sans-serif;
+  transition: background .15s, border-color .15s;
+}
+.choice-btn:hover { background: var(--info-bg); border-color: var(--info-border); }
+.choice-btn.correct { background: #eafaf1; border-color: var(--correct); color: #155724; font-weight: 600; }
+.choice-btn.wrong { background: #fdf2f2; border-color: var(--wrong); color: #7b241c; }
+.feedback { font-size: .88rem; margin-top: .5rem; font-weight: 600; display: none; }
+.feedback.show { display: block; }
+.feedback.ok { color: var(--correct); }
+.feedback.no { color: var(--wrong); }
+.essay-q { margin-top: 1.4rem; }
+.essay-q .q-label { font-weight: 600; margin-bottom: .4rem; }
+.essay-q p { font-size: .93rem; color: var(--text); }
+.sample-btn {
+  background: var(--accent); color: white; border: none; padding: .5rem 1.2rem;
+  border-radius: 5px; font-size: .88rem; cursor: pointer; margin-top: .6rem;
+  font-family: 'Source Sans 3', sans-serif; transition: opacity .2s;
+}
+.sample-btn:hover { opacity: .85; }
+.sample-answer {
+  background: #f4f9f4; border: 1px solid #aed6c0;
+  border-radius: 6px; padding: .9rem 1rem; margin-top: .7rem;
+  font-size: .91rem; display: none;
+}
+.sample-answer.show { display: block; }
+
+/* ── FINAL EXAM ── */
+#final-exam {
+  background: var(--surface); border: 3px solid var(--accent2);
+  border-radius: 12px; padding: 2rem; margin-top: 2rem;
+}
+#final-exam h2 { color: var(--accent2); border-bottom-color: var(--accent2); }
+.exam-intro { background: #fff5f5; border-radius: 8px; padding: 1rem 1.2rem; margin-bottom: 1.5rem; font-size: .93rem; }
+.exam-section-title { font-size: 1.1rem; font-weight: 700; color: var(--accent); margin: 1.8rem 0 .8rem; padding-bottom: .4rem; border-bottom: 2px solid var(--border); }
+.exam-q { margin-bottom: 1.4rem; }
+.exam-q .q-label { font-weight: 600; font-size: .95rem; margin-bottom: .5rem; }
+.exam-choices { list-style: none; padding: 0; }
+.exam-choices li { margin-bottom: .35rem; display: flex; align-items: flex-start; gap: .5rem; }
+.exam-choices input[type=radio] { margin-top: .25rem; accent-color: var(--accent); }
+.exam-choices label { font-size: .92rem; cursor: pointer; }
+.exam-essay textarea {
+  width: 100%; min-height: 80px; border: 1.5px solid var(--border);
+  border-radius: 6px; padding: .7rem; font-family: 'Source Sans 3', sans-serif;
+  font-size: .92rem; resize: vertical; background: var(--bg);
+}
+.submit-exam {
+  display: block; width: 100%; padding: .85rem;
+  background: var(--accent2); color: white; border: none;
+  border-radius: 8px; font-size: 1.05rem; font-weight: 600;
+  cursor: pointer; font-family: 'Source Sans 3', sans-serif;
+  margin-top: 1.5rem; transition: opacity .2s;
+}
+.submit-exam:hover { opacity: .9; }
+.reset-exam {
+  display: none; margin: .8rem auto 0; padding: .6rem 1.6rem;
+  background: var(--accent); color: white; border: none;
+  border-radius: 6px; font-size: .93rem; cursor: pointer;
+  font-family: 'Source Sans 3', sans-serif;
+}
+#exam-results { display: none; }
+.result-card {
+  background: var(--info-bg); border: 2px solid var(--info-border);
+  border-radius: 10px; padding: 1.5rem; text-align: center; margin-bottom: 1.4rem;
+}
+.result-score { font-family: 'Playfair Display', serif; font-size: 3rem; font-weight: 700; color: var(--accent); }
+.result-pct { font-size: 1.2rem; color: var(--muted); }
+.review-item { padding: .6rem .8rem; border-radius: 6px; margin-bottom: .5rem; font-size: .9rem; }
+.review-item.ok { background: #eafaf1; border-left: 4px solid var(--correct); }
+.review-item.no { background: #fdf2f2; border-left: 4px solid var(--wrong); }
+
+/* ── SCROLL FADE IN ── */
+.fade-in { opacity: 0; transform: translateY(18px); transition: opacity .55s ease, transform .55s ease; }
+.fade-in.visible { opacity: 1; transform: none; }
+
+/* ── RESPONSIVE ── */
+@media(max-width: 600px) {
+  h2 { font-size: 1.5rem; }
+  .hero h1 { font-size: 1.9rem; }
+  .flow { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">CS251 · Winter 2025</div>
+  <h1>Introduction to<br>Software Engineering</h1>
+  <p>Lecture 1 — A comprehensive study guide with quizzes and a final exam</p>
+  <div class="hero-meta">
+    <span>📚 Dr. Mohammad El-Ramly</span>
+    <span>🏛️ Cairo University</span>
+    <span>💻 CS251</span>
+  </div>
+</div>
+
+<!-- NAVIGATION -->
+<nav class="toc-bar">
+  <a href="#sec-tales">Two Tales</a>
+  <a href="#sec-what-sw">What is Software?</a>
+  <a href="#sec-what-se">What is SE?</a>
+  <a href="#sec-quality">Quality</a>
+  <a href="#sec-stages">Key Stages</a>
+  <a href="#sec-swebok">SWEBOK</a>
+  <a href="#sec-content">Course Content</a>
+  <a href="#sec-assessment">Assessment</a>
+  <a href="#final-exam">Final Exam</a>
+</nav>
+
+<div class="container">
+
+<!-- ══════════════════════════════════════════
+     SECTION 1 – TWO TALES
+══════════════════════════════════════════ -->
+<section id="sec-tales" class="fade-in">
+  <h2>Two Famous Software Failures</h2>
+  <p>The lecture opens with two dramatic real-world stories that show what happens when software goes wrong — even in the most critical, high-stakes environments. These are not minor glitches; they caused death, injury, or massive financial loss.</p>
+
+  <!-- Ariane 5 -->
+  <div class="crash-box">
+    <h4>🚀 Ariane 5 Rocket Explosion (1996)</h4>
+    <p>Ariane 5 was a powerful European space rocket developed by the European Space Agency (ESA). On its very first launch in June 1996, it exploded just 37 seconds after liftoff — destroying a payload worth $500 million.</p>
+    <p style="margin-top:.8rem;"><strong>What caused it?</strong> A tiny programming error. The flight software converted a 64-bit floating-point number (a decimal value representing the rocket's velocity) into a 16-bit signed integer. The velocity of Ariane 5 was much higher than Ariane 4 (the previous rocket), so the number was too large to fit in a 16-bit integer — causing an <strong>integer overflow</strong>. The guidance computer crashed, and the rocket self-destructed.</p>
+    <p style="margin-top:.8rem;"><strong>The irony:</strong> The software was reused from Ariane 4 without proper testing for the new rocket's higher speeds. Error handling for this specific conversion had been disabled for performance reasons.</p>
+  </div>
+
+  <p>Here is the equivalent Java code that demonstrates the overflow problem:</p>
+  <div class="code-block">
+<span class="kw">public class</span> Overflow {
+  <span class="kw">public static void</span> main(String[] args) {
+    <span class="kw">int</span> x;
+    <span class="kw">double</span> d = <span class="num">5000000000.0</span>; <span class="cm">// Large 64-bit float (like Ariane 5's velocity)</span>
+    x = (<span class="kw">int</span>) d;             <span class="cm">// Forced into 16-bit → OVERFLOW!</span>
+    System.out.println(<span class="str">"d = "</span> + d + <span class="str">" / x = "</span> + x);
+    <span class="cm">// x becomes a garbage negative number → rocket crashes!</span>
+  }
+}</div>
+
+  <!-- Death GPS -->
+  <div class="crash-box" style="margin-top:1.2rem;">
+    <h4>🗺️ The "Death GPS" Story</h4>
+    <p>A GPS navigation system directed drivers onto dangerous roads — including roads that didn't exist, were flooded, or were unsafe — simply because the map data was outdated or incorrectly programmed. Drivers blindly trusted the software, sometimes with fatal consequences.</p>
+    <p style="margin-top:.6rem;"><strong>The lesson:</strong> When software fails, real people get hurt. Software reliability is not optional — it is a matter of safety.</p>
+  </div>
+
+  <div class="info-box">
+    <p><strong>What do these two stories have in common?</strong> Both failures were caused by software bugs — not hardware failures. In both cases, the consequences were catastrophic and preventable. This is exactly why Software Engineering as a discipline exists.</p>
+  </div>
+
+  <!-- QUICK CHECK 1 -->
+  <div class="quiz-block">
+    <h3>⚡ Quick Check — Two Tales</h3>
+
+    <div class="q-label">Q1. What was the root technical cause of the Ariane 5 crash?</div>
+    <ul class="choices" id="q1">
+      <li><button class="choice-btn" onclick="checkMCQ('q1',0,1,this)">A hardware sensor malfunctioned during launch</button></li>
+      <li><button class="choice-btn" onclick="checkMCQ('q1',1,1,this)">A 64-bit float was converted to a 16-bit integer causing overflow</button></li>
+      <li><button class="choice-btn" onclick="checkMCQ('q1',2,1,this)">The rocket ran out of fuel before reaching the correct altitude</button></li>
+      <li><button class="choice-btn" onclick="checkMCQ('q1',3,1,this)">The network connection to ground control was lost unexpectedly</button></li>
+    </ul>
+    <div class="feedback" id="q1-fb"></div>
+
+    <div class="q-label" style="margin-top:1.2rem;">Q2. What common lesson do both the Ariane 5 and Death GPS failures teach us?</div>
+    <ul class="choices" id="q2">
+      <li><button class="choice-btn" onclick="checkMCQ('q2',0,2,this)">Hardware engineering is more important than software testing</button></li>
+      <li><button class="choice-btn" onclick="checkMCQ('q2',1,2,this)">Software bugs in critical systems can cause massive real-world harm</button></li>
+      <li><button class="choice-btn" onclick="checkMCQ('q2',2,2,this)">GPS technology is fundamentally unreliable and should be avoided</button></li>
+      <li><button class="choice-btn" onclick="checkMCQ('q2',3,2,this)">Reusing old code is always safe because it was previously tested</button></li>
+    </ul>
+    <div class="feedback" id="q2-fb"></div>
+
+    <div class="essay-q">
+      <div class="q-label">Essay: Why is reusing software from a previous system (like Ariane 4 → Ariane 5) dangerous without re-testing? Explain using the Ariane 5 example.</div>
+      <button class="sample-btn" onclick="toggleSample('s1')">Show Sample Answer</button>
+      <div class="sample-answer" id="s1">
+        Reusing software seems efficient, but it assumes the new environment has identical conditions to the original one. In the Ariane 5 case, the guidance software was designed for Ariane 4, which flew at lower velocities. When this code was reused for Ariane 5 — a more powerful rocket — the larger velocity values exceeded the maximum value a 16-bit integer could hold, causing an overflow that crashed the guidance computer. The critical mistake was not re-testing the software under Ariane 5's actual operating conditions. Software must be validated for every new context in which it runs, because even correct code becomes incorrect when inputs fall outside the original assumptions.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     SECTION 2 – WHAT IS SOFTWARE
+══════════════════════════════════════════ -->
+<section id="sec-what-sw" class="fade-in">
+  <h2>What Is Software?</h2>
+  <p>Most people think "software" just means "computer programs" — the code you write. But in Software Engineering, the definition is broader:</p>
+
+  <div class="info-box">
+    <p><strong>Software = Programs + Documentation + Configuration Data</strong><br>
+    It is the complete collection of everything needed to make a system run correctly and be understood, maintained, and configured.</p>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon">💻</div>
+      <h4>Programs</h4>
+      <p>The actual executable code — written in Java, Python, C++, etc.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📄</div>
+      <h4>Documentation</h4>
+      <p>Manuals, API docs, comments, user guides that explain how the system works.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚙️</div>
+      <h4>Configuration Data</h4>
+      <p>Settings, environment variables, database configs that control system behavior.</p>
+    </div>
+  </div>
+
+  <p>Think of it like a car: the engine is the program, the owner's manual is the documentation, and the factory settings (tire pressure, fuel type) are configuration data. You need all three for the car to work properly.</p>
+</section>
+
+<!-- ══════════════════════════════════════════
+     SECTION 3 – WHAT IS SOFTWARE ENGINEERING
+══════════════════════════════════════════ -->
+<section id="sec-what-se" class="fade-in">
+  <h2>What Is Software Engineering?</h2>
+
+  <p>Software Engineering is not just coding. It is a <em>disciplined</em> approach to building software systems — especially large, complex ones that must be reliable, maintainable, and cost-effective.</p>
+
+  <h3>Key Definitions</h3>
+  <div class="cards">
+    <div class="card" style="border-top-color: var(--info-border);">
+      <h4>IEEE Standard 610.12</h4>
+      <p>"The application of a systematic, disciplined, quantifiable approach to the development, operation, and maintenance of software."</p>
+    </div>
+    <div class="card" style="border-top-color: var(--gold);">
+      <h4>Sommerville</h4>
+      <p>"Designing, building and maintaining large software systems."</p>
+    </div>
+    <div class="card" style="border-top-color: var(--accent3);">
+      <h4>Parnas</h4>
+      <p>"Multi-person construction of multi-version software."</p>
+    </div>
+  </div>
+
+  <h3>When Did Software Engineering Begin?</h3>
+  <p>The term was used occasionally in the 1950s and 1960s, but became widely known after the <strong>1968 NATO Software Engineering Conference</strong> — held because software projects were failing at an alarming rate. This event marked the birth of SE as a formal discipline.</p>
+
+  <h3>Coder vs. Programmer vs. Software Engineer</h3>
+  <p>The lecture makes an important distinction between different roles in software development:</p>
+  <div class="cards" style="grid-template-columns: repeat(auto-fit, minmax(170px,1fr));">
+    <div class="card" style="border-top-color: #95a5a6;">
+      <h4>🔨 Coder</h4>
+      <p>Can figure things out and make them work — but the result may be messy and hard to maintain.</p>
+    </div>
+    <div class="card" style="border-top-color: #e67e22;">
+      <h4>⚡ Hacker</h4>
+      <p>Highly skilled in a narrow area. Deep understanding of low-level systems.</p>
+    </div>
+    <div class="card" style="border-top-color: #3498db;">
+      <h4>🧩 Programmer</h4>
+      <p>Writes clean code and understands algorithms. Often works alone effectively.</p>
+    </div>
+    <div class="card" style="border-top-color: var(--accent);">
+      <h4>🏗️ Software Engineer</h4>
+      <p>Best generalist. Works with teams, communicates well, uses many tools and languages. True professional.</p>
+    </div>
+  </div>
+
+  <!-- QUICK CHECK 2 -->
+  <div class="quiz-block">
+    <h3>⚡ Quick Check — What Is SE?</h3>
+
+    <div class="q-label">Q1. The 1968 NATO conference is significant in software engineering history because it:</div>
+    <ul class="choices" id="q3">
+      <li><button class="choice-btn" onclick="checkMCQ('q3',0,3,this)">Introduced the first programming language designed for military use</button></li>
+      <li><button class="choice-btn" onclick="checkMCQ('q3',1,3,this)">Formally established software engineering as a discipline to address failing projects</button></li>
+      <li><button class="choice-btn" onclick="checkMCQ('q3',2,3,this)">Launched the first public version of the internet and email protocols</button></li>
+      <li><button class="choice-btn" onclick="checkMCQ('q3',3,3,this)">Created the first standardized testing methodology for embedded systems</button></li>
+    </ul>
+    <div class="feedback" id="q3-fb"></div>
+
+    <div class="q-label" style="margin-top:1.2rem;">Q2. According to the lecture, what distinguishes a Software Engineer from a Programmer?</div>
+    <ul class="choices" id="q4">
+      <li><button class="choice-btn" onclick="checkMCQ('q4',0,4,this)">Software engineers focus only on writing code faster than programmers do</button></li>
+      <li><button class="choice-btn" onclick="checkMCQ('q4',1,4,this)">Software engineers are generalists who collaborate, communicate, and use varied tools</button></li>
+      <li><button class="choice-btn" onclick="checkMCQ('q4',2,4,this)">Software engineers specialize in only one programming language like Java or Python</button></li>
+      <li><button class="choice-btn" onclick="checkMCQ('q4',3,4,this)">Software engineers avoid teamwork and prefer to work independently on projects</button></li>
+    </ul>
+    <div class="feedback" id="q4-fb"></div>
+
+    <div class="essay-q">
+      <div class="q-label">Essay: In your own words, explain why software is defined as more than just "programs." Give two reasons why documentation and configuration data matter.</div>
+      <button class="sample-btn" onclick="toggleSample('s2')">Show Sample Answer</button>
+      <div class="sample-answer" id="s2">
+        Software is more than programs because a program alone cannot be properly used, maintained, or deployed without additional support artifacts. First, documentation explains how the software works — without it, new developers cannot understand, extend, or fix the code. A company that loses its documentation faces enormous costs when trying to maintain or update a system. Second, configuration data allows software to behave differently in different environments (development, testing, production) without changing the code itself. Database connection strings, API keys, and environment settings are all part of software, even though they are not written in the programming language. Both are essential to ensure that software executes correctly across its entire lifecycle.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     SECTION 4 – SOFTWARE QUALITY
+══════════════════════════════════════════ -->
+<section id="sec-quality" class="fade-in">
+  <h2>What Makes Great Software?</h2>
+  <p>This is a surprisingly complex question — the answer depends entirely on <em>who you ask</em>. Different stakeholders define quality differently:</p>
+
+  <div class="viewpoints">
+    <div class="vp-card customer">
+      <h5>👤 Customer View</h5>
+      <ul>
+        <li>Solves their problems</li>
+        <li>Delivered on time</li>
+        <li>Within budget</li>
+      </ul>
+    </div>
+    <div class="vp-card user">
+      <h5>🖥️ User View</h5>
+      <ul>
+        <li>Easy to learn</li>
+        <li>Efficient to use</li>
+        <li>Gets work done</li>
+      </ul>
+    </div>
+    <div class="vp-card dev">
+      <h5>🧑‍💻 Developer View</h5>
+      <ul>
+        <li>Easy to design and maintain</li>
+        <li>Clean, modular code</li>
+        <li>Successfully deployable</li>
+      </ul>
+    </div>
+    <div class="vp-card mgr">
+      <h5>📊 Manager View</h5>
+      <ul>
+        <li>Sells well</li>
+        <li>Pleases customers</li>
+        <li>Costs less to build and maintain</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <p><strong>The goal of Software Engineering</strong> is to balance all these viewpoints — producing software that is correct, reliable, usable, maintainable, and cost-effective all at once.</p>
+  </div>
+
+  <h3>The Famous "Swing" Diagram</h3>
+  <p>The classic "how the client explained it vs. what they really wanted" illustration shows how each person in the chain (client → team leader → designer → developer → tester → support) misunderstands the requirement slightly, resulting in a completely wrong final product. This is why <strong>Requirements Engineering</strong> is so critical.</p>
+  <div style="background:#f9f6ef;border:1px solid var(--border);border-radius:8px;padding:1.2rem;margin:1rem 0;">
+    <p style="text-align:center;font-weight:600;color:var(--accent);margin-bottom:1rem;">The Interpretation Chain Problem</p>
+    <div class="flow" style="justify-content:center;">
+      <div class="flow-step" style="background:#3498db;">Client explains</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="background:#8e44ad;">Leader interprets</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="background:#16a085;">Designer draws</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="background:#d35400;">Dev codes</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="background:var(--accent2);">Reality ≠ Need</div>
+    </div>
+    <p style="text-align:center;font-size:.88rem;color:var(--muted);margin-top:.8rem;">Every handoff introduces a misunderstanding → requirements must be carefully documented!</p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     SECTION 5 – KEY STAGES
+══════════════════════════════════════════ -->
+<section id="sec-stages" class="fade-in">
+  <h2>Key Stages of Producing Software</h2>
+  <p>Building software is not just writing code. It follows a structured set of stages, similar to how a building is constructed — you need a plan, a blueprint, the actual construction, and quality checks before you open it to the public.</p>
+
+  <div class="flow" style="flex-wrap:wrap;">
+    <div class="flow-step">Requirements Analysis</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">Design</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">Implementation</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">Testing</div>
+  </div>
+
+  <p style="margin-top:.8rem;">Running alongside all these stages are cross-cutting concerns:</p>
+  <div class="cards" style="grid-template-columns: repeat(auto-fit, minmax(160px,1fr));">
+    <div class="card" style="border-top-color:#95a5a6;">
+      <h4>🗂️ Configuration Management</h4>
+      <p>Track changes, control versions, maintain baselines.</p>
+    </div>
+    <div class="card" style="border-top-color:#e67e22;">
+      <h4>📋 Project Management</h4>
+      <p>Planning, scheduling, resources, risk management.</p>
+    </div>
+    <div class="card" style="border-top-color:#2ecc71;">
+      <h4>🔄 Process Management</h4>
+      <p>Define and improve how work gets done.</p>
+    </div>
+    <div class="card" style="border-top-color:#e74c3c;">
+      <h4>✅ Quality Assurance</h4>
+      <p>Code reviews, refactoring, standards compliance.</p>
+    </div>
+  </div>
+
+  <div class="warn-box">
+    <p><strong>Real deliverables at each stage:</strong> Requirements → Software Requirements Specification (SRS); Design → Architecture diagrams; Implementation → Code + Unit Tests; Testing → Test Suite + Bug Reports.</p>
+  </div>
+
+  <!-- QUICK CHECK 3 -->
+  <div class="quiz-block">
+    <h3>⚡ Quick Check — Stages & Quality</h3>
+
+    <div class="q-label">Q1. Which of the following is a cross-cutting concern that runs through ALL stages of software development?</div>
+    <ul class="choices" id="q5">
+      <li><button class="choice-btn" onclick="checkMCQ('q5',0,5,this)">Writing unit tests for individual functions during implementation</button></li>
+      <li><button class="choice-btn" onclick="checkMCQ('q5',1,5,this)">Configuration management and version control across all phases</button></li>
+      <li><button class="choice-btn" onclick="checkMCQ('q5',2,5,this)">Drawing UML diagrams to capture system structure and design</button></li>
+      <li><button class="choice-btn" onclick="checkMCQ('q5',3,5,this)">Collecting user requirements at the beginning of the project</button></li>
+    </ul>
+    <div class="feedback" id="q5-fb"></div>
+
+    <div class="q-label" style="margin-top:1.2rem;">Q2. The "swing illustration" (how client vs. developer understood requirements) best demonstrates which problem in software development?</div>
+    <ul class="choices" id="q6">
+      <li><button class="choice-btn" onclick="checkMCQ('q6',0,6,this)">Developers often lack the technical skills to implement the system</button></li>
+      <li><button class="choice-btn" onclick="checkMCQ('q6',1,6,this)">Miscommunication between stakeholders leads to the wrong product being built</button></li>
+      <li><button class="choice-btn" onclick="checkMCQ('q6',2,6,this)">Testing is too expensive and often skipped in real software projects</button></li>
+      <li><button class="choice-btn" onclick="checkMCQ('q6',3,6,this)">Software managers rarely understand the technical aspects of development</button></li>
+    </ul>
+    <div class="feedback" id="q6-fb"></div>
+
+    <div class="essay-q">
+      <div class="q-label">Essay: Explain why building software is compared to constructing a building. What stage in software development maps to each stage in construction?</div>
+      <button class="sample-btn" onclick="toggleSample('s3')">Show Sample Answer</button>
+      <div class="sample-answer" id="s3">
+        Building software follows the same logical progression as constructing a building. The Requirements Analysis phase maps to the architectural brief — understanding what the building is for, how many rooms, who will use it. The Design phase maps to the architectural blueprints — detailing the structure before anything is built. Implementation (coding) maps to the actual construction — laying foundations, putting up walls, wiring electricity. Testing maps to inspection and quality checks — ensuring the building is safe and meets code before anyone moves in. Just as you wouldn't start construction without a blueprint, you shouldn't start coding without a clear design. And just as a building requires maintenance after occupants move in, software requires ongoing maintenance after deployment.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     SECTION 6 – SWEBOK
+══════════════════════════════════════════ -->
+<section id="sec-swebok" class="fade-in">
+  <h2>SWEBOK — The Body of Knowledge</h2>
+  <p>SWEBOK (Software Engineering Body of Knowledge) is an international guide that organizes everything a software engineer should know into <strong>15 Knowledge Areas (KAs)</strong>. It was published by the IEEE Computer Society.</p>
+
+  <div class="info-box">
+    <p>SWEBOK 2004 had 10 KAs. SWEBOK 2013 expanded to 15 KAs by adding five foundational areas.</p>
+  </div>
+
+  <h3>The 10 Core Knowledge Areas</h3>
+  <div class="swebok-grid">
+    <div class="ka-card"><div class="ka-badge">REQ</div><div class="ka-name">Software Requirements</div></div>
+    <div class="ka-card"><div class="ka-badge">DES</div><div class="ka-name">Software Design</div></div>
+    <div class="ka-card"><div class="ka-badge">CST</div><div class="ka-name">Software Construction</div></div>
+    <div class="ka-card"><div class="ka-badge">TST</div><div class="ka-name">Software Testing</div></div>
+    <div class="ka-card"><div class="ka-badge">MNT</div><div class="ka-name">Software Maintenance</div></div>
+    <div class="ka-card"><div class="ka-badge">CNF</div><div class="ka-name">Configuration Management</div></div>
+    <div class="ka-card"><div class="ka-badge">MGT</div><div class="ka-name">SE Management</div></div>
+    <div class="ka-card"><div class="ka-badge">PRC</div><div class="ka-name">SE Process</div></div>
+    <div class="ka-card"><div class="ka-badge">TLS</div><div class="ka-name">Tools &amp; Methods</div></div>
+    <div class="ka-card"><div class="ka-badge">QLY</div><div class="ka-name">Software Quality</div></div>
+  </div>
+
+  <h3>5 Additional KAs (SWEBOK 2013)</h3>
+  <div class="swebok-grid">
+    <div class="ka-card"><div class="ka-badge" style="background:var(--gold);color:#1a1a1a;">PRO</div><div class="ka-name">Professional Practice</div></div>
+    <div class="ka-card"><div class="ka-badge" style="background:var(--gold);color:#1a1a1a;">ECO</div><div class="ka-name">SE Economics</div></div>
+    <div class="ka-card"><div class="ka-badge" style="background:var(--gold);color:#1a1a1a;">CPT</div><div class="ka-name">Computing Foundations</div></div>
+    <div class="ka-card"><div class="ka-badge" style="background:var(--gold);color:#1a1a1a;">MTH</div><div class="ka-name">Mathematical Foundations</div></div>
+    <div class="ka-card"><div class="ka-badge" style="background:var(--gold);color:#1a1a1a;">ENG</div><div class="ka-name">Engineering Foundations</div></div>
+  </div>
+
+  <h3>Brief Descriptions of Key KAs</h3>
+
+  <div class="cards" style="grid-template-columns: 1fr 1fr;">
+    <div class="card" style="border-top-color:#3498db;">
+      <h4>REQ — Requirements</h4>
+      <p>Eliciting, analyzing, and documenting what the software must do. Poorly done requirements are the #1 cause of project failure.</p>
+    </div>
+    <div class="card" style="border-top-color:#9b59b6;">
+      <h4>DES — Design</h4>
+      <p>Defining the architecture, components, and interfaces. Like an architectural blueprint — it guides the construction phase.</p>
+    </div>
+    <div class="card" style="border-top-color:#27ae60;">
+      <h4>CST — Construction</h4>
+      <p>The actual coding, unit testing, debugging, and integration. This is where code becomes a working system.</p>
+    </div>
+    <div class="card" style="border-top-color:#e67e22;">
+      <h4>TST — Testing</h4>
+      <p>Dynamic verification of program behavior against expected outcomes. Testing finds defects before users do.</p>
+    </div>
+    <div class="card" style="border-top-color:#c0392b;">
+      <h4>MNT — Maintenance</h4>
+      <p>Software must evolve after delivery — fixing bugs, adapting to new environments, adding features.</p>
+    </div>
+    <div class="card" style="border-top-color:#16a085;">
+      <h4>CNF — Config. Mgmt.</h4>
+      <p>Tracking and controlling changes. Git is the most popular tool. Answers: "what changed, when, and who changed it?"</p>
+    </div>
+    <div class="card" style="border-top-color:#d35400;">
+      <h4>QLY — Quality</h4>
+      <p>Software Quality Assurance (SQA) ensures processes and products meet standards like ISO 9000 or CMMI.</p>
+    </div>
+    <div class="card" style="border-top-color:#2980b9;">
+      <h4>MGT — Management</h4>
+      <p>Planning, coordinating, monitoring, and reporting. Ensures development is systematic and quantified.</p>
+    </div>
+  </div>
+
+  <!-- QUICK CHECK 4 -->
+  <div class="quiz-block">
+    <h3>⚡ Quick Check — SWEBOK</h3>
+
+    <div class="q-label">Q1. How many Knowledge Areas did SWEBOK have when it was first published in 2004?</div>
+    <ul class="choices" id="q7">
+      <li><button class="choice-btn" onclick="checkMCQ('q7',0,7,this)">5 core Knowledge Areas covering only development phases</button></li>
+      <li><button class="choice-btn" onclick="checkMCQ('q7',1,7,this)">10 core Knowledge Areas covering the main SE activities</button></li>
+      <li><button class="choice-btn" onclick="checkMCQ('q7',2,7,this)">15 Knowledge Areas including all foundational disciplines</button></li>
+      <li><button class="choice-btn" onclick="checkMCQ('q7',3,7,this)">20 Knowledge Areas spanning both hardware and software fields</button></li>
+    </ul>
+    <div class="feedback" id="q7-fb"></div>
+
+    <div class="q-label" style="margin-top:1.2rem;">Q2. Configuration Management (CNF) is primarily concerned with:</div>
+    <ul class="choices" id="q8">
+      <li><button class="choice-btn" onclick="checkMCQ('q8',0,8,this)">Designing the database schema and server configuration settings</button></li>
+      <li><button class="choice-btn" onclick="checkMCQ('q8',1,8,this)">Tracking and controlling changes to software to maintain history</button></li>
+      <li><button class="choice-btn" onclick="checkMCQ('q8',2,8,this)">Writing unit tests and integration tests for all software modules</button></li>
+      <li><button class="choice-btn" onclick="checkMCQ('q8',3,8,this)">Managing team communication and sprint planning in agile projects</button></li>
+    </ul>
+    <div class="feedback" id="q8-fb"></div>
+
+    <div class="essay-q">
+      <div class="q-label">Essay: Why is Requirements Engineering considered the most critical phase in software development? Use a real-world analogy to support your answer.</div>
+      <button class="sample-btn" onclick="toggleSample('s4')">Show Sample Answer</button>
+      <div class="sample-answer" id="s4">
+        Requirements Engineering is the foundation of the entire software project. If requirements are wrong, incomplete, or misunderstood, everything built on top of them will also be wrong. A useful analogy is ordering a custom-built house: if you tell the architect you need 3 bedrooms but you actually need 5, no amount of excellent construction work will fix the fundamental mismatch. Similarly, if a banking system is built to the wrong specifications, even a beautifully written, perfectly tested codebase will fail to meet the client's actual needs. Fixing requirements errors discovered late in a project costs up to 100 times more than catching them early. This is why SWEBOK explicitly notes that "software engineering projects are critically vulnerable when these activities are performed poorly."
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     SECTION 7 – COURSE CONTENT
+══════════════════════════════════════════ -->
+<section id="sec-content" class="fade-in">
+  <h2>Course Content & Structure</h2>
+  <p>CS251 is the third in a series of programming-related courses. It builds on your existing coding knowledge to teach you how to engineer software systems professionally.</p>
+
+  <div class="info-box">
+    <p><strong>Prerequisites:</strong> Programming 1 (CS112) → Programming 2 (CS213) → Data Structures (CS214) → Databases (IS211) → Web Technology (IS231) → <strong>CS251 (this course)</strong> → Advanced SE (CS352)</p>
+  </div>
+
+  <h3>Course Timeline</h3>
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-week">Week 1</div>
+      <h4>Introduction &amp; Software Crisis</h4>
+      <p>Overview of SE, famous failures, the software crisis, and why SE matters.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-week">Week 1.5</div>
+      <h4>OOP Review</h4>
+      <p>Identity, Classification, Abstraction, Encapsulation, Inheritance, Polymorphism, Genericity.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-week">Weeks 2–3</div>
+      <h4>Requirements Engineering</h4>
+      <p>Domain analysis, SRS documents, use cases, user stories, requirements techniques.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-week">Weeks 4–9</div>
+      <h4>Modeling &amp; Design with UML</h4>
+      <p>Modularity, coupling, cohesion, design patterns, class diagrams, sequence diagrams, state charts, MVC.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-week">Week 10</div>
+      <h4>Configuration Management / Git</h4>
+      <p>Version control, branching, merging, collaboration workflows with GitHub.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-week">Week 11</div>
+      <h4>SE Process Models</h4>
+      <p>Waterfall, Agile, Scrum, spiral, and other development process models.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-week">Week 11.5</div>
+      <h4>Software Engineering Ethics</h4>
+      <p>Professional responsibility, code of conduct, ethical decision-making.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot" style="background:var(--gold);"></div>
+      <div class="tl-week">As Time Permits</div>
+      <h4>Testing, AI Tools, Contemporary Topics</h4>
+      <p>Introduction to software testing, AI assistants in development, current job landscape.</p>
+    </div>
+  </div>
+
+  <h3>Tools Used in This Course</h3>
+  <div class="cards">
+    <div class="card" style="border-top-color:#f89820;">
+      <h4>Java IDE</h4>
+      <p>Eclipse, IntelliJ, NetBeans — or IntelliJ/VS for Scala/C#</p>
+    </div>
+    <div class="card" style="border-top-color:#6f42c1;">
+      <h4>UML Tool</h4>
+      <p>ArgoUML, Visual Paradigm, or Rational Rose for modeling</p>
+    </div>
+    <div class="card" style="border-top-color:#171515;">
+      <h4>Version Control</h4>
+      <p>GitHub — the industry-standard platform for configuration management</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     SECTION 8 – ASSESSMENT
+══════════════════════════════════════════ -->
+<section id="sec-assessment" class="fade-in">
+  <h2>Course Assessment</h2>
+  <p>Understanding how you will be graded helps you prioritize your time. Here is the grade breakdown:</p>
+
+  <div class="assess-bars" id="assess-bars">
+    <div class="bar-row">
+      <div class="bar-label">Final Exam</div>
+      <div class="bar-track"><div class="bar-fill" style="width:0%;background:var(--accent);" data-target="60">60%</div></div>
+      <div class="bar-pct">60%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Assignments</div>
+      <div class="bar-track"><div class="bar-fill" style="width:0%;background:var(--accent3);" data-target="22">~22%</div></div>
+      <div class="bar-pct">~22%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Midterm Exam</div>
+      <div class="bar-track"><div class="bar-fill" style="width:0%;background:var(--gold);" data-target="11">10–12%</div></div>
+      <div class="bar-pct">10–12%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Quizzes</div>
+      <div class="bar-track"><div class="bar-fill" style="width:0%;background:#e67e22;" data-target="7">6–8%</div></div>
+      <div class="bar-pct">6–8%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Labs</div>
+      <div class="bar-track"><div class="bar-fill" style="width:0%;background:#95a5a6;" data-target="4">4%</div></div>
+      <div class="bar-pct">4%</div>
+    </div>
+  </div>
+
+  <div class="warn-box" style="margin-top:1.5rem;">
+    <p><strong>Flipped Classroom:</strong> Some lectures use a flipped model — you watch video lectures <em>before</em> class, then do exercises and quizzes <em>during</em> class. Always watch assigned videos and do readings before attending!</p>
+  </div>
+
+  <h3>Course Etiquette</h3>
+  <ul>
+    <li>Attend all lectures and labs on time</li>
+    <li>Watch all video lectures before the relevant session</li>
+    <li>Complete all assigned readings</li>
+    <li>Participate actively in discussions and group work</li>
+    <li>No copying — submit only your own original work (Code of Honor)</li>
+  </ul>
+</section>
+
+<!-- ══════════════════════════════════════════
+     FINAL EXAM
+══════════════════════════════════════════ -->
+<section id="final-exam" class="fade-in">
+  <h2>🎓 Final Exam</h2>
+
+  <div id="exam-form">
+    <div class="exam-intro">
+      <strong>Instructions:</strong> This exam covers all topics from Lecture 1. It consists of 15 MCQ questions (1 mark each) and 2 essay questions (7.5 marks each). Total = 30 marks. Select one answer per MCQ question, then submit.
+    </div>
+
+    <div class="exam-section-title">Part A — Multiple Choice Questions (15 marks)</div>
+
+    <!-- Q1 -->
+    <div class="exam-q">
+      <div class="q-label">1. The Ariane 5 rocket exploded in 1996 due to which specific programming error?</div>
+      <ul class="exam-choices">
+        <li><input type="radio" name="e1" value="0" id="e1a"><label for="e1a">A division-by-zero error in the navigation algorithm</label></li>
+        <li><input type="radio" name="e1" value="1" id="e1b"><label for="e1b">An infinite loop that consumed all available CPU memory</label></li>
+        <li><input type="radio" name="e1" value="2" id="e1c"><label for="e1c">An integer overflow when converting a 64-bit float to 16-bit integer</label></li>
+        <li><input type="radio" name="e1" value="3" id="e1d"><label for="e1d">A null pointer dereference in the flight guidance module</label></li>
+      </ul>
+    </div>
+
+    <!-- Q2 -->
+    <div class="exam-q">
+      <div class="q-label">2. Which of the following BEST completes the definition: "Software is the collection of programs, _____ and _____ that ensures correct execution"?</div>
+      <ul class="exam-choices">
+        <li><input type="radio" name="e2" value="0" id="e2a"><label for="e2a">hardware drivers and operating system kernels</label></li>
+        <li><input type="radio" name="e2" value="1" id="e2b"><label for="e2b">databases and network protocols</label></li>
+        <li><input type="radio" name="e2" value="2" id="e2c"><label for="e2c">documentation and configuration data</label></li>
+        <li><input type="radio" name="e2" value="3" id="e2d"><label for="e2d">user interfaces and testing frameworks</label></li>
+      </ul>
+    </div>
+
+    <!-- Q3 -->
+    <div class="exam-q">
+      <div class="q-label">3. The term "Software Engineering" became widely known after which event?</div>
+      <ul class="exam-choices">
+        <li><input type="radio" name="e3" value="0" id="e3a"><label for="e3a">The release of Windows 1.0 by Microsoft in 1985</label></li>
+        <li><input type="radio" name="e3" value="1" id="e3b"><label for="e3b">The 1968 NATO Software Engineering Conference</label></li>
+        <li><input type="radio" name="e3" value="2" id="e3c"><label for="e3c">The first publication of the IEEE programming standard in 1980</label></li>
+        <li><input type="radio" name="e3" value="3" id="e3d"><label for="e3d">The invention of object-oriented programming in the 1970s</label></li>
+      </ul>
+    </div>
+
+    <!-- Q4 -->
+    <div class="exam-q">
+      <div class="q-label">4. According to IEEE Standard 610.12, Software Engineering is BEST described as:</div>
+      <ul class="exam-choices">
+        <li><input type="radio" name="e4" value="0" id="e4a"><label for="e4a">The art of writing efficient algorithms for computational problems</label></li>
+        <li><input type="radio" name="e4" value="1" id="e4b"><label for="e4b">A systematic, disciplined, quantifiable approach to software development and maintenance</label></li>
+        <li><input type="radio" name="e4" value="2" id="e4c"><label for="e4c">The process of managing software teams and planning sprint backlogs</label></li>
+        <li><input type="radio" name="e4" value="3" id="e4d"><label for="e4d">The study of programming languages and compiler design principles</label></li>
+      </ul>
+    </div>
+
+    <!-- Q5 -->
+    <div class="exam-q">
+      <div class="q-label">5. From a USER's perspective, great software is one that:</div>
+      <ul class="exam-choices">
+        <li><input type="radio" name="e5" value="0" id="e5a"><label for="e5a">Has clean object-oriented code with no duplicate methods or attributes</label></li>
+        <li><input type="radio" name="e5" value="1" id="e5b"><label for="e5b">Costs less to develop and generates maximum revenue for the company</label></li>
+        <li><input type="radio" name="e5" value="2" id="e5c"><label for="e5c">Is easy to learn, efficient to use, and helps them complete their work</label></li>
+        <li><input type="radio" name="e5" value="3" id="e5d"><label for="e5d">Is delivered on time and within the originally agreed project budget</label></li>
+      </ul>
+    </div>
+
+    <!-- Q6 -->
+    <div class="exam-q">
+      <div class="q-label">6. SWEBOK 2013 expanded from 10 to 15 Knowledge Areas. Which of the following was one of the 5 ADDED areas?</div>
+      <ul class="exam-choices">
+        <li><input type="radio" name="e6" value="0" id="e6a"><label for="e6a">Software Testing — evaluating program behavior against expected outcomes</label></li>
+        <li><input type="radio" name="e6" value="1" id="e6b"><label for="e6b">Software Maintenance — evolving software after initial delivery</label></li>
+        <li><input type="radio" name="e6" value="2" id="e6c"><label for="e6c">Computing Foundations — underlying CS theory and concepts</label></li>
+        <li><input type="radio" name="e6" value="3" id="e6d"><label for="e6d">Software Design — architecture and component interfaces</label></li>
+      </ul>
+    </div>
+
+    <!-- Q7 -->
+    <div class="exam-q">
+      <div class="q-label">7. Software Construction (CST) refers to:</div>
+      <ul class="exam-choices">
+        <li><input type="radio" name="e7" value="0" id="e7a"><label for="e7a">The process of defining system architecture and component interfaces</label></li>
+        <li><input type="radio" name="e7" value="1" id="e7b"><label for="e7b">The creation of working software through coding, testing, and debugging</label></li>
+        <li><input type="radio" name="e7" value="2" id="e7c"><label for="e7c">Tracking changes and maintaining version history using tools like Git</label></li>
+        <li><input type="radio" name="e7" value="3" id="e7d"><label for="e7d">Eliciting and documenting what users need the software to do</label></li>
+      </ul>
+    </div>
+
+    <!-- Q8 -->
+    <div class="exam-q">
+      <div class="q-label">8. The "swing illustration" (different parties understanding requirements differently) is used to demonstrate:</div>
+      <ul class="exam-choices">
+        <li><input type="radio" name="e8" value="0" id="e8a"><label for="e8a">Why automated testing is essential in modern software development</label></li>
+        <li><input type="radio" name="e8" value="1" id="e8b"><label for="e8b">The importance of clear requirements and communication between stakeholders</label></li>
+        <li><input type="radio" name="e8" value="2" id="e8c"><label for="e8c">The difference between waterfall and agile software development methods</label></li>
+        <li><input type="radio" name="e8" value="3" id="e8d"><label for="e8d">Why version control is necessary when multiple developers work together</label></li>
+      </ul>
+    </div>
+
+    <!-- Q9 -->
+    <div class="exam-q">
+      <div class="q-label">9. Software Maintenance is necessary because:</div>
+      <ul class="exam-choices">
+        <li><input type="radio" name="e9" value="0" id="e9a"><label for="e9a">Software always has bugs that were intentionally left during development</label></li>
+        <li><input type="radio" name="e9" value="1" id="e9b"><label for="e9b">Defects are uncovered, environments change, and new requirements emerge over time</label></li>
+        <li><input type="radio" name="e9" value="2" id="e9c"><label for="e9c">Modern programming languages become outdated every two to three years</label></li>
+        <li><input type="radio" name="e9" value="3" id="e9d"><label for="e9d">Users prefer to pay annual subscription fees to receive software updates</label></li>
+      </ul>
+    </div>
+
+    <!-- Q10 -->
+    <div class="exam-q">
+      <div class="q-label">10. In the SWEBOK framework, which KA answers the question: "What was changed, when, and who changed it?"</div>
+      <ul class="exam-choices">
+        <li><input type="radio" name="e10" value="0" id="e10a"><label for="e10a">Software Quality (QLY) — ensuring standards compliance</label></li>
+        <li><input type="radio" name="e10" value="1" id="e10b"><label for="e10b">Software Engineering Management (MGT) — planning and reporting</label></li>
+        <li><input type="radio" name="e10" value="2" id="e10c"><label for="e10c">Software Configuration Management (CNF) — tracking and controlling changes</label></li>
+        <li><input type="radio" name="e10" value="3" id="e10d"><label for="e10d">Software Engineering Process (PRC) — defining how work is done</label></li>
+      </ul>
+    </div>
+
+    <!-- Q11 -->
+    <div class="exam-q">
+      <div class="q-label">11. Which of the following is a deliverable of the Requirements Analysis stage?</div>
+      <ul class="exam-choices">
+        <li><input type="radio" name="e11" value="0" id="e11a"><label for="e11a">A compiled executable program ready for user installation</label></li>
+        <li><input type="radio" name="e11" value="1" id="e11b"><label for="e11b">A Software Requirements Specification (SRS) document</label></li>
+        <li><input type="radio" name="e11" value="2" id="e11c"><label for="e11c">A complete UML class diagram of the system's architecture</label></li>
+        <li><input type="radio" name="e11" value="3" id="e11d"><label for="e11d">A test suite with automated regression and integration tests</label></li>
+      </ul>
+    </div>
+
+    <!-- Q12 -->
+    <div class="exam-q">
+      <div class="q-label">12. This course (CS251) is taught using a "Flipped Classroom" model, which means:</div>
+      <ul class="exam-choices">
+        <li><input type="radio" name="e12" value="0" id="e12a"><label for="e12a">Students take exams at home while attending lab sessions at university</label></li>
+        <li><input type="radio" name="e12" value="1" id="e12b"><label for="e12b">Students watch video lectures before class and do exercises during class time</label></li>
+        <li><input type="radio" name="e12" value="2" id="e12c"><label for="e12c">The teacher sits with students while students teach each other the material</label></li>
+        <li><input type="radio" name="e12" value="3" id="e12d"><label for="e12d">All lectures are recorded and students only watch recordings, never attend live</label></li>
+      </ul>
+    </div>
+
+    <!-- Q13 -->
+    <div class="exam-q">
+      <div class="q-label">13. According to the lecture, a Software Engineer differs from a Programmer mainly because they:</div>
+      <ul class="exam-choices">
+        <li><input type="radio" name="e13" value="0" id="e13a"><label for="e13a">Are experts in one programming language and use it for all solutions</label></li>
+        <li><input type="radio" name="e13" value="1" id="e13b"><label for="e13b">Are broad generalists who communicate, collaborate, and use diverse tools</label></li>
+        <li><input type="radio" name="e13" value="2" id="e13c"><label for="e13c">Focus exclusively on low-level system performance and optimization</label></li>
+        <li><input type="radio" name="e13" value="3" id="e13d"><label for="e13d">Write more lines of code per day than any other developer role</label></li>
+      </ul>
+    </div>
+
+    <!-- Q14 -->
+    <div class="exam-q">
+      <div class="q-label">14. Which of the following was the primary technical reason error-handling was disabled in the Ariane 5 software?</div>
+      <ul class="exam-choices">
+        <li><input type="radio" name="e14" value="0" id="e14a"><label for="e14a">The error messages were written in French and not readable by engineers</label></li>
+        <li><input type="radio" name="e14" value="1" id="e14b"><label for="e14b">It was disabled for performance reasons, which made the bug invisible</label></li>
+        <li><input type="radio" name="e14" value="2" id="e14c"><label for="e14c">The error-handling code had been deleted accidentally during a code review</label></li>
+        <li><input type="radio" name="e14" value="3" id="e14d"><label for="e14d">ESA did not require error handling as part of the project specifications</label></li>
+      </ul>
+    </div>
+
+    <!-- Q15 -->
+    <div class="exam-q">
+      <div class="q-label">15. Which course component carries the highest weight in the CS251 assessment?</div>
+      <ul class="exam-choices">
+        <li><input type="radio" name="e15" value="0" id="e15a"><label for="e15a">Lab work and practical exercises throughout the semester</label></li>
+        <li><input type="radio" name="e15" value="1" id="e15b"><label for="e15b">The midterm exam taken in the middle of the semester</label></li>
+        <li><input type="radio" name="e15" value="2" id="e15c"><label for="e15c">The final exam at the end of the semester (60% of grade)</label></li>
+        <li><input type="radio" name="e15" value="3" id="e15d"><label for="e15d">Weekly quizzes that test comprehension of assigned readings</label></li>
+      </ul>
+    </div>
+
+    <div class="exam-section-title">Part B — Essay Questions (15 marks)</div>
+
+    <div class="exam-q">
+      <div class="q-label">Essay 1 (7.5 marks): Describe the "Software Crisis" that led to the birth of Software Engineering as a discipline. What problems were occurring? How does the Ariane 5 story relate to it? What does Software Engineering offer as a solution?</div>
+      <div class="exam-essay">
+        <textarea id="essay1" placeholder="Write your answer here..."></textarea>
+      </div>
+    </div>
+
+    <div class="exam-q">
+      <div class="q-label">Essay 2 (7.5 marks): Explain why the goal of Software Engineering is "producing quality software" and why quality is subjective. Discuss at least three different stakeholder viewpoints (customer, user, developer) and what each values most. Then explain how the key stages of software production help achieve quality.</div>
+      <div class="exam-essay">
+        <textarea id="essay2" placeholder="Write your answer here..."></textarea>
+      </div>
+    </div>
+
+    <button class="submit-exam" onclick="submitExam()">Submit Exam &amp; See Results</button>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="exam-results">
+    <div class="result-card">
+      <div style="font-size:1rem;color:var(--muted);margin-bottom:.4rem;">Your Score</div>
+      <div class="result-score" id="score-display">0 / 30</div>
+      <div class="result-pct" id="pct-display">0%</div>
+      <div style="font-size:.9rem;margin-top:.8rem;" id="grade-msg"></div>
+    </div>
+
+    <div style="font-size:.95rem;color:var(--muted);margin-bottom:.8rem;"><strong>MCQ Review (15 marks)</strong></div>
+    <div id="mcq-review"></div>
+
+    <div style="font-size:.95rem;color:var(--muted);margin:1.2rem 0 .8rem;"><strong>Essay Section (15 marks)</strong></div>
+    <div style="background:#f8f6f1;border-radius:8px;padding:1rem 1.2rem;font-size:.92rem;">
+      <p style="margin-bottom:.6rem;"><strong>Sample Answer — Essay 1:</strong></p>
+      <p>The "Software Crisis" was a term coined in the 1960s to describe the widespread failure of software projects — they were delivered late, over budget, or not at all, and those that were delivered were often unreliable. Projects like early operating systems and military software were costing billions and failing. The 1968 NATO conference formally acknowledged this crisis and proposed that software development needed engineering discipline — systematic methods, documentation, testing, and process management — rather than ad hoc coding. The Ariane 5 disaster is a perfect illustration: a $500M rocket destroyed because of a simple software bug that proper testing and verification would have caught. Software Engineering offers solutions through structured processes, requirements specification, design before coding, rigorous testing, and configuration management — all aimed at preventing exactly this kind of failure.</p>
+      <p style="margin-top:1rem;"><strong>Sample Answer — Essay 2:</strong></p>
+      <p>Software quality is not a single fixed target because different stakeholders have different priorities. A customer cares primarily about whether the software solves their problem within agreed time and budget constraints. A user cares about usability — whether it's easy to learn, responsive, and helps them accomplish tasks efficiently. A developer cares about code structure — whether it's modular, maintainable, and follows good design principles. A development manager cares about business metrics — does it sell, does it please customers, and can it be maintained at low cost? The key stages of production address these viewpoints systematically: Requirements Analysis ensures the customer's real needs are captured; Design ensures the developer's code will be maintainable; Implementation produces working functionality for users; Testing verifies correctness; Maintenance ensures the system evolves as needs change. Together, these stages form a framework for producing software that satisfies all stakeholders — which is the fundamental goal of Software Engineering.</p>
+    </div>
+
+    <button class="reset-exam" id="reset-btn" onclick="resetExam()">Reset Exam</button>
+  </div>
+</section>
+
+</div><!-- /container -->
+
+<footer style="background:var(--accent);color:rgba(255,255,255,.7);text-align:center;padding:1.5rem;font-size:.85rem;margin-top:3rem;">
+  CS251 — Introduction to Software Engineering · Lecture 1 Study Guide · Cairo University · Winter 2025
+</footer>
+
+<script>
+/* ── CORRECT ANSWERS ── */
+const CORRECT = { e1:2, e2:2, e3:1, e4:1, e5:2, e6:2, e7:1, e8:1, e9:1, e10:2, e11:1, e12:1, e13:1, e14:1, e15:2 };
+
+const MCQ_ANSWERS = [
+  { q:'e1', correct:2, qtext:'Ariane 5 crash cause', ctext:'An integer overflow when converting a 64-bit float to 16-bit integer' },
+  { q:'e2', correct:2, qtext:'Software definition', ctext:'documentation and configuration data' },
+  { q:'e3', correct:1, qtext:'SE term popularized', ctext:'The 1968 NATO Software Engineering Conference' },
+  { q:'e4', correct:1, qtext:'IEEE SE definition', ctext:'A systematic, disciplined, quantifiable approach to software development and maintenance' },
+  { q:'e5', correct:2, qtext:'User perspective of quality', ctext:'Is easy to learn, efficient to use, and helps them complete their work' },
+  { q:'e6', correct:2, qtext:'SWEBOK 2013 new KA', ctext:'Computing Foundations — underlying CS theory and concepts' },
+  { q:'e7', correct:1, qtext:'Software Construction', ctext:'The creation of working software through coding, testing, and debugging' },
+  { q:'e8', correct:1, qtext:'Swing illustration lesson', ctext:'The importance of clear requirements and communication between stakeholders' },
+  { q:'e9', correct:1, qtext:'Why maintenance is needed', ctext:'Defects are uncovered, environments change, and new requirements emerge over time' },
+  { q:'e10', correct:2, qtext:'Tracks who changed what', ctext:'Software Configuration Management (CNF) — tracking and controlling changes' },
+  { q:'e11', correct:1, qtext:'Requirements deliverable', ctext:'A Software Requirements Specification (SRS) document' },
+  { q:'e12', correct:1, qtext:'Flipped classroom meaning', ctext:'Students watch video lectures before class and do exercises during class time' },
+  { q:'e13', correct:1, qtext:'SE vs Programmer', ctext:'Are broad generalists who communicate, collaborate, and use diverse tools' },
+  { q:'e14', correct:1, qtext:'Why error handling disabled', ctext:'It was disabled for performance reasons, which made the bug invisible' },
+  { q:'e15', correct:2, qtext:'Highest weight component', ctext:'The final exam at the end of the semester (60% of grade)' }
+];
+
+/* ── QUICK CHECK MCQs ── */
+const QB = {
+  q1:{correct:1,fb:'q1-fb'},q2:{correct:1,fb:'q2-fb'},
+  q3:{correct:1,fb:'q3-fb'},q4:{correct:1,fb:'q4-fb'},
+  q5:{correct:1,fb:'q5-fb'},q6:{correct:1,fb:'q6-fb'},
+  q7:{correct:1,fb:'q7-fb'},q8:{correct:1,fb:'q8-fb'}
+};
+
+function checkMCQ(groupId, chosen, correctIndex, btn) {
+  const btns = document.querySelectorAll(`#${groupId} .choice-btn`);
+  btns.forEach(b => b.disabled = true);
+  const fb = document.getElementById(`q${correctIndex}-fb`);
+  if (chosen === QB[`q${correctIndex}`]?.correct ?? chosen === QB[groupId]?.correct) {
+    btn.classList.add('correct');
+    fb.textContent = '✓ Correct!';
+    fb.className = 'feedback show ok';
+  } else {
+    btn.classList.add('wrong');
+    btns[QB[`q${correctIndex}`]?.correct ?? 1].classList.add('correct');
+    fb.textContent = '✗ Not quite — see the highlighted correct answer.';
+    fb.className = 'feedback show no';
+  }
+}
+
+/* Simpler version — index-based */
+(function(){
+  const map = {
+    'q1':{gid:'q1',correct:1,fbid:'q1-fb'},
+    'q2':{gid:'q2',correct:1,fbid:'q2-fb'},
+    'q3':{gid:'q3',correct:1,fbid:'q3-fb'},
+    'q4':{gid:'q4',correct:1,fbid:'q4-fb'},
+    'q5':{gid:'q5',correct:1,fbid:'q5-fb'},
+    'q6':{gid:'q6',correct:1,fbid:'q6-fb'},
+    'q7':{gid:'q7',correct:1,fbid:'q7-fb'},
+    'q8':{gid:'q8',correct:1,fbid:'q8-fb'},
+  };
+  window.checkMCQ = function(gid, chosen, idx, btn) {
+    const key = 'q'+idx;
+    const cfg = map[key];
+    if(!cfg) return;
+    const btns = document.querySelectorAll('#'+gid+' .choice-btn');
+    btns.forEach(b => { b.disabled = true; });
+    if(chosen === cfg.correct) {
+      btn.classList.add('correct');
+      document.getElementById(cfg.fbid).textContent = '✓ Correct!';
+      document.getElementById(cfg.fbid).className = 'feedback show ok';
+    } else {
+      btn.classList.add('wrong');
+      btns[cfg.correct].classList.add('correct');
+      document.getElementById(cfg.fbid).textContent = '✗ Not quite — the correct answer is highlighted.';
+      document.getElementById(cfg.fbid).className = 'feedback show no';
+    }
+  };
+})();
+
+function toggleSample(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('show');
+}
+
+/* ── FINAL EXAM ── */
+function submitExam() {
+  let mcqScore = 0;
+  const reviewHTML = [];
+
+  MCQ_ANSWERS.forEach((item, i) => {
+    const selected = document.querySelector(`input[name="${item.q}"]:checked`);
+    const val = selected ? parseInt(selected.value) : -1;
+    const isCorrect = val === item.correct;
+    if(isCorrect) mcqScore++;
+    reviewHTML.push(`<div class="review-item ${isCorrect?'ok':'no'}">
+      <strong>Q${i+1}: ${item.qtext}</strong><br>
+      ${isCorrect ? '✓ Correct' : `✗ Wrong — Correct: "${item.ctext}"`}
+    </div>`);
+  });
+
+  const essay1 = document.getElementById('essay1').value.trim();
+  const essay2 = document.getElementById('essay2').value.trim();
+  const essayScore = (essay1.length > 30 ? 7.5 : 0) + (essay2.length > 30 ? 7.5 : 0);
+  const total = mcqScore + essayScore;
+  const pct = Math.round((total / 30) * 100);
+
+  document.getElementById('score-display').textContent = total + ' / 30';
+  document.getElementById('pct-display').textContent = pct + '%';
+  const msgs = {90:'🏆 Excellent — Outstanding performance!',70:'👍 Good — Solid understanding.',50:'📖 Pass — Review the missed topics.',0:'📚 Needs improvement — Re-read the material.'};
+  let gm = msgs[0];
+  for(const k of [90,70,50,0]) { if(pct>=k){ gm=msgs[k]; break; } }
+  document.getElementById('grade-msg').textContent = gm;
+  document.getElementById('mcq-review').innerHTML = reviewHTML.join('');
+
+  document.getElementById('exam-form').style.display = 'none';
+  document.getElementById('exam-results').style.display = 'block';
+  document.getElementById('reset-btn').style.display = 'block';
+  document.getElementById('exam-results').scrollIntoView({behavior:'smooth'});
+}
+
+function resetExam() {
+  document.getElementById('exam-form').style.display = 'block';
+  document.getElementById('exam-results').style.display = 'none';
+  document.getElementById('reset-btn').style.display = 'none';
+  document.querySelectorAll('input[type=radio]').forEach(r => r.checked = false);
+  document.getElementById('essay1').value = '';
+  document.getElementById('essay2').value = '';
+  document.getElementById('final-exam').scrollIntoView({behavior:'smooth'});
+}
+
+/* ── SCROLL ANIMATIONS ── */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, {threshold: 0.08});
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+/* ── ASSESSMENT BAR ANIMATION ── */
+const barObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if(e.isIntersecting) {
+      document.querySelectorAll('.bar-fill').forEach(bar => {
+        bar.style.width = bar.dataset.target + '%';
+      });
+    }
+  });
+}, {threshold: 0.3});
+const assessEl = document.getElementById('assess-bars');
+if(assessEl) barObserver.observe(assessEl);
+</script>
+</body>
+</html>

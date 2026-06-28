@@ -1,0 +1,2283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS251 — Lecture 6: Sequence Diagrams</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f1117;
+    --paper: #f5f0e8;
+    --cream: #ede8dc;
+    --accent: #c0392b;
+    --accent2: #2471a3;
+    --accent3: #1e8449;
+    --accent4: #d4ac0d;
+    --mid: #5d6d7e;
+    --light: #a9b7c6;
+    --border: #2c3e50;
+    --card: #ffffff;
+    --highlight: #fdebd0;
+    --code-bg: #1a1a2e;
+    --code-text: #e8f4fd;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.7;
+    font-size: 16px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 80px 40px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 400px; height: 400px;
+    border: 60px solid rgba(192,57,43,0.15);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -30px; left: 60px;
+    width: 200px; height: 200px;
+    border: 40px solid rgba(36,113,163,0.12);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .hero-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+    display: block;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 6vw, 72px);
+    font-weight: 900;
+    line-height: 1.05;
+    margin-bottom: 20px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero-sub {
+    font-size: 15px;
+    color: var(--light);
+    font-weight: 300;
+    letter-spacing: 0.5px;
+  }
+  .hero-meta {
+    margin-top: 40px;
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+    padding-top: 32px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .hero-meta-item {
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .hero-meta-item .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--mid);
+    text-transform: uppercase;
+  }
+  .hero-meta-item .value {
+    font-size: 14px;
+    color: var(--paper);
+    font-weight: 600;
+  }
+
+  /* ── TOC ── */
+  .toc-bar {
+    background: var(--accent);
+    padding: 16px 40px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .toc-bar span {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.6);
+    text-transform: uppercase;
+    margin-right: 8px;
+  }
+  .toc-bar a {
+    font-size: 13px;
+    color: white;
+    text-decoration: none;
+    padding: 4px 12px;
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .toc-bar a:hover { background: rgba(255,255,255,0.15); }
+
+  /* ── MAIN LAYOUT ── */
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 60px 24px;
+  }
+
+  /* ── SECTION ── */
+  .section {
+    margin-bottom: 72px;
+    animation: fadeUp 0.5s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 28px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .section-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid #d5cfc4;
+    border-radius: 4px;
+    padding: 28px;
+    margin-bottom: 20px;
+    box-shadow: 2px 2px 0 #d5cfc4;
+  }
+  .card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--accent2);
+  }
+  .card p { font-size: 15px; color: #3a3a3a; }
+
+  /* ── GRID ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+  @media(max-width:680px){
+    .grid-2,.grid-3 { grid-template-columns: 1fr; }
+    .toc-bar { padding: 12px 20px; }
+    .hero { padding: 50px 20px 40px; }
+    .container { padding: 40px 16px; }
+  }
+
+  /* ── KEY CONCEPT ── */
+  .key-concept {
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 4px;
+    padding: 28px 32px;
+    margin: 28px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .key-concept::before {
+    content: '❝';
+    position: absolute;
+    font-size: 120px;
+    top: -20px; left: 16px;
+    color: rgba(255,255,255,0.05);
+    font-family: Georgia, serif;
+  }
+  .key-concept p {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    line-height: 1.5;
+    position: relative;
+  }
+  .key-concept .kc-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  /* ── HIGHLIGHT BOX ── */
+  .highlight-box {
+    background: var(--highlight);
+    border-left: 4px solid var(--accent4);
+    border-radius: 0 4px 4px 0;
+    padding: 18px 22px;
+    margin: 20px 0;
+  }
+  .highlight-box.blue { background: #eaf2fb; border-color: var(--accent2); }
+  .highlight-box.green { background: #eafaf1; border-color: var(--accent3); }
+  .highlight-box.red { background: #fdf2f2; border-color: var(--accent); }
+
+  /* ── UML DIAGRAM ── */
+  .uml-diagram {
+    background: white;
+    border: 1.5px solid #c0c0c0;
+    border-radius: 4px;
+    padding: 32px;
+    margin: 24px 0;
+    overflow-x: auto;
+  }
+  .uml-diagram svg { max-width: 100%; display: block; margin: 0 auto; }
+
+  /* ── NOTATION TABLE ── */
+  .notation-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: 14px;
+  }
+  .notation-table th {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 12px 16px;
+    text-align: left;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+  .notation-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #e0ddd7;
+    vertical-align: middle;
+  }
+  .notation-table tr:nth-child(even) td { background: var(--cream); }
+  .notation-table tr:hover td { background: #f0ece4; }
+  .notation-table .symbol-cell {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  /* ── STEPS ── */
+  .steps { list-style: none; }
+  .steps li {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+    align-items: flex-start;
+  }
+  .steps li .step-num {
+    background: var(--accent);
+    color: white;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .steps li .step-content { font-size: 15px; }
+  .steps li .step-content strong { color: var(--accent2); }
+
+  /* ── LIFELINE NAME EXAMPLES ── */
+  .lifeline-examples {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .lifeline-ex {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 16px 20px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .lifeline-ex .name {
+    font-size: 15px;
+    font-weight: 600;
+    color: #82cfff;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    text-decoration: underline;
+  }
+  .lifeline-ex .desc { font-size: 12px; color: #a9b7c6; }
+
+  /* ── USE CASE TABLE ── */
+  .uc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    margin: 16px 0;
+  }
+  .uc-table th {
+    background: var(--accent2);
+    color: white;
+    padding: 10px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+  .uc-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #ddd;
+    vertical-align: top;
+  }
+  .uc-table tr:nth-child(even) td { background: #f7f5f0; }
+
+  /* ── BADGE ── */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .badge.red { background: #fdf2f2; color: var(--accent); border: 1px solid var(--accent); }
+  .badge.blue { background: #eaf2fb; color: var(--accent2); border: 1px solid var(--accent2); }
+  .badge.green { background: #eafaf1; color: var(--accent3); border: 1px solid var(--accent3); }
+
+  /* ── WHY NOT CODE ── */
+  .reasons-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 16px; margin: 20px 0; }
+  .reason-card {
+    background: white;
+    border: 1px solid #d5cfc4;
+    border-radius: 4px;
+    padding: 20px;
+    box-shadow: 2px 2px 0 #d5cfc4;
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .reason-card .num {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--cream);
+    line-height: 1;
+    flex-shrink: 0;
+    -webkit-text-stroke: 1.5px var(--accent);
+    color: transparent;
+  }
+  .reason-card h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .reason-card p { font-size: 13px; color: var(--mid); }
+  @media(max-width:580px){ .reasons-grid,.lifeline-examples { grid-template-columns:1fr; } }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: var(--ink);
+    color: var(--mid);
+    padding: 40px;
+    text-align: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+  .footer strong { color: var(--paper); }
+
+  p + p { margin-top: 10px; }
+  ul { padding-left: 22px; margin-top: 8px; }
+  ul li { margin-bottom: 6px; font-size: 15px; }
+
+  hr.divider { border: none; border-top: 1px solid #d5cfc4; margin: 32px 0; }
+
+  /* ══ QUIZ STYLES ══ */
+  .quiz-block {
+    background: #0f1117;
+    border-radius: 6px;
+    padding: 32px 36px;
+    margin: 40px 0 0;
+    color: var(--paper);
+    position: relative;
+    overflow: hidden;
+  }
+  .quiz-block::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--accent);
+  }
+  .quiz-block-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .quiz-block h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: white;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .quiz-diagram-area {
+    background: white;
+    border-radius: 4px;
+    padding: 20px;
+    margin: 0 0 24px;
+    overflow-x: auto;
+  }
+  .quiz-diagram-area svg { max-width: 100%; display: block; margin: 0 auto; }
+  .quiz-diagram-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .quiz-q {
+    margin-bottom: 22px;
+  }
+  .quiz-q-text {
+    font-size: 15px;
+    margin-bottom: 10px;
+    line-height: 1.6;
+    color: #e8e8e8;
+  }
+  .quiz-q-text strong { color: var(--accent4); }
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .quiz-option {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 4px;
+    padding: 10px 16px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #ccc;
+    transition: all 0.2s;
+    text-align: left;
+    font-family: 'Source Sans 3', sans-serif;
+  }
+  .quiz-option:hover { background: rgba(255,255,255,0.1); color: white; border-color: rgba(255,255,255,0.3); }
+  .quiz-option.correct { background: rgba(30,132,73,0.25); border-color: var(--accent3); color: #a9dfbf; }
+  .quiz-option.wrong { background: rgba(192,57,43,0.25); border-color: var(--accent); color: #f1948a; }
+  .quiz-option.reveal { background: rgba(30,132,73,0.15); border-color: rgba(30,132,73,0.4); color: #a9dfbf; }
+  .quiz-option:disabled { cursor: default; }
+  .quiz-feedback {
+    margin-top: 8px;
+    font-size: 13px;
+    padding: 8px 12px;
+    border-radius: 3px;
+    display: none;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: rgba(30,132,73,0.2); color: #a9dfbf; border-left: 3px solid var(--accent3); }
+  .quiz-feedback.err { background: rgba(192,57,43,0.2); color: #f1948a; border-left: 3px solid var(--accent); }
+  .quiz-score-bar {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .quiz-score-display {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+  }
+  .quiz-score-display span { color: var(--accent4); font-weight: 600; }
+  .quiz-submit-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .quiz-submit-btn:hover { opacity: 0.85; }
+  .quiz-submit-btn:disabled { opacity: 0.4; cursor: default; }
+  .quiz-reset-btn {
+    background: transparent;
+    color: rgba(255,255,255,0.4);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 10px 18px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .quiz-reset-btn:hover { color: white; border-color: rgba(255,255,255,0.4); }
+
+  /* ══ FINAL EXAM STYLES ══ */
+  .exam-block {
+    background: #0a0d14;
+    border: 2px solid var(--accent);
+    border-radius: 6px;
+    padding: 36px 40px;
+    margin: 60px 0;
+    position: relative;
+  }
+  .exam-header {
+    text-align: center;
+    margin-bottom: 36px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .exam-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 10px;
+  }
+  .exam-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: white;
+    margin-bottom: 8px;
+  }
+  .exam-meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+  }
+  .exam-section-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent4);
+    margin: 32px 0 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(212,172,13,0.2);
+  }
+  .exam-q {
+    margin-bottom: 26px;
+    color: var(--paper);
+  }
+  .exam-q-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .exam-q-text {
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 12px;
+    color: #e8e8e8;
+  }
+  .exam-diagram-area {
+    background: white;
+    border-radius: 4px;
+    padding: 16px;
+    margin: 12px 0;
+    overflow-x: auto;
+  }
+  .exam-diagram-area svg { max-width: 100%; display: block; margin: 0 auto; }
+  .exam-options { display: flex; flex-direction: column; gap: 7px; }
+  .exam-option {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 3px;
+    padding: 9px 14px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #ccc;
+    transition: all 0.2s;
+    text-align: left;
+    font-family: 'Source Sans 3', sans-serif;
+  }
+  .exam-option:hover { background: rgba(255,255,255,0.09); color: white; }
+  .exam-option.selected { background: rgba(36,113,163,0.25); border-color: var(--accent2); color: #aed6f1; }
+  .exam-option.correct { background: rgba(30,132,73,0.25); border-color: var(--accent3); color: #a9dfbf; }
+  .exam-option.wrong { background: rgba(192,57,43,0.25); border-color: var(--accent); color: #f1948a; }
+  .exam-option.reveal { background: rgba(30,132,73,0.12); border-color: rgba(30,132,73,0.3); }
+  .exam-action-bar {
+    margin-top: 36px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .exam-submit-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 14px 36px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: opacity 0.2s;
+  }
+  .exam-submit-btn:hover { opacity: 0.85; }
+  .exam-result-panel {
+    display: none;
+    margin-top: 28px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 4px;
+    padding: 24px;
+    color: white;
+    text-align: center;
+  }
+  .exam-result-panel.show { display: block; }
+  .exam-result-score {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px;
+    font-weight: 900;
+    color: var(--accent4);
+    line-height: 1;
+  }
+  .exam-result-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 6px;
+    letter-spacing: 2px;
+  }
+  .exam-result-grade {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    margin-top: 12px;
+    color: white;
+  }
+
+  /* ══ ESSAY QUESTION ══ */
+  .essay-block {
+    background: #12001a;
+    border: 2px solid var(--accent4);
+    border-radius: 6px;
+    padding: 36px 40px;
+    margin: 40px 0;
+    color: var(--paper);
+  }
+  .essay-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--accent4);
+    display: block;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .essay-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: white;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(212,172,13,0.25);
+  }
+  .essay-diagram { background: white; border-radius: 4px; padding: 20px; margin: 16px 0; overflow-x: auto; }
+  .essay-diagram svg { max-width: 100%; display: block; margin: 0 auto; }
+  .essay-question-text { font-size: 15px; color: #e8e8e8; line-height: 1.7; margin-bottom: 16px; }
+  .essay-parts { list-style: none; padding: 0; }
+  .essay-parts li {
+    display: flex; gap: 14px; margin-bottom: 14px;
+    font-size: 14px; color: #ccc; align-items: flex-start;
+  }
+  .essay-part-num {
+    background: var(--accent4);
+    color: #0f1117;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .essay-marks {
+    margin-top: 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+    display: flex; gap: 24px; flex-wrap: wrap;
+  }
+  .essay-marks span { color: var(--accent4); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<header class="hero">
+  <span class="hero-label">CS251 · Software Engineering · Winter 2026</span>
+  <h1>Lecture 6:<br><span>Sequence</span><br>Diagrams</h1>
+  <p class="hero-sub">Dynamic Modeling — How Objects Collaborate at Runtime</p>
+  <div class="hero-meta">
+    <div class="hero-meta-item">
+      <span class="label">Instructor</span>
+      <span class="value">Mohammad El-Ramly, PhD</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="label">Based on</span>
+      <span class="value">Lethbridge / Laganière — OOSE Ch. 8</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="label">Topics</span>
+      <span class="value">Modeling · Interaction Diagrams · UML Notation</span>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════ TOC BAR ═══════════════ -->
+<nav class="toc-bar">
+  <span>Jump to →</span>
+  <a href="#modeling">Modeling</a>
+  <a href="#interaction">Interaction Diagrams</a>
+  <a href="#sequence">Sequence Diagrams</a>
+  <a href="#notation">Notation</a>
+  <a href="#examples">Examples</a>
+  <a href="#library">Library System</a>
+  <a href="#whynot">Why Not Code?</a>
+</nav>
+
+<div class="container">
+
+<!-- ═══════════════ S1: WHAT IS MODELING ═══════════════ -->
+<section class="section" id="modeling">
+  <div class="section-header">
+    <span class="section-num">01 —</span>
+    <h2 class="section-title">What Is Modeling?</h2>
+  </div>
+
+  <div class="key-concept">
+    <span class="kc-label">Core Definition</span>
+    <p>Modeling consists of building an <em>abstraction of reality</em> — a simplified representation that ignores irrelevant details and highlights only what matters for a specific purpose.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>📐 Why Simplify?</h3>
+      <p>Modern software is enormous. Windows 10 has <strong>&gt; 50 million lines of code</strong>. No single developer can hold all of it in their head. We need maps, not territory.</p>
+    </div>
+    <div class="card">
+      <h3>🎯 Relevance is Contextual</h3>
+      <p>What counts as "relevant" depends entirely on the <strong>purpose of the model</strong>. A street map leaves out building interiors — irrelevant for navigation, essential for architecture.</p>
+    </div>
+  </div>
+
+  <div class="highlight-box">
+    <strong>The 80/20 Rule (Pareto Principle):</strong> You can model 80% of all problems using just 20% of UML's features. This course focuses on that critical 20%: Use Case Diagrams, Class Diagrams, <strong>Sequence Diagrams</strong>, and State Diagrams.
+  </div>
+
+  <hr class="divider">
+
+  <h3 style="font-family:'Playfair Display',serif;font-size:20px;margin-bottom:16px;">Application Domain vs. Solution Domain</h3>
+  <div class="grid-2">
+    <div class="card">
+      <h3>🌍 Application Domain</h3>
+      <p><span class="badge blue">Requirements Analysis</span></p>
+      <p style="margin-top:10px;">The real-world environment the software must operate in — the problem space. What do users actually need?</p>
+    </div>
+    <div class="card">
+      <h3>💻 Solution Domain</h3>
+      <p><span class="badge green">System & Object Design</span></p>
+      <p style="margin-top:10px;">The technologies and architectures available to build the system — the solution space. How do we build it?</p>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Playfair Display',serif;font-size:20px;margin:24px 0 16px;">The 4 Core UML Diagram Types</h3>
+  <table class="notation-table">
+    <thead>
+      <tr><th>Diagram Type</th><th>What It Shows</th><th>View</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Use Case Diagrams</strong></td>
+        <td>Functional behavior as seen by the user</td>
+        <td><span class="badge blue">External</span></td>
+      </tr>
+      <tr>
+        <td><strong>Class Diagrams</strong></td>
+        <td>Static structure: objects, attributes, associations</td>
+        <td><span class="badge green">Static</span></td>
+      </tr>
+      <tr>
+        <td><strong>Sequence Diagrams ★</strong></td>
+        <td>Dynamic behavior between objects to implement use cases</td>
+        <td><span class="badge red">Dynamic</span></td>
+      </tr>
+      <tr>
+        <td><strong>State Diagrams</strong></td>
+        <td>Dynamic behavior of an individual object over time</td>
+        <td><span class="badge red">Dynamic</span></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ══ MINI QUIZ 1 ══ -->
+<div class="quiz-block" id="quiz1">
+  <div class="quiz-block-title">Mini Quiz — Section 01</div>
+  <h3>What Is Modeling?</h3>
+
+  <!-- Q1: Diagram-based -->
+  <div class="quiz-diagram-label">📊 Look at the diagram below, then answer Q1</div>
+  <div class="quiz-diagram-area">
+    <svg viewBox="0 0 600 130" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Mono,monospace" font-size="12">
+      <!-- 4 UML boxes -->
+      <rect x="10" y="20" width="120" height="80" rx="3" fill="#eaf2fb" stroke="#2471a3" stroke-width="1.5"/>
+      <text x="70" y="52" text-anchor="middle" font-family="Playfair Display,serif" font-size="13" fill="#2471a3" font-weight="700">Use Case</text>
+      <text x="70" y="70" text-anchor="middle" font-size="10" fill="#5d6d7e">Diagram</text>
+      <text x="70" y="88" text-anchor="middle" font-size="9" fill="#2471a3">External View</text>
+
+      <rect x="160" y="20" width="120" height="80" rx="3" fill="#eafaf1" stroke="#1e8449" stroke-width="1.5"/>
+      <text x="220" y="52" text-anchor="middle" font-family="Playfair Display,serif" font-size="13" fill="#1e8449" font-weight="700">Class</text>
+      <text x="220" y="70" text-anchor="middle" font-size="10" fill="#5d6d7e">Diagram</text>
+      <text x="220" y="88" text-anchor="middle" font-size="9" fill="#1e8449">Static View</text>
+
+      <rect x="310" y="20" width="140" height="80" rx="3" fill="#fdf2f2" stroke="#c0392b" stroke-width="2.5"/>
+      <text x="380" y="48" text-anchor="middle" font-family="Playfair Display,serif" font-size="13" fill="#c0392b" font-weight="700">Sequence</text>
+      <text x="380" y="64" text-anchor="middle" font-size="10" fill="#5d6d7e">Diagram ★</text>
+      <text x="380" y="82" text-anchor="middle" font-size="9" fill="#c0392b">Dynamic View</text>
+
+      <rect x="470" y="20" width="115" height="80" rx="3" fill="#fef9e7" stroke="#d4ac0d" stroke-width="1.5"/>
+      <text x="527" y="52" text-anchor="middle" font-family="Playfair Display,serif" font-size="13" fill="#d4ac0d" font-weight="700">State</text>
+      <text x="527" y="70" text-anchor="middle" font-size="10" fill="#5d6d7e">Diagram</text>
+      <text x="527" y="88" text-anchor="middle" font-size="9" fill="#d4ac0d">Dynamic View</text>
+
+      <text x="300" y="118" text-anchor="middle" font-size="10" fill="#888">Which box is highlighted in this lecture?</text>
+    </svg>
+  </div>
+
+  <div class="quiz-q" id="q1-1">
+    <div class="quiz-q-text"><strong>Q1.</strong> Based on the diagram above, which UML diagram type is the focus of this lecture (highlighted with a thick red border)?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="selectOpt(this,'q1-1','a')">A) Class Diagram — shows static structure</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q1-1','b')">B) Use Case Diagram — shows external behavior</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q1-1','c')">C) Sequence Diagram — shows dynamic behavior between objects</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q1-1','d')">D) State Diagram — shows individual object lifecycle</button>
+    </div>
+    <div class="quiz-feedback" id="fb-q1-1"></div>
+  </div>
+
+  <div class="quiz-q" id="q1-2">
+    <div class="quiz-q-text"><strong>Q2.</strong> A modeling simplification ignores irrelevant details. Which of these best illustrates this idea?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="selectOpt(this,'q1-2','a')">A) A street map that leaves out building interiors</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q1-2','b')">B) A photograph that shows everything</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q1-2','c')">C) A textbook that covers all 100% of UML features</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q1-2','d')">D) A database with every record from all systems</button>
+    </div>
+    <div class="quiz-feedback" id="fb-q1-2"></div>
+  </div>
+
+  <div class="quiz-q" id="q1-3">
+    <div class="quiz-q-text"><strong>Q3.</strong> According to the Pareto (80/20) principle in UML, what percentage of UML features covers 80% of all problems?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="selectOpt(this,'q1-3','a')">A) 80%</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q1-3','b')">B) 50%</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q1-3','c')">C) 20%</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q1-3','d')">D) 10%</button>
+    </div>
+    <div class="quiz-feedback" id="fb-q1-3"></div>
+  </div>
+
+  <div class="quiz-q" id="q1-4">
+    <div class="quiz-q-text"><strong>Q4.</strong> In the four UML diagram types shown above, which ones are labeled "Dynamic"?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="selectOpt(this,'q1-4','a')">A) Use Case Diagram and Class Diagram</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q1-4','b')">B) Sequence Diagram and State Diagram</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q1-4','c')">C) Class Diagram and Sequence Diagram</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q1-4','d')">D) All four are dynamic</button>
+    </div>
+    <div class="quiz-feedback" id="fb-q1-4"></div>
+  </div>
+
+  <div class="quiz-q" id="q1-5">
+    <div class="quiz-q-text"><strong>Q5.</strong> The "Application Domain" corresponds to which phase of software engineering?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="selectOpt(this,'q1-5','a')">A) System Design — how to build it</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q1-5','b')">B) Requirements Analysis — what users actually need</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q1-5','c')">C) Object Design — class hierarchies</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q1-5','d')">D) Testing — validating the final product</button>
+    </div>
+    <div class="quiz-feedback" id="fb-q1-5"></div>
+  </div>
+
+  <div class="quiz-score-bar">
+    <div class="quiz-score-display">Score: <span id="score1">—</span> / 5</div>
+    <button class="quiz-submit-btn" onclick="submitQuiz('quiz1',{
+      'q1-1':'c','q1-2':'a','q1-3':'c','q1-4':'b','q1-5':'b'
+    },['Sequence Diagram is the focus — it has the thick red border.','A street map abstracts away building interiors — exactly what modeling does.','The 80/20 rule: 20% of UML features solve 80% of problems.','Sequence Diagram and State Diagram are both tagged Dynamic.','Application Domain = Requirements Analysis = the problem space.'])">
+      Check Answers
+    </button>
+    <button class="quiz-reset-btn" onclick="resetQuiz('quiz1',5,'score1')">Reset</button>
+  </div>
+</div>
+
+<!-- ═══════════════ S2: INTERACTION DIAGRAMS ═══════════════ -->
+<section class="section" id="interaction">
+  <div class="section-header">
+    <span class="section-num">02 —</span>
+    <h2 class="section-title">Interaction Diagrams</h2>
+  </div>
+
+  <div class="key-concept">
+    <span class="kc-label">Purpose</span>
+    <p>Interaction diagrams model the <em>dynamic aspects</em> of a software system — they help you visualize how the system actually runs, step by step.</p>
+  </div>
+
+  <p>An interaction diagram is built from <strong>two inputs</strong>:</p>
+  <ul style="margin:12px 0 20px;">
+    <li>A <strong>use case</strong> (or user story) — defines <em>what</em> needs to happen</li>
+    <li>A <strong>class diagram</strong> — defines <em>who</em> participates (the objects)</li>
+  </ul>
+  <p>The goal is to show how a set of objects accomplish the required interaction with an actor — revealing which object calls which, in what order, and with what data.</p>
+
+  <h3 style="font-family:'Playfair Display',serif;font-size:20px;margin:24px 0 14px;">Elements in Interaction Diagrams</h3>
+  <div class="grid-3">
+    <div class="card">
+      <h3>🟦 Instances of Classes</h3>
+      <p>Shown as boxes with the class and object identifier <u>underlined</u>. They represent specific objects involved in the interaction.</p>
+    </div>
+    <div class="card">
+      <h3>🧍 Actors</h3>
+      <p>Shown with the stick-person symbol — exactly as in use case diagrams. They initiate or participate in the interaction.</p>
+    </div>
+    <div class="card">
+      <h3>➡️ Messages</h3>
+      <p>Shown as arrows from actor to object, or from object to object. Each arrow represents a method call or signal.</p>
+    </div>
+  </div>
+
+  <div class="highlight-box blue">
+    <strong>Two Types of Interaction Diagrams:</strong>
+    <ul style="margin-top:8px;">
+      <li><strong>Sequence Diagrams</strong> — emphasize the time ordering of messages (vertical axis = time)</li>
+      <li><strong>Communication Diagrams</strong> — emphasize the structural relationships between objects</li>
+    </ul>
+    <p style="margin-top:8px;">You should develop a <strong>class diagram and use case model first</strong> before creating an interaction diagram.</p>
+  </div>
+</section>
+
+<!-- ══ MINI QUIZ 2 ══ -->
+<div class="quiz-block" id="quiz2">
+  <div class="quiz-block-title">Mini Quiz — Section 02</div>
+  <h3>Interaction Diagrams</h3>
+
+  <!-- Diagram for Q1 -->
+  <div class="quiz-diagram-label">📊 Study this diagram showing the two inputs to an Interaction Diagram</div>
+  <div class="quiz-diagram-area">
+    <svg viewBox="0 0 560 120" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Mono,monospace" font-size="11">
+      <!-- Use Case box -->
+      <rect x="20" y="20" width="160" height="70" rx="4" fill="#eaf2fb" stroke="#2471a3" stroke-width="2"/>
+      <text x="100" y="48" text-anchor="middle" font-family="Playfair Display,serif" font-size="14" fill="#2471a3" font-weight="700">Use Case</text>
+      <text x="100" y="66" text-anchor="middle" font-size="10" fill="#5d6d7e">Defines WHAT</text>
+      <text x="100" y="80" text-anchor="middle" font-size="9" fill="#888">needs to happen</text>
+      <!-- Arrow -->
+      <line x1="180" y1="55" x2="230" y2="55" stroke="#0f1117" stroke-width="2"/>
+      <polygon points="228,50 240,55 228,60" fill="#0f1117"/>
+      <!-- Class Diagram box -->
+      <rect x="240" y="20" width="160" height="70" rx="4" fill="#eafaf1" stroke="#1e8449" stroke-width="2"/>
+      <text x="320" y="48" text-anchor="middle" font-family="Playfair Display,serif" font-size="14" fill="#1e8449" font-weight="700">Class Diagram</text>
+      <text x="320" y="66" text-anchor="middle" font-size="10" fill="#5d6d7e">Defines WHO</text>
+      <text x="320" y="80" text-anchor="middle" font-size="9" fill="#888">participates (objects)</text>
+      <!-- Arrow -->
+      <line x1="400" y1="55" x2="448" y2="55" stroke="#0f1117" stroke-width="2"/>
+      <polygon points="446,50 458,55 446,60" fill="#0f1117"/>
+      <!-- Result box -->
+      <rect x="460" y="20" width="90" height="70" rx="4" fill="#fdf2f2" stroke="#c0392b" stroke-width="2"/>
+      <text x="505" y="52" text-anchor="middle" font-family="Playfair Display,serif" font-size="12" fill="#c0392b" font-weight="700">Interaction</text>
+      <text x="505" y="68" text-anchor="middle" font-size="10" fill="#c0392b">Diagram</text>
+      <!-- label -->
+      <text x="280" y="110" text-anchor="middle" font-size="10" fill="#888">An Interaction Diagram = Use Case + Class Diagram</text>
+    </svg>
+  </div>
+
+  <div class="quiz-q" id="q2-1">
+    <div class="quiz-q-text"><strong>Q1.</strong> Based on the diagram above, what are the two required inputs to build an interaction diagram?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="selectOpt(this,'q2-1','a')">A) A database schema and a user interface mockup</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q2-1','b')">B) A use case and a class diagram</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q2-1','c')">C) A state diagram and a sequence diagram</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q2-1','d')">D) A deployment diagram and a component diagram</button>
+    </div>
+    <div class="quiz-feedback" id="fb-q2-1"></div>
+  </div>
+
+  <div class="quiz-q" id="q2-2">
+    <div class="quiz-q-text"><strong>Q2.</strong> What is the main difference between a Sequence Diagram and a Communication Diagram?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="selectOpt(this,'q2-2','a')">A) Sequence Diagrams show static structure; Communication Diagrams show time ordering</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q2-2','b')">B) Sequence Diagrams emphasize time ordering; Communication Diagrams emphasize structural relationships</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q2-2','c')">C) They are identical — just different names</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q2-2','d')">D) Communication Diagrams only show actors; Sequence Diagrams only show objects</button>
+    </div>
+    <div class="quiz-feedback" id="fb-q2-2"></div>
+  </div>
+
+  <div class="quiz-q" id="q2-3">
+    <div class="quiz-q-text"><strong>Q3.</strong> Actors in an interaction diagram are shown using which symbol?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="selectOpt(this,'q2-3','a')">A) A rectangle with an underlined name</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q2-3','b')">B) A dashed circle</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q2-3','c')">C) A stick-person symbol</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q2-3','d')">D) A diamond shape</button>
+    </div>
+    <div class="quiz-feedback" id="fb-q2-3"></div>
+  </div>
+
+  <div class="quiz-q" id="q2-4">
+    <div class="quiz-q-text"><strong>Q4.</strong> What does the label on a lifeline box represent? (e.g., the box labeled <code>:CourseSection</code>)</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="selectOpt(this,'q2-4','a')">A) An abstract class that cannot be instantiated</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q2-4','b')">B) A specific object (instance of a class) involved in the interaction</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q2-4','c')">C) A database table</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q2-4','d')">D) A message sent between objects</button>
+    </div>
+    <div class="quiz-feedback" id="fb-q2-4"></div>
+  </div>
+
+  <div class="quiz-q" id="q2-5">
+    <div class="quiz-q-text"><strong>Q5.</strong> According to best practice, what must you develop BEFORE creating an interaction diagram?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="selectOpt(this,'q2-5','a')">A) Unit tests and integration tests</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q2-5','b')">B) A class diagram and a use case model</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q2-5','c')">C) A deployment architecture</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q2-5','d')">D) A detailed database schema</button>
+    </div>
+    <div class="quiz-feedback" id="fb-q2-5"></div>
+  </div>
+
+  <div class="quiz-score-bar">
+    <div class="quiz-score-display">Score: <span id="score2">—</span> / 5</div>
+    <button class="quiz-submit-btn" onclick="submitQuiz('quiz2',{
+      'q2-1':'b','q2-2':'b','q2-3':'c','q2-4':'b','q2-5':'b'
+    },['Use Case defines WHAT + Class Diagram defines WHO = Interaction Diagram.','Sequence → time ordering (vertical). Communication → structural relationships.','Actors use the stick-person symbol, same as in use case diagrams.','A lifeline box represents a specific object (instance) involved in the interaction.','Best practice: class diagram + use case model first, then interaction diagram.'])">
+      Check Answers
+    </button>
+    <button class="quiz-reset-btn" onclick="resetQuiz('quiz2',5,'score2')">Reset</button>
+  </div>
+</div>
+
+<!-- ═══════════════ S3: SEQUENCE DIAGRAMS ═══════════════ -->
+<section class="section" id="sequence">
+  <div class="section-header">
+    <span class="section-num">03 —</span>
+    <h2 class="section-title">Sequence Diagrams</h2>
+  </div>
+
+  <div class="key-concept">
+    <span class="kc-label">Definition</span>
+    <p>A sequence diagram shows the <em>sequence of messages</em> exchanged by the set of objects performing a certain task — arranged so that time flows downward.</p>
+  </div>
+
+  <h3 style="font-family:'Playfair Display',serif;font-size:20px;margin:24px 0 14px;">Key Layout Rules</h3>
+  <ul class="steps">
+    <li>
+      <span class="step-num">1</span>
+      <span class="step-content"><strong>Objects arranged horizontally</strong> — each participant gets a column at the top of the diagram, placed side by side.</span>
+    </li>
+    <li>
+      <span class="step-num">2</span>
+      <span class="step-content"><strong>Initiating actor on the left</strong> — whoever starts the interaction goes first (leftmost position).</span>
+    </li>
+    <li>
+      <span class="step-num">3</span>
+      <span class="step-content"><strong>Vertical axis = Time</strong> — messages higher up happen earlier; lower messages happen later.</span>
+    </li>
+    <li>
+      <span class="step-num">4</span>
+      <span class="step-content"><strong>Lifelines drop downward</strong> — a dashed vertical line hangs from each participant representing their existence over time.</span>
+    </li>
+    <li>
+      <span class="step-num">5</span>
+      <span class="step-content"><strong>Activation boxes on lifelines</strong> — a thin rectangle on a lifeline shows when that object is actively processing (executing a method).</span>
+    </li>
+    <li>
+      <span class="step-num">6</span>
+      <span class="step-content"><strong>Messages as arrows</strong> — horizontal arrows between activation boxes represent method calls. Each arrow is labeled with the message name, and optionally arguments and return values.</span>
+    </li>
+  </ul>
+
+  <!-- Visual reference diagram -->
+  <div class="uml-diagram">
+    <svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Mono, monospace" font-size="12">
+      <!-- Title -->
+      <text x="10" y="18" font-family="Playfair Display, serif" font-size="14" font-weight="700" fill="#0f1117">Anatomy of a Sequence Diagram</text>
+
+      <!-- sd frame -->
+      <rect x="10" y="30" width="740" height="260" fill="none" stroke="#0f1117" stroke-width="1.5" rx="2"/>
+      <rect x="10" y="30" width="75" height="22" fill="#0f1117"/>
+      <text x="17" y="46" fill="white" font-size="11" font-weight="600">sd Frame</text>
+
+      <!-- Actor (stick figure) -->
+      <circle cx="70" cy="80" r="10" fill="none" stroke="#c0392b" stroke-width="2"/>
+      <line x1="70" y1="90" x2="70" y2="120" stroke="#c0392b" stroke-width="2"/>
+      <line x1="50" y1="100" x2="90" y2="100" stroke="#c0392b" stroke-width="2"/>
+      <line x1="70" y1="120" x2="55" y2="140" stroke="#c0392b" stroke-width="2"/>
+      <line x1="70" y1="120" x2="85" y2="140" stroke="#c0392b" stroke-width="2"/>
+      <text x="46" y="160" fill="#c0392b" font-size="11">:Librarian</text>
+      <!-- actor lifeline -->
+      <line x1="70" y1="145" x2="70" y2="280" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="5,4"/>
+
+      <!-- Object 1: :GUI -->
+      <rect x="195" y="60" width="90" height="30" fill="white" stroke="#2471a3" stroke-width="1.5"/>
+      <text x="240" y="80" text-anchor="middle" fill="#2471a3" font-size="12" text-decoration="underline">:GUI</text>
+      <line x1="240" y1="90" x2="240" y2="280" stroke="#2471a3" stroke-width="1.5" stroke-dasharray="5,4"/>
+
+      <!-- Object 2: :LibrarySystem -->
+      <rect x="360" y="60" width="130" height="30" fill="white" stroke="#1e8449" stroke-width="1.5"/>
+      <text x="425" y="80" text-anchor="middle" fill="#1e8449" font-size="12" text-decoration="underline">:LibrarySystem</text>
+      <line x1="425" y1="90" x2="425" y2="280" stroke="#1e8449" stroke-width="1.5" stroke-dasharray="5,4"/>
+
+      <!-- Object 3: :User -->
+      <rect x="570" y="60" width="100" height="30" fill="white" stroke="#7d3c98" stroke-width="1.5"/>
+      <text x="620" y="80" text-anchor="middle" fill="#7d3c98" font-size="12" text-decoration="underline">aUser:User</text>
+      <line x1="620" y1="90" x2="620" y2="280" stroke="#7d3c98" stroke-width="1.5" stroke-dasharray="5,4"/>
+
+      <!-- Activation boxes -->
+      <rect x="65" y="145" width="10" height="100" fill="#fdebd0" stroke="#c0392b" stroke-width="1"/>
+      <rect x="235" y="155" width="10" height="80" fill="#eaf2fb" stroke="#2471a3" stroke-width="1"/>
+      <rect x="420" y="170" width="10" height="60" fill="#eafaf1" stroke="#1e8449" stroke-width="1"/>
+      <rect x="615" y="185" width="10" height="30" fill="#f5eef8" stroke="#7d3c98" stroke-width="1"/>
+
+      <!-- Message 1: actor → GUI (synchronous) -->
+      <line x1="75" y1="155" x2="233" y2="155" stroke="#0f1117" stroke-width="1.5" marker-end="url(#arrow-sync)"/>
+      <text x="140" y="150" text-anchor="middle" fill="#0f1117" font-size="10">checkUserStatus(ID)</text>
+
+      <!-- Message 2: GUI → LibrarySystem (synchronous) -->
+      <line x1="245" y1="170" x2="418" y2="170" stroke="#0f1117" stroke-width="1.5" marker-end="url(#arrow-sync)"/>
+      <text x="330" y="165" text-anchor="middle" fill="#0f1117" font-size="10">checkUserStatus(ID)</text>
+
+      <!-- Message 3: LibrarySystem → User (synchronous) -->
+      <line x1="430" y1="185" x2="613" y2="185" stroke="#0f1117" stroke-width="1.5" marker-end="url(#arrow-sync)"/>
+      <text x="520" y="180" text-anchor="middle" fill="#0f1117" font-size="10">checkStatus()</text>
+
+      <!-- Reply: User → LibrarySystem (dashed) -->
+      <line x1="613" y1="215" x2="430" y2="215" stroke="#7d3c98" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow-reply)"/>
+      <text x="520" y="212" text-anchor="middle" fill="#7d3c98" font-size="10">status: UserStatus</text>
+
+      <!-- Reply: LibrarySystem → GUI (dashed) -->
+      <line x1="418" y1="230" x2="245" y2="230" stroke="#1e8449" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow-reply2)"/>
+      <text x="330" y="227" text-anchor="middle" fill="#1e8449" font-size="10">allowed: Boolean</text>
+
+      <!-- Arrow markers -->
+      <defs>
+        <marker id="arrow-sync" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+          <polygon points="0 0, 10 3.5, 0 7" fill="#0f1117"/>
+        </marker>
+        <marker id="arrow-reply" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+          <polygon points="0 0, 10 3.5, 0 7" fill="#7d3c98"/>
+        </marker>
+        <marker id="arrow-reply2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+          <polygon points="0 0, 10 3.5, 0 7" fill="#1e8449"/>
+        </marker>
+      </defs>
+
+      <!-- Annotations -->
+      <text x="28" y="158" fill="#c0392b" font-size="9">Actor</text>
+      <text x="14" y="270" fill="#666" font-size="9">← Lifeline (dashed)</text>
+      <text x="145" y="250" fill="#666" font-size="9">← Activation Box</text>
+      <line x1="188" y1="248" x2="235" y2="240" stroke="#666" stroke-width="0.8"/>
+
+      <!-- Time arrow -->
+      <line x1="730" y1="60" x2="730" y2="270" stroke="#bbb" stroke-width="1" marker-end="url(#arrow-time)"/>
+      <text x="736" y="170" fill="#999" font-size="9">Time</text>
+      <marker id="arrow-time" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+        <polygon points="0 0, 6 3, 0 6" fill="#bbb"/>
+      </marker>
+    </svg>
+  </div>
+</section>
+
+<!-- ══ MINI QUIZ 3 ══ -->
+<div class="quiz-block" id="quiz3">
+  <div class="quiz-block-title">Mini Quiz — Section 03</div>
+  <h3>Sequence Diagrams</h3>
+
+  <!-- Diagram Q1 -->
+  <div class="quiz-diagram-label">📊 Study the Anatomy diagram below then answer Q1 &amp; Q2</div>
+  <div class="quiz-diagram-area">
+    <svg viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Mono,monospace" font-size="11">
+      <defs>
+        <marker id="q3a1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#0f1117"/></marker>
+        <marker id="q3r1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polyline points="0 0,10 3.5,0 7" fill="none" stroke="#7d3c98" stroke-width="1.5"/></marker>
+      </defs>
+      <!-- sd frame -->
+      <rect x="5" y="5" width="590" height="185" fill="none" stroke="#0f1117" stroke-width="1.5"/>
+      <rect x="5" y="5" width="110" height="18" fill="#0f1117"/>
+      <text x="9" y="18" fill="white" font-size="9">sd ExampleDiagram</text>
+      <!-- Actor -->
+      <circle cx="50" cy="45" r="9" fill="none" stroke="#c0392b" stroke-width="2"/>
+      <line x1="50" y1="54" x2="50" y2="72" stroke="#c0392b" stroke-width="2"/>
+      <line x1="35" y1="62" x2="65" y2="62" stroke="#c0392b" stroke-width="2"/>
+      <line x1="50" y1="72" x2="38" y2="85" stroke="#c0392b" stroke-width="2"/>
+      <line x1="50" y1="72" x2="62" y2="85" stroke="#c0392b" stroke-width="2"/>
+      <text x="25" y="98" fill="#c0392b" font-size="9">:Actor</text>
+      <line x1="50" y1="90" x2="50" y2="185" stroke="#c0392b" stroke-width="1" stroke-dasharray="5,4"/>
+      <!-- Object A -->
+      <rect x="170" y="30" width="80" height="24" fill="white" stroke="#2471a3" stroke-width="1.5"/>
+      <text x="210" y="46" text-anchor="middle" fill="#2471a3" font-size="11" text-decoration="underline">:ObjectA</text>
+      <line x1="210" y1="54" x2="210" y2="185" stroke="#2471a3" stroke-width="1" stroke-dasharray="5,4"/>
+      <!-- Object B -->
+      <rect x="380" y="30" width="80" height="24" fill="white" stroke="#1e8449" stroke-width="1.5"/>
+      <text x="420" y="46" text-anchor="middle" fill="#1e8449" font-size="11" text-decoration="underline">:ObjectB</text>
+      <line x1="420" y1="54" x2="420" y2="185" stroke="#1e8449" stroke-width="1" stroke-dasharray="5,4"/>
+      <!-- Activation boxes -->
+      <rect x="46" y="98" width="8" height="70" fill="#fdebd0" stroke="#c0392b" stroke-width="1"/>
+      <rect x="206" y="108" width="8" height="50" fill="#eaf2fb" stroke="#2471a3" stroke-width="1"/>
+      <rect x="416" y="122" width="8" height="22" fill="#eafaf1" stroke="#1e8449" stroke-width="1"/>
+      <!-- Messages -->
+      <line x1="54" y1="108" x2="204" y2="108" stroke="#0f1117" stroke-width="1.5" marker-end="url(#q3a1)"/>
+      <text x="127" y="104" text-anchor="middle" fill="#0f1117" font-size="9">doAction()</text>
+      <line x1="214" y1="122" x2="414" y2="122" stroke="#0f1117" stroke-width="1.5" marker-end="url(#q3a1)"/>
+      <text x="314" y="118" text-anchor="middle" fill="#0f1117" font-size="9">processData()</text>
+      <line x1="414" y1="144" x2="214" y2="144" stroke="#7d3c98" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#q3r1)"/>
+      <text x="314" y="140" text-anchor="middle" fill="#7d3c98" font-size="9">result</text>
+      <line x1="206" y1="158" x2="54" y2="158" stroke="#2471a3" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#q3a1)"/>
+      <text x="127" y="154" text-anchor="middle" fill="#2471a3" font-size="9">displayResult</text>
+      <!-- labels -->
+      <text x="8" y="132" fill="#888" font-size="8">Lifeline ↓</text>
+      <text x="160" y="175" fill="#888" font-size="8">← Activation Box</text>
+      <text x="510" y="35" fill="#555" font-size="8">Time ↓</text>
+    </svg>
+  </div>
+
+  <div class="quiz-q" id="q3-1">
+    <div class="quiz-q-text"><strong>Q1.</strong> In the diagram above, what does the thin rectangle drawn ON the lifeline of :ObjectA represent?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="selectOpt(this,'q3-1','a')">A) The object's class name</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q3-1','b')">B) An activation box — showing the object is currently executing a method</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q3-1','c')">C) A return message going back to the actor</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q3-1','d')">D) A guard condition (like opt or alt)</button>
+    </div>
+    <div class="quiz-feedback" id="fb-q3-1"></div>
+  </div>
+
+  <div class="quiz-q" id="q3-2">
+    <div class="quiz-q-text"><strong>Q2.</strong> Looking at the diagram above, the dashed arrow going from :ObjectB BACK to :ObjectA (labeled "result") represents what type of message?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="selectOpt(this,'q3-2','a')">A) A synchronous call — solid filled arrowhead</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q3-2','b')">B) An asynchronous message that doesn't wait</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q3-2','c')">C) A reply / return message — dashed line going back to the caller</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q3-2','d')">D) A create message that instantiates a new object</button>
+    </div>
+    <div class="quiz-feedback" id="fb-q3-2"></div>
+  </div>
+
+  <div class="quiz-q" id="q3-3">
+    <div class="quiz-q-text"><strong>Q3.</strong> In a sequence diagram, time flows in which direction?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="selectOpt(this,'q3-3','a')">A) Left to right (horizontal)</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q3-3','b')">B) Right to left</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q3-3','c')">C) Top to bottom (vertical)</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q3-3','d')">D) It has no time axis</button>
+    </div>
+    <div class="quiz-feedback" id="fb-q3-3"></div>
+  </div>
+
+  <div class="quiz-q" id="q3-4">
+    <div class="quiz-q-text"><strong>Q4.</strong> Which participant is always placed in the leftmost position in a sequence diagram?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="selectOpt(this,'q3-4','a')">A) The class with the most methods</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q3-4','b')">B) The actor or object that initiates the interaction</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q3-4','c')">C) The database object</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q3-4','d')">D) The object with the most messages</button>
+    </div>
+    <div class="quiz-feedback" id="fb-q3-4"></div>
+  </div>
+
+  <div class="quiz-q" id="q3-5">
+    <div class="quiz-q-text"><strong>Q5.</strong> What does the dashed vertical line hanging from each participant's box in a sequence diagram represent?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="selectOpt(this,'q3-5','a')">A) An inheritance relationship between classes</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q3-5','b')">B) A return message</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q3-5','c')">C) The lifeline — representing the object's existence over time</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q3-5','d')">D) An asynchronous message</button>
+    </div>
+    <div class="quiz-feedback" id="fb-q3-5"></div>
+  </div>
+
+  <div class="quiz-score-bar">
+    <div class="quiz-score-display">Score: <span id="score3">—</span> / 5</div>
+    <button class="quiz-submit-btn" onclick="submitQuiz('quiz3',{
+      'q3-1':'b','q3-2':'c','q3-3':'c','q3-4':'b','q3-5':'c'
+    },['An activation box (thin rectangle on a lifeline) shows the object is actively executing.','A dashed arrow going back to the caller is a reply/return message.','Time flows top to bottom — earlier messages are higher up.','The initiating actor or object always goes on the left.','The dashed vertical line is the lifeline, representing existence over time.'])">
+      Check Answers
+    </button>
+    <button class="quiz-reset-btn" onclick="resetQuiz('quiz3',5,'score3')">Reset</button>
+  </div>
+</div>
+
+<!-- ═══════════════ S4: NOTATION ═══════════════ -->
+<section class="section" id="notation">
+  <div class="section-header">
+    <span class="section-num">04 —</span>
+    <h2 class="section-title">UML Notation Reference</h2>
+  </div>
+
+  <!-- FRAMES -->
+  <h3 style="font-family:'Playfair Display',serif;font-size:20px;margin-bottom:14px;">📦 Frames</h3>
+  <p>A sequence diagram is enclosed in a <strong>frame</strong> — a rectangle with a heading tab in the top-left corner. The heading contains:</p>
+  <ul style="margin:10px 0 20px;">
+    <li><code>sd</code> — the keyword indicating "sequence diagram"</li>
+    <li>The <strong>interaction name</strong> (what use case this diagram represents)</li>
+  </ul>
+  <div class="highlight-box green">
+    <strong>Example:</strong> A frame for issuing a book would be labeled: <code>sd IssueBook</code>
+  </div>
+
+  <hr class="divider">
+
+  <!-- LIFELINE NAMES -->
+  <h3 style="font-family:'Playfair Display',serif;font-size:20px;margin:24px 0 14px;">🏷️ Lifeline Name Formats</h3>
+  <div class="lifeline-examples">
+    <div class="lifeline-ex">
+      <div class="name">seoclecturer</div>
+      <div class="desc">An object named seoclecturer (class unknown / not shown)</div>
+    </div>
+    <div class="lifeline-ex">
+      <div class="name">seoclecturer:Lecturer</div>
+      <div class="desc">An object named seoclecturer of class Lecturer</div>
+    </div>
+    <div class="lifeline-ex">
+      <div class="name">:Lecturer</div>
+      <div class="desc">An anonymous object of class Lecturer (no specific name)</div>
+    </div>
+    <div class="lifeline-ex">
+      <div class="name">lecturer[i]:Lecturer</div>
+      <div class="desc">The object lecturer selected by index value i (collection)</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- MESSAGES TABLE -->
+  <h3 style="font-family:'Playfair Display',serif;font-size:20px;margin:24px 0 14px;">✉️ Message Types</h3>
+  <table class="notation-table">
+    <thead>
+      <tr><th>Arrow Symbol</th><th>Type</th><th>Description</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="symbol-cell">
+          <svg width="80" height="20" viewBox="0 0 80 20">
+            <line x1="5" y1="10" x2="65" y2="10" stroke="#0f1117" stroke-width="2"/>
+            <polygon points="65,5 80,10 65,15" fill="#0f1117"/>
+          </svg>
+        </td>
+        <td><span class="badge green">Synchronous</span></td>
+        <td>The sender <strong>waits</strong> for the message to be handled before continuing. Solid filled arrowhead. Represents a typical method call where caller blocks until callee returns.</td>
+      </tr>
+      <tr>
+        <td class="symbol-cell">
+          <svg width="80" height="20" viewBox="0 0 80 20">
+            <line x1="5" y1="10" x2="65" y2="10" stroke="#0f1117" stroke-width="2"/>
+            <polyline points="65,5 80,10 65,15" fill="none" stroke="#0f1117" stroke-width="2"/>
+          </svg>
+        </td>
+        <td><span class="badge blue">Asynchronous</span></td>
+        <td>The sender does <strong>not wait</strong> — it continues executing immediately. Open arrowhead. Allows concurrent execution. No explicit return message expected.</td>
+      </tr>
+      <tr>
+        <td class="symbol-cell">
+          <svg width="80" height="20" viewBox="0 0 80 20">
+            <line x1="5" y1="10" x2="65" y2="10" stroke="#7d3c98" stroke-width="2" stroke-dasharray="5,3"/>
+            <polyline points="65,5 80,10 65,15" fill="none" stroke="#7d3c98" stroke-width="2"/>
+          </svg>
+        </td>
+        <td><span class="badge red">Reply / Return</span></td>
+        <td>The <strong>return message</strong> from a previous call — flows back to the caller. Dashed line. Labeled with the return value.</td>
+      </tr>
+      <tr>
+        <td class="symbol-cell">
+          <svg width="80" height="20" viewBox="0 0 80 20">
+            <line x1="5" y1="10" x2="65" y2="10" stroke="#1e8449" stroke-width="2" stroke-dasharray="3,3"/>
+            <polygon points="65,5 80,10 65,15" fill="#1e8449"/>
+          </svg>
+        </td>
+        <td><span class="badge green">Create</span></td>
+        <td>Creates a <strong>new object</strong> during the interaction. Arrow points to the new object's box (which appears at the point of creation, not at the top). In Java this calls a constructor.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <hr class="divider">
+
+  <!-- ELEMENT CREATION / DESTRUCTION -->
+  <h3 style="font-family:'Playfair Display',serif;font-size:20px;margin:24px 0 14px;">🔄 Element Creation &amp; Destruction</h3>
+  <div class="grid-2">
+    <div class="card">
+      <h3>✨ Element Creation</h3>
+      <p>When an object is created <em>during</em> an interaction, the create message's arrowhead points to the object's box. The box appears at the point in time when creation occurs (not at the top like existing objects).</p>
+      <div class="highlight-box green" style="margin-top:14px;">
+        In the library example: <code>:CourseSection</code> sends a <code>create</code> message to instantiate <code>:Registration</code>.
+      </div>
+    </div>
+    <div class="card">
+      <h3>💥 Element Destruction</h3>
+      <p>When an object's life ends during the interaction, its lifeline terminates with a large <strong>✕</strong> symbol at that point in time.</p>
+      <div class="highlight-box red" style="margin-top:14px;">
+        Example: <code>:Booking</code> is destroyed after <code>cancelBooking</code> completes — marked with ✕ at the end of its lifeline.
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- COMBINED FRAGMENTS -->
+  <h3 style="font-family:'Playfair Display',serif;font-size:20px;margin:24px 0 14px;">🖼️ Combined Fragments (Frame Operators)</h3>
+  <table class="notation-table">
+    <thead>
+      <tr><th>Operator</th><th>Meaning</th><th>Example Use</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>opt</code></td>
+        <td><strong>Optional</strong> — executes only if condition is true</td>
+        <td><code>[hasPrerequisite]</code> → only create Registration if student passed prereq</td>
+      </tr>
+      <tr>
+        <td><code>loop</code></td>
+        <td><strong>Loop</strong> — repeats a set of messages</td>
+        <td><code>0..numPurchases</code> → call getSubtotal for each purchase</td>
+      </tr>
+      <tr>
+        <td><code>alt</code></td>
+        <td><strong>Alternative</strong> — like an if/else branch</td>
+        <td>Valid user path vs. error path</td>
+      </tr>
+      <tr>
+        <td><code>ref</code></td>
+        <td><strong>Reference</strong> — refers to another interaction diagram</td>
+        <td>Decompose large diagrams into smaller ones</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ══ MINI QUIZ 4 ══ -->
+<div class="quiz-block" id="quiz4">
+  <div class="quiz-block-title">Mini Quiz — Section 04</div>
+  <h3>UML Notation Reference</h3>
+
+  <!-- Diagram: message types -->
+  <div class="quiz-diagram-label">📊 Look at the four arrow types below — each is labeled A, B, C, D</div>
+  <div class="quiz-diagram-area">
+    <svg viewBox="0 0 600 160" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Mono,monospace" font-size="11">
+      <defs>
+        <marker id="q4fill" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#0f1117"/></marker>
+        <marker id="q4open" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polyline points="0 0,10 3.5,0 7" fill="none" stroke="#0f1117" stroke-width="1.5"/></marker>
+        <marker id="q4dash" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polyline points="0 0,10 3.5,0 7" fill="none" stroke="#7d3c98" stroke-width="1.5"/></marker>
+        <marker id="q4crt" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#1e8449"/></marker>
+      </defs>
+      <!-- A: Synchronous -->
+      <text x="10" y="30" fill="#c0392b" font-size="13" font-weight="700">A</text>
+      <line x1="30" y1="26" x2="200" y2="26" stroke="#0f1117" stroke-width="2" marker-end="url(#q4fill)"/>
+      <text x="210" y="30" fill="#555" font-size="10">Solid line + filled arrowhead</text>
+      <!-- B: Asynchronous -->
+      <text x="10" y="65" fill="#c0392b" font-size="13" font-weight="700">B</text>
+      <line x1="30" y1="61" x2="200" y2="61" stroke="#0f1117" stroke-width="2" marker-end="url(#q4open)"/>
+      <text x="210" y="65" fill="#555" font-size="10">Solid line + open arrowhead</text>
+      <!-- C: Return -->
+      <text x="10" y="100" fill="#c0392b" font-size="13" font-weight="700">C</text>
+      <line x1="30" y1="96" x2="200" y2="96" stroke="#7d3c98" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#q4dash)"/>
+      <text x="210" y="100" fill="#555" font-size="10">Dashed line + open arrowhead</text>
+      <!-- D: Create -->
+      <text x="10" y="135" fill="#c0392b" font-size="13" font-weight="700">D</text>
+      <line x1="30" y1="131" x2="200" y2="131" stroke="#1e8449" stroke-width="2" stroke-dasharray="3,3" marker-end="url(#q4crt)"/>
+      <text x="210" y="135" fill="#555" font-size="10">Dashed line + filled arrowhead → new object</text>
+    </svg>
+  </div>
+
+  <div class="quiz-q" id="q4-1">
+    <div class="quiz-q-text"><strong>Q1.</strong> From the diagram above, which arrow (A, B, C, or D) represents a <em>synchronous</em> message where the sender waits for a reply?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="selectOpt(this,'q4-1','a')">A) Arrow A — solid line with filled arrowhead</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q4-1','b')">B) Arrow B — solid line with open arrowhead</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q4-1','c')">C) Arrow C — dashed line with open arrowhead</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q4-1','d')">D) Arrow D — dashed line with filled arrowhead</button>
+    </div>
+    <div class="quiz-feedback" id="fb-q4-1"></div>
+  </div>
+
+  <div class="quiz-q" id="q4-2">
+    <div class="quiz-q-text"><strong>Q2.</strong> Arrow C in the diagram is used to show what in a sequence diagram?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="selectOpt(this,'q4-2','a')">A) A synchronous method call</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q4-2','b')">B) An asynchronous fire-and-forget message</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q4-2','c')">C) A return / reply value flowing back to the caller</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q4-2','d')">D) Creation of a new object</button>
+    </div>
+    <div class="quiz-feedback" id="fb-q4-2"></div>
+  </div>
+
+  <div class="quiz-q" id="q4-3">
+    <div class="quiz-q-text"><strong>Q3.</strong> When an object is created <em>during</em> an interaction (not at the start), where does its box appear in the diagram?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="selectOpt(this,'q4-3','a')">A) Always at the top, aligned with other participants</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q4-3','b')">B) At the point in time when the create message is sent (lower in the diagram)</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q4-3','c')">C) At the very bottom of the diagram</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q4-3','d')">D) Outside the sd frame</button>
+    </div>
+    <div class="quiz-feedback" id="fb-q4-3"></div>
+  </div>
+
+  <div class="quiz-q" id="q4-4">
+    <div class="quiz-q-text"><strong>Q4.</strong> Which combined fragment keyword is used for an <em>if/else</em> branch (two alternative paths)?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="selectOpt(this,'q4-4','a')">A) <code>opt</code></button>
+      <button class="quiz-option" onclick="selectOpt(this,'q4-4','b')">B) <code>loop</code></button>
+      <button class="quiz-option" onclick="selectOpt(this,'q4-4','c')">C) <code>alt</code></button>
+      <button class="quiz-option" onclick="selectOpt(this,'q4-4','d')">D) <code>ref</code></button>
+    </div>
+    <div class="quiz-feedback" id="fb-q4-4"></div>
+  </div>
+
+  <div class="quiz-q" id="q4-5">
+    <div class="quiz-q-text"><strong>Q5.</strong> How is an object's destruction shown on its lifeline?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="selectOpt(this,'q4-5','a')">A) The lifeline simply ends with no marker</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q4-5','b')">B) A large ✕ (X) symbol at the end of the lifeline</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q4-5','c')">C) A filled circle at the bottom of the lifeline</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q4-5','d')">D) A dashed box around the lifeline</button>
+    </div>
+    <div class="quiz-feedback" id="fb-q4-5"></div>
+  </div>
+
+  <div class="quiz-score-bar">
+    <div class="quiz-score-display">Score: <span id="score4">—</span> / 5</div>
+    <button class="quiz-submit-btn" onclick="submitQuiz('quiz4',{
+      'q4-1':'a','q4-2':'c','q4-3':'b','q4-4':'c','q4-5':'b'
+    },['Arrow A: solid + filled arrowhead = synchronous (sender waits).','Arrow C: dashed + open arrowhead = reply/return value back to caller.','A created object\'s box appears at the point in time it is created, not at the top.','alt = alternative branches (if/else). opt = if-only, loop = repeat, ref = reference.','A large ✕ at the end of the lifeline marks object destruction.'])">
+      Check Answers
+    </button>
+    <button class="quiz-reset-btn" onclick="resetQuiz('quiz4',5,'score4')">Reset</button>
+  </div>
+</div>
+
+<!-- ═══════════════ S5: EXAMPLES ═══════════════ -->
+<section class="section" id="examples">
+  <div class="section-header">
+    <span class="section-num">05 —</span>
+    <h2 class="section-title">Worked Examples</h2>
+  </div>
+
+  <!-- Example 1: Course Registration -->
+  <h3 style="font-family:'Playfair Display',serif;font-size:20px;margin-bottom:16px;">Example 1: Course Section Registration</h3>
+  <p>This classic example shows a student registering for a course. The system checks prerequisites, optionally creates a Registration object, and updates both the student schedule and the course registration list.</p>
+
+  <div class="uml-diagram">
+    <svg viewBox="0 0 740 340" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Mono, monospace" font-size="11">
+      <defs>
+        <marker id="a1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#0f1117"/></marker>
+        <marker id="a2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#1e8449"/></marker>
+        <marker id="a3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#7d3c98"/></marker>
+        <marker id="a4" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" fill="none"><polyline points="0 0,10 3.5,0 7" fill="none" stroke="#c0392b" stroke-width="1.5"/></marker>
+      </defs>
+
+      <!-- sd frame -->
+      <rect x="5" y="5" width="730" height="330" fill="none" stroke="#0f1117" stroke-width="1.5"/>
+      <rect x="5" y="5" width="130" height="20" fill="#0f1117"/>
+      <text x="10" y="20" fill="white" font-size="10">sd CourseRegistration</text>
+
+      <!-- Actor -->
+      <circle cx="50" cy="60" r="9" fill="none" stroke="#c0392b" stroke-width="1.5"/>
+      <line x1="50" y1="69" x2="50" y2="90" stroke="#c0392b" stroke-width="1.5"/>
+      <line x1="34" y1="78" x2="66" y2="78" stroke="#c0392b" stroke-width="1.5"/>
+      <line x1="50" y1="90" x2="38" y2="106" stroke="#c0392b" stroke-width="1.5"/>
+      <line x1="50" y1="90" x2="62" y2="106" stroke="#c0392b" stroke-width="1.5"/>
+      <text x="24" y="120" fill="#c0392b" font-size="10">:Actor</text>
+      <line x1="50" y1="110" x2="50" y2="330" stroke="#c0392b" stroke-width="1" stroke-dasharray="4,3"/>
+
+      <!-- :GUI -->
+      <rect x="120" y="40" width="80" height="26" fill="white" stroke="#2471a3" stroke-width="1.5"/>
+      <text x="160" y="57" text-anchor="middle" fill="#2471a3" font-size="11" text-decoration="underline">:GUI</text>
+      <line x1="160" y1="66" x2="160" y2="330" stroke="#2471a3" stroke-width="1" stroke-dasharray="4,3"/>
+
+      <!-- :CourseSection -->
+      <rect x="250" y="40" width="120" height="26" fill="white" stroke="#1e8449" stroke-width="1.5"/>
+      <text x="310" y="57" text-anchor="middle" fill="#1e8449" font-size="11" text-decoration="underline">:CourseSection</text>
+      <line x1="310" y1="66" x2="310" y2="330" stroke="#1e8449" stroke-width="1" stroke-dasharray="4,3"/>
+
+      <!-- aStudent:Student -->
+      <rect x="500" y="40" width="130" height="26" fill="white" stroke="#7d3c98" stroke-width="1.5"/>
+      <text x="565" y="57" text-anchor="middle" fill="#7d3c98" font-size="11" text-decoration="underline">aStudent:Student</text>
+      <line x1="565" y1="66" x2="565" y2="330" stroke="#7d3c98" stroke-width="1" stroke-dasharray="4,3"/>
+
+      <!-- :Course -->
+      <rect x="660" y="40" width="65" height="26" fill="white" stroke="#d4ac0d" stroke-width="1.5"/>
+      <text x="692" y="57" text-anchor="middle" fill="#d4ac0d" font-size="11" text-decoration="underline">:Course</text>
+      <line x1="692" y1="66" x2="692" y2="330" stroke="#d4ac0d" stroke-width="1" stroke-dasharray="4,3"/>
+
+      <!-- Activation boxes -->
+      <rect x="46" y="110" width="8" height="200" fill="#fdebd0" stroke="#c0392b" stroke-width="1"/>
+      <rect x="156" y="120" width="8" height="185" fill="#eaf2fb" stroke="#2471a3" stroke-width="1"/>
+      <rect x="306" y="135" width="8" height="145" fill="#eafaf1" stroke="#1e8449" stroke-width="1"/>
+      <rect x="688" y="148" width="8" height="30" fill="#fef9e7" stroke="#d4ac0d" stroke-width="1"/>
+      <rect x="561" y="165" width="8" height="30" fill="#f5eef8" stroke="#7d3c98" stroke-width="1"/>
+
+      <!-- M1: Actor → GUI: requestToRegister -->
+      <line x1="54" y1="120" x2="154" y2="120" stroke="#0f1117" stroke-width="1.5" marker-end="url(#a1)"/>
+      <text x="100" y="116" text-anchor="middle" fill="#0f1117" font-size="9">requestToRegister</text>
+
+      <!-- M2: GUI → CourseSection: requestToRegister(aStudent) -->
+      <line x1="164" y1="135" x2="304" y2="135" stroke="#0f1117" stroke-width="1.5" marker-end="url(#a1)"/>
+      <text x="232" y="131" text-anchor="middle" fill="#0f1117" font-size="9">requestToRegister(aStudent)</text>
+
+      <!-- M3: CourseSection → Course: prereq := getPrerequisite -->
+      <line x1="314" y1="150" x2="686" y2="150" stroke="#0f1117" stroke-width="1.5" marker-end="url(#a1)"/>
+      <text x="500" y="146" text-anchor="middle" fill="#0f1117" font-size="9">prereq := getPrerequisite()</text>
+
+      <!-- Reply from Course -->
+      <line x1="686" y1="178" x2="314" y2="178" stroke="#d4ac0d" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#a1)"/>
+
+      <!-- M4: CourseSection → aStudent: hasPassedCourse(prereq) -->
+      <line x1="314" y1="168" x2="559" y2="168" stroke="#0f1117" stroke-width="1.5" marker-end="url(#a1)"/>
+      <text x="435" y="163" text-anchor="middle" fill="#0f1117" font-size="9">hasPrerequisite := hasPassedCourse(prereq)</text>
+
+      <!-- opt frame -->
+      <rect x="205" y="185" width="430" height="95" fill="rgba(30,132,73,0.04)" stroke="#1e8449" stroke-width="1.5" stroke-dasharray="6,3"/>
+      <rect x="205" y="185" width="30" height="16" fill="#1e8449"/>
+      <text x="207" y="197" fill="white" font-size="9">opt</text>
+      <text x="240" y="197" fill="#1e8449" font-size="9">[hasPrerequisite]</text>
+
+      <!-- :Registration (created mid-diagram) -->
+      <rect x="385" y="200" width="100" height="26" fill="white" stroke="#c0392b" stroke-width="1.5"/>
+      <text x="435" y="217" text-anchor="middle" fill="#c0392b" font-size="11" text-decoration="underline">:Registration</text>
+      <line x1="435" y1="226" x2="435" y2="330" stroke="#c0392b" stroke-width="1" stroke-dasharray="4,3"/>
+      <rect x="431" y="226" width="8" height="75" fill="#fdf2f2" stroke="#c0392b" stroke-width="1"/>
+
+      <!-- create message -->
+      <line x1="314" y1="213" x2="383" y2="213" stroke="#0f1117" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#a1)"/>
+      <text x="348" y="209" text-anchor="middle" fill="#0f1117" font-size="9">create</text>
+
+      <!-- addToSchedule -->
+      <line x1="439" y1="237" x2="557" y2="237" stroke="#0f1117" stroke-width="1.5" marker-end="url(#a1)"/>
+      <text x="498" y="233" text-anchor="middle" fill="#0f1117" font-size="9">addToSchedule</text>
+
+      <!-- addToRegistrationList -->
+      <line x1="439" y1="258" x2="310" y2="258" stroke="#0f1117" stroke-width="1.5" marker-end="url(#a1)"/>
+      <text x="370" y="254" text-anchor="middle" fill="#0f1117" font-size="9">addToRegistrationList</text>
+
+      <!-- Reply to actor -->
+      <line x1="156" y1="305" x2="54" y2="305" stroke="#2471a3" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#a1)"/>
+      <text x="100" y="301" text-anchor="middle" fill="#2471a3" font-size="9">displayResult</text>
+    </svg>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Example 2: Object Deletion -->
+  <h3 style="font-family:'Playfair Display',serif;font-size:20px;margin:24px 0 16px;">Example 2: Cancel Booking (Object Deletion)</h3>
+  <p>When <code>cancelBooking</code> is triggered, the <code>:Booking</code> object is destroyed — shown by a large <strong>✕</strong> at the end of its lifeline after the cancel/delete sequence completes.</p>
+
+  <div class="uml-diagram">
+    <svg viewBox="0 0 620 260" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Mono, monospace" font-size="11">
+      <defs>
+        <marker id="b1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#0f1117"/></marker>
+      </defs>
+
+      <rect x="5" y="5" width="610" height="250" fill="none" stroke="#0f1117" stroke-width="1.5"/>
+      <rect x="5" y="5" width="120" height="20" fill="#0f1117"/>
+      <text x="10" y="20" fill="white" font-size="10">sd CancelBooking</text>
+
+      <!-- Actor -->
+      <circle cx="45" cy="55" r="9" fill="none" stroke="#c0392b" stroke-width="1.5"/>
+      <line x1="45" y1="64" x2="45" y2="82" stroke="#c0392b" stroke-width="1.5"/>
+      <line x1="30" y1="72" x2="60" y2="72" stroke="#c0392b" stroke-width="1.5"/>
+      <line x1="45" y1="82" x2="34" y2="96" stroke="#c0392b" stroke-width="1.5"/>
+      <line x1="45" y1="82" x2="56" y2="96" stroke="#c0392b" stroke-width="1.5"/>
+      <text x="18" y="108" fill="#c0392b" font-size="10">:Actor</text>
+      <line x1="45" y1="100" x2="45" y2="250" stroke="#c0392b" stroke-width="1" stroke-dasharray="4,3"/>
+
+      <!-- :SpecificFlight -->
+      <rect x="110" y="35" width="120" height="26" fill="white" stroke="#2471a3" stroke-width="1.5"/>
+      <text x="170" y="52" text-anchor="middle" fill="#2471a3" font-size="11" text-decoration="underline">:SpecificFlight</text>
+      <line x1="170" y1="61" x2="170" y2="250" stroke="#2471a3" stroke-width="1" stroke-dasharray="4,3"/>
+
+      <!-- :Booking -->
+      <rect x="290" y="35" width="80" height="26" fill="white" stroke="#1e8449" stroke-width="1.5"/>
+      <text x="330" y="52" text-anchor="middle" fill="#1e8449" font-size="11" text-decoration="underline">:Booking</text>
+      <line x1="330" y1="61" x2="330" y2="195" stroke="#1e8449" stroke-width="1" stroke-dasharray="4,3"/>
+
+      <!-- :PassengerRole -->
+      <rect x="440" y="35" width="120" height="26" fill="white" stroke="#7d3c98" stroke-width="1.5"/>
+      <text x="500" y="52" text-anchor="middle" fill="#7d3c98" font-size="11" text-decoration="underline">:PassengerRole</text>
+      <line x1="500" y1="61" x2="500" y2="250" stroke="#7d3c98" stroke-width="1" stroke-dasharray="4,3"/>
+
+      <!-- Activation boxes -->
+      <rect x="41" y="100" width="8" height="140" fill="#fdebd0" stroke="#c0392b" stroke-width="1"/>
+      <rect x="166" y="112" width="8" height="120" fill="#eaf2fb" stroke="#2471a3" stroke-width="1"/>
+      <rect x="326" y="130" width="8" height="60" fill="#eafaf1" stroke="#1e8449" stroke-width="1"/>
+      <rect x="496" y="150" width="8" height="26" fill="#f5eef8" stroke="#7d3c98" stroke-width="1"/>
+
+      <!-- cancelBooking -->
+      <line x1="49" y1="112" x2="164" y2="112" stroke="#0f1117" stroke-width="1.5" marker-end="url(#b1)"/>
+      <text x="104" y="108" text-anchor="middle" fill="#0f1117" font-size="9">cancelBooking</text>
+
+      <!-- cancel -->
+      <line x1="174" y1="130" x2="324" y2="130" stroke="#0f1117" stroke-width="1.5" marker-end="url(#b1)"/>
+      <text x="248" y="126" text-anchor="middle" fill="#0f1117" font-size="9">cancel</text>
+
+      <!-- deleteFromItinerary -->
+      <line x1="334" y1="150" x2="494" y2="150" stroke="#0f1117" stroke-width="1.5" marker-end="url(#b1)"/>
+      <text x="414" y="146" text-anchor="middle" fill="#0f1117" font-size="9">deleteFromItinerary</text>
+
+      <!-- deleteFromPassengerList -->
+      <line x1="334" y1="176" x2="174" y2="176" stroke="#0f1117" stroke-width="1.5" marker-end="url(#b1)"/>
+      <text x="248" y="172" text-anchor="middle" fill="#0f1117" font-size="9">deleteFromPassengerList</text>
+
+      <!-- X (destruction) -->
+      <line x1="318" y1="188" x2="346" y2="208" stroke="#c0392b" stroke-width="3"/>
+      <line x1="346" y1="188" x2="318" y2="208" stroke="#c0392b" stroke-width="3"/>
+      <text x="355" y="205" fill="#c0392b" font-size="9">← Destroyed!</text>
+    </svg>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Example 3: Loop -->
+  <h3 style="font-family:'Playfair Display',serif;font-size:20px;margin:24px 0 16px;">Example 3: Loop — Replicated Messages</h3>
+  <p>A <code>loop</code> fragment repeats a set of messages. Here, a Bill iterates over all purchases to compute a total — calling <code>getSubtotal</code> (which internally calls <code>getUnitPrice</code>) for each one.</p>
+
+  <div class="uml-diagram">
+    <svg viewBox="0 0 550 240" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Mono, monospace" font-size="11">
+      <defs>
+        <marker id="c1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#0f1117"/></marker>
+        <marker id="c2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polyline points="0 0,10 3.5,0 7" fill="none" stroke="#7d3c98" stroke-width="1.5"/></marker>
+      </defs>
+
+      <rect x="5" y="5" width="540" height="230" fill="none" stroke="#0f1117" stroke-width="1.5"/>
+      <rect x="5" y="5" width="80" height="20" fill="#0f1117"/>
+      <text x="10" y="20" fill="white" font-size="10">sd ComputeTotal</text>
+
+      <!-- :Bill -->
+      <rect x="70" y="35" width="60" height="26" fill="white" stroke="#2471a3" stroke-width="1.5"/>
+      <text x="100" y="52" text-anchor="middle" fill="#2471a3" font-size="11" text-decoration="underline">:Bill</text>
+      <line x1="100" y1="61" x2="100" y2="230" stroke="#2471a3" stroke-width="1" stroke-dasharray="4,3"/>
+
+      <!-- :Purchase -->
+      <rect x="230" y="35" width="90" height="26" fill="white" stroke="#1e8449" stroke-width="1.5"/>
+      <text x="275" y="52" text-anchor="middle" fill="#1e8449" font-size="11" text-decoration="underline">:Purchase</text>
+      <line x1="275" y1="61" x2="275" y2="230" stroke="#1e8449" stroke-width="1" stroke-dasharray="4,3"/>
+
+      <!-- :Item -->
+      <rect x="400" y="35" width="70" height="26" fill="white" stroke="#d4ac0d" stroke-width="1.5"/>
+      <text x="435" y="52" text-anchor="middle" fill="#d4ac0d" font-size="11" text-decoration="underline">:Item</text>
+      <line x1="435" y1="61" x2="435" y2="230" stroke="#d4ac0d" stroke-width="1" stroke-dasharray="4,3"/>
+
+      <!-- Activation boxes -->
+      <rect x="96" y="70" width="8" height="145" fill="#eaf2fb" stroke="#2471a3" stroke-width="1"/>
+      <rect x="271" y="105" width="8" height="60" fill="#eafaf1" stroke="#1e8449" stroke-width="1"/>
+      <rect x="431" y="120" width="8" height="30" fill="#fef9e7" stroke="#d4ac0d" stroke-width="1"/>
+
+      <!-- loop frame -->
+      <rect x="60" y="90" width="470" height="90" fill="rgba(30,132,73,0.04)" stroke="#1e8449" stroke-width="1.5" stroke-dasharray="6,3"/>
+      <rect x="60" y="90" width="36" height="16" fill="#1e8449"/>
+      <text x="62" y="102" fill="white" font-size="9">loop</text>
+      <text x="100" y="102" fill="#1e8449" font-size="9">0..numPurchases</text>
+
+      <!-- getSubtotal -->
+      <line x1="104" y1="110" x2="269" y2="110" stroke="#0f1117" stroke-width="1.5" marker-end="url(#c1)"/>
+      <text x="184" y="106" text-anchor="middle" fill="#0f1117" font-size="9">getSubtotal</text>
+
+      <!-- getUnitPrice -->
+      <line x1="279" y1="125" x2="429" y2="125" stroke="#0f1117" stroke-width="1.5" marker-end="url(#c1)"/>
+      <text x="353" y="121" text-anchor="middle" fill="#0f1117" font-size="9">getUnitPrice</text>
+
+      <!-- reply from item -->
+      <line x1="429" y1="150" x2="279" y2="150" stroke="#d4ac0d" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#c1)"/>
+
+      <!-- reply from purchase -->
+      <line x1="271" y1="165" x2="104" y2="165" stroke="#1e8449" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#c1)"/>
+
+      <!-- computeTotal (outside loop) -->
+      <line x1="104" y1="195" x2="104" y2="195" stroke="#0f1117" stroke-width="1.5"/>
+      <line x1="96" y1="200" x2="30" y2="200" stroke="#0f1117" stroke-width="1.5"/>
+      <polygon points="36,196 20,200 36,204" fill="#0f1117"/>
+      <text x="52" y="196" text-anchor="middle" fill="#0f1117" font-size="9">computeTotal</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ══ MINI QUIZ 5 ══ -->
+<div class="quiz-block" id="quiz5">
+  <div class="quiz-block-title">Mini Quiz — Section 05</div>
+  <h3>Worked Examples</h3>
+
+  <!-- Diagram: Course Registration (simplified) -->
+  <div class="quiz-diagram-label">📊 Study the Course Registration diagram below — answer Q1, Q2, Q3</div>
+  <div class="quiz-diagram-area">
+    <svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Mono,monospace" font-size="10">
+      <defs>
+        <marker id="q5a1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#0f1117"/></marker>
+        <marker id="q5r1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polyline points="0 0,10 3.5,0 7" fill="none" stroke="#d4ac0d" stroke-width="1.5"/></marker>
+      </defs>
+      <rect x="5" y="5" width="630" height="240" fill="none" stroke="#0f1117" stroke-width="1.5"/>
+      <rect x="5" y="5" width="140" height="18" fill="#0f1117"/>
+      <text x="9" y="18" fill="white" font-size="9">sd CourseRegistration</text>
+      <!-- Actor -->
+      <circle cx="45" cy="48" r="9" fill="none" stroke="#c0392b" stroke-width="1.5"/>
+      <line x1="45" y1="57" x2="45" y2="74" stroke="#c0392b" stroke-width="1.5"/>
+      <line x1="31" y1="66" x2="59" y2="66" stroke="#c0392b" stroke-width="1.5"/>
+      <line x1="45" y1="74" x2="34" y2="86" stroke="#c0392b" stroke-width="1.5"/>
+      <line x1="45" y1="74" x2="56" y2="86" stroke="#c0392b" stroke-width="1.5"/>
+      <text x="20" y="98" fill="#c0392b" font-size="9">:Actor</text>
+      <line x1="45" y1="92" x2="45" y2="240" stroke="#c0392b" stroke-width="1" stroke-dasharray="4,3"/>
+      <!-- :GUI -->
+      <rect x="115" y="35" width="65" height="22" fill="white" stroke="#2471a3" stroke-width="1.5"/>
+      <text x="147" y="50" text-anchor="middle" fill="#2471a3" font-size="10" text-decoration="underline">:GUI</text>
+      <line x1="147" y1="57" x2="147" y2="240" stroke="#2471a3" stroke-width="1" stroke-dasharray="4,3"/>
+      <!-- :CourseSection -->
+      <rect x="240" y="35" width="115" height="22" fill="white" stroke="#1e8449" stroke-width="1.5"/>
+      <text x="297" y="50" text-anchor="middle" fill="#1e8449" font-size="10" text-decoration="underline">:CourseSection</text>
+      <line x1="297" y1="57" x2="297" y2="240" stroke="#1e8449" stroke-width="1" stroke-dasharray="4,3"/>
+      <!-- :Student -->
+      <rect x="450" y="35" width="100" height="22" fill="white" stroke="#7d3c98" stroke-width="1.5"/>
+      <text x="500" y="50" text-anchor="middle" fill="#7d3c98" font-size="10" text-decoration="underline">aStudent:Student</text>
+      <line x1="500" y1="57" x2="500" y2="240" stroke="#7d3c98" stroke-width="1" stroke-dasharray="4,3"/>
+      <!-- Activation boxes -->
+      <rect x="41" y="98" width="8" height="130" fill="#fdebd0" stroke="#c0392b" stroke-width="1"/>
+      <rect x="143" y="108" width="8" height="112" fill="#eaf2fb" stroke="#2471a3" stroke-width="1"/>
+      <rect x="293" y="122" width="8" height="78" fill="#eafaf1" stroke="#1e8449" stroke-width="1"/>
+      <rect x="496" y="140" width="8" height="25" fill="#f5eef8" stroke="#7d3c98" stroke-width="1"/>
+      <!-- M1 -->
+      <line x1="49" y1="108" x2="141" y2="108" stroke="#0f1117" stroke-width="1.5" marker-end="url(#q5a1)"/>
+      <text x="93" y="104" text-anchor="middle" fill="#0f1117" font-size="9">requestToRegister</text>
+      <!-- M2 -->
+      <line x1="151" y1="122" x2="291" y2="122" stroke="#0f1117" stroke-width="1.5" marker-end="url(#q5a1)"/>
+      <text x="219" y="118" text-anchor="middle" fill="#0f1117" font-size="9">requestToRegister(aStudent)</text>
+      <!-- M3 -->
+      <line x1="301" y1="140" x2="494" y2="140" stroke="#0f1117" stroke-width="1.5" marker-end="url(#q5a1)"/>
+      <text x="395" y="136" text-anchor="middle" fill="#0f1117" font-size="9">hasPassedCourse(prereq)</text>
+      <!-- Reply from student -->
+      <line x1="494" y1="165" x2="301" y2="165" stroke="#d4ac0d" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#q5r1)"/>
+      <!-- opt frame -->
+      <rect x="200" y="175" width="350" height="52" fill="rgba(30,132,73,0.04)" stroke="#1e8449" stroke-width="1.5" stroke-dasharray="5,3"/>
+      <rect x="200" y="175" width="28" height="14" fill="#1e8449"/>
+      <text x="202" y="186" fill="white" font-size="8">opt</text>
+      <text x="233" y="186" fill="#1e8449" font-size="9">[hasPrerequisite]</text>
+      <!-- :Registration created -->
+      <rect x="330" y="188" width="90" height="20" fill="white" stroke="#c0392b" stroke-width="1.5"/>
+      <text x="375" y="202" text-anchor="middle" fill="#c0392b" font-size="9" text-decoration="underline">:Registration</text>
+      <line x1="293" y1="198" x2="328" y2="198" stroke="#0f1117" stroke-width="1.5" stroke-dasharray="3,3" marker-end="url(#q5a1)"/>
+      <text x="310" y="194" text-anchor="middle" fill="#0f1117" font-size="8">create</text>
+      <!-- reply to actor -->
+      <line x1="143" y1="228" x2="49" y2="228" stroke="#2471a3" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#q5a1)"/>
+      <text x="93" y="224" text-anchor="middle" fill="#2471a3" font-size="8">displayResult</text>
+    </svg>
+  </div>
+
+  <div class="quiz-q" id="q5-1">
+    <div class="quiz-q-text"><strong>Q1.</strong> In the diagram above, the dashed rectangle labeled <code>opt [hasPrerequisite]</code> means what?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="selectOpt(this,'q5-1','a')">A) The messages inside always execute, no matter what</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q5-1','b')">B) The messages inside only execute if the student HAS the prerequisite</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q5-1','c')">C) The messages inside loop repeatedly</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q5-1','d')">D) The messages inside represent an error path</button>
+    </div>
+    <div class="quiz-feedback" id="fb-q5-1"></div>
+  </div>
+
+  <div class="quiz-q" id="q5-2">
+    <div class="quiz-q-text"><strong>Q2.</strong> The <code>:Registration</code> box in the diagram appears <em>inside the opt frame</em> and lower than other objects. What does this indicate?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="selectOpt(this,'q5-2','a')">A) It is the most important class in the system</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q5-2','b')">B) It is created dynamically during the interaction, only if the condition is met</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q5-2','c')">C) It is destroyed at this point</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q5-2','d')">D) It sends messages to all other objects</button>
+    </div>
+    <div class="quiz-feedback" id="fb-q5-2"></div>
+  </div>
+
+  <div class="quiz-q" id="q5-3">
+    <div class="quiz-q-text"><strong>Q3.</strong> In the Cancel Booking example (Example 2 in Section 5), a large ✕ appears on the :Booking lifeline. What does this signify?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="selectOpt(this,'q5-3','a')">A) The object is temporarily paused</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q5-3','b')">B) The object's booking is confirmed</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q5-3','c')">C) The :Booking object is destroyed / deleted at that point in the interaction</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q5-3','d')">D) An error occurred and the message was not delivered</button>
+    </div>
+    <div class="quiz-feedback" id="fb-q5-3"></div>
+  </div>
+
+  <div class="quiz-q" id="q5-4">
+    <div class="quiz-q-text"><strong>Q4.</strong> In the Loop example (Example 3 — ComputeTotal), what does the label <code>loop 0..numPurchases</code> tell us?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="selectOpt(this,'q5-4','a')">A) The message executes exactly once</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q5-4','b')">B) The messages inside the loop frame repeat for each purchase, from 0 to numPurchases</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q5-4','c')">C) There are zero purchases in the system</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q5-4','d')">D) The loop only runs when an error occurs</button>
+    </div>
+    <div class="quiz-feedback" id="fb-q5-4"></div>
+  </div>
+
+  <div class="quiz-q" id="q5-5">
+    <div class="quiz-q-text"><strong>Q5.</strong> In the Course Registration diagram, the <code>displayResult</code> reply goes from :GUI back to the :Actor. What type of arrow would this be in proper UML notation?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="selectOpt(this,'q5-5','a')">A) A solid line with a filled arrowhead (synchronous call)</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q5-5','b')">B) A dashed line with an open arrowhead (return message)</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q5-5','c')">C) A solid line with an open arrowhead (asynchronous)</button>
+      <button class="quiz-option" onclick="selectOpt(this,'q5-5','d')">D) A dashed line with a filled arrowhead (create)</button>
+    </div>
+    <div class="quiz-feedback" id="fb-q5-5"></div>
+  </div>
+
+  <div class="quiz-score-bar">
+    <div class="quiz-score-display">Score: <span id="score5">—</span> / 5</div>
+    <button class="quiz-submit-btn" onclick="submitQuiz('quiz5',{
+      'q5-1':'b','q5-2':'b','q5-3':'c','q5-4':'b','q5-5':'b'
+    },['opt [condition]: messages inside only execute IF the condition is true.','The :Registration box appears mid-diagram = created dynamically during the interaction.','✕ on a lifeline = destruction of that object at that point in time.','loop 0..numPurchases = repeat messages for each purchase in the range.','A reply/return is a dashed line with an open arrowhead going back to the caller.'])">
+      Check Answers
+    </button>
+    <button class="quiz-reset-btn" onclick="resetQuiz('quiz5',5,'score5')">Reset</button>
+  </div>
+</div>
+
+<!-- ═══════════════ S6: LIBRARY SYSTEM ═══════════════ -->
+<section class="section" id="library">
+  <div class="section-header">
+    <span class="section-num">06 —</span>
+    <h2 class="section-title">Library System Case Study</h2>
+  </div>
+
+  <p>This running example connects the sequence diagram concepts to a real Library Management System. Starting from Use Cases and a Class Diagram, we derive the sequence diagram for the <strong>"Issue a Book"</strong> use case.</p>
+
+  <hr class="divider">
+
+  <h3 style="font-family:'Playfair Display',serif;font-size:20px;margin:20px 0 14px;">Key Use Case: Search Catalog</h3>
+  <table class="uc-table">
+    <thead><tr><th>Field</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Name</strong></td><td>Search Catalog</td></tr>
+      <tr><td><strong>Actors</strong></td><td>User, Librarian</td></tr>
+      <tr><td><strong>Goal</strong></td><td>Find information about book(s) by title or author</td></tr>
+      <tr><td><strong>Normal Flow</strong></td><td>Actor enters title and/or author → System displays list of matching books</td></tr>
+      <tr><td><strong>Exception</strong></td><td>Empty criterion entered → The entire catalog is displayed</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="font-family:'Playfair Display',serif;font-size:20px;margin:24px 0 14px;">Key Use Case: Issue Book</h3>
+  <table class="uc-table">
+    <thead><tr><th>Step</th><th>Actor Action</th><th>System Response</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Enter user's ID</td><td>Display user info and status</td></tr>
+      <tr><td>2</td><td>If allowed to borrow, enter book copy ID</td><td>Create a borrowing Record</td></tr>
+      <tr><td>3</td><td>—</td><td>Update user's number of books borrowed</td></tr>
+      <tr><td>4</td><td>—</td><td>Update book's availability</td></tr>
+    </tbody>
+  </table>
+
+  <div class="highlight-box red">
+    <strong>Exceptional Flows:</strong>
+    <ul style="margin-top:8px;">
+      <li><em>EF1 — User Does Not Exist:</em> If ID is not found, display a "user not found" message.</li>
+      <li><em>EF2 — User Not Allowed:</em> If user is Suspended or at BorrowedMax, deny the issuance.</li>
+    </ul>
+  </div>
+
+  <hr class="divider">
+
+  <h3 style="font-family:'Playfair Display',serif;font-size:20px;margin:20px 0 14px;">Issue Book — Sequence Diagram</h3>
+
+  <div class="uml-diagram">
+    <svg viewBox="0 0 750 320" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Mono, monospace" font-size="10">
+      <defs>
+        <marker id="d1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#0f1117"/></marker>
+        <marker id="d2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#1e8449"/></marker>
+      </defs>
+
+      <rect x="5" y="5" width="740" height="310" fill="none" stroke="#0f1117" stroke-width="1.5"/>
+      <rect x="5" y="5" width="90" height="20" fill="#0f1117"/>
+      <text x="10" y="20" fill="white" font-size="10">sd IssueBook</text>
+
+      <!-- :Librarian actor -->
+      <circle cx="40" cy="52" r="9" fill="none" stroke="#c0392b" stroke-width="1.5"/>
+      <line x1="40" y1="61" x2="40" y2="78" stroke="#c0392b" stroke-width="1.5"/>
+      <line x1="26" y1="70" x2="54" y2="70" stroke="#c0392b" stroke-width="1.5"/>
+      <line x1="40" y1="78" x2="30" y2="91" stroke="#c0392b" stroke-width="1.5"/>
+      <line x1="40" y1="78" x2="50" y2="91" stroke="#c0392b" stroke-width="1.5"/>
+      <text x="12" y="102" fill="#c0392b" font-size="9">Librarian</text>
+      <line x1="40" y1="95" x2="40" y2="310" stroke="#c0392b" stroke-width="1" stroke-dasharray="4,3"/>
+
+      <!-- :GUI -->
+      <rect x="100" y="35" width="65" height="24" fill="white" stroke="#2471a3" stroke-width="1.5"/>
+      <text x="132" y="51" text-anchor="middle" fill="#2471a3" font-size="10" text-decoration="underline">:GUI</text>
+      <line x1="132" y1="59" x2="132" y2="310" stroke="#2471a3" stroke-width="1" stroke-dasharray="4,3"/>
+
+      <!-- :LibrarySystem -->
+      <rect x="210" y="35" width="120" height="24" fill="white" stroke="#1e8449" stroke-width="1.5"/>
+      <text x="270" y="51" text-anchor="middle" fill="#1e8449" font-size="10" text-decoration="underline">:LibrarySystem</text>
+      <line x1="270" y1="59" x2="270" y2="310" stroke="#1e8449" stroke-width="1" stroke-dasharray="4,3"/>
+
+      <!-- aUser:User -->
+      <rect x="380" y="35" width="100" height="24" fill="white" stroke="#7d3c98" stroke-width="1.5"/>
+      <text x="430" y="51" text-anchor="middle" fill="#7d3c98" font-size="10" text-decoration="underline">aUser:User</text>
+      <line x1="430" y1="59" x2="430" y2="310" stroke="#7d3c98" stroke-width="1" stroke-dasharray="4,3"/>
+
+      <!-- :BookCopy -->
+      <rect x="510" y="35" width="90" height="24" fill="white" stroke="#d4ac0d" stroke-width="1.5"/>
+      <text x="555" y="51" text-anchor="middle" fill="#d4ac0d" font-size="10" text-decoration="underline">:BookCopy</text>
+      <line x1="555" y1="59" x2="555" y2="310" stroke="#d4ac0d" stroke-width="1" stroke-dasharray="4,3"/>
+
+      <!-- :Record (created) -->
+      <rect x="630" y="35" width="80" height="24" fill="white" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <text x="670" y="51" text-anchor="middle" fill="#c0392b" font-size="10" text-decoration="underline">:Record</text>
+      <line x1="670" y1="59" x2="670" y2="310" stroke="#c0392b" stroke-width="1" stroke-dasharray="4,3" opacity="0.4"/>
+
+      <!-- Activation boxes -->
+      <rect x="36" y="95" width="8" height="205" fill="#fdebd0" stroke="#c0392b" stroke-width="1"/>
+      <rect x="128" y="105" width="8" height="188" fill="#eaf2fb" stroke="#2471a3" stroke-width="1"/>
+      <rect x="266" y="118" width="8" height="160" fill="#eafaf1" stroke="#1e8449" stroke-width="1"/>
+      <rect x="426" y="132" width="8" height="30" fill="#f5eef8" stroke="#7d3c98" stroke-width="1"/>
+      <rect x="551" y="192" width="8" height="30" fill="#fef9e7" stroke="#d4ac0d" stroke-width="1"/>
+      <rect x="666" y="220" width="8" height="40" fill="#fdf2f2" stroke="#c0392b" stroke-width="1"/>
+
+      <!-- M1 -->
+      <line x1="44" y1="105" x2="126" y2="105" stroke="#0f1117" stroke-width="1.5" marker-end="url(#d1)"/>
+      <text x="82" y="101" text-anchor="middle" fill="#0f1117" font-size="8">checkUserStatus(ID)</text>
+
+      <!-- M2 -->
+      <line x1="136" y1="118" x2="264" y2="118" stroke="#0f1117" stroke-width="1.5" marker-end="url(#d1)"/>
+      <text x="198" y="114" text-anchor="middle" fill="#0f1117" font-size="8">checkUserStatus(ID)</text>
+
+      <!-- M3 -->
+      <line x1="274" y1="132" x2="424" y2="132" stroke="#0f1117" stroke-width="1.5" marker-end="url(#d1)"/>
+      <text x="348" y="128" text-anchor="middle" fill="#0f1117" font-size="8">allowed := checkStatus()</text>
+
+      <!-- Reply from user -->
+      <line x1="424" y1="162" x2="274" y2="162" stroke="#7d3c98" stroke-width="1" stroke-dasharray="3,3" marker-end="url(#d1)"/>
+      <text x="348" y="158" text-anchor="middle" fill="#7d3c98" font-size="8">UserStatus</text>
+
+      <!-- Reply to GUI -->
+      <line x1="266" y1="175" x2="136" y2="175" stroke="#1e8449" stroke-width="1" stroke-dasharray="3,3" marker-end="url(#d1)"/>
+      <text x="200" y="171" text-anchor="middle" fill="#1e8449" font-size="8">allowed</text>
+
+      <!-- opt frame -->
+      <rect x="95" y="185" width="610" height="100" fill="rgba(36,113,163,0.03)" stroke="#2471a3" stroke-width="1.5" stroke-dasharray="6,3"/>
+      <rect x="95" y="185" width="28" height="14" fill="#2471a3"/>
+      <text x="97" y="196" fill="white" font-size="8">opt</text>
+      <text x="128" y="196" fill="#2471a3" font-size="8">[allowed == Active]</text>
+
+      <!-- issueBook -->
+      <line x1="136" y1="200" x2="264" y2="200" stroke="#0f1117" stroke-width="1.5" marker-end="url(#d1)"/>
+      <text x="198" y="196" text-anchor="middle" fill="#0f1117" font-size="8">issueBook(userID, copyID)</text>
+
+      <!-- checkStatus on BookCopy -->
+      <line x1="274" y1="215" x2="549" y2="215" stroke="#0f1117" stroke-width="1.5" marker-end="url(#d1)"/>
+      <text x="410" y="211" text-anchor="middle" fill="#0f1117" font-size="8">checkStatus()</text>
+
+      <!-- create Record -->
+      <line x1="274" y1="230" x2="664" y2="230" stroke="#0f1117" stroke-width="1.5" stroke-dasharray="3,3" marker-end="url(#d1)"/>
+      <text x="468" y="226" text-anchor="middle" fill="#0f1117" font-size="8">create Record</text>
+
+      <!-- borrowBook -->
+      <line x1="274" y1="248" x2="424" y2="248" stroke="#0f1117" stroke-width="1.5" marker-end="url(#d1)"/>
+      <text x="348" y="244" text-anchor="middle" fill="#0f1117" font-size="8">borrowBook(copy)</text>
+
+      <!-- updateAvailability -->
+      <line x1="274" y1="265" x2="549" y2="265" stroke="#0f1117" stroke-width="1.5" marker-end="url(#d1)"/>
+      <text x="410" y="261" text-anchor="middle" fill="#0f1117" font-size="8">setAvailable(false)</text>
+
+      <!-- reply to actor -->
+      <line x1="128" y1="295" x2="44" y2="295" stroke="#2471a3" stroke-width="1" stroke-dasharray="3,3" marker-end="url(#d1)"/>
+      <text x="82" y="291" text-anchor="middle" fill="#2471a3" font-size="8">display success</text>
+    </svg>
+  </div>
+
+  <div class="highlight-box blue" style="margin-top:16px;">
+    <strong>Note on Class Diagram Evolution:</strong> As you draw sequence diagrams, you may discover new methods needed in your classes (e.g., <code>borrowBook(copy)</code>, <code>setAvailable(false)</code>). Always update the class diagram accordingly — the two artifacts should stay consistent.
+  </div>
+</section>
+
+<!-- ═══════════════ S7: WHY NOT CODE ═══════════════ -->
+<section class="section" id="whynot">
+  <div class="section-header">
+    <span class="section-num">07 —</span>
+    <h2 class="section-title">Why Not Just Code It?</h2>
+  </div>
+
+  <p>Sequence diagrams are very close to code level — so why draw them instead of writing the implementation directly? Four compelling reasons:</p>
+
+  <div class="reasons-grid">
+    <div class="reason-card">
+      <div class="num">1</div>
+      <div>
+        <h4>Abstraction Level</h4>
+        <p>A good sequence diagram stays slightly above the real code — it captures the logic and intent without implementation detail.</p>
+      </div>
+    </div>
+    <div class="reason-card">
+      <div class="num">2</div>
+      <div>
+        <h4>Language Independence</h4>
+        <p>The same sequence diagram can be implemented in Java, Python, C#, or any OO language — it transcends implementation choice.</p>
+      </div>
+    </div>
+    <div class="reason-card">
+      <div class="num">3</div>
+      <div>
+        <h4>Non-Coders Can Read Them</h4>
+        <p>Business analysts, architects, and stakeholders who don't code can still read, validate, and contribute to sequence diagrams.</p>
+      </div>
+    </div>
+    <div class="reason-card">
+      <div class="num">4</div>
+      <div>
+        <h4>Visual Representation</h4>
+        <p>The flow of control is immediately visible — much easier to spot design errors, missing steps, or logic gaps than in code.</p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <h3 style="font-family:'Playfair Display',serif;font-size:20px;margin-bottom:14px;">Risks & Challenges in Dynamic Modeling</h3>
+
+  <div class="highlight-box red">
+    <strong>Dynamic modeling is a difficult skill.</strong> In a large system there are a very large number of possible paths the system can take. It is hard to choose which class should own each behaviour.
+  </div>
+
+  <h4 style="margin:16px 0 10px;font-size:15px;">Best Practices:</h4>
+  <ul class="steps">
+    <li>
+      <span class="step-num">✓</span>
+      <span class="step-content"><strong>Skilled leadership:</strong> Ensure that experienced developers lead the dynamic modeling process, and that all aspects of the models are properly reviewed by the team.</span>
+    </li>
+    <li>
+      <span class="step-num">✓</span>
+      <span class="step-content"><strong>Work iteratively:</strong> Develop initial class diagrams, use cases, responsibilities, interaction diagrams, and state diagrams — then go back and verify they are all consistent with each other.</span>
+    </li>
+    <li>
+      <span class="step-num">✓</span>
+      <span class="step-content"><strong>Build the class diagram first:</strong> Always have a class diagram and use case model before starting to create an interaction diagram.</span>
+    </li>
+  </ul>
+</section>
+
+<!-- ═══════════════ SUMMARY CHEATSHEET ═══════════════ -->
+<section class="section">
+  <div class="section-header">
+    <span class="section-num">08 —</span>
+    <h2 class="section-title">Quick Reference Cheatsheet</h2>
+  </div>
+
+  <table class="notation-table">
+    <thead>
+      <tr><th>Element</th><th>Notation</th><th>Key Point</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Frame</strong></td>
+        <td>Rectangle with pentagonal tab labeled <code>sd Name</code></td>
+        <td>Encloses the entire sequence diagram</td>
+      </tr>
+      <tr>
+        <td><strong>Lifeline</strong></td>
+        <td>Dashed vertical line below participant box</td>
+        <td>Represents time flowing downward</td>
+      </tr>
+      <tr>
+        <td><strong>Activation Box</strong></td>
+        <td>Thin rectangle on a lifeline</td>
+        <td>Object is currently executing (active)</td>
+      </tr>
+      <tr>
+        <td><strong>Synchronous Message</strong></td>
+        <td>Solid line → filled arrowhead</td>
+        <td>Sender waits for reply</td>
+      </tr>
+      <tr>
+        <td><strong>Asynchronous Message</strong></td>
+        <td>Solid line → open arrowhead</td>
+        <td>Sender continues without waiting</td>
+      </tr>
+      <tr>
+        <td><strong>Return / Reply</strong></td>
+        <td>Dashed line → open arrowhead (going back)</td>
+        <td>Return value from called method</td>
+      </tr>
+      <tr>
+        <td><strong>Create</strong></td>
+        <td>Dashed line → filled arrowhead → new box</td>
+        <td>Creates a new object mid-interaction</td>
+      </tr>
+      <tr>
+        <td><strong>Destruction</strong></td>
+        <td>Large ✕ at end of lifeline</td>
+        <td>Object is deleted at that point in time</td>
+      </tr>
+      <tr>
+        <td><strong>opt Frame</strong></td>
+        <td>Dashed box labeled <code>opt [condition]</code></td>
+        <td>Optional sequence (if-only, no else)</td>
+      </tr>
+      <tr>
+        <td><strong>loop Frame</strong></td>
+        <td>Dashed box labeled <code>loop [range]</code></td>
+        <td>Repeated messages</td>
+      </tr>
+      <tr>
+        <td><strong>alt Frame</strong></td>
+        <td>Dashed box with horizontal divider</td>
+        <td>Alternative branches (if / else)</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+</div><!-- /container -->
+
+<!-- FOOTER -->
+<footer class="footer">
+  <strong>CS251 — Software Engineering</strong><br><br>
+  Lecture 6: Sequence Diagrams · Winter 2026<br>
+  Mohammad El-Ramly, PhD · Cairo University<br><br>
+  Based on: Lethbridge &amp; Laganière, <em>Object-Oriented Software Engineering</em>, 2nd Edition, Chapter 8
+</footer>
+
+</body>
+</html>

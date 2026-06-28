@@ -1,0 +1,2402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS251 – SOLID Principles | Lecture 9</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Exo+2:wght@300;400;600;700&family=Fira+Code:wght@400;500&display=swap');
+
+  :root {
+    --aqua: #00e5ff;
+    --aqua-dark: #00b8d4;
+    --aqua-deep: #006064;
+    --aqua-glow: rgba(0,229,255,0.35);
+    --white: #ffffff;
+    --off-white: #e0f7fa;
+    --card-bg: rgba(255,255,255,0.95);
+    --dark: #012b36;
+    --text: #01303f;
+    --accent: #00acc1;
+    --green: #00e676;
+    --red: #ff1744;
+    --gold: #ffd600;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Exo 2', sans-serif;
+    background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 30%, #ffffff 60%, #e0f7fa 100%);
+    min-height: 100vh;
+    color: var(--text);
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    background: linear-gradient(135deg, var(--aqua-deep) 0%, #004d5a 40%, #00838f 100%);
+    padding: 60px 20px 50px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(0,229,255,0.25) 0%, transparent 70%);
+  }
+  .hero-badge {
+    display: inline-block;
+    background: var(--aqua-glow);
+    border: 1px solid var(--aqua);
+    color: var(--aqua);
+    border-radius: 20px;
+    padding: 5px 18px;
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+  .hero h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.6rem, 4vw, 3rem);
+    color: var(--white);
+    line-height: 1.2;
+    text-shadow: 0 0 30px var(--aqua-glow);
+    margin-bottom: 10px;
+  }
+  .hero h1 span { color: var(--aqua); }
+  .hero p {
+    color: var(--off-white);
+    font-size: 1rem;
+    font-weight: 300;
+    margin-bottom: 30px;
+  }
+  .solid-letters {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+  }
+  .solid-letter {
+    width: 60px; height: 60px;
+    border-radius: 12px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.4rem; font-weight: 900;
+    color: var(--dark);
+    background: linear-gradient(145deg, var(--aqua), var(--aqua-dark));
+    box-shadow: 0 4px 20px rgba(0,229,255,0.5);
+    line-height: 1;
+  }
+  .solid-letter small {
+    font-family: 'Exo 2', sans-serif;
+    font-size: 0.38rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* ===== NAV ===== */
+  nav {
+    background: var(--aqua-deep);
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 10px 15px;
+    position: sticky; top: 0;
+    z-index: 100;
+    box-shadow: 0 3px 20px rgba(0,0,0,0.3);
+  }
+  nav a {
+    color: var(--off-white);
+    text-decoration: none;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: all .2s;
+    border: 1px solid transparent;
+  }
+  nav a:hover {
+    background: var(--aqua-glow);
+    border-color: var(--aqua);
+    color: var(--aqua);
+  }
+
+  /* ===== MAIN ===== */
+  main { max-width: 1000px; margin: 0 auto; padding: 30px 20px; }
+
+  /* ===== SECTION HEADER ===== */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 40px 0 20px;
+  }
+  .section-num {
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--aqua), var(--aqua-dark));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900; font-size: 1.1rem;
+    color: var(--dark);
+    flex-shrink: 0;
+    box-shadow: 0 4px 15px var(--aqua-glow);
+  }
+  .section-header h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1rem, 2.5vw, 1.5rem);
+    color: var(--aqua-deep);
+    border-bottom: 3px solid var(--aqua);
+    padding-bottom: 4px;
+  }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin-bottom: 18px;
+    border-left: 5px solid var(--aqua);
+    box-shadow: 0 4px 20px rgba(0,180,210,0.12);
+    position: relative;
+    overflow: hidden;
+  }
+  .card::after {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,229,255,0.08), transparent);
+  }
+  .card h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--aqua-deep);
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card p, .card li {
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: #01485a;
+  }
+  .card ul { padding-left: 20px; }
+  .card ul li { margin-bottom: 5px; }
+
+  /* ===== PRINCIPLE BANNER ===== */
+  .principle-banner {
+    background: linear-gradient(135deg, var(--aqua-deep), #00838f);
+    color: white;
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 18px;
+    display: flex; align-items: center; gap: 16px;
+    box-shadow: 0 6px 25px rgba(0,131,143,0.4);
+  }
+  .principle-banner .icon {
+    font-size: 2.4rem;
+    flex-shrink: 0;
+  }
+  .principle-banner .content { flex: 1; }
+  .principle-banner h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    opacity: 0.8;
+    margin-bottom: 4px;
+  }
+  .principle-banner blockquote {
+    font-size: 1rem;
+    font-weight: 600;
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  /* ===== CODE BLOCK ===== */
+  .code-block {
+    background: #011f27;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 14px 0;
+    overflow-x: auto;
+    border: 1px solid rgba(0,229,255,0.2);
+  }
+  .code-block pre {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.78rem;
+    line-height: 1.65;
+    color: #a0d8ef;
+    white-space: pre-wrap;
+  }
+  .code-block .kw { color: #00e5ff; }
+  .code-block .str { color: #69ff47; }
+  .code-block .cm { color: #546e7a; font-style: italic; }
+  .code-block .cls { color: #ffd600; }
+
+  /* ===== GRID ===== */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .good-card {
+    background: rgba(0,230,118,0.08);
+    border: 2px solid var(--green);
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .bad-card {
+    background: rgba(255,23,68,0.06);
+    border: 2px solid var(--red);
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .good-card h4 { color: #00875a; margin-bottom: 10px; font-weight: 700; }
+  .bad-card h4 { color: var(--red); margin-bottom: 10px; font-weight: 700; }
+  .good-card p, .bad-card p,
+  .good-card li, .bad-card li {
+    font-size: 0.88rem; line-height: 1.65; color: #01303f;
+  }
+  .good-card ul, .bad-card ul { padding-left: 18px; }
+
+  /* ===== BENEFITS BOX ===== */
+  .benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .benefit-item {
+    background: linear-gradient(135deg, rgba(0,229,255,0.15), rgba(0,131,143,0.1));
+    border: 1px solid rgba(0,229,255,0.4);
+    border-radius: 12px;
+    padding: 14px 12px;
+    text-align: center;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--aqua-deep);
+  }
+  .benefit-item .icon { font-size: 1.5rem; display: block; margin-bottom: 5px; }
+
+  /* ===== DESIGN CHARACTERISTICS ===== */
+  .char-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+    margin: 14px 0;
+  }
+  .char-item {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 18px 16px;
+    border-top: 4px solid var(--aqua);
+    box-shadow: 0 3px 12px rgba(0,180,210,0.1);
+    text-align: center;
+  }
+  .char-item .num {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.3rem;
+    color: var(--aqua);
+    font-weight: 900;
+  }
+  .char-item h4 { font-size: 0.88rem; color: var(--aqua-deep); margin: 5px 0 6px; font-weight: 700; }
+  .char-item p { font-size: 0.78rem; color: #346670; line-height: 1.5; }
+
+  /* ===== DIVIDER ===== */
+  .divider {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--aqua), transparent);
+    margin: 40px 0;
+    border: none;
+  }
+
+  /* ============================
+     EXAM SECTION
+  ============================ */
+  #exam {
+    background: linear-gradient(135deg, var(--aqua-deep) 0%, #005162 50%, #003d4a 100%);
+    border-radius: 24px;
+    padding: 40px 30px;
+    margin-top: 50px;
+    margin-bottom: 40px;
+    box-shadow: 0 10px 50px rgba(0,0,0,0.3);
+    position: relative;
+    overflow: hidden;
+  }
+  #exam::before {
+    content: '📝';
+    font-size: 10rem;
+    position: absolute;
+    right: -20px; top: -20px;
+    opacity: 0.04;
+  }
+  .exam-header {
+    text-align: center;
+    margin-bottom: 35px;
+  }
+  .exam-header h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+    color: var(--aqua);
+    text-shadow: 0 0 20px var(--aqua-glow);
+    margin-bottom: 8px;
+  }
+  .exam-header p { color: var(--off-white); font-size: 0.9rem; }
+  .exam-stats {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+  .exam-stat {
+    background: rgba(0,229,255,0.12);
+    border: 1px solid rgba(0,229,255,0.35);
+    border-radius: 10px;
+    padding: 10px 20px;
+    text-align: center;
+    color: var(--off-white);
+    font-size: 0.82rem;
+  }
+  .exam-stat strong {
+    display: block;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.3rem;
+    color: var(--aqua);
+  }
+
+  .q-block {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(0,229,255,0.2);
+    border-radius: 14px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    transition: border-color .2s;
+  }
+  .q-block:hover { border-color: rgba(0,229,255,0.5); }
+  .q-num {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.7rem;
+    color: var(--aqua);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .q-num .tag {
+    background: rgba(0,229,255,0.15);
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-size: 0.65rem;
+    color: var(--aqua);
+    border: 1px solid rgba(0,229,255,0.3);
+  }
+  .q-text {
+    color: var(--white);
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  @media (max-width: 500px) { .options { grid-template-columns: 1fr; } }
+  .opt {
+    background: rgba(255,255,255,0.06);
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: var(--off-white);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all .2s;
+    text-align: left;
+    font-family: 'Exo 2', sans-serif;
+  }
+  .opt:hover:not(.correct):not(.wrong) {
+    background: rgba(0,229,255,0.12);
+    border-color: rgba(0,229,255,0.5);
+    color: var(--aqua);
+  }
+  .opt.correct {
+    background: rgba(0,230,118,0.2) !important;
+    border-color: var(--green) !important;
+    color: var(--green) !important;
+  }
+  .opt.wrong {
+    background: rgba(255,23,68,0.15) !important;
+    border-color: var(--red) !important;
+    color: #ff6b6b !important;
+  }
+  .feedback {
+    display: none;
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    font-weight: 500;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct-fb {
+    background: rgba(0,230,118,0.12);
+    border-left: 3px solid var(--green);
+    color: #b9f6ca;
+  }
+  .feedback.wrong-fb {
+    background: rgba(255,23,68,0.1);
+    border-left: 3px solid var(--red);
+    color: #ffcdd2;
+  }
+
+  /* score board */
+  .score-board {
+    display: none;
+    background: linear-gradient(135deg, rgba(0,229,255,0.15), rgba(0,131,143,0.2));
+    border: 2px solid var(--aqua);
+    border-radius: 18px;
+    padding: 30px;
+    text-align: center;
+    margin-top: 25px;
+  }
+  .score-board.show { display: block; }
+  .score-board h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.3rem;
+    color: var(--aqua);
+    margin-bottom: 10px;
+  }
+  .score-number {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 3rem;
+    font-weight: 900;
+    line-height: 1;
+    margin: 10px 0;
+  }
+  .score-msg { color: var(--off-white); font-size: 0.95rem; margin-top: 8px; }
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.1);
+    border-radius: 50px;
+    height: 14px;
+    margin: 14px 0;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 50px;
+    background: linear-gradient(90deg, var(--aqua), var(--green));
+    transition: width 1s ease;
+  }
+
+  .btn-submit {
+    display: block;
+    width: 100%;
+    margin-top: 25px;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--aqua), var(--aqua-dark));
+    border: none;
+    border-radius: 12px;
+    color: var(--dark);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    cursor: pointer;
+    box-shadow: 0 6px 25px var(--aqua-glow);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 35px var(--aqua-glow); }
+
+  .btn-reset {
+    display: none;
+    width: 100%;
+    margin-top: 14px;
+    padding: 12px;
+    background: transparent;
+    border: 2px solid rgba(0,229,255,0.5);
+    border-radius: 12px;
+    color: var(--aqua);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .btn-reset.show { display: block; }
+  .btn-reset:hover { background: rgba(0,229,255,0.1); }
+
+  /* ===== FOOTER ===== */
+  footer {
+    text-align: center;
+    padding: 20px;
+    color: #006070;
+    font-size: 0.8rem;
+  }
+
+  /* scroll reveal */
+  .reveal { opacity: 0; transform: translateY(20px); transition: all 0.5s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* ===== MINI QUIZ STYLES ===== */
+  .mini-quiz {
+    background: linear-gradient(135deg, #e8f9fc 0%, #d0f4f8 100%);
+    border: 2px solid var(--aqua);
+    border-radius: 18px;
+    padding: 28px 28px 22px;
+    margin: 32px 0 40px;
+    box-shadow: 0 6px 30px rgba(0,180,210,0.18);
+    position: relative;
+    overflow: hidden;
+  }
+  .mini-quiz::before {
+    content: '🧠';
+    position: absolute;
+    right: 20px; top: 14px;
+    font-size: 2.5rem;
+    opacity: 0.13;
+  }
+  .quiz-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 22px;
+  }
+  .quiz-badge {
+    background: linear-gradient(135deg, var(--aqua-deep), #00838f);
+    color: white;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-weight: 700;
+  }
+  .quiz-header h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.95rem;
+    color: var(--aqua-deep);
+    margin: 0;
+  }
+  .quiz-q {
+    background: white;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    border-left: 4px solid var(--aqua);
+    box-shadow: 0 2px 8px rgba(0,150,180,0.08);
+  }
+  .quiz-q .qnum {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.6rem;
+    color: var(--aqua-dark);
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+  .quiz-q .qtype {
+    display: inline-block;
+    font-size: 0.6rem;
+    background: rgba(0,180,210,0.12);
+    color: var(--aqua-deep);
+    border-radius: 6px;
+    padding: 1px 7px;
+    margin-left: 6px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    border: 1px solid rgba(0,180,210,0.25);
+  }
+  .quiz-q .qtext {
+    font-size: 0.91rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 10px;
+    line-height: 1.55;
+  }
+  .quiz-q .opts label {
+    display: block;
+    padding: 6px 10px;
+    margin: 4px 0;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    color: #01485a;
+    cursor: pointer;
+    border: 1px solid rgba(0,180,210,0.2);
+    background: rgba(0,229,255,0.04);
+    transition: all .15s;
+    line-height: 1.4;
+  }
+  .quiz-q .opts label:hover {
+    background: rgba(0,229,255,0.12);
+    border-color: var(--aqua);
+    color: var(--aqua-deep);
+  }
+  .quiz-q .opts input[type="radio"] { margin-right: 8px; accent-color: var(--aqua-dark); }
+  .quiz-q .tf-opts { display: flex; gap: 10px; flex-wrap: wrap; }
+  .quiz-q .tf-opts label {
+    flex: 1; min-width: 100px;
+    text-align: center;
+    font-weight: 700;
+  }
+  .quiz-q .explain-area {
+    width: 100%;
+    border-radius: 8px;
+    border: 1.5px solid rgba(0,180,210,0.3);
+    padding: 8px 12px;
+    font-size: 0.84rem;
+    font-family: 'Exo 2', sans-serif;
+    color: var(--text);
+    resize: vertical;
+    min-height: 60px;
+    background: rgba(0,229,255,0.04);
+    margin-top: 6px;
+    box-sizing: border-box;
+  }
+  .quiz-submit {
+    background: linear-gradient(135deg, var(--aqua), var(--aqua-dark));
+    border: none;
+    border-radius: 10px;
+    padding: 10px 28px;
+    color: var(--dark);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+    cursor: pointer;
+    margin-top: 14px;
+    box-shadow: 0 4px 15px var(--aqua-glow);
+    transition: all .2s;
+  }
+  .quiz-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 20px var(--aqua-glow); }
+
+  /* ===== UML DIAGRAM STYLES ===== */
+  .uml-diagram {
+    background: #f8fdff;
+    border: 1.5px solid rgba(0,180,210,0.3);
+    border-radius: 14px;
+    padding: 20px;
+    margin: 14px 0 10px;
+    overflow-x: auto;
+    font-family: 'Fira Code', monospace;
+  }
+  .uml-diagram svg { display: block; max-width: 100%; height: auto; }
+  .uml-caption {
+    font-size: 0.75rem;
+    color: #008ca0;
+    text-align: center;
+    margin-top: 6px;
+    font-style: italic;
+    font-weight: 600;
+  }
+  .diagram-question {
+    background: linear-gradient(135deg, #fff8e1, #fff3cd);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin: 10px 0 14px;
+  }
+  .diagram-question .dq-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    color: #b8860b;
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+  .diagram-question .qtext {
+    font-size: 0.9rem;
+    color: #5d4037;
+    font-weight: 600;
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+  .diagram-question .opts label {
+    display: block;
+    padding: 5px 9px;
+    margin: 3px 0;
+    border-radius: 7px;
+    font-size: 0.83rem;
+    color: #4e342e;
+    cursor: pointer;
+    border: 1px solid rgba(184,134,11,0.25);
+    background: rgba(255,214,0,0.06);
+    transition: all .15s;
+  }
+  .diagram-question .opts label:hover {
+    background: rgba(255,214,0,0.18);
+    border-color: var(--gold);
+  }
+  .diagram-question .opts input[type="radio"] { margin-right: 8px; accent-color: #b8860b; }
+
+  /* ===== CHAPTER TEST STYLES ===== */
+  .chapter-test {
+    background: linear-gradient(135deg, var(--aqua-deep) 0%, #003d4a 100%);
+    border-radius: 20px;
+    padding: 36px 30px;
+    margin: 50px 0 40px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+    position: relative;
+    overflow: hidden;
+  }
+  .chapter-test::before {
+    content: '📋';
+    position: absolute;
+    right: 20px; top: 20px;
+    font-size: 8rem;
+    opacity: 0.05;
+  }
+  .ct-header {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  .ct-header h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.1rem, 3vw, 1.7rem);
+    color: var(--aqua);
+    text-shadow: 0 0 20px var(--aqua-glow);
+    margin-bottom: 8px;
+  }
+  .ct-header p { color: var(--off-white); font-size: 0.88rem; }
+  .ct-stats {
+    display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin: 14px 0 24px;
+  }
+  .ct-stat {
+    background: rgba(0,229,255,0.1);
+    border: 1px solid rgba(0,229,255,0.3);
+    border-radius: 8px;
+    padding: 8px 16px;
+    color: var(--off-white);
+    font-size: 0.78rem;
+    text-align: center;
+  }
+  .ct-stat strong { display: block; font-family: 'Orbitron', sans-serif; font-size: 1.1rem; color: var(--aqua); }
+  .ct-section-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    color: var(--gold);
+    margin: 22px 0 12px;
+    text-transform: uppercase;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255,214,0,0.25);
+  }
+  .ct-q {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(0,229,255,0.18);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    transition: border-color .2s;
+  }
+  .ct-q:hover { border-color: rgba(0,229,255,0.4); }
+  .ct-q .qnum {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.6rem;
+    color: var(--aqua);
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+  .ct-q .qtext {
+    color: var(--white);
+    font-size: 0.91rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+  .ct-q .opts label {
+    display: block;
+    padding: 7px 12px;
+    margin: 4px 0;
+    border-radius: 8px;
+    font-size: 0.83rem;
+    color: var(--off-white);
+    cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.04);
+    transition: all .15s;
+  }
+  .ct-q .opts label:hover { background: rgba(0,229,255,0.1); border-color: rgba(0,229,255,0.4); color: var(--aqua); }
+  .ct-q .opts input[type="radio"] { margin-right: 8px; accent-color: var(--aqua); }
+  .ct-q .tf-opts { display: flex; gap: 10px; }
+  .ct-q .tf-opts label { flex: 1; text-align: center; font-weight: 700; }
+  .ct-q textarea {
+    width: 100%; border-radius: 8px;
+    border: 1.5px solid rgba(0,229,255,0.25);
+    padding: 8px 12px;
+    font-size: 0.84rem;
+    font-family: 'Exo 2', sans-serif;
+    color: white;
+    background: rgba(0,229,255,0.06);
+    resize: vertical; min-height: 70px;
+    margin-top: 6px;
+    box-sizing: border-box;
+  }
+
+  /* ===== FINAL EXAM STYLES (enhanced) ===== */
+  .final-exam-section {
+    background: linear-gradient(135deg, #0a0e1a 0%, #001a2e 50%, #001428 100%);
+    border-radius: 24px;
+    padding: 50px 35px;
+    margin: 60px 0 40px;
+    box-shadow: 0 15px 60px rgba(0,0,0,0.4);
+    border: 1px solid rgba(0,229,255,0.15);
+    position: relative;
+    overflow: hidden;
+  }
+  .final-exam-section::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(0,229,255,0.07) 0%, transparent 60%);
+  }
+  .final-header {
+    text-align: center;
+    margin-bottom: 40px;
+    position: relative;
+  }
+  .final-header .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--gold), #ff9800);
+    color: #1a0e00;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    padding: 5px 18px;
+    border-radius: 20px;
+    font-weight: 900;
+    margin-bottom: 16px;
+  }
+  .final-header h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    color: var(--aqua);
+    text-shadow: 0 0 30px var(--aqua-glow);
+    margin-bottom: 10px;
+  }
+  .final-header p { color: rgba(224,247,250,0.7); font-size: 0.9rem; }
+  .final-stats {
+    display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin: 20px 0;
+  }
+  .final-stat {
+    background: rgba(0,229,255,0.08);
+    border: 1px solid rgba(0,229,255,0.25);
+    border-radius: 10px; padding: 12px 22px;
+    text-align: center; color: var(--off-white); font-size: 0.82rem;
+  }
+  .final-stat strong { display: block; font-family: 'Orbitron', sans-serif; font-size: 1.4rem; color: var(--aqua); }
+  .diff-badge {
+    display: inline-block;
+    font-size: 0.58rem; font-weight: 700; letter-spacing: 1px;
+    padding: 2px 8px; border-radius: 5px; margin-left: 8px;
+    vertical-align: middle;
+  }
+  .diff-easy { background: rgba(0,230,118,0.15); color: #00e676; border: 1px solid rgba(0,230,118,0.3); }
+  .diff-med { background: rgba(255,214,0,0.15); color: var(--gold); border: 1px solid rgba(255,214,0,0.3); }
+  .diff-hard { background: rgba(255,23,68,0.15); color: #ff6b6b; border: 1px solid rgba(255,23,68,0.3); }
+
+  /* ===== ANSWER KEY ===== */
+  .answer-key {
+    background: linear-gradient(135deg, #f0fffe, #e0f9ff);
+    border: 2px solid var(--aqua);
+    border-radius: 18px;
+    padding: 32px 28px;
+    margin: 50px 0 30px;
+  }
+  .answer-key h2 {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--aqua-deep);
+    font-size: 1.3rem;
+    margin-bottom: 24px;
+    text-align: center;
+    border-bottom: 3px solid var(--aqua);
+    padding-bottom: 10px;
+  }
+  .ak-section { margin-bottom: 26px; }
+  .ak-section h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.8rem;
+    color: var(--aqua-dark);
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  .ak-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 8px;
+  }
+  .ak-item {
+    background: white;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.82rem;
+    border-left: 3px solid var(--aqua);
+    color: #01303f;
+    line-height: 1.45;
+  }
+  .ak-item strong { color: var(--aqua-deep); font-family: 'Orbitron', sans-serif; font-size: 0.7rem; }
+  .ak-item .correct-ans { color: #00875a; font-weight: 700; }
+  .ak-tf-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+  }
+
+  /* UML Block styling for inline diagrams */
+  .uml-box {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.78rem;
+    line-height: 1.6;
+    white-space: pre;
+    background: #f0fcff;
+    border: 1.5px solid rgba(0,180,210,0.3);
+    border-radius: 10px;
+    padding: 14px 18px;
+    overflow-x: auto;
+    color: #012b36;
+    margin: 10px 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-badge">CS251 · Winter 2026 · Set 9</div>
+  <h1>Software Design<br><span>SOLID Principles</span></h1>
+  <p>By Mohammad El-Ramly, PhD &nbsp;|&nbsp; Introduction to Software Engineering</p>
+  <div class="solid-letters">
+    <div class="solid-letter">S<small>Single Resp.</small></div>
+    <div class="solid-letter">O<small>Open/Close</small></div>
+    <div class="solid-letter">L<small>Liskov</small></div>
+    <div class="solid-letter">I<small>Interface Seg.</small></div>
+    <div class="solid-letter">D<small>Dep. Inversion</small></div>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav>
+  <a href="#intro">Intro</a>
+  <a href="#srp">SRP</a>
+  <a href="#ocp">OCP</a>
+  <a href="#lsp">LSP</a>
+  <a href="#isp">ISP</a>
+  <a href="#dip">DIP</a>
+  <a href="#design">Design</a>
+  <a href="#chapter-test">📋 Chapter Test</a>
+  <a href="#final-exam">🎓 Final Exam</a>
+  <a href="#exam">⚡ Quick Quiz</a>
+  <a href="#answer-key">🔑 Answer Key</a>
+</nav>
+
+<main>
+
+  <!-- INTRO -->
+  <section id="intro" class="reveal">
+    <div class="section-header">
+      <div class="section-num">00</div>
+      <h2>Introduction to SOLID</h2>
+    </div>
+    <div class="principle-banner">
+      <div class="icon">📖</div>
+      <div class="content">
+        <h3>By Robert C. Martin — Author of Clean Code</h3>
+        <blockquote>A set of guidelines that helps us avoid having a bad design.</blockquote>
+      </div>
+    </div>
+    <div class="card">
+      <h3>🎯 Why SOLID?</h3>
+      <p>SOLID principles guide object-oriented design so that software systems are easier to maintain, extend, and understand. They help prevent design rot — where code becomes fragile, rigid, and impossible to change without breaking things.</p>
+    </div>
+    <div class="card">
+      <h3>📋 The Five Principles</h3>
+      <ul>
+        <li><strong>S</strong>ingle Responsibility Principle — one class, one reason to change</li>
+        <li><strong>O</strong>pen/Closed Principle — open for extension, closed for modification</li>
+        <li><strong>L</strong>iskov's Substitution Principle — subtypes must be substitutable for base types</li>
+        <li><strong>I</strong>nterface Segregation Principle — no client should depend on methods it doesn't use</li>
+        <li><strong>D</strong>ependency Inversion Principle — depend on abstractions, not concretions</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== MINI QUIZ: INTRO ===== -->
+  <div class="mini-quiz reveal">
+    <div class="quiz-header">
+      <span class="quiz-badge">MINI QUIZ</span>
+      <h3>Introduction to SOLID — 5 Questions</h3>
+    </div>
+
+    <!-- Q1 -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 01 <span class="qtype">MCQ</span></div>
+      <div class="qtext">Which of the following best describes the PRIMARY purpose of SOLID principles?</div>
+      <div class="opts">
+        <label><input type="radio" name="iq1" value="a"> A. To speed up code execution at runtime</label>
+        <label><input type="radio" name="iq1" value="b"> B. To avoid bad design by making systems easier to maintain, extend, and understand</label>
+        <label><input type="radio" name="iq1" value="c"> C. To enforce the use of design patterns in every class</label>
+        <label><input type="radio" name="iq1" value="d"> D. To ensure all classes use interfaces exclusively</label>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 02 <span class="qtype">TRUE / FALSE</span></div>
+      <div class="qtext">SOLID principles were introduced by Erich Gamma as part of the Gang of Four design patterns book.</div>
+      <div class="opts tf-opts">
+        <label><input type="radio" name="iq2" value="t"> ✅ True</label>
+        <label><input type="radio" name="iq2" value="f"> ❌ False</label>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 03 <span class="qtype">MCQ — TRICKY</span></div>
+      <div class="qtext">A software system that is "rigid, fragile, and immobile" is said to suffer from:</div>
+      <div class="opts">
+        <label><input type="radio" name="iq3" value="a"> A. Design efficiency loss</label>
+        <label><input type="radio" name="iq3" value="b"> B. Design rot</label>
+        <label><input type="radio" name="iq3" value="c"> C. Interface pollution</label>
+        <label><input type="radio" name="iq3" value="d"> D. Responsibility sprawl</label>
+      </div>
+    </div>
+
+    <!-- Q4: Diagram-based -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 04 <span class="qtype">CLASS DIAGRAM</span></div>
+      <div class="qtext">Study the following class diagram and answer the question below:</div>
+      <div class="uml-diagram">
+        <svg viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:600px">
+          <!-- Employee class (bad - fat) -->
+          <rect x="30" y="20" width="200" height="150" rx="6" fill="#fff8f8" stroke="#ff1744" stroke-width="2"/>
+          <rect x="30" y="20" width="200" height="32" rx="6" fill="#ff1744"/>
+          <rect x="30" y="46" width="200" height="6" fill="#ff1744"/>
+          <text x="130" y="41" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="13" font-weight="bold">Employee</text>
+          <line x1="30" y1="52" x2="230" y2="52" stroke="#ff1744" stroke-width="1.5"/>
+          <text x="42" y="70" fill="#333" font-family="Fira Code,monospace" font-size="10">- name: String</text>
+          <text x="42" y="84" fill="#333" font-family="Fira Code,monospace" font-size="10">- salary: double</text>
+          <line x1="30" y1="92" x2="230" y2="92" stroke="#ddd" stroke-width="1"/>
+          <text x="42" y="108" fill="#333" font-family="Fira Code,monospace" font-size="10">+ calcPay(): double</text>
+          <text x="42" y="122" fill="#cc0000" font-family="Fira Code,monospace" font-size="10">+ saveToDatabase()</text>
+          <text x="42" y="136" fill="#cc0000" font-family="Fira Code,monospace" font-size="10">+ generateTaxReport()</text>
+          <text x="42" y="150" fill="#cc0000" font-family="Fira Code,monospace" font-size="10">+ formatForPrinting()</text>
+          <!-- Arrow -->
+          <text x="270" y="95" text-anchor="middle" fill="#ff1744" font-size="26" font-weight="bold">✗</text>
+          <!-- SRP solution -->
+          <rect x="330" y="10" width="120" height="72" rx="6" fill="#f0fff4" stroke="#00c853" stroke-width="2"/>
+          <rect x="330" y="10" width="120" height="28" rx="6" fill="#00c853"/>
+          <text x="390" y="29" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="10" font-weight="bold">Employee</text>
+          <line x1="330" y1="38" x2="450" y2="38" stroke="#00c853" stroke-width="1"/>
+          <text x="340" y="52" fill="#333" font-family="Fira Code,monospace" font-size="9">- name, salary</text>
+          <text x="340" y="64" fill="#333" font-family="Fira Code,monospace" font-size="9">+ calcPay()</text>
+
+          <rect x="330" y="96" width="120" height="46" rx="6" fill="#f0fff4" stroke="#00c853" stroke-width="2"/>
+          <rect x="330" y="96" width="120" height="28" rx="6" fill="#00c853"/>
+          <text x="390" y="115" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="10" font-weight="bold">EmployeeDAO</text>
+          <text x="340" y="133" fill="#333" font-family="Fira Code,monospace" font-size="9">+ saveToDatabase()</text>
+
+          <rect x="330" y="155" width="120" height="40" rx="6" fill="#f0fff4" stroke="#00c853" stroke-width="2"/>
+          <rect x="330" y="155" width="120" height="28" rx="6" fill="#00c853"/>
+          <text x="390" y="174" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="10" font-weight="bold">TaxReporter</text>
+          <text x="340" y="187" fill="#333" font-family="Fira Code,monospace" font-size="9">+ generateReport()</text>
+          <!-- labels -->
+          <text x="130" y="195" text-anchor="middle" fill="#ff1744" font-family="Exo 2,sans-serif" font-size="10" font-weight="700">❌ Violates SRP</text>
+          <text x="390" y="205" text-anchor="middle" fill="#00875a" font-family="Exo 2,sans-serif" font-size="10" font-weight="700">✅ Follows SRP</text>
+        </svg>
+      </div>
+      <div class="uml-caption">Fig 1.1 — SRP: Bad vs Good Employee class design</div>
+      <div class="qtext" style="margin-top:10px;">Based on the diagram, what is the main design problem with the Employee class on the LEFT?</div>
+      <div class="opts">
+        <label><input type="radio" name="iq4" value="a"> A. It has too many attributes (fields)</label>
+        <label><input type="radio" name="iq4" value="b"> B. It mixes business logic, data access, and report formatting in one class — multiple reasons to change</label>
+        <label><input type="radio" name="iq4" value="c"> C. It doesn't use any interfaces</label>
+        <label><input type="radio" name="iq4" value="d"> D. It uses inheritance incorrectly</label>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 05 <span class="qtype">EXPLAIN</span></div>
+      <div class="qtext">In your own words, explain what "design rot" means and give ONE example of a symptom that indicates it is occurring in a codebase.</div>
+      <textarea class="explain-area" placeholder="Write your answer here..."></textarea>
+    </div>
+
+    <button class="quiz-submit" onclick="this.textContent='✅ Recorded — check Answer Key at bottom'">CHECK ANSWERS ▾</button>
+  </div>
+
+  <hr class="divider">
+  <section id="srp" class="reveal">
+    <div class="section-header">
+      <div class="section-num">S</div>
+      <h2>Single Responsibility Principle</h2>
+    </div>
+    <div class="principle-banner">
+      <div class="icon">🎯</div>
+      <div class="content">
+        <h3>Core Definition</h3>
+        <blockquote>"A class should have only one reason to change."</blockquote>
+      </div>
+    </div>
+    <div class="card">
+      <h3>📌 What It Means</h3>
+      <ul>
+        <li>A class represents <strong>one concept</strong> and carries <strong>one responsibility only</strong>.</li>
+        <li>If you have 2 reasons to change a class, you must <strong>split the functionality</strong> into two classes.</li>
+        <li>Each class handles only one responsibility — future changes only affect the relevant class.</li>
+        <li>Introduced by <strong>Tom DeMarco</strong> (1979); reinterpreted by Robert Martin as "a reason to change."</li>
+      </ul>
+    </div>
+    <div class="grid-2">
+      <div class="bad-card">
+        <h4>❌ Bad: Fragile Employee Class</h4>
+        <p>One Employee class that handles:</p>
+        <ul>
+          <li>Database access (Access / Oracle)</li>
+          <li>Tax report formatting</li>
+          <li>Business logic</li>
+        </ul>
+        <p style="margin-top:8px;">Changing the DB or report format forces Employee to change — high fragility!</p>
+      </div>
+      <div class="good-card">
+        <h4>✅ Good: Separated Classes</h4>
+        <p>Split into focused classes:</p>
+        <ul>
+          <li><code>Employee</code> — business logic only</li>
+          <li><code>EmployeeDAO</code> — data access</li>
+          <li><code>TaxReporter</code> — report formatting</li>
+        </ul>
+        <p style="margin-top:8px;">Each has exactly one reason to change — clean &amp; maintainable!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MINI QUIZ: SRP ===== -->
+  <div class="mini-quiz reveal">
+    <div class="quiz-header">
+      <span class="quiz-badge">MINI QUIZ</span>
+      <h3>Single Responsibility Principle — 5 Questions</h3>
+    </div>
+
+    <!-- Q1 -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 01 <span class="qtype">MCQ</span></div>
+      <div class="qtext">A developer has a class <code>UserManager</code> that handles: user authentication, user profile updates, sending welcome emails, and writing audit logs. According to SRP, how many classes should this logic be split into?</div>
+      <div class="opts">
+        <label><input type="radio" name="srp1" value="a"> A. 1 — it's fine as-is since they all relate to "users"</label>
+        <label><input type="radio" name="srp1" value="b"> B. 2 — authentication and everything else</label>
+        <label><input type="radio" name="srp1" value="c"> C. At least 4 — each distinct responsibility becomes its own class</label>
+        <label><input type="radio" name="srp1" value="d"> D. 3 — combine profile + authentication since both deal with user data</label>
+      </div>
+    </div>
+
+    <!-- Q2: Diagram-based -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 02 <span class="qtype">CLASS DIAGRAM — SPOT THE VIOLATION</span></div>
+      <div class="qtext">Examine the class diagram below. Identify which classes violate SRP and which correctly follow it.</div>
+      <div class="uml-diagram">
+        <svg viewBox="0 0 700 240" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:700px">
+          <!-- Invoice class (violates) -->
+          <rect x="10" y="10" width="165" height="175" rx="6" fill="#fff8f8" stroke="#ff1744" stroke-width="2"/>
+          <rect x="10" y="10" width="165" height="30" rx="6" fill="#ff1744"/>
+          <text x="92" y="30" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="12" font-weight="bold">Invoice</text>
+          <line x1="10" y1="40" x2="175" y2="40" stroke="#ff1744" stroke-width="1"/>
+          <text x="22" y="58" fill="#333" font-family="Fira Code,monospace" font-size="9">- items: List</text>
+          <text x="22" y="72" fill="#333" font-family="Fira Code,monospace" font-size="9">- discount: double</text>
+          <line x1="10" y1="80" x2="175" y2="80" stroke="#ddd" stroke-width="1"/>
+          <text x="22" y="96" fill="#333" font-family="Fira Code,monospace" font-size="9">+ calculateTotal()</text>
+          <text x="22" y="110" fill="#cc0000" font-family="Fira Code,monospace" font-size="9">+ printInvoice()</text>
+          <text x="22" y="124" fill="#cc0000" font-family="Fira Code,monospace" font-size="9">+ saveToDB()</text>
+          <text x="22" y="138" fill="#cc0000" font-family="Fira Code,monospace" font-size="9">+ sendByEmail()</text>
+          <text x="22" y="152" fill="#cc0000" font-family="Fira Code,monospace" font-size="9">+ exportToPDF()</text>
+          <text x="92" y="198" text-anchor="middle" fill="#ff1744" font-family="Exo 2,sans-serif" font-size="10" font-weight="700">[A] Invoice</text>
+
+          <!-- Arrow -->
+          <text x="195" y="100" fill="#555" font-size="20">→</text>
+
+          <!-- SRP Split -->
+          <rect x="220" y="10" width="140" height="62" rx="6" fill="#f0fff4" stroke="#00c853" stroke-width="2"/>
+          <rect x="220" y="10" width="140" height="26" rx="6" fill="#00c853"/>
+          <text x="290" y="28" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="10" font-weight="bold">Invoice</text>
+          <text x="232" y="48" fill="#333" font-family="Fira Code,monospace" font-size="9">- items, discount</text>
+          <text x="232" y="62" fill="#333" font-family="Fira Code,monospace" font-size="9">+ calculateTotal()</text>
+          <text x="290" y="85" text-anchor="middle" fill="#00875a" font-family="Exo 2,sans-serif" font-size="10" font-weight="700">[B] Invoice</text>
+
+          <rect x="220" y="98" width="140" height="46" rx="6" fill="#f0fff4" stroke="#00c853" stroke-width="2"/>
+          <rect x="220" y="98" width="140" height="26" rx="6" fill="#00c853"/>
+          <text x="290" y="116" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="10" font-weight="bold">InvoicePrinter</text>
+          <text x="232" y="135" fill="#333" font-family="Fira Code,monospace" font-size="9">+ print(), exportPDF()</text>
+          <text x="290" y="158" text-anchor="middle" fill="#00875a" font-family="Exo 2,sans-serif" font-size="10" font-weight="700">[C] InvoicePrinter</text>
+
+          <rect x="220" y="168" width="140" height="46" rx="6" fill="#f0fff4" stroke="#00c853" stroke-width="2"/>
+          <rect x="220" y="168" width="140" height="26" rx="6" fill="#00c853"/>
+          <text x="290" y="186" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="10" font-weight="bold">InvoiceDAO</text>
+          <text x="232" y="206" fill="#333" font-family="Fira Code,monospace" font-size="9">+ saveToDB()</text>
+          <text x="290" y="228" text-anchor="middle" fill="#00875a" font-family="Exo 2,sans-serif" font-size="10" font-weight="700">[D] InvoiceDAO</text>
+
+          <!-- EmailSender -->
+          <rect x="390" y="98" width="140" height="46" rx="6" fill="#f0fff4" stroke="#00c853" stroke-width="2"/>
+          <rect x="390" y="98" width="140" height="26" rx="6" fill="#00c853"/>
+          <text x="460" y="116" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="10" font-weight="bold">EmailSender</text>
+          <text x="402" y="135" fill="#333" font-family="Fira Code,monospace" font-size="9">+ sendByEmail()</text>
+          <text x="460" y="158" text-anchor="middle" fill="#00875a" font-family="Exo 2,sans-serif" font-size="10" font-weight="700">[E] EmailSender</text>
+        </svg>
+      </div>
+      <div class="uml-caption">Fig 2.1 — Invoice class refactoring using SRP</div>
+      <div class="qtext" style="margin-top:10px;">Which diagram element represents an SRP VIOLATION?</div>
+      <div class="opts">
+        <label><input type="radio" name="srp2" value="a"> A. [A] — Invoice has calculateTotal(), printInvoice(), saveToDB(), sendByEmail(), exportToPDF() all in one class</label>
+        <label><input type="radio" name="srp2" value="b"> B. [B] — Invoice has only calculateTotal()</label>
+        <label><input type="radio" name="srp2" value="c"> C. [C] — InvoicePrinter handles only printing</label>
+        <label><input type="radio" name="srp2" value="d"> D. [E] — EmailSender handles only email</label>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 03 <span class="qtype">TRUE / FALSE</span></div>
+      <div class="qtext">According to SRP, if a class has 3 methods, it necessarily violates the principle because it handles 3 responsibilities.</div>
+      <div class="opts tf-opts">
+        <label><input type="radio" name="srp3" value="t"> ✅ True</label>
+        <label><input type="radio" name="srp3" value="f"> ❌ False</label>
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 04 <span class="qtype">MCQ — SCENARIO</span></div>
+      <div class="qtext">A <code>Report</code> class generates financial summaries AND handles PDF export. A change in PDF library requires modifying the Report class. What does this indicate?</div>
+      <div class="opts">
+        <label><input type="radio" name="srp4" value="a"> A. The class follows SRP because it only deals with "reports"</label>
+        <label><input type="radio" name="srp4" value="b"> B. The class violates SRP because there are at least two reasons to change it</label>
+        <label><input type="radio" name="srp4" value="c"> C. This is acceptable since PDF is an output format of the report</label>
+        <label><input type="radio" name="srp4" value="d"> D. The class violates OCP but not SRP</label>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 05 <span class="qtype">EXPLAIN</span></div>
+      <div class="qtext">Tom DeMarco introduced the concept of "cohesion" in 1979. Robert Martin reinterpreted it as "a reason to change." Explain, in 2–3 sentences, the practical difference between these two framings and why Martin's framing is more actionable for a developer.</div>
+      <textarea class="explain-area" placeholder="Write your answer here..."></textarea>
+    </div>
+
+    <button class="quiz-submit" onclick="this.textContent='✅ Recorded — check Answer Key at bottom'">CHECK ANSWERS ▾</button>
+  </div>
+
+  <hr class="divider">
+  <section id="ocp" class="reveal">
+    <div class="section-header">
+      <div class="section-num">O</div>
+      <h2>Open/Closed Principle</h2>
+    </div>
+    <div class="principle-banner">
+      <div class="icon">🔒</div>
+      <div class="content">
+        <h3>Core Definition</h3>
+        <blockquote>"Software entities should be open for extension but closed for modifications."</blockquote>
+      </div>
+    </div>
+    <div class="card">
+      <h3>📌 What It Means</h3>
+      <ul>
+        <li>Applies to classes, modules, packages, and libraries — it is a <strong>generic principle</strong>.</li>
+        <li>When writing a class, ensure you can extend its behavior <strong>without changing the class itself</strong>.</li>
+        <li>Backward compatibility is preserved — existing tests and code remain unaffected.</li>
+        <li>Achieved through <strong>Abstract Classes</strong> and concrete implementations.</li>
+        <li>Key design patterns: <strong>Template Pattern</strong> and <strong>Strategy Pattern</strong>.</li>
+      </ul>
+    </div>
+    <div class="grid-2">
+      <div class="bad-card">
+        <h4>❌ Violates OCP</h4>
+        <p>Adding a new payment type requires editing the existing <code>PaymentProcessor</code> class — breaks existing tests, risks regressions.</p>
+      </div>
+      <div class="good-card">
+        <h4>✅ Follows OCP</h4>
+        <p>Create an abstract <code>Payment</code> base class. New payment types extend it without touching existing code.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MINI QUIZ: OCP ===== -->
+  <div class="mini-quiz reveal">
+    <div class="quiz-header">
+      <span class="quiz-badge">MINI QUIZ</span>
+      <h3>Open/Closed Principle — 5 Questions</h3>
+    </div>
+
+    <!-- Q1 -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 01 <span class="qtype">MCQ</span></div>
+      <div class="qtext">A payment processing class uses a <code>switch</code> statement to handle CreditCard, PayPal, and Bitcoin. Every time a new payment method is added, the switch statement must be modified. This is a violation of:</div>
+      <div class="opts">
+        <label><input type="radio" name="ocp1" value="a"> A. SRP only</label>
+        <label><input type="radio" name="ocp1" value="b"> B. OCP — the class must be modified instead of extended</label>
+        <label><input type="radio" name="ocp1" value="c"> C. LSP — derived classes can't be substituted</label>
+        <label><input type="radio" name="ocp1" value="d"> D. ISP — the interface is too fat</label>
+      </div>
+    </div>
+
+    <!-- Q2: Diagram-based -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 02 <span class="qtype">CLASS DIAGRAM — OCP ANALYSIS</span></div>
+      <div class="qtext">Study the class hierarchy diagram below and answer the question that follows:</div>
+      <div class="uml-diagram">
+        <svg viewBox="0 0 580 260" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:580px">
+          <!-- Abstract Shape -->
+          <rect x="190" y="10" width="200" height="75" rx="6" fill="#e8f4fd" stroke="#0288d1" stroke-width="2"/>
+          <rect x="190" y="10" width="200" height="28" rx="6" fill="#0288d1"/>
+          <text x="290" y="29" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="11" font-weight="bold">«abstract» Shape</text>
+          <line x1="190" y1="38" x2="390" y2="38" stroke="#0288d1" stroke-width="1"/>
+          <text x="200" y="56" fill="#555" font-family="Fira Code,monospace" font-size="10" font-style="italic">+ draw(): void</text>
+          <text x="200" y="72" fill="#555" font-family="Fira Code,monospace" font-size="10" font-style="italic">+ area(): double</text>
+
+          <!-- Inheritance arrows -->
+          <line x1="105" y1="140" x2="253" y2="85" stroke="#0288d1" stroke-width="1.5" stroke-dasharray="5,3"/>
+          <polygon points="253,85 246,92 260,91" fill="white" stroke="#0288d1" stroke-width="1.5"/>
+          <line x1="290" y1="140" x2="290" y2="85" stroke="#0288d1" stroke-width="1.5" stroke-dasharray="5,3"/>
+          <polygon points="290,85 284,92 296,92" fill="white" stroke="#0288d1" stroke-width="1.5"/>
+          <line x1="475" y1="140" x2="327" y2="85" stroke="#0288d1" stroke-width="1.5" stroke-dasharray="5,3"/>
+          <polygon points="327,85 320,92 334,91" fill="white" stroke="#0288d1" stroke-width="1.5"/>
+
+          <!-- Circle -->
+          <rect x="20" y="140" width="170" height="68" rx="6" fill="#f0fff4" stroke="#00c853" stroke-width="2"/>
+          <rect x="20" y="140" width="170" height="26" rx="6" fill="#00c853"/>
+          <text x="105" y="158" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="11" font-weight="bold">Circle</text>
+          <text x="32" y="178" fill="#333" font-family="Fira Code,monospace" font-size="9">+ draw(): void</text>
+          <text x="32" y="192" fill="#333" font-family="Fira Code,monospace" font-size="9">+ area(): double</text>
+          <text x="105" y="222" text-anchor="middle" fill="#00875a" font-family="Exo 2,sans-serif" font-size="10" font-weight="700">[A] Circle</text>
+
+          <!-- Rectangle -->
+          <rect x="205" y="140" width="170" height="68" rx="6" fill="#f0fff4" stroke="#00c853" stroke-width="2"/>
+          <rect x="205" y="140" width="170" height="26" rx="6" fill="#00c853"/>
+          <text x="290" y="158" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="11" font-weight="bold">Rectangle</text>
+          <text x="217" y="178" fill="#333" font-family="Fira Code,monospace" font-size="9">+ draw(): void</text>
+          <text x="217" y="192" fill="#333" font-family="Fira Code,monospace" font-size="9">+ area(): double</text>
+          <text x="290" y="222" text-anchor="middle" fill="#00875a" font-family="Exo 2,sans-serif" font-size="10" font-weight="700">[B] Rectangle</text>
+
+          <!-- Triangle (new, added without modifying Shape) -->
+          <rect x="390" y="140" width="170" height="68" rx="6" fill="#fff8e1" stroke="#ff9800" stroke-width="2"/>
+          <rect x="390" y="140" width="170" height="26" rx="6" fill="#ff9800"/>
+          <text x="475" y="158" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="11" font-weight="bold">Triangle ← NEW</text>
+          <text x="402" y="178" fill="#333" font-family="Fira Code,monospace" font-size="9">+ draw(): void</text>
+          <text x="402" y="192" fill="#333" font-family="Fira Code,monospace" font-size="9">+ area(): double</text>
+          <text x="475" y="222" text-anchor="middle" fill="#e65100" font-family="Exo 2,sans-serif" font-size="10" font-weight="700">[C] Triangle — new type</text>
+          <text x="290" y="252" text-anchor="middle" fill="#0288d1" font-family="Exo 2,sans-serif" font-size="10" font-weight="700">OCP: Shape closed for modification, open for extension</text>
+        </svg>
+      </div>
+      <div class="uml-caption">Fig 3.1 — OCP: Abstract Shape hierarchy</div>
+      <div class="qtext" style="margin-top:10px;">A developer needs to add a <code>Triangle</code> shape. According to the diagram, what is the CORRECT OCP approach?</div>
+      <div class="opts">
+        <label><input type="radio" name="ocp2" value="a"> A. Modify the Shape abstract class to add triangle-specific logic</label>
+        <label><input type="radio" name="ocp2" value="b"> B. Create a Triangle class that extends Shape, without touching the existing Shape, Circle, or Rectangle code</label>
+        <label><input type="radio" name="ocp2" value="c"> C. Add a triangle case to every existing class's draw() method</label>
+        <label><input type="radio" name="ocp2" value="d"> D. Create a completely separate shape hierarchy for Triangle</label>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 03 <span class="qtype">TRUE / FALSE</span></div>
+      <div class="qtext">OCP applies only to Java classes, not to packages, libraries, or modules.</div>
+      <div class="opts tf-opts">
+        <label><input type="radio" name="ocp3" value="t"> ✅ True</label>
+        <label><input type="radio" name="ocp3" value="f"> ❌ False</label>
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 04 <span class="qtype">MCQ — TRICKY</span></div>
+      <div class="qtext">Which statement about OCP and backward compatibility is MOST accurate?</div>
+      <div class="opts">
+        <label><input type="radio" name="ocp4" value="a"> A. OCP allows modifying existing classes as long as you add new tests</label>
+        <label><input type="radio" name="ocp4" value="b"> B. OCP ensures existing code remains untouched when adding new behavior, preserving backward compatibility</label>
+        <label><input type="radio" name="ocp4" value="c"> C. OCP only applies to code that has been deployed to production</label>
+        <label><input type="radio" name="ocp4" value="d"> D. Backward compatibility is achieved by deleting old code when adding new code</label>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 05 <span class="qtype">EXPLAIN</span></div>
+      <div class="qtext">The Strategy Pattern and Template Pattern are both used to implement OCP. Describe in 2–3 sentences how EITHER of these patterns allows a class to be "open for extension but closed for modification."</div>
+      <textarea class="explain-area" placeholder="Write your answer here..."></textarea>
+    </div>
+
+    <button class="quiz-submit" onclick="this.textContent='✅ Recorded — check Answer Key at bottom'">CHECK ANSWERS ▾</button>
+  </div>
+
+  <hr class="divider">
+  <section id="lsp" class="reveal">
+    <div class="section-header">
+      <div class="section-num">L</div>
+      <h2>Liskov's Substitution Principle</h2>
+    </div>
+    <div class="principle-banner">
+      <div class="icon">🔄</div>
+      <div class="content">
+        <h3>Core Definition</h3>
+        <blockquote>"Derived types must be completely substitutable for their base types."</blockquote>
+      </div>
+    </div>
+    <div class="card">
+      <h3>📌 What It Means</h3>
+      <ul>
+        <li>An extension of the Open/Closed Principle.</li>
+        <li>Derived classes should <strong>extend</strong> base classes without <strong>changing their behavior</strong>.</li>
+        <li>Functions using base class references must work correctly with derived class objects.</li>
+        <li>A subclass must keep all <strong>external observable behavior</strong> of its superclass (public methods).</li>
+        <li>Client code should <strong>not</strong> use <code>instanceof</code> or downcasts — it shouldn't know derivatives exist.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>⚠️ Classic Violation: VolunteerEmployee</h3>
+      <p>Adding <code>VolunteerEmployee extends Employee</code> where <code>calcPay()</code> throws an exception — breaks all payroll functions that expect any Employee to have a valid pay calculation.</p>
+      <p style="margin-top:10px;"><strong>✅ Solution:</strong> Volunteers are NOT employees. <code>VolunteerEmployee</code> should <strong>not</strong> derive from <code>Employee</code>. Use composition instead of inheritance when LSP would be violated.</p>
+    </div>
+    <div class="grid-2">
+      <div class="bad-card">
+        <h4>❌ LSP Violation</h4>
+        <ul>
+          <li>Subclass throws exceptions for inherited methods</li>
+          <li>Subclass overrides methods with empty bodies</li>
+          <li>Client needs <code>instanceof</code> checks</li>
+          <li>Subclass weakens preconditions or strengthens postconditions</li>
+        </ul>
+      </div>
+      <div class="good-card">
+        <h4>✅ LSP Compliance</h4>
+        <ul>
+          <li>Subclass fully satisfies base class contract</li>
+          <li>No special cases for derived types in client code</li>
+          <li>Polymorphism works transparently</li>
+          <li>Use composition when inheritance breaks LSP</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MINI QUIZ: LSP ===== -->
+  <div class="mini-quiz reveal">
+    <div class="quiz-header">
+      <span class="quiz-badge">MINI QUIZ</span>
+      <h3>Liskov's Substitution Principle — 5 Questions</h3>
+    </div>
+
+    <!-- Q1: Diagram -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 01 <span class="qtype">CLASS DIAGRAM — LSP VIOLATION DETECTION</span></div>
+      <div class="qtext">Examine this inheritance hierarchy. One of the subclasses contains a critical LSP violation. Identify it.</div>
+      <div class="uml-diagram">
+        <svg viewBox="0 0 660 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:660px">
+          <!-- Employee base -->
+          <rect x="230" y="10" width="200" height="80" rx="6" fill="#e8f4fd" stroke="#0288d1" stroke-width="2"/>
+          <rect x="230" y="10" width="200" height="28" rx="6" fill="#0288d1"/>
+          <text x="330" y="29" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="11" font-weight="bold">«abstract» Employee</text>
+          <line x1="230" y1="38" x2="430" y2="38" stroke="#0288d1" stroke-width="1"/>
+          <text x="242" y="57" fill="#333" font-family="Fira Code,monospace" font-size="9.5">+ getName(): String</text>
+          <text x="242" y="71" fill="#333" font-family="Fira Code,monospace" font-size="9.5">+ calcPay(): double</text>
+          <text x="330" y="105" text-anchor="middle" fill="#0288d1" font-family="Exo 2,sans-serif" font-size="10" font-weight="700">Base contract: calcPay() must work</text>
+
+          <!-- Inheritance lines -->
+          <line x1="105" y1="160" x2="272" y2="90" stroke="#0288d1" stroke-width="1.5" stroke-dasharray="5,3"/>
+          <polygon points="272,90 264,98 277,97" fill="white" stroke="#0288d1" stroke-width="1.5"/>
+          <line x1="330" y1="160" x2="330" y2="90" stroke="#0288d1" stroke-width="1.5" stroke-dasharray="5,3"/>
+          <polygon points="330,90 323,98 337,98" fill="white" stroke="#0288d1" stroke-width="1.5"/>
+          <line x1="555" y1="160" x2="388" y2="90" stroke="#ff1744" stroke-width="2" stroke-dasharray="5,3"/>
+          <polygon points="388,90 380,98 393,97" fill="white" stroke="#ff1744" stroke-width="2"/>
+
+          <!-- FullTimeEmployee -->
+          <rect x="20" y="160" width="170" height="80" rx="6" fill="#f0fff4" stroke="#00c853" stroke-width="2"/>
+          <rect x="20" y="160" width="170" height="26" rx="6" fill="#00c853"/>
+          <text x="105" y="178" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="10" font-weight="bold">FullTimeEmployee</text>
+          <text x="32" y="198" fill="#333" font-family="Fira Code,monospace" font-size="9">+ calcPay(): double</text>
+          <text x="32" y="212" fill="#333" font-family="Fira Code,monospace" font-size="9">  { return salary; }</text>
+          <text x="105" y="255" text-anchor="middle" fill="#00875a" font-family="Exo 2,sans-serif" font-size="10" font-weight="700">✅ [A] Follows LSP</text>
+
+          <!-- ContractEmployee -->
+          <rect x="245" y="160" width="170" height="80" rx="6" fill="#f0fff4" stroke="#00c853" stroke-width="2"/>
+          <rect x="245" y="160" width="170" height="26" rx="6" fill="#00c853"/>
+          <text x="330" y="178" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="10" font-weight="bold">ContractEmployee</text>
+          <text x="257" y="198" fill="#333" font-family="Fira Code,monospace" font-size="9">+ calcPay(): double</text>
+          <text x="257" y="212" fill="#333" font-family="Fira Code,monospace" font-size="9">  { return hours*rate; }</text>
+          <text x="330" y="255" text-anchor="middle" fill="#00875a" font-family="Exo 2,sans-serif" font-size="10" font-weight="700">✅ [B] Follows LSP</text>
+
+          <!-- VolunteerEmployee (VIOLATION) -->
+          <rect x="470" y="160" width="170" height="80" rx="6" fill="#fff0f0" stroke="#ff1744" stroke-width="2.5"/>
+          <rect x="470" y="160" width="170" height="26" rx="6" fill="#ff1744"/>
+          <text x="555" y="178" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="10" font-weight="bold">VolunteerEmployee</text>
+          <text x="482" y="198" fill="#cc0000" font-family="Fira Code,monospace" font-size="9">+ calcPay(): double</text>
+          <text x="482" y="212" fill="#cc0000" font-family="Fira Code,monospace" font-size="9">  { throw Exception; }</text>
+          <text x="555" y="255" text-anchor="middle" fill="#ff1744" font-family="Exo 2,sans-serif" font-size="10" font-weight="700">❌ [C] Violates LSP!</text>
+        </svg>
+      </div>
+      <div class="uml-caption">Fig 4.1 — LSP violation in Employee hierarchy</div>
+      <div class="qtext" style="margin-top:10px;">Why does <code>VolunteerEmployee</code> [C] violate LSP while <code>FullTimeEmployee</code> [A] and <code>ContractEmployee</code> [B] do not?</div>
+      <div class="opts">
+        <label><input type="radio" name="lsp1" value="a"> A. VolunteerEmployee has too many methods inherited</label>
+        <label><input type="radio" name="lsp1" value="b"> B. VolunteerEmployee throws an exception in calcPay() — client code using Employee cannot safely call calcPay() on it, breaking substitutability</label>
+        <label><input type="radio" name="lsp1" value="c"> C. VolunteerEmployee calculates pay differently, which is a violation</label>
+        <label><input type="radio" name="lsp1" value="d"> D. VolunteerEmployee should not use the Employee name</label>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 02 <span class="qtype">MCQ — TRICKY</span></div>
+      <div class="qtext">You are reviewing code. The client function <code>processPayroll(Employee e)</code> contains this line: <code>if (e instanceof VolunteerEmployee) return;</code>. What SOLID violation does this indicate?</div>
+      <div class="opts">
+        <label><input type="radio" name="lsp2" value="a"> A. SRP — processPayroll() handles too many things</label>
+        <label><input type="radio" name="lsp2" value="b"> B. OCP — the function is being modified for new types</label>
+        <label><input type="radio" name="lsp2" value="c"> C. LSP — the client code is forced to check the subtype, meaning the subclass is not truly substitutable for its base class</label>
+        <label><input type="radio" name="lsp2" value="d"> D. DIP — the function depends on a concrete class</label>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 03 <span class="qtype">TRUE / FALSE</span></div>
+      <div class="qtext">According to LSP, a subclass is allowed to modify the external observable behavior of its superclass's public methods as long as the internal logic changes are minimal.</div>
+      <div class="opts tf-opts">
+        <label><input type="radio" name="lsp3" value="t"> ✅ True</label>
+        <label><input type="radio" name="lsp3" value="f"> ❌ False</label>
+      </div>
+    </div>
+
+    <!-- Q4: Sequence of reasoning -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 04 <span class="qtype">MCQ — ANALYSIS</span></div>
+      <div class="qtext">The classic Square/Rectangle problem: <code>Square extends Rectangle</code>. Rectangle has <code>setWidth()</code> and <code>setHeight()</code> independently. Square must enforce width == height always. What happens when client code does: <code>Rectangle r = new Square(); r.setWidth(5); r.setHeight(10);</code> and then asserts <code>area == 50</code>?</div>
+      <div class="opts">
+        <label><input type="radio" name="lsp4" value="a"> A. The assertion passes — Square correctly inherits from Rectangle</label>
+        <label><input type="radio" name="lsp4" value="b"> B. The assertion fails — Square's setHeight overrides both dimensions, giving area=100, breaking LSP</label>
+        <label><input type="radio" name="lsp4" value="c"> C. The code won't compile because Square overrides setWidth</label>
+        <label><input type="radio" name="lsp4" value="d"> D. The assertion passes because Java handles square dimensions automatically</label>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 05 <span class="qtype">EXPLAIN</span></div>
+      <div class="qtext">LSP says client code should know NOTHING about the derivatives. Why is this important? Give a concrete scenario where violating this rule causes a maintenance problem as the system grows.</div>
+      <textarea class="explain-area" placeholder="Write your answer here..."></textarea>
+    </div>
+
+    <button class="quiz-submit" onclick="this.textContent='✅ Recorded — check Answer Key at bottom'">CHECK ANSWERS ▾</button>
+  </div>
+
+  <hr class="divider">
+  <section id="isp" class="reveal">
+    <div class="section-header">
+      <div class="section-num">I</div>
+      <h2>Interface Segregation Principle</h2>
+    </div>
+    <div class="principle-banner">
+      <div class="icon">✂️</div>
+      <div class="content">
+        <h3>Core Definition</h3>
+        <blockquote>"No client should be forced to depend on methods (interfaces) it does not use."</blockquote>
+      </div>
+    </div>
+    <div class="card">
+      <h3>📌 What It Means</h3>
+      <ul>
+        <li>Add <strong>only relevant methods</strong> to an interface — never pollute it.</li>
+        <li>Interfaces containing unrelated methods are called <strong>fat or polluted interfaces</strong>.</li>
+        <li><strong>"Many client-specific interfaces are better than one general-purpose interface."</strong></li>
+        <li>Forced implementation of unused methods leads to dummy/empty methods — a design smell.</li>
+        <li>Fat interfaces lead to fat classes (hundreds of methods that users rarely need all of).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🚗 Vehicle Example</h3>
+      <div class="code-block"><pre><span class="cm">// ❌ BAD: Fat interface forces Car to implement fly()</span>
+<span class="kw">interface</span> <span class="cls">Vehicle</span> {
+  <span class="kw">void</span> drive();
+  <span class="kw">void</span> fly();   <span class="cm">// Car doesn't fly!</span>
+}
+
+<span class="cm">// ✅ GOOD: Segregated interfaces</span>
+<span class="kw">interface</span> <span class="cls">Drivable</span> { <span class="kw">void</span> drive(); }
+<span class="kw">interface</span> <span class="cls">Flyable</span>  { <span class="kw">void</span> fly();   }
+
+<span class="kw">class</span> <span class="cls">Car</span>      <span class="kw">implements</span> <span class="cls">Drivable</span>           {}
+<span class="kw">class</span> <span class="cls">Airplane</span> <span class="kw">implements</span> <span class="cls">Drivable</span>, <span class="cls">Flyable</span>  {}
+<span class="kw">class</span> <span class="cls">Drone</span>    <span class="kw">implements</span> <span class="cls">Flyable</span>            {}</pre></div>
+    </div>
+    <div class="card">
+      <h3>🚪 Door / Security Door Example</h3>
+      <div class="code-block"><pre><span class="cm">// ✅ SOLUTION: Segregate the timeout behavior</span>
+<span class="kw">interface</span> <span class="cls">IDoor</span> {
+  <span class="kw">void</span> lock();   <span class="kw">void</span> unLock();   <span class="kw">bool</span> isOpen();
+}
+<span class="kw">interface</span> <span class="cls">ITimerClient</span> { <span class="kw">void</span> timeOut(); }
+
+<span class="kw">class</span> <span class="cls">SecurityDoor</span> <span class="kw">implements</span> <span class="cls">IDoor</span>, <span class="cls">ITimerClient</span> {
+  <span class="cm">// Only SecurityDoor cares about timeout</span>
+}</pre></div>
+    </div>
+    <div class="benefits-grid">
+      <div class="benefit-item"><span class="icon">🔗</span>Reduces Dependencies</div>
+      <div class="benefit-item"><span class="icon">🧩</span>Minimizes Complexity</div>
+      <div class="benefit-item"><span class="icon">🐞</span>Less Debug Effort</div>
+      <div class="benefit-item"><span class="icon">🔧</span>Lower Maintenance Cost</div>
+      <div class="benefit-item"><span class="icon">🧠</span>Keeps Sanity</div>
+    </div>
+  </section>
+
+  <!-- ===== MINI QUIZ: ISP ===== -->
+  <div class="mini-quiz reveal">
+    <div class="quiz-header">
+      <span class="quiz-badge">MINI QUIZ</span>
+      <h3>Interface Segregation Principle — 5 Questions</h3>
+    </div>
+
+    <!-- Q1: Diagram -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 01 <span class="qtype">UML INTERFACE DIAGRAM — IDENTIFY VIOLATION</span></div>
+      <div class="qtext">Look at the interface diagram below showing a "fat" Worker interface and its implementations:</div>
+      <div class="uml-diagram">
+        <svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:680px">
+          <!-- Fat IWorker interface -->
+          <rect x="220" y="10" width="240" height="110" rx="6" fill="#fff0f0" stroke="#ff1744" stroke-width="2"/>
+          <rect x="220" y="10" width="240" height="28" rx="6" fill="#ff1744"/>
+          <text x="340" y="29" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="11" font-weight="bold">«interface» IWorker ❌</text>
+          <line x1="220" y1="38" x2="460" y2="38" stroke="#ff1744" stroke-width="1"/>
+          <text x="232" y="56" fill="#333" font-family="Fira Code,monospace" font-size="9.5">+ work(): void</text>
+          <text x="232" y="70" fill="#333" font-family="Fira Code,monospace" font-size="9.5">+ eat(): void</text>
+          <text x="232" y="84" fill="#cc0000" font-family="Fira Code,monospace" font-size="9.5">+ sleep(): void  ← robots don't sleep!</text>
+          <text x="232" y="98" fill="#cc0000" font-family="Fira Code,monospace" font-size="9.5">+ takeBreak(): void  ← robots don't break!</text>
+          <text x="232" y="112" fill="#cc0000" font-family="Fira Code,monospace" font-size="9.5">+ recharge(): void  ← humans don't recharge!</text>
+          <text x="340" y="136" text-anchor="middle" fill="#ff1744" font-family="Exo 2,sans-serif" font-size="10" font-weight="700">FAT/POLLUTED interface — forces bad implementation</text>
+
+          <!-- Arrows -->
+          <line x1="130" y1="170" x2="280" y2="120" stroke="#888" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <polygon points="280,120 272,128 285,127" fill="white" stroke="#888" stroke-width="1.5"/>
+          <line x1="340" y1="170" x2="340" y2="120" stroke="#888" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <polygon points="340,120 333,128 347,128" fill="white" stroke="#888" stroke-width="1.5"/>
+          <line x1="560" y1="170" x2="400" y2="120" stroke="#888" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <polygon points="400,120 392,128 405,127" fill="white" stroke="#888" stroke-width="1.5"/>
+
+          <!-- HumanWorker -->
+          <rect x="30" y="170" width="200" height="90" rx="6" fill="#fff8f8" stroke="#ff7043" stroke-width="2"/>
+          <rect x="30" y="170" width="200" height="26" rx="6" fill="#ff7043"/>
+          <text x="130" y="188" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="10" font-weight="bold">HumanWorker</text>
+          <text x="42" y="210" fill="#333" font-family="Fira Code,monospace" font-size="9">+ work(), eat(), sleep()</text>
+          <text x="42" y="224" fill="#333" font-family="Fira Code,monospace" font-size="9">+ takeBreak(): real logic</text>
+          <text x="42" y="238" fill="#cc0000" font-family="Fira Code,monospace" font-size="9">+ recharge(){ throw Ex; } ← FORCED</text>
+          <text x="130" y="274" text-anchor="middle" fill="#e64a19" font-family="Exo 2,sans-serif" font-size="10" font-weight="700">[A] Human forced to implement recharge()</text>
+
+          <!-- Manager -->
+          <rect x="245" y="170" width="190" height="80" rx="6" fill="#fff8f8" stroke="#ff7043" stroke-width="2"/>
+          <rect x="245" y="170" width="190" height="26" rx="6" fill="#ff7043"/>
+          <text x="340" y="188" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="10" font-weight="bold">Manager</text>
+          <text x="257" y="210" fill="#333" font-family="Fira Code,monospace" font-size="9">+ work(), eat(), sleep()</text>
+          <text x="257" y="224" fill="#cc0000" font-family="Fira Code,monospace" font-size="9">+ recharge(){ /* empty */ } ← DUMMY</text>
+          <text x="340" y="264" text-anchor="middle" fill="#e64a19" font-family="Exo 2,sans-serif" font-size="10" font-weight="700">[B] Manager has dummy method</text>
+
+          <!-- Robot -->
+          <rect x="450" y="170" width="210" height="80" rx="6" fill="#fff8f8" stroke="#ff7043" stroke-width="2"/>
+          <rect x="450" y="170" width="210" height="26" rx="6" fill="#ff7043"/>
+          <text x="555" y="188" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="10" font-weight="bold">RobotWorker</text>
+          <text x="462" y="210" fill="#cc0000" font-family="Fira Code,monospace" font-size="9">+ eat(){ throw Ex; } ← FORCED</text>
+          <text x="462" y="224" fill="#cc0000" font-family="Fira Code,monospace" font-size="9">+ sleep(){ throw Ex; } ← FORCED</text>
+          <text x="555" y="264" text-anchor="middle" fill="#e64a19" font-family="Exo 2,sans-serif" font-size="10" font-weight="700">[C] Robot forced into human methods</text>
+        </svg>
+      </div>
+      <div class="uml-caption">Fig 5.1 — ISP violation: Fat IWorker interface</div>
+      <div class="qtext" style="margin-top:10px;">Which specific problem does this diagram illustrate regarding ISP?</div>
+      <div class="opts">
+        <label><input type="radio" name="isp1" value="a"> A. There are too many classes implementing the interface</label>
+        <label><input type="radio" name="isp1" value="b"> B. IWorker forces all implementors (including Robot) to implement irrelevant methods, leading to dummy/exception-throwing implementations</label>
+        <label><input type="radio" name="isp1" value="c"> C. The interface should be an abstract class instead</label>
+        <label><input type="radio" name="isp1" value="d"> D. The interface uses too many different return types</label>
+      </div>
+    </div>
+
+    <!-- Q2: ISP Solution diagram -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 02 <span class="qtype">DIAGRAM — FILL IN THE BLANK</span></div>
+      <div class="qtext">The diagram below shows the ISP-compliant solution. One interface name is missing. Based on ISP principles, what should the missing interface [?] be named?</div>
+      <div class="uml-diagram">
+        <svg viewBox="0 0 620 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:620px">
+          <rect x="10" y="20" width="155" height="55" rx="6" fill="#e8f4fd" stroke="#0288d1" stroke-width="2"/>
+          <rect x="10" y="20" width="155" height="26" rx="6" fill="#0288d1"/>
+          <text x="87" y="38" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="10" font-weight="bold">«interface» IWorkable</text>
+          <text x="22" y="60" fill="#333" font-family="Fira Code,monospace" font-size="9">+ work(): void</text>
+
+          <rect x="190" y="20" width="155" height="55" rx="6" fill="#e8f4fd" stroke="#0288d1" stroke-width="2"/>
+          <rect x="190" y="20" width="155" height="26" rx="6" fill="#0288d1"/>
+          <text x="267" y="38" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="10" font-weight="bold">«interface» IFeedable</text>
+          <text x="202" y="60" fill="#333" font-family="Fira Code,monospace" font-size="9">+ eat(): void</text>
+
+          <rect x="375" y="20" width="155" height="55" rx="6" fill="#fff8dc" stroke="#ff9800" stroke-width="2.5"/>
+          <rect x="375" y="20" width="155" height="26" rx="6" fill="#ff9800"/>
+          <text x="452" y="38" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="10" font-weight="bold">«interface» [?]</text>
+          <text x="387" y="60" fill="#333" font-family="Fira Code,monospace" font-size="9">+ recharge(): void</text>
+
+          <!-- HumanWorker implements IWorkable + IFeedable -->
+          <rect x="80" y="130" width="200" height="50" rx="6" fill="#f0fff4" stroke="#00c853" stroke-width="2"/>
+          <rect x="80" y="130" width="200" height="26" rx="6" fill="#00c853"/>
+          <text x="180" y="148" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="10" font-weight="bold">HumanWorker</text>
+          <text x="92" y="168" fill="#333" font-family="Fira Code,monospace" font-size="9">implements IWorkable, IFeedable</text>
+          <line x1="150" y1="130" x2="87" y2="75" stroke="#0288d1" stroke-width="1" stroke-dasharray="4,3"/>
+          <line x1="180" y1="130" x2="267" y2="75" stroke="#0288d1" stroke-width="1" stroke-dasharray="4,3"/>
+
+          <!-- RobotWorker implements IWorkable + [?] -->
+          <rect x="360" y="130" width="200" height="50" rx="6" fill="#f0fff4" stroke="#00c853" stroke-width="2"/>
+          <rect x="360" y="130" width="200" height="26" rx="6" fill="#00c853"/>
+          <text x="460" y="148" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="10" font-weight="bold">RobotWorker</text>
+          <text x="372" y="168" fill="#333" font-family="Fira Code,monospace" font-size="9">implements IWorkable, [?]</text>
+          <line x1="440" y1="130" x2="87" y2="75" stroke="#0288d1" stroke-width="1" stroke-dasharray="4,3"/>
+          <line x1="460" y1="130" x2="452" y2="75" stroke="#ff9800" stroke-width="1.5" stroke-dasharray="4,3"/>
+        </svg>
+      </div>
+      <div class="uml-caption">Fig 5.2 — ISP-compliant Worker interfaces (one interface missing)</div>
+      <div class="qtext" style="margin-top:10px;">What should the missing interface [?] be named to best follow ISP naming conventions?</div>
+      <div class="opts">
+        <label><input type="radio" name="isp2" value="a"> A. IRobotOnly</label>
+        <label><input type="radio" name="isp2" value="b"> B. IChargeable or IRechargeable</label>
+        <label><input type="radio" name="isp2" value="c"> C. IWorkerExtension</label>
+        <label><input type="radio" name="isp2" value="d"> D. IMaintenanceWorker</label>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 03 <span class="qtype">TRUE / FALSE</span></div>
+      <div class="qtext">"Many client-specific interfaces are better than one general-purpose interface" is the key guideline of ISP.</div>
+      <div class="opts tf-opts">
+        <label><input type="radio" name="isp3" value="t"> ✅ True</label>
+        <label><input type="radio" name="isp3" value="f"> ❌ False</label>
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 04 <span class="qtype">MCQ — APPLICATION</span></div>
+      <div class="qtext">ClientA uses methods <code>readData()</code> and <code>writeData()</code>. ClientB only uses <code>readData()</code>. Applying ISP correctly means:</div>
+      <div class="opts">
+        <label><input type="radio" name="isp4" value="a"> A. One interface with both methods; ClientB simply ignores writeData()</label>
+        <label><input type="radio" name="isp4" value="b"> B. Create IReadable with readData() and IWritable with writeData(); ClientA implements both, ClientB only implements IReadable</label>
+        <label><input type="radio" name="isp4" value="c"> C. Delete writeData() since not all clients need it</label>
+        <label><input type="radio" name="isp4" value="d"> D. Create one interface per client (IClientA and IClientB) even if methods overlap</label>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 05 <span class="qtype">EXPLAIN</span></div>
+      <div class="qtext">What is an interface "pollution" smell? Give a concrete example from real-world Java programming where a fat interface forces unrelated implementations.</div>
+      <textarea class="explain-area" placeholder="Write your answer here..."></textarea>
+    </div>
+
+    <button class="quiz-submit" onclick="this.textContent='✅ Recorded — check Answer Key at bottom'">CHECK ANSWERS ▾</button>
+  </div>
+
+  <hr class="divider">
+  <section id="dip" class="reveal">
+    <div class="section-header">
+      <div class="section-num">D</div>
+      <h2>Dependency Inversion Principle</h2>
+    </div>
+    <div class="principle-banner">
+      <div class="icon">🔀</div>
+      <div class="content">
+        <h3>Core Definition</h3>
+        <blockquote>"High-level modules should not depend on low-level modules. Both should depend on abstractions. Details should depend on abstractions."</blockquote>
+      </div>
+    </div>
+    <div class="card">
+      <h3>📌 What It Means</h3>
+      <ul>
+        <li>Depend upon <strong>interfaces or abstract classes</strong>, not concrete implementations.</li>
+        <li><strong>No dependency should target a concrete class.</strong></li>
+        <li>Concrete things change a lot; abstract things change much less frequently.</li>
+        <li>Abstractions are <em>"hinge points"</em> — places where design can be extended without modification (links to OCP).</li>
+        <li>It's safe to depend on truly stable concrete classes like <code>String</code> and <code>Vector</code>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>💳 OrderService / PaymentProcessor Example</h3>
+      <div class="grid-2">
+        <div class="bad-card">
+          <h4>❌ Before DIP (High Coupling)</h4>
+          <div class="code-block" style="margin-top:8px;"><pre><span class="kw">class</span> <span class="cls">OrderService</span> {
+  <span class="kw">private</span> <span class="cls">PaymentService</span> ps;
+  <span class="kw">public</span> OrderService() {
+    ps = <span class="kw">new</span> <span class="cls">PaymentService</span>();
+    <span class="cm">// tightly coupled!</span>
+  }
+}</pre></div>
+        </div>
+        <div class="good-card">
+          <h4>✅ After DIP (Depends on Interface)</h4>
+          <div class="code-block" style="margin-top:8px;"><pre><span class="kw">interface</span> <span class="cls">PaymentProcessor</span> {
+  <span class="kw">void</span> processPayment(<span class="cls">Order</span> o);
+}
+<span class="kw">class</span> <span class="cls">OrderService</span> {
+  <span class="kw">private</span> <span class="cls">PaymentProcessor</span> pp;
+  <span class="kw">public</span> OrderService(<span class="cls">PaymentProcessor</span> pp){
+    <span class="kw">this</span>.pp = pp; <span class="cm">// injected!</span>
+  }
+}</pre></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>🛠️ How to Apply DIP</h3>
+      <ul>
+        <li>If you hold a reference to a class → make it an <strong>abstract class</strong>.</li>
+        <li>If you call a function → make it an <strong>abstract function</strong>.</li>
+        <li>UML check: every arrow should point to an <strong>interface or abstract class</strong>, not a concrete class.</li>
+        <li>This pattern resembles the <strong>Strategy Pattern</strong>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== MINI QUIZ: DIP ===== -->
+  <div class="mini-quiz reveal">
+    <div class="quiz-header">
+      <span class="quiz-badge">MINI QUIZ</span>
+      <h3>Dependency Inversion Principle — 5 Questions</h3>
+    </div>
+
+    <!-- Q1: Diagram -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 01 <span class="qtype">DEPENDENCY DIAGRAM — TRACE THE ARROWS</span></div>
+      <div class="qtext">Study both dependency diagrams (Before and After DIP). In DIP-compliant design, every arrow should point to an interface or abstract class — NEVER to a concrete class.</div>
+      <div class="uml-diagram">
+        <svg viewBox="0 0 680 270" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:680px">
+          <!-- BEFORE -->
+          <text x="145" y="18" text-anchor="middle" fill="#ff1744" font-family="Orbitron,sans-serif" font-size="11" font-weight="bold">BEFORE DIP ❌</text>
+          <rect x="20" y="30" width="130" height="50" rx="6" fill="#fff0f0" stroke="#ff1744" stroke-width="2"/>
+          <rect x="20" y="30" width="130" height="24" rx="6" fill="#ff1744"/>
+          <text x="85" y="46" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="10" font-weight="bold">OrderService</text>
+          <text x="32" y="64" fill="#333" font-family="Fira Code,monospace" font-size="8.5">HIGH-LEVEL MODULE</text>
+
+          <line x1="150" y1="55" x2="220" y2="55" stroke="#ff1744" stroke-width="2" marker-end="url(#arrow-red)"/>
+          <text x="180" y="48" text-anchor="middle" fill="#ff1744" font-family="Exo 2,sans-serif" font-size="9">depends on</text>
+
+          <rect x="220" y="30" width="140" height="50" rx="6" fill="#fff0f0" stroke="#ff1744" stroke-width="2"/>
+          <rect x="220" y="30" width="140" height="24" rx="6" fill="#ff7043"/>
+          <text x="290" y="46" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="10" font-weight="bold">PaymentService</text>
+          <text x="232" y="64" fill="#cc0000" font-family="Fira Code,monospace" font-size="8.5">CONCRETE — volatile!</text>
+          <text x="145" y="100" text-anchor="middle" fill="#ff1744" font-family="Exo 2,sans-serif" font-size="10" font-weight="700">Arrow points to CONCRETE class → DIP violation!</text>
+
+          <!-- AFTER -->
+          <text x="500" y="18" text-anchor="middle" fill="#00875a" font-family="Orbitron,sans-serif" font-size="11" font-weight="bold">AFTER DIP ✅</text>
+
+          <rect x="370" y="30" width="130" height="50" rx="6" fill="#f0fff4" stroke="#00c853" stroke-width="2"/>
+          <rect x="370" y="30" width="130" height="24" rx="6" fill="#00c853"/>
+          <text x="435" y="46" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="10" font-weight="bold">OrderService</text>
+          <text x="382" y="64" fill="#333" font-family="Fira Code,monospace" font-size="8.5">HIGH-LEVEL MODULE</text>
+
+          <line x1="500" y1="55" x2="540" y2="55" stroke="#00c853" stroke-width="2"/>
+          <polygon points="540,55 533,51 533,59" fill="#00c853"/>
+          <text x="520" y="48" text-anchor="middle" fill="#00875a" font-family="Exo 2,sans-serif" font-size="9">depends on</text>
+
+          <rect x="540" y="30" width="130" height="50" rx="6" fill="#e8f4fd" stroke="#0288d1" stroke-width="2"/>
+          <rect x="540" y="30" width="130" height="24" rx="6" fill="#0288d1"/>
+          <text x="605" y="43" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="9" font-weight="bold">«interface»</text>
+          <text x="605" y="55" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="9" font-weight="bold">PaymentProcessor</text>
+          <text x="552" y="70" fill="#0288d1" font-family="Fira Code,monospace" font-size="8.5">ABSTRACTION — stable</text>
+
+          <!-- Concrete implements interface -->
+          <rect x="540" y="120" width="130" height="50" rx="6" fill="#f0fff4" stroke="#00c853" stroke-width="2"/>
+          <rect x="540" y="120" width="130" height="24" rx="6" fill="#00c853"/>
+          <text x="605" y="136" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="9" font-weight="bold">PaymentService</text>
+          <text x="552" y="156" fill="#333" font-family="Fira Code,monospace" font-size="8.5">implements interface</text>
+          <line x1="605" y1="120" x2="605" y2="80" stroke="#0288d1" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <polygon points="605,80 599,88 611,88" fill="white" stroke="#0288d1" stroke-width="1.5"/>
+
+          <rect x="370" y="120" width="130" height="50" rx="6" fill="#f0fff4" stroke="#00c853" stroke-width="2"/>
+          <rect x="370" y="120" width="130" height="24" rx="6" fill="#00c853"/>
+          <text x="435" y="136" text-anchor="middle" fill="white" font-family="Fira Code,monospace" font-size="9" font-weight="bold">StripePayment</text>
+          <text x="382" y="156" fill="#333" font-family="Fira Code,monospace" font-size="8.5">implements interface</text>
+          <line x1="435" y1="120" x2="565" y2="80" stroke="#0288d1" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <polygon points="565,80 557,88 570,87" fill="white" stroke="#0288d1" stroke-width="1.5"/>
+
+          <text x="500" y="195" text-anchor="middle" fill="#00875a" font-family="Exo 2,sans-serif" font-size="10" font-weight="700">Arrow points to INTERFACE → DIP satisfied!</text>
+
+          <!-- Arrow defs -->
+          <defs>
+            <marker id="arrow-red" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L8,3 z" fill="#ff1744"/>
+            </marker>
+          </defs>
+        </svg>
+      </div>
+      <div class="uml-caption">Fig 6.1 — DIP: Before and After dependency direction</div>
+      <div class="qtext" style="margin-top:10px;">In the AFTER diagram, why can <code>StripePayment</code> be added without modifying <code>OrderService</code>?</div>
+      <div class="opts">
+        <label><input type="radio" name="dip1" value="a"> A. Because StripePayment uses the same method names as PaymentService</label>
+        <label><input type="radio" name="dip1" value="b"> B. Because OrderService depends on the PaymentProcessor interface — any class implementing that interface can be injected without changing OrderService</label>
+        <label><input type="radio" name="dip1" value="c"> C. Because StripePayment extends PaymentService directly</label>
+        <label><input type="radio" name="dip1" value="d"> D. Because both classes are in the same package</label>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 02 <span class="qtype">MCQ — TRICKY</span></div>
+      <div class="qtext">Is it a DIP violation to depend on Java's <code>String</code> class directly (e.g., <code>String name = "Alice"</code>)?</div>
+      <div class="opts">
+        <label><input type="radio" name="dip2" value="a"> A. Yes — DIP says no dependency should target any concrete class, including String</label>
+        <label><input type="radio" name="dip2" value="b"> B. No — DIP allows depending on stable, non-volatile concrete classes like String and Vector</label>
+        <label><input type="radio" name="dip2" value="c"> C. Yes — you should wrap String in an interface called IString</label>
+        <label><input type="radio" name="dip2" value="d"> D. No — DIP only applies to service classes, not data types</label>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 03 <span class="qtype">TRUE / FALSE</span></div>
+      <div class="qtext">DIP is fully applied when high-level modules depend on low-level modules through a shared abstract interface, and concrete implementations are injected at runtime.</div>
+      <div class="opts tf-opts">
+        <label><input type="radio" name="dip3" value="t"> ✅ True</label>
+        <label><input type="radio" name="dip3" value="f"> ❌ False</label>
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 04 <span class="qtype">MCQ — CODE ANALYSIS</span></div>
+      <div class="qtext">Review this code snippet:<br><code style="font-size:0.82rem;background:#f0f4f8;padding:4px 8px;border-radius:5px;display:inline-block;margin-top:6px;">class NotificationService {<br>&nbsp; private EmailService email = new EmailService();<br>&nbsp; public void notify(String msg) { email.send(msg); }<br>}</code><br><br>What DIP guideline does this code violate?</div>
+      <div class="opts">
+        <label><input type="radio" name="dip4" value="a"> A. NotificationService should be abstract</label>
+        <label><input type="radio" name="dip4" value="b"> B. NotificationService directly instantiates EmailService — it should depend on an abstraction (e.g., INotifier interface) injected via constructor</label>
+        <label><input type="radio" name="dip4" value="c"> C. The notify() method should be private</label>
+        <label><input type="radio" name="dip4" value="d"> D. EmailService should extend NotificationService</label>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 05 <span class="qtype">EXPLAIN</span></div>
+      <div class="qtext">Abstractions are described as "hinge points" in design. Explain what this metaphor means and how DIP uses abstractions to connect OCP and DIP together in a well-designed system.</div>
+      <textarea class="explain-area" placeholder="Write your answer here..."></textarea>
+    </div>
+
+    <button class="quiz-submit" onclick="this.textContent='✅ Recorded — check Answer Key at bottom'">CHECK ANSWERS ▾</button>
+  </div>
+
+  <hr class="divider">
+  <section id="design" class="reveal">
+    <div class="section-header">
+      <div class="section-num">🏗</div>
+      <h2>Steve McConnell's Good Design</h2>
+    </div>
+    <div class="card">
+      <h3>💡 Key Quotes</h3>
+      <ul>
+        <li><em>"The driving force behind design is managing complexity."</em></li>
+        <li><em>"The goal of all software design techniques is to break a complicated problem into simple pieces."</em></li>
+        <li><em>"The key to performance is elegance, not battalions of special cases."</em> — Bentley & McIlroy</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>📐 Levels of Design</h3>
+      <ul>
+        <li><strong>Architecture (high-level):</strong> system components and their connections.</li>
+        <li><strong>Low-level design:</strong> objects, classes, algorithms, variables — closer to code.</li>
+        <li>The boundary between levels is blurry; many of the same principles apply!</li>
+      </ul>
+    </div>
+    <h3 style="text-align:center; color:var(--aqua-deep); font-family:'Orbitron',sans-serif; margin: 20px 0 14px; font-size:1rem;">7 CHARACTERISTICS OF A GOOD DESIGN</h3>
+    <div class="char-grid">
+      <div class="char-item"><div class="num">01</div><h4>Minimal Complexity</h4><p>Divide & conquer. Use abstractions. Avoid clever tricks. Comment code.</p></div>
+      <div class="char-item"><div class="num">02</div><h4>Loose Coupling</h4><p>Minimize connections between parts. Easier integration, testing, maintenance.</p></div>
+      <div class="char-item"><div class="num">03</div><h4>Strong Cohesion</h4><p>All code in a class supports a central purpose. Strongly related functionality together.</p></div>
+      <div class="char-item"><div class="num">04</div><h4>Extensibility</h4><p>Enhance the system without violence to the underlying structure.</p></div>
+      <div class="char-item"><div class="num">05</div><h4>Reusability</h4><p>Design pieces so they can be reused in other systems.</p></div>
+      <div class="char-item"><div class="num">06</div><h4>Maintainability</h4><p>Easier to change, fix bugs, add features over time.</p></div>
+      <div class="char-item"><div class="num">07</div><h4>Leanness</h4><p>No extra parts. Like Voltaire: a book is finished when nothing more can be taken away.</p></div>
+    </div>
+  </section>
+
+    </div>
+  </section>
+
+  <!-- ===== MINI QUIZ: DESIGN CHARACTERISTICS ===== -->
+  <div class="mini-quiz reveal">
+    <div class="quiz-header">
+      <span class="quiz-badge">MINI QUIZ</span>
+      <h3>Good Design Characteristics — 5 Questions</h3>
+    </div>
+
+    <!-- Q1 -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 01 <span class="qtype">MCQ</span></div>
+      <div class="qtext">According to McConnell, what is the PRIMARY driving force behind software design?</div>
+      <div class="opts">
+        <label><input type="radio" name="des1" value="a"> A. Meeting delivery deadlines on time</label>
+        <label><input type="radio" name="des1" value="b"> B. Managing complexity</label>
+        <label><input type="radio" name="des1" value="c"> C. Maximizing code reuse across all projects</label>
+        <label><input type="radio" name="des1" value="d"> D. Achieving loose coupling as a first priority</label>
+      </div>
+    </div>
+
+    <!-- Q2: Match Design Characteristics -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 02 <span class="qtype">MCQ — MATCH</span></div>
+      <div class="qtext">A system is designed so that changing the database vendor only requires modifying the <code>DatabaseAdapter</code> class without touching any business logic. This exemplifies which design characteristic?</div>
+      <div class="opts">
+        <label><input type="radio" name="des2" value="a"> A. Strong Cohesion</label>
+        <label><input type="radio" name="des2" value="b"> B. Leanness</label>
+        <label><input type="radio" name="des2" value="c"> C. Extensibility</label>
+        <label><input type="radio" name="des2" value="d"> D. Reusability</label>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 03 <span class="qtype">TRUE / FALSE</span></div>
+      <div class="qtext">"Leanness" means the system has no extra parts — a finished design is one from which nothing more can be added, not one from which nothing can be removed.</div>
+      <div class="opts tf-opts">
+        <label><input type="radio" name="des3" value="t"> ✅ True</label>
+        <label><input type="radio" name="des3" value="f"> ❌ False</label>
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 04 <span class="qtype">MCQ — TRICKY</span></div>
+      <div class="qtext">A class <code>ShoppingCart</code> contains methods: <code>addItem()</code>, <code>removeItem()</code>, <code>calculateTotal()</code>, <code>applyDiscount()</code>. It does NOT contain <code>sendConfirmationEmail()</code>. This design demonstrates:</div>
+      <div class="opts">
+        <label><input type="radio" name="des4" value="a"> A. Loose Coupling — it has few connections to other classes</label>
+        <label><input type="radio" name="des4" value="b"> B. Strong Cohesion — all methods serve the central purpose of managing a shopping cart</label>
+        <label><input type="radio" name="des4" value="c"> C. Leanness — it removes unnecessary parts</label>
+        <label><input type="radio" name="des4" value="d"> D. Reusability — the cart can be used in many systems</label>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="quiz-q">
+      <div class="qnum">QUESTION 05 <span class="qtype">EXPLAIN</span></div>
+      <div class="qtext">Explain the difference between "loose coupling" and "strong cohesion." A system can have both simultaneously — give an example of a single class that demonstrates both properties at once.</div>
+      <textarea class="explain-area" placeholder="Write your answer here..."></textarea>
+    </div>
+
+    <button class="quiz-submit" onclick="this.textContent='✅ Recorded — check Answer Key at bottom'">CHECK ANSWERS ▾</button>
+  </div>
+
+  <hr class="divider">
+  <section id="exam">
+    <div class="exam-header">
+      <h2>⚡ SOLID Principles Exam</h2>
+      <p>Test your understanding of all five SOLID principles + design concepts</p>
+      <div class="exam-stats">
+        <div class="exam-stat"><strong>30</strong>Questions</div>
+        <div class="exam-stat"><strong>MCQ</strong>Format</div>
+        <div class="exam-stat"><strong>Instant</strong>Feedback</div>
+        <div class="exam-stat"><strong>Score</strong>Tracked</div>
+      </div>
+    </div>
+
+    <div id="questions-container"></div>
+
+    <button class="btn-submit" onclick="submitExam()">🎯 SUBMIT EXAM &amp; SEE SCORE</button>
+    <button class="btn-reset" id="resetBtn" onclick="resetExam()">↩ RETAKE EXAM</button>
+
+    <div class="score-board" id="scoreBoard">
+      <h3>🏆 Your Results</h3>
+      <div class="score-number" id="scoreNumber">—</div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+      </div>
+      <div class="score-msg" id="scoreMsg"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  CS251 – Introduction to Software Engineering &nbsp;|&nbsp; SOLID Principles &nbsp;|&nbsp; Lecture 9 &nbsp;|&nbsp; Winter 2026
+</footer>
+
+<script>
+const questions = [
+  {
+    q: "What does the Single Responsibility Principle (SRP) state?",
+    opts: ["A class should have only one method","A class should have only one reason to change","A class can implement many interfaces","A class should never be extended"],
+    ans: 1,
+    exp: "SRP states a class should have only one reason to change — meaning it represents one concept and carries one responsibility only."
+  },
+  {
+    q: "Who originally introduced the concept behind SRP?",
+    opts: ["Robert Martin","Erich Gamma","Tom DeMarco","Bjarne Stroustrup"],
+    ans: 2,
+    exp: "Tom DeMarco introduced the concept in his 1979 book. Robert Martin later reinterpreted responsibility as 'a reason to change.'"
+  },
+  {
+    q: "According to OCP, a software entity should be:",
+    opts: ["Open for modification and closed for extension","Open for extension and closed for modification","Closed for both extension and modification","Open for both extension and modification"],
+    ans: 1,
+    exp: "The Open/Closed Principle: open for extension, closed for modification — you extend behavior without changing existing code."
+  },
+  {
+    q: "Which design patterns are commonly used to implement OCP?",
+    opts: ["Observer and Decorator","Factory and Singleton","Template and Strategy","Adapter and Facade"],
+    ans: 2,
+    exp: "Template Pattern and Strategy Pattern are commonly used to achieve OCP by defining abstract behaviors that can be extended without modifying existing code."
+  },
+  {
+    q: "Liskov's Substitution Principle (LSP) is an extension of which other SOLID principle?",
+    opts: ["Single Responsibility Principle","Dependency Inversion Principle","Open/Closed Principle","Interface Segregation Principle"],
+    ans: 2,
+    exp: "LSP is an extension of OCP — derived classes extend base class behavior. OCP says open for extension, LSP ensures that extension doesn't break the base contract."
+  },
+  {
+    q: "LSP states that derived types must be:",
+    opts: ["Completely substitutable for their base types","Completely different from their base types","Always abstract classes","Never instantiated directly"],
+    ans: 0,
+    exp: "LSP: derived types must be completely substitutable for their base types — client code using the base class should work correctly with any derived class."
+  },
+  {
+    q: "In the payroll example, adding VolunteerEmployee (which can't calcPay) violates LSP because:",
+    opts: ["Volunteers should always extend Employee","Client code using Employee can no longer rely on calcPay","Volunteers are too similar to Employees","The method calcPay should be removed"],
+    ans: 1,
+    exp: "VolunteerEmployee breaks the Employee contract. Code that calls calcPay() on any Employee will fail with a VolunteerEmployee — violating LSP."
+  },
+  {
+    q: "The correct solution to the VolunteerEmployee LSP violation is:",
+    opts: ["Throw an exception in calcPay()","Add instanceof checks in client code","VolunteerEmployee should NOT derive from Employee","Make calcPay() return zero"],
+    ans: 2,
+    exp: "Volunteers are not employees in the domain sense. VolunteerEmployee should not derive from Employee — use composition or a separate class hierarchy."
+  },
+  {
+    q: "Which statement about LSP client code is CORRECT?",
+    opts: ["Clients should use instanceof to detect derivatives","Clients should know which derivatives exist","Clients should know nothing about the derivatives at all","Clients must always downcast to use derived classes"],
+    ans: 2,
+    exp: "LSP clients should not have to do anything special — no instanceof, no downcasts, no knowledge of derivatives. Polymorphism should work transparently."
+  },
+  {
+    q: "According to LSP, a subclass may:",
+    opts: ["Modify external observable behavior","Replace superclass functionality","Extend external observable behavior without modifying it","Remove inherited public methods"],
+    ans: 2,
+    exp: "A subclass may EXTEND the external observable behavior, but must NEVER MODIFY it. The contract defined by the superclass's public methods must be preserved."
+  },
+  {
+    q: "What does the Interface Segregation Principle (ISP) say?",
+    opts: ["Interfaces should have as many methods as possible","No client should be forced to depend on methods it does not use","All classes must implement all interfaces","An interface should have exactly one method"],
+    ans: 1,
+    exp: "ISP: no client should be forced to depend on methods it does not use. Interfaces should only contain methods that are specific and relevant to that client type."
+  },
+  {
+    q: "What are 'fat' or 'polluted' interfaces?",
+    opts: ["Interfaces with methods that are not specific to them","Interfaces implemented by many classes","Interfaces with only abstract methods","Interfaces in the java.util package"],
+    ans: 0,
+    exp: "Fat/polluted interfaces contain methods that are not relevant to all implementors, forcing classes to implement dummy or empty methods."
+  },
+  {
+    q: "Which is the correct ISP-compliant solution for the Vehicle interface problem?",
+    opts: ["Keep one Vehicle interface with all methods","Create separate Drivable and Flyable interfaces","Make all vehicles implement both drive() and fly()","Use an abstract class instead of an interface"],
+    ans: 1,
+    exp: "ISP solution: create separate Drivable and Flyable interfaces. Car implements Drivable only, Drone implements Flyable only, Airplane implements both."
+  },
+  {
+    q: "In the Door example, adding timeOut() directly to IDoor violates ISP because:",
+    opts: ["timeOut() is too complex a method","Not all types of doors need a timeout","IDoor already has too many methods","timeOut() should be in a concrete class"],
+    ans: 1,
+    exp: "Not all doors are timed — a regular Door shouldn't need to implement timeOut(). Adding it pollutes the IDoor interface. Solution: separate ITimerClient interface."
+  },
+  {
+    q: "What is a key benefit of ISP?",
+    opts: ["Forces all classes to implement every method","Increases the number of interfaces unnecessarily","When ClientA's interface changes, ClientB and ClientC remain unaffected","Makes code harder to test"],
+    ans: 2,
+    exp: "With segregated interfaces, changes to ClientA's interface don't affect ClientB or ClientC — they don't need to recompile or redeploy. Reduces coupling."
+  },
+  {
+    q: "The Dependency Inversion Principle (DIP) states that high-level modules should:",
+    opts: ["Directly instantiate low-level modules","Not depend on low-level modules — both should depend on abstractions","Always use concrete classes","Avoid using interfaces"],
+    ans: 1,
+    exp: "DIP: high-level modules should NOT depend on low-level modules. Both should depend on abstractions (interfaces or abstract classes)."
+  },
+  {
+    q: "According to DIP, what should ALL dependencies target?",
+    opts: ["Concrete classes for performance","Abstract classes or interfaces","Static methods only","Final classes"],
+    ans: 1,
+    exp: "DIP: no dependency should target a concrete class. All dependencies should point to interfaces or abstract classes — concrete things change; abstractions are stable."
+  },
+  {
+    q: "Why do abstractions change less often than concrete classes?",
+    opts: ["They are compiled differently","Abstractions represent stable 'hinge points' while concrete things are implementation details","They use less memory","They are hidden from developers"],
+    ans: 1,
+    exp: "Abstractions represent design hinge points — they define contracts that rarely need to change. Concrete implementations are the volatile parts that change frequently."
+  },
+  {
+    q: "In the OrderService DIP example, what was the problem with the original design?",
+    opts: ["OrderService had too many methods","OrderService directly instantiated PaymentService — high coupling","PaymentService was abstract","There was no interface defined"],
+    ans: 1,
+    exp: "OrderService directly created a PaymentService instance (new PaymentService()), making them tightly coupled. Changing payment processing required modifying OrderService."
+  },
+  {
+    q: "The DIP solution for OrderService uses which pattern?",
+    opts: ["Observer Pattern","Singleton Pattern","Strategy Pattern (dependency injection)","Factory Method Pattern"],
+    ans: 2,
+    exp: "The DIP solution resembles the Strategy Pattern — a PaymentProcessor interface is injected into OrderService. The concrete implementation is decided by the client."
+  },
+  {
+    q: "Which design characteristic involves breaking a complex problem into simple subsystems?",
+    opts: ["Leanness","Loose Coupling","Minimal Complexity","Extensibility"],
+    ans: 2,
+    exp: "Minimal Complexity: divide and conquer — break into subsystems, use abstractions, reduce coupling, remove dead code, avoid clever tricks."
+  },
+  {
+    q: "Loose coupling in design means:",
+    opts: ["Classes should have no methods","Connections among different parts of a program are minimized","All classes depend on each other","Every class implements every interface"],
+    ans: 1,
+    exp: "Loose coupling means designing so connections among different parts of a program are minimal. Fewer interconnections = easier integration, testing, and maintenance."
+  },
+  {
+    q: "Strong cohesion refers to:",
+    opts: ["Classes being tightly coupled to each other","How closely all routines in a class support a central purpose","Having many classes in one file","Having methods with many parameters"],
+    ans: 1,
+    exp: "Cohesion refers to how closely all routines in a class support a central purpose. Strong cohesion = everything in the class is focused and related."
+  },
+  {
+    q: "Extensibility in good design means:",
+    opts: ["The system has extra parts ready for future use","You can enhance the system without causing damage to the underlying structure","The code is very long","Classes cannot be changed"],
+    ans: 1,
+    exp: "Extensibility: you can enhance the system without causing violence to the underlying structure — change one piece without affecting others. Most likely changes cause least trauma."
+  },
+  {
+    q: "What does 'Leanness' mean in the context of good design?",
+    opts: ["The system runs fast","The system has no extra parts","The system uses no patterns","The system has minimal UI"],
+    ans: 1,
+    exp: "Leanness: designing the system so it has no extra parts. Like Voltaire: a book is finished not when nothing more can be added, but when nothing can be taken away."
+  },
+  {
+    q: "According to McConnell, the driving force behind design is:",
+    opts: ["Meeting deadlines","Managing complexity","Writing clever algorithms","Using the latest frameworks"],
+    ans: 1,
+    exp: "McConnell: 'The driving force behind design is managing complexity.' Good design breaks complicated problems into manageable pieces."
+  },
+  {
+    q: "Where does design fit in the software development process?",
+    opts: ["Only during coding","Between requirements/architecture and code","After testing","Before requirements"],
+    ans: 1,
+    exp: "Design fits between requirements/architecture (high-level) and code (low-level). Architecture focuses on components; low-level design focuses on objects, classes, algorithms."
+  },
+  {
+    q: "ISP recommends when two clients need the same method:",
+    opts: ["Create a fat single interface","The method should be added to both of their separate interfaces","Remove the method entirely","Use a concrete class instead"],
+    ans: 1,
+    exp: "ISP: if two or more different client types need the same method, the method should be added to both of their interfaces — don't collapse everything into one fat interface."
+  },
+  {
+    q: "Which of the following correctly describes applying DIP via UML?",
+    opts: ["Every arrow should point to a concrete class","Every arrow should point to an interface or abstract class","Avoid using any interfaces in the UML","Use composition over inheritance always"],
+    ans: 1,
+    exp: "DIP UML check: follow every arrow in the diagram — the target of every arrowhead should be an interface or abstract class, never a volatile concrete class."
+  },
+  {
+    q: "Which SOLID principle is most directly supported by using Abstract Classes and Interfaces in Java?",
+    opts: ["SRP only","OCP and DIP both","LSP only","ISP only"],
+    ans: 1,
+    exp: "Both OCP (open for extension via abstract classes) and DIP (depend on abstractions not concretions) are directly supported by using abstract classes and interfaces."
+  }
+];
+
+function buildExam() {
+  const container = document.getElementById('questions-container');
+  container.innerHTML = '';
+  questions.forEach((q, i) => {
+    const tags = ['SRP','SRP','OCP','OCP','LSP','LSP','LSP','LSP','LSP','LSP',
+                  'ISP','ISP','ISP','ISP','ISP','DIP','DIP','DIP','DIP','DIP',
+                  'Design','Design','Design','Design','Design','Design','Design','ISP','DIP','SOLID'];
+    const block = document.createElement('div');
+    block.className = 'q-block';
+    block.id = `q${i}`;
+    block.innerHTML = `
+      <div class="q-num">QUESTION ${String(i+1).padStart(2,'0')} <span class="tag">${tags[i]}</span></div>
+      <div class="q-text">${q.q}</div>
+      <div class="options" id="opts-${i}">
+        ${q.opts.map((o,j) => `<button class="opt" id="opt-${i}-${j}" onclick="selectOpt(${i},${j})">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}
+      </div>
+      <div class="feedback" id="fb-${i}"></div>
+    `;
+    container.appendChild(block);
+  });
+}
+
+let selected = new Array(questions.length).fill(null);
+
+function selectOpt(qi, oi) {
+  selected[qi] = oi;
+  const opts = document.querySelectorAll(`#opts-${qi} .opt`);
+  opts.forEach(o => { o.classList.remove('correct','wrong'); o.style.background=''; o.style.borderColor=''; o.style.color=''; });
+  opts[oi].style.background = 'rgba(0,229,255,0.15)';
+  opts[oi].style.borderColor = 'rgba(0,229,255,0.7)';
+  opts[oi].style.color = '#00e5ff';
+}
+
+function submitExam() {
+  let score = 0;
+  questions.forEach((q, i) => {
+    const opts = document.querySelectorAll(`#opts-${i} .opt`);
+    const fb = document.getElementById(`fb-${i}`);
+    opts.forEach(o => { o.style.background=''; o.style.borderColor=''; o.style.color=''; o.disabled = true; });
+    if (selected[i] === null) {
+      fb.className = 'feedback show wrong-fb';
+      fb.textContent = `⚠️ Not answered. Correct: ${String.fromCharCode(65+q.ans)}. ${q.opts[q.ans]}. ${q.exp}`;
+    } else if (selected[i] === q.ans) {
+      opts[selected[i]].className = 'opt correct';
+      score++;
+      fb.className = 'feedback show correct-fb';
+      fb.textContent = `✅ Correct! ${q.exp}`;
+    } else {
+      opts[selected[i]].className = 'opt wrong';
+      opts[q.ans].className = 'opt correct';
+      fb.className = 'feedback show wrong-fb';
+      fb.textContent = `❌ Incorrect. Correct answer: ${String.fromCharCode(65+q.ans)}. ${q.opts[q.ans]}. ${q.exp}`;
+    }
+    document.getElementById(`q${i}`).scrollIntoView({behavior:'smooth', block:'nearest'});
+  });
+
+  const pct = Math.round((score/questions.length)*100);
+  const sb = document.getElementById('scoreBoard');
+  sb.className = 'score-board show';
+  document.getElementById('scoreNumber').textContent = `${score} / ${questions.length}`;
+  document.getElementById('scoreNumber').style.color = pct >= 80 ? 'var(--green)' : pct >= 60 ? 'var(--gold)' : 'var(--red)';
+  setTimeout(() => document.getElementById('progressFill').style.width = pct + '%', 100);
+  const msgs = pct === 100 ? '🏆 Perfect score! You\'ve mastered SOLID principles!' :
+               pct >= 80 ? '🌟 Excellent! Solid understanding of SOLID!' :
+               pct >= 60 ? '👍 Good effort! Review the principles you missed.' :
+               '📚 Keep studying! Re-read the material and try again.';
+  document.getElementById('scoreMsg').textContent = msgs;
+  document.querySelector('.btn-submit').style.display = 'none';
+  document.getElementById('resetBtn').className = 'btn-reset show';
+  sb.scrollIntoView({behavior:'smooth'});
+}
+
+function resetExam() {
+  selected = new Array(questions.length).fill(null);
+  buildExam();
+  document.querySelector('.btn-submit').style.display = 'block';
+  document.getElementById('resetBtn').className = 'btn-reset';
+  document.getElementById('scoreBoard').className = 'score-board';
+  window.scrollTo({top: document.getElementById('exam').offsetTop - 60, behavior:'smooth'});
+}
+
+// scroll reveal
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+buildExam();
+</script>
+</body>
+</html>

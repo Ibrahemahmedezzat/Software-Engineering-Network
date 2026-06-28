@@ -1,0 +1,1999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS251 – Software Process Models | Lecture 14</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --aqua: #00B4CC;
+    --aqua-light: #00D4EE;
+    --aqua-dark: #007A99;
+    --aqua-pale: #E0F8FF;
+    --aqua-mid: #B2EEF8;
+    --white: #FFFFFF;
+    --off-white: #F4FDFF;
+    --text-dark: #0A2A33;
+    --text-mid: #1A5A6A;
+    --accent-gold: #FFB830;
+    --accent-coral: #FF6B6B;
+    --accent-green: #2EC4B6;
+    --shadow: 0 8px 40px rgba(0,180,204,0.18);
+    --shadow-sm: 0 2px 12px rgba(0,180,204,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: linear-gradient(135deg, #e0f8ff 0%, #ffffff 50%, #b2eef8 100%);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-dark);
+    min-height: 100vh;
+  }
+
+  /* ── HERO ─────────────────────────────── */
+  .hero {
+    background: linear-gradient(135deg, #007A99 0%, #00B4CC 40%, #00D4EE 100%);
+    color: white;
+    text-align: center;
+    padding: 70px 20px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.06'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.4);
+    border-radius: 50px;
+    padding: 6px 20px;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 12px;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.2);
+  }
+  .hero p {
+    font-size: 1.05rem;
+    opacity: 0.9;
+    max-width: 560px;
+    margin: 0 auto;
+    font-weight: 300;
+  }
+  .hero-icons {
+    display: flex; justify-content: center; gap: 16px;
+    margin-top: 30px; flex-wrap: wrap;
+  }
+  .hero-icon-pill {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 30px;
+    padding: 8px 18px;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  /* ── NAV TABS ─────────────────────────── */
+  .tabs {
+    display: flex; justify-content: center; flex-wrap: wrap;
+    gap: 10px; padding: 28px 20px 0;
+  }
+  .tab-btn {
+    background: white;
+    border: 2px solid var(--aqua-mid);
+    color: var(--aqua-dark);
+    padding: 10px 22px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.25s;
+  }
+  .tab-btn:hover, .tab-btn.active {
+    background: var(--aqua);
+    border-color: var(--aqua);
+    color: white;
+    box-shadow: 0 4px 18px rgba(0,180,204,0.35);
+    transform: translateY(-2px);
+  }
+
+  /* ── CONTAINER ────────────────────────── */
+  .container { max-width: 960px; margin: 0 auto; padding: 30px 20px 60px; }
+
+  /* ── SECTION CARDS ────────────────────── */
+  .section { display: none; animation: fadeUp 0.4s ease; }
+  .section.active { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 28px;
+    overflow: hidden;
+    border: 1px solid rgba(0,180,204,0.1);
+  }
+  .card-header {
+    background: linear-gradient(90deg, var(--aqua-dark), var(--aqua));
+    color: white;
+    padding: 18px 26px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .card-icon {
+    width: 42px; height: 42px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; flex-shrink: 0;
+  }
+  .card-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+  }
+  .card-body { padding: 24px 26px; }
+
+  /* ── INFO BLOCKS ──────────────────────── */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-top: 6px;
+  }
+  .info-tile {
+    background: var(--aqua-pale);
+    border-left: 4px solid var(--aqua);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .info-tile h4 { color: var(--aqua-dark); font-size: 0.9rem; margin-bottom: 4px; }
+  .info-tile p { font-size: 0.87rem; color: var(--text-mid); line-height: 1.5; }
+
+  .pros-cons {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 10px;
+  }
+  @media(max-width:600px){ .pros-cons { grid-template-columns: 1fr; } }
+
+  .pros-box, .cons-box {
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .pros-box { background: #e8fff8; border-left: 4px solid #2EC4B6; }
+  .cons-box { background: #fff4f4; border-left: 4px solid #FF6B6B; }
+  .pros-box h4 { color: #1a9e8f; margin-bottom: 8px; }
+  .cons-box h4 { color: #d94f4f; margin-bottom: 8px; }
+  .pros-box li, .cons-box li {
+    font-size: 0.87rem; margin-left: 16px; margin-bottom: 4px;
+    color: var(--text-dark); line-height: 1.5;
+  }
+
+  /* ── PROCESS DIAGRAM ──────────────────── */
+  .flow {
+    display: flex; flex-direction: column; gap: 0; align-items: center;
+    margin: 18px 0;
+  }
+  .flow-step {
+    background: var(--aqua);
+    color: white;
+    padding: 12px 28px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    width: 100%; max-width: 320px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    z-index: 1;
+  }
+  .flow-step:nth-child(2n) { background: var(--aqua-dark); }
+  .flow-arrow {
+    font-size: 1.4rem; color: var(--aqua);
+    margin: 2px 0;
+  }
+
+  /* ── AGILE PRINCIPLES ─────────────────── */
+  .principles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px; margin-top: 8px;
+  }
+  .principle-card {
+    background: linear-gradient(135deg, var(--aqua-pale), white);
+    border: 1px solid var(--aqua-mid);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .principle-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .principle-num {
+    width: 32px; height: 32px;
+    background: var(--aqua);
+    color: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.85rem;
+    margin: 0 auto 8px;
+  }
+  .principle-card p { font-size: 0.83rem; color: var(--text-mid); line-height: 1.45; }
+
+  /* ── SCRUM ELEMENTS ───────────────────── */
+  .scrum-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px; margin-top: 10px;
+  }
+  .scrum-card {
+    border-radius: 16px;
+    padding: 18px;
+    text-align: center;
+    background: linear-gradient(135deg, #e0f8ff, #f0fcff);
+    border: 1px solid var(--aqua-mid);
+  }
+  .scrum-card .emoji { font-size: 2rem; margin-bottom: 8px; display: block; }
+  .scrum-card h4 { color: var(--aqua-dark); font-size: 0.95rem; margin-bottom: 4px; }
+  .scrum-card p { font-size: 0.82rem; color: var(--text-mid); line-height: 1.45; }
+
+  /* ── RUP PHASES ───────────────────────── */
+  .rup-phases {
+    display: flex; gap: 0; margin: 16px 0; border-radius: 14px; overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+  .rup-phase {
+    flex: 1; padding: 16px 10px;
+    text-align: center;
+    color: white;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .rup-phase:nth-child(1) { background: #007A99; }
+  .rup-phase:nth-child(2) { background: #00A3BD; }
+  .rup-phase:nth-child(3) { background: #00B4CC; }
+  .rup-phase:nth-child(4) { background: #00D4EE; color: var(--text-dark); }
+  .rup-phase .label { font-size: 0.7rem; margin-top: 4px; opacity: 0.85; font-weight: 400; }
+
+  /* ── COMPARISON TABLE ─────────────────── */
+  .compare-table {
+    width: 100%; border-collapse: collapse; margin-top: 10px;
+    border-radius: 12px; overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+  .compare-table th {
+    background: var(--aqua);
+    color: white;
+    padding: 14px 16px;
+    text-align: left;
+    font-size: 0.9rem;
+  }
+  .compare-table td {
+    padding: 12px 16px;
+    font-size: 0.86rem;
+    border-bottom: 1px solid var(--aqua-mid);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+  .compare-table tr:nth-child(even) td { background: var(--aqua-pale); }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .tag-good { background: #d4f5ee; color: #1a8f7e; }
+  .tag-bad  { background: #ffe0e0; color: #c04444; }
+  .tag-med  { background: #fff3cc; color: #a06000; }
+
+  /* ── QUIZ ─────────────────────────────── */
+  #section-quiz .quiz-header {
+    background: linear-gradient(135deg, #007A99, #00D4EE);
+    color: white;
+    text-align: center;
+    padding: 36px 20px;
+    border-radius: 20px;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  #section-quiz .quiz-header::after {
+    content: '🎓';
+    position: absolute; right: 30px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 4rem; opacity: 0.25;
+  }
+  .quiz-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; margin-bottom: 8px;
+  }
+  .quiz-header p { opacity: 0.9; font-size: 0.95rem; }
+
+  .q-block {
+    background: white;
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(0,180,204,0.12);
+    transition: box-shadow 0.2s;
+  }
+  .q-block:hover { box-shadow: var(--shadow); }
+  .q-num {
+    display: inline-flex;
+    align-items: center; justify-content: center;
+    width: 32px; height: 32px;
+    background: var(--aqua);
+    color: white;
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+  }
+  .q-text {
+    font-size: 1rem; font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+  .options { display: flex; flex-direction: column; gap: 9px; }
+  .opt {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: var(--off-white);
+    border: 2px solid transparent;
+    border-radius: 10px;
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+  .opt:hover { border-color: var(--aqua); background: var(--aqua-pale); }
+  .opt input[type="radio"] { flex-shrink: 0; margin-top: 2px; accent-color: var(--aqua); }
+  .opt.correct { background: #e8fff8 !important; border-color: #2EC4B6 !important; }
+  .opt.wrong   { background: #fff0f0 !important; border-color: #FF6B6B !important; }
+
+  .q-feedback {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    display: none;
+    line-height: 1.5;
+  }
+  .q-feedback.correct { background: #e8fff8; border-left: 4px solid #2EC4B6; color: #1a7a6e; display: block; }
+  .q-feedback.wrong   { background: #fff0f0; border-left: 4px solid #FF6B6B; color: #c04444; display: block; }
+
+  .quiz-controls {
+    text-align: center; margin-top: 30px;
+  }
+  .btn-primary {
+    background: linear-gradient(90deg, var(--aqua-dark), var(--aqua));
+    color: white;
+    border: none;
+    padding: 14px 40px;
+    border-radius: 30px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    box-shadow: 0 6px 20px rgba(0,180,204,0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin: 6px;
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(0,180,204,0.5); }
+  .btn-secondary {
+    background: white;
+    color: var(--aqua-dark);
+    border: 2px solid var(--aqua);
+    padding: 12px 36px;
+    border-radius: 30px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+    margin: 6px;
+  }
+  .btn-secondary:hover { background: var(--aqua-pale); }
+
+  /* ── SCORE CARD ───────────────────────── */
+  #score-card {
+    display: none;
+    background: linear-gradient(135deg, var(--aqua-dark), var(--aqua-light));
+    color: white;
+    border-radius: 24px;
+    padding: 40px 30px;
+    text-align: center;
+    margin-top: 30px;
+    box-shadow: 0 12px 40px rgba(0,180,204,0.45);
+    animation: fadeUp 0.5s ease;
+  }
+  #score-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem; margin-bottom: 10px;
+  }
+  .score-big {
+    font-size: 5rem;
+    font-weight: 900;
+    font-family: 'Playfair Display', serif;
+    margin: 16px 0;
+    text-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  }
+  .score-label { font-size: 1.1rem; opacity: 0.9; }
+  .score-bars {
+    display: flex; justify-content: center; gap: 30px; margin-top: 24px; flex-wrap: wrap;
+  }
+  .score-bar-item { text-align: center; }
+  .score-circle {
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; font-weight: 700;
+    margin: 0 auto 6px;
+  }
+  .score-bar-item p { font-size: 0.78rem; opacity: 0.85; }
+
+  /* ── FOOTER ───────────────────────────── */
+  footer {
+    text-align: center;
+    padding: 28px;
+    color: var(--aqua-dark);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--aqua-mid);
+    margin-top: 20px;
+  }
+
+  /* ── HIGHLIGHT BOX ───────────────────── */
+  .highlight-box {
+    background: linear-gradient(90deg, var(--aqua-pale), white);
+    border: 1px solid var(--aqua-mid);
+    border-left: 4px solid var(--aqua);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size: 0.9rem;
+    color: var(--text-mid);
+    line-height: 1.6;
+  }
+  .highlight-box strong { color: var(--aqua-dark); }
+
+  h3.sub {
+    color: var(--aqua-dark);
+    font-size: 1rem;
+    margin: 18px 0 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  h3.sub::before {
+    content: '';
+    display: inline-block;
+    width: 4px; height: 18px;
+    background: var(--aqua);
+    border-radius: 2px;
+  }
+
+  p.desc { font-size: 0.9rem; color: var(--text-mid); line-height: 1.7; margin-bottom: 10px; }
+
+  @media(max-width:480px) {
+    .rup-phases { flex-direction: column; border-radius: 14px; }
+    .rup-phase  { border-radius: 0; }
+    .score-big  { font-size: 3.5rem; }
+  }
+
+  /* ══ MINI QUIZ STYLES ══════════════════════════════════ */
+  .mini-quiz {
+    background: linear-gradient(135deg, #f0fbff 0%, #e6f9fc 100%);
+    border: 2px solid var(--aqua);
+    border-radius: 18px;
+    padding: 22px 26px;
+    margin: 0 0 28px 0;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,180,204,0.15);
+  }
+  .mini-quiz::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, #007A99, #00B4CC, #FFB830, #00B4CC, #007A99);
+  }
+  .mini-quiz-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 18px;
+  }
+  .mq-badge {
+    background: var(--aqua);
+    color: white;
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .mq-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--aqua-dark);
+    font-weight: 700;
+  }
+  .mq-question {
+    background: white;
+    border: 1px solid rgba(0,180,204,0.2);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+  }
+  .mq-question p {
+    font-size: 0.93rem;
+    color: var(--text-dark);
+    font-weight: 600;
+    margin-bottom: 10px;
+    line-height: 1.55;
+  }
+  .mq-options { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .mq-option-btn {
+    width: 100%; text-align: left;
+    background: var(--off-white);
+    border: 1.5px solid var(--aqua-mid);
+    color: var(--text-dark);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.87rem;
+    padding: 9px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .mq-option-btn:hover { background: var(--aqua-pale); border-color: var(--aqua); }
+  .mq-option-btn.mq-correct {
+    background: #e8fff8; border-color: #2EC4B6; color: #1a9e8f; font-weight: 600;
+  }
+  .mq-option-btn.mq-wrong {
+    background: #fff4f4; border-color: #FF6B6B; color: #d94f4f;
+  }
+  .mq-option-btn.mq-reveal {
+    background: #e8fff8; border-color: rgba(46,196,182,0.5); color: #1a9e8f;
+  }
+  .mq-option-btn:disabled { cursor: default; }
+  .mq-letter {
+    font-size: 0.7rem; font-weight: 700;
+    background: var(--aqua-mid);
+    color: var(--aqua-dark);
+    width: 1.5rem; height: 1.5rem;
+    border-radius: 4px;
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .mq-feedback {
+    margin-top: 8px; padding: 8px 14px;
+    border-radius: 8px; font-size: 0.84rem;
+    display: none;
+  }
+  .mq-feedback.show { display: block; }
+  .mq-feedback.mq-fb-correct {
+    background: #e8fff8; color: #1a9e8f; border-left: 3px solid #2EC4B6;
+  }
+  .mq-feedback.mq-fb-wrong {
+    background: #fff4f4; color: #d94f4f; border-left: 3px solid #FF6B6B;
+  }
+  .mq-score-row {
+    display: flex; align-items: center; gap: 12px;
+    margin-top: 14px; padding-top: 14px;
+    border-top: 1px solid rgba(0,180,204,0.2);
+  }
+  .mq-score-label {
+    font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--aqua-dark); font-weight: 600;
+  }
+  .mq-score-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; color: var(--aqua-dark); font-weight: 700;
+  }
+  .mq-reset-btn {
+    margin-left: auto;
+    background: transparent;
+    border: 1.5px solid var(--aqua-mid);
+    color: var(--aqua);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 5px 14px; border-radius: 20px; cursor: pointer;
+    transition: all 0.15s; font-weight: 600;
+  }
+  .mq-reset-btn:hover { background: var(--aqua); color: white; border-color: var(--aqua); }
+
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">CS251 · Lecture 14 · Winter 2026</div>
+  <h1>Software Process Models</h1>
+  <p>A comprehensive study guide covering Waterfall, Incremental, Agile, RUP &amp; Scrum</p>
+  <div class="hero-icons">
+    <span class="hero-icon-pill">🌊 Waterfall</span>
+    <span class="hero-icon-pill">📦 Incremental</span>
+    <span class="hero-icon-pill">⚡ Agile</span>
+    <span class="hero-icon-pill">🔄 RUP</span>
+    <span class="hero-icon-pill">🏃 Scrum</span>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="showSection('lifecycle')">📋 SW Lifecycle</button>
+  <button class="tab-btn" onclick="showSection('waterfall')">🌊 Waterfall</button>
+  <button class="tab-btn" onclick="showSection('incremental')">📦 Incremental</button>
+  <button class="tab-btn" onclick="showSection('agile')">⚡ Agile</button>
+  <button class="tab-btn" onclick="showSection('rup')">🔄 RUP</button>
+  <button class="tab-btn" onclick="showSection('scrum')">🏃 Scrum</button>
+  <button class="tab-btn" onclick="showSection('compare')">⚖️ Compare</button>
+  <button class="tab-btn" onclick="showSection('section-quiz')" style="background:linear-gradient(90deg,#007A99,#00B4CC);color:white;border-color:transparent;">🎓 Quiz (30 Q)</button>
+</div>
+
+<div class="container">
+
+  <!-- ══ LIFECYCLE ══════════════════════════ -->
+  <div id="lifecycle" class="section active">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">📋</div>
+        <h2>Software Life Cycle (SDLC)</h2>
+      </div>
+      <div class="card-body">
+        <p class="desc">The software life cycle describes all the phases a software product goes through from birth to retirement. It provides a structured framework for development and maintenance.</p>
+        <div class="flow">
+          <div class="flow-step">💡 Conception</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">🔍 Feasibility Study / Domain Analysis</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">📝 Requirements Gathering</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">🏗️ Overall Design</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">⚙️ Detailed Design</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">💻 Development (Coding)</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">🧪 Testing (Unit, Integration, Acceptance)</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">🚀 Deployment / Training</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">🔧 Maintenance &amp; Evolution</div>
+        </div>
+        <div class="info-grid">
+          <div class="info-tile"><h4>Specification</h4><p>Gathering and defining what the system must do.</p></div>
+          <div class="info-tile"><h4>Development</h4><p>Designing and implementing the software system.</p></div>
+          <div class="info-tile"><h4>Validation</h4><p>Checking the system does what the customer wants.</p></div>
+          <div class="info-tile"><h4>Evolution</h4><p>Changing the system as requirements change.</p></div>
+        </div>
+        <div class="highlight-box" style="margin-top:18px;">
+          <strong>Key Terms:</strong> Software life-cycle has <em>phases</em>; a <em>development cycle</em> and an <em>evolution cycle</em>. A <em>software process</em> defines discipline, activities, roles, and artifacts. <em>Iterations</em> have milestones.
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- mini quiz: lifecycle -->
+  <div class="mini-quiz" id="mq-lifecycle">
+    <div class="mini-quiz-header">
+      <span class="mq-badge">Mini Quiz</span>
+      <span class="mq-title">Software Life Cycle — Check Your Understanding</span>
+    </div>
+    <div class="mq-question" id="mqblock-lifecycle_q0">
+      <p>Q1. What is the PRIMARY goal of the Software Development Life Cycle (SDLC)?</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('lifecycle_q0',0,1,'lifecycle')" data-mq="lifecycle_q0" data-idx="0"><span class="mq-letter">A</span>To document source code for future maintainers</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('lifecycle_q0',1,1,'lifecycle')" data-mq="lifecycle_q0" data-idx="1"><span class="mq-letter">B</span>To provide a structured process for planning, creating, testing, and deploying software</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('lifecycle_q0',2,1,'lifecycle')" data-mq="lifecycle_q0" data-idx="2"><span class="mq-letter">C</span>To replace manual testing with automated QA tools</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('lifecycle_q0',3,1,'lifecycle')" data-mq="lifecycle_q0" data-idx="3"><span class="mq-letter">D</span>To define the hardware requirements for a software project</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-lifecycle_q0"></div>
+      <div style="display:none" id="mqex-lifecycle_q0">The SDLC provides a structured framework guiding all phases from planning through deployment — ensuring quality and managing complexity.</div>
+    </div>
+    <div class="mq-question" id="mqblock-lifecycle_q1">
+      <p>Q2. Which SDLC phase is responsible for converting design documents into working code?</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('lifecycle_q1',0,2,'lifecycle')" data-mq="lifecycle_q1" data-idx="0"><span class="mq-letter">A</span>Requirements Analysis</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('lifecycle_q1',1,2,'lifecycle')" data-mq="lifecycle_q1" data-idx="1"><span class="mq-letter">B</span>System Design</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('lifecycle_q1',2,2,'lifecycle')" data-mq="lifecycle_q1" data-idx="2"><span class="mq-letter">C</span>Implementation</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('lifecycle_q1',3,2,'lifecycle')" data-mq="lifecycle_q1" data-idx="3"><span class="mq-letter">D</span>Deployment</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-lifecycle_q1"></div>
+      <div style="display:none" id="mqex-lifecycle_q1">Implementation (Coding) is where developers translate design specifications into actual source code.</div>
+    </div>
+    <div class="mq-question" id="mqblock-lifecycle_q2">
+      <p>Q3. Which phase comes IMMEDIATELY AFTER System Design in a typical SDLC?</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('lifecycle_q2',0,2,'lifecycle')" data-mq="lifecycle_q2" data-idx="0"><span class="mq-letter">A</span>Requirements Analysis</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('lifecycle_q2',1,2,'lifecycle')" data-mq="lifecycle_q2" data-idx="1"><span class="mq-letter">B</span>Testing</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('lifecycle_q2',2,2,'lifecycle')" data-mq="lifecycle_q2" data-idx="2"><span class="mq-letter">C</span>Implementation</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('lifecycle_q2',3,2,'lifecycle')" data-mq="lifecycle_q2" data-idx="3"><span class="mq-letter">D</span>Maintenance</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-lifecycle_q2"></div>
+      <div style="display:none" id="mqex-lifecycle_q2">The standard order is: Requirements → Design → Implementation → Testing → Deployment → Maintenance.</div>
+    </div>
+    <div class="mq-question" id="mqblock-lifecycle_q3">
+      <p>Q4. What does 'Maintenance' in the SDLC primarily involve?</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('lifecycle_q3',0,1,'lifecycle')" data-mq="lifecycle_q3" data-idx="0"><span class="mq-letter">A</span>Rewriting the entire system from scratch periodically</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('lifecycle_q3',1,1,'lifecycle')" data-mq="lifecycle_q3" data-idx="1"><span class="mq-letter">B</span>Bug fixes, updates, and enhancements after deployment</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('lifecycle_q3',2,1,'lifecycle')" data-mq="lifecycle_q3" data-idx="2"><span class="mq-letter">C</span>Training new developers on the codebase</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('lifecycle_q3',3,1,'lifecycle')" data-mq="lifecycle_q3" data-idx="3"><span class="mq-letter">D</span>Documenting the original requirements</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-lifecycle_q3"></div>
+      <div style="display:none" id="mqex-lifecycle_q3">Maintenance covers all post-deployment activities: fixing bugs, releasing updates, and improving features based on user feedback.</div>
+    </div>
+    <div class="mq-score-row">
+      <span class="mq-score-label">Score:</span>
+      <span class="mq-score-val" id="mqscore-lifecycle">0 / 4</span>
+      <button class="mq-reset-btn" onclick="mqReset('lifecycle',4)">↺ Reset</button>
+    </div>
+  </div>
+
+  <!-- ══ WATERFALL ══════════════════════════ -->
+  <div id="waterfall" class="section">
+    <div class="card">
+      <div class="card-header"><div class="card-icon">🌊</div><h2>1. Waterfall Model</h2></div>
+      <div class="card-body">
+        <p class="desc">The Waterfall model is a sequential process where each phase must be completed before the next begins. It flows downward like a waterfall — hence the name.</p>
+        <div class="flow">
+          <div class="flow-step">📝 Requirements</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">🏗️ Design</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">💻 Implementation</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">🧪 Test</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">🚀 Installation</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">🔧 Maintenance</div>
+        </div>
+        <h3 class="sub">Phase Descriptions</h3>
+        <div class="info-grid">
+          <div class="info-tile"><h4>Requirements</h4><p>Defines needed information, function, behavior, performance and interfaces.</p></div>
+          <div class="info-tile"><h4>Design</h4><p>Data structures, software architecture, interface representations, algorithmic details.</p></div>
+          <div class="info-tile"><h4>Implementation</h4><p>Source code, database, user documentation, testing.</p></div>
+        </div>
+        <h3 class="sub">Strengths vs. Deficiencies</h3>
+        <div class="pros-cons">
+          <div class="pros-box">
+            <h4>✅ Strengths</h4>
+            <ul>
+              <li>Easy to understand and use</li>
+              <li>Provides structure to inexperienced staff</li>
+              <li>Milestones are well understood</li>
+              <li>Sets requirements stability</li>
+              <li>Good for management control</li>
+              <li>Works well when quality &gt; cost/schedule</li>
+            </ul>
+          </div>
+          <div class="cons-box">
+            <h4>❌ Deficiencies</h4>
+            <ul>
+              <li>All requirements must be known upfront</li>
+              <li>Frozen deliverables — inhibits flexibility</li>
+              <li>Can give a false impression of progress</li>
+              <li>Doesn't reflect iterative problem-solving</li>
+              <li>Integration is one big bang at the end</li>
+              <li>Little opportunity for customer preview</li>
+            </ul>
+          </div>
+        </div>
+        <h3 class="sub">When to Use</h3>
+        <div class="highlight-box">
+          Use Waterfall when: <strong>requirements are very well known</strong>, product definition is stable, technology is understood, developing a new version of an existing product, or <strong>porting to a new platform</strong>.
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- mini quiz: waterfall -->
+  <div class="mini-quiz" id="mq-waterfall">
+    <div class="mini-quiz-header">
+      <span class="mq-badge">Mini Quiz</span>
+      <span class="mq-title">Waterfall Model — Check Your Understanding</span>
+    </div>
+    <div class="mq-question" id="mqblock-waterfall_q0">
+      <p>Q1. The Waterfall model is best described as:</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('waterfall_q0',0,1,'waterfall')" data-mq="waterfall_q0" data-idx="0"><span class="mq-letter">A</span>An iterative process where requirements evolve continuously</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('waterfall_q0',1,1,'waterfall')" data-mq="waterfall_q0" data-idx="1"><span class="mq-letter">B</span>A linear sequential process where each phase must complete before the next begins</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('waterfall_q0',2,1,'waterfall')" data-mq="waterfall_q0" data-idx="2"><span class="mq-letter">C</span>A flexible model that allows going back to any previous phase at any time</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('waterfall_q0',3,1,'waterfall')" data-mq="waterfall_q0" data-idx="3"><span class="mq-letter">D</span>A model based on short two-week development cycles</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-waterfall_q0"></div>
+      <div style="display:none" id="mqex-waterfall_q0">Waterfall is linear and sequential — each phase (Requirements → Design → Implementation → Testing → Deployment → Maintenance) must fully complete before moving to the next.</div>
+    </div>
+    <div class="mq-question" id="mqblock-waterfall_q1">
+      <p>Q2. When is the Waterfall model MOST appropriate?</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('waterfall_q1',0,2,'waterfall')" data-mq="waterfall_q1" data-idx="0"><span class="mq-letter">A</span>Projects with unclear or frequently changing requirements</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('waterfall_q1',1,2,'waterfall')" data-mq="waterfall_q1" data-idx="1"><span class="mq-letter">B</span>Small agile startups with no formal documentation needs</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('waterfall_q1',2,2,'waterfall')" data-mq="waterfall_q1" data-idx="2"><span class="mq-letter">C</span>Projects with well-defined, stable requirements known upfront</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('waterfall_q1',3,2,'waterfall')" data-mq="waterfall_q1" data-idx="3"><span class="mq-letter">D</span>Systems requiring continuous user feedback during development</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-waterfall_q1"></div>
+      <div style="display:none" id="mqex-waterfall_q1">Waterfall works best when requirements are clear and stable from the start — like government contracts, construction software, or embedded systems.</div>
+    </div>
+    <div class="mq-question" id="mqblock-waterfall_q2">
+      <p>Q3. What is the BIGGEST disadvantage of the Waterfall model?</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('waterfall_q2',0,2,'waterfall')" data-mq="waterfall_q2" data-idx="0"><span class="mq-letter">A</span>It requires too many developers working simultaneously</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('waterfall_q2',1,2,'waterfall')" data-mq="waterfall_q2" data-idx="1"><span class="mq-letter">B</span>It produces no documentation throughout the project</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('waterfall_q2',2,2,'waterfall')" data-mq="waterfall_q2" data-idx="2"><span class="mq-letter">C</span>Working software is only delivered at the very end — late discovery of issues</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('waterfall_q2',3,2,'waterfall')" data-mq="waterfall_q2" data-idx="3"><span class="mq-letter">D</span>It cannot handle large projects effectively</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-waterfall_q2"></div>
+      <div style="display:none" id="mqex-waterfall_q2">The key weakness: testing and delivery happen only at the end. If requirements were misunderstood at the start, the entire project may need to be redone.</div>
+    </div>
+    <div class="mq-question" id="mqblock-waterfall_q3">
+      <p>Q4. In the Waterfall model, when does Testing occur?</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('waterfall_q3',0,2,'waterfall')" data-mq="waterfall_q3" data-idx="0"><span class="mq-letter">A</span>Continuously throughout all phases</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('waterfall_q3',1,2,'waterfall')" data-mq="waterfall_q3" data-idx="1"><span class="mq-letter">B</span>Only during the Requirements phase</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('waterfall_q3',2,2,'waterfall')" data-mq="waterfall_q3" data-idx="2"><span class="mq-letter">C</span>After Implementation is complete, before Deployment</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('waterfall_q3',3,2,'waterfall')" data-mq="waterfall_q3" data-idx="3"><span class="mq-letter">D</span>During System Design alongside coding</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-waterfall_q3"></div>
+      <div style="display:none" id="mqex-waterfall_q3">In Waterfall, Testing is a distinct phase that occurs AFTER the Implementation phase is fully complete — a major structural constraint.</div>
+    </div>
+    <div class="mq-score-row">
+      <span class="mq-score-label">Score:</span>
+      <span class="mq-score-val" id="mqscore-waterfall">0 / 4</span>
+      <button class="mq-reset-btn" onclick="mqReset('waterfall',4)">↺ Reset</button>
+    </div>
+  </div>
+
+  <!-- ══ INCREMENTAL ════════════════════════ -->
+  <div id="incremental" class="section">
+    <div class="card">
+      <div class="card-header"><div class="card-icon">📦</div><h2>2. Incremental SDLC Model</h2></div>
+      <div class="card-body">
+        <p class="desc">The Incremental model builds a partial implementation first, then slowly adds increased functionality. Each increment is essentially a mini-waterfall.</p>
+        <div class="highlight-box">
+          <strong>Core idea:</strong> Prioritize requirements, then implement them in groups. Each subsequent release adds function to the previous, until all designed functionality is implemented.
+        </div>
+        <h3 class="sub">Structure</h3>
+        <div class="info-grid">
+          <div class="info-tile"><h4>Increment 1</h4><p>Core/high-priority features — first deliverable to customers.</p></div>
+          <div class="info-tile"><h4>Increment 2</h4><p>Adds more functionality on top of increment 1.</p></div>
+          <div class="info-tile"><h4>Increment N</h4><p>Final increment completes all designed functionality.</p></div>
+        </div>
+        <div class="pros-cons" style="margin-top:18px;">
+          <div class="pros-box">
+            <h4>✅ Strengths</h4>
+            <ul>
+              <li>Develop high-risk functions first</li>
+              <li>Each release delivers an operational product</li>
+              <li>Customer can respond to each build</li>
+              <li>Uses "divide and conquer" breakdown</li>
+              <li>Lowers initial delivery cost</li>
+              <li>Customers get important functionality early</li>
+              <li>Reduces risk of changing requirements</li>
+            </ul>
+          </div>
+          <div class="cons-box">
+            <h4>❌ Weaknesses</h4>
+            <ul>
+              <li>Requires good planning and design</li>
+              <li>Requires early definition of complete system</li>
+              <li>Well-defined module interfaces required</li>
+              <li>Total cost is not necessarily lower</li>
+            </ul>
+          </div>
+        </div>
+        <h3 class="sub">When to Use</h3>
+        <div class="highlight-box">
+          Use when: risk/funding/schedule issues exist, most requirements are known but expected to evolve, <strong>basic functionality is needed in the market early</strong>, lengthy development schedules, or new technology is involved.
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- mini quiz: incremental -->
+  <div class="mini-quiz" id="mq-incremental">
+    <div class="mini-quiz-header">
+      <span class="mq-badge">Mini Quiz</span>
+      <span class="mq-title">Incremental Model — Check Your Understanding</span>
+    </div>
+    <div class="mq-question" id="mqblock-incremental_q0">
+      <p>Q1. In the Incremental SDLC model, software is delivered:</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('incremental_q0',0,1,'incremental')" data-mq="incremental_q0" data-idx="0"><span class="mq-letter">A</span>All at once after a long development period</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('incremental_q0',1,1,'incremental')" data-mq="incremental_q0" data-idx="1"><span class="mq-letter">B</span>In small, working pieces (increments) over time</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('incremental_q0',2,1,'incremental')" data-mq="incremental_q0" data-idx="2"><span class="mq-letter">C</span>Only after all requirements are finalized</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('incremental_q0',3,1,'incremental')" data-mq="incremental_q0" data-idx="3"><span class="mq-letter">D</span>As a prototype that is then discarded</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-incremental_q0"></div>
+      <div style="display:none" id="mqex-incremental_q0">The Incremental model delivers working software in pieces — each increment adds functionality, letting users benefit sooner and provide feedback.</div>
+    </div>
+    <div class="mq-question" id="mqblock-incremental_q1">
+      <p>Q2. Which scenario BEST suits the Incremental model?</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('incremental_q1',0,2,'incremental')" data-mq="incremental_q1" data-idx="0"><span class="mq-letter">A</span>A one-time embedded system with fixed hardware specs</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('incremental_q1',1,2,'incremental')" data-mq="incremental_q1" data-idx="1"><span class="mq-letter">B</span>A legal system requiring complete formal documentation before any coding</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('incremental_q1',2,2,'incremental')" data-mq="incremental_q1" data-idx="2"><span class="mq-letter">C</span>An e-commerce platform where core features are needed quickly and more can be added later</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('incremental_q1',3,2,'incremental')" data-mq="incremental_q1" data-idx="3"><span class="mq-letter">D</span>A 2-week hackathon project with a single developer</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-incremental_q1"></div>
+      <div style="display:none" id="mqex-incremental_q1">Incremental is ideal when core functionality must be delivered quickly and features can be added in subsequent releases — like building a product iteratively.</div>
+    </div>
+    <div class="mq-question" id="mqblock-incremental_q2">
+      <p>Q3. What is a KEY advantage of the Incremental model over Waterfall?</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('incremental_q2',0,1,'incremental')" data-mq="incremental_q2" data-idx="0"><span class="mq-letter">A</span>It requires no testing between increments</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('incremental_q2',1,1,'incremental')" data-mq="incremental_q2" data-idx="1"><span class="mq-letter">B</span>Users can see and use working software early and provide feedback</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('incremental_q2',2,1,'incremental')" data-mq="incremental_q2" data-idx="2"><span class="mq-letter">C</span>It eliminates the need for requirements documentation</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('incremental_q2',3,1,'incremental')" data-mq="incremental_q2" data-idx="3"><span class="mq-letter">D</span>All features are planned and built simultaneously</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-incremental_q2"></div>
+      <div style="display:none" id="mqex-incremental_q2">Unlike Waterfall, the Incremental model delivers working software early. Users can validate each increment, catching issues before the full system is built.</div>
+    </div>
+    <div class="mq-question" id="mqblock-incremental_q3">
+      <p>Q4. Each 'increment' in the Incremental model goes through:</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('incremental_q3',0,1,'incremental')" data-mq="incremental_q3" data-idx="0"><span class="mq-letter">A</span>Only Requirements and Testing phases</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('incremental_q3',1,1,'incremental')" data-mq="incremental_q3" data-idx="1"><span class="mq-letter">B</span>A mini-waterfall: Requirements → Design → Build → Test for that increment</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('incremental_q3',2,1,'incremental')" data-mq="incremental_q3" data-idx="2"><span class="mq-letter">C</span>Just coding and deployment without formal design</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('incremental_q3',3,1,'incremental')" data-mq="incremental_q3" data-idx="3"><span class="mq-letter">D</span>A single combined design-and-code phase</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-incremental_q3"></div>
+      <div style="display:none" id="mqex-incremental_q3">Each increment follows its own mini-lifecycle: plan, design, code, and test the features in that increment before moving to the next.</div>
+    </div>
+    <div class="mq-score-row">
+      <span class="mq-score-label">Score:</span>
+      <span class="mq-score-val" id="mqscore-incremental">0 / 4</span>
+      <button class="mq-reset-btn" onclick="mqReset('incremental',4)">↺ Reset</button>
+    </div>
+  </div>
+
+  <!-- ══ AGILE ══════════════════════════════ -->
+  <div id="agile" class="section">
+    <div class="card">
+      <div class="card-header"><div class="card-icon">⚡</div><h2>3. Agile SDLC</h2></div>
+      <div class="card-body">
+        <p class="desc">Agile is iterative, incremental, adaptive, and flexible to change. It reduces formality and documentation, embeds quality into development, and is ideal for time-critical applications.</p>
+        <div class="info-grid" style="margin-bottom:20px;">
+          <div class="info-tile"><h4>Iterative &amp; Incremental</h4><p>Work in cycles, building up the product over time.</p></div>
+          <div class="info-tile"><h4>Adaptive Planning</h4><p>Plans evolve as the project and requirements evolve.</p></div>
+          <div class="info-tile"><h4>Less Documentation</h4><p>Focus on working software over comprehensive docs.</p></div>
+          <div class="info-tile"><h4>Quality Embedded</h4><p>Testing and quality are part of each iteration, not separate phases.</p></div>
+        </div>
+        <h3 class="sub">The 12 Agile Principles</h3>
+        <div class="principles-grid">
+          <div class="principle-card"><div class="principle-num">1</div><p>Early &amp; continuous delivery of valuable software to the customer.</p></div>
+          <div class="principle-card"><div class="principle-num">2</div><p>Welcome changing requirements, even late in development.</p></div>
+          <div class="principle-card"><div class="principle-num">3</div><p>Deliver working software frequently (weeks to months, preferring shorter).</p></div>
+          <div class="principle-card"><div class="principle-num">4</div><p>Business people and developers work together daily.</p></div>
+          <div class="principle-card"><div class="principle-num">5</div><p>Build projects around motivated individuals and trust them.</p></div>
+          <div class="principle-card"><div class="principle-num">6</div><p>Most effective method is face-to-face conversation.</p></div>
+          <div class="principle-card"><div class="principle-num">7</div><p>Working software is the primary measure of progress.</p></div>
+          <div class="principle-card"><div class="principle-num">8</div><p>Agile promotes sustainable development — constant pace indefinitely.</p></div>
+          <div class="principle-card"><div class="principle-num">9</div><p>Continuous attention to technical excellence enhances agility.</p></div>
+          <div class="principle-card"><div class="principle-num">10</div><p>Simplicity — maximize work not done — is essential.</p></div>
+          <div class="principle-card"><div class="principle-num">11</div><p>Best architectures emerge from self-organizing teams.</p></div>
+          <div class="principle-card"><div class="principle-num">12</div><p>Team regularly reflects on how to become more effective and adjusts.</p></div>
+        </div>
+        <h3 class="sub">Some Agile Methods</h3>
+        <div class="info-grid" style="margin-top:6px;">
+          <div class="info-tile"><h4>ASD</h4><p>Adaptive Software Development</p></div>
+          <div class="info-tile"><h4>FDD</h4><p>Feature Driven Development</p></div>
+          <div class="info-tile"><h4>XP</h4><p>Extreme Programming</p></div>
+          <div class="info-tile"><h4>SCRUM</h4><p>Framework with sprints and roles</p></div>
+          <div class="info-tile"><h4>RAD</h4><p>Rapid Application Development</p></div>
+          <div class="info-tile"><h4>DSDM</h4><p>Dynamic Software Development Method</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- mini quiz: agile -->
+  <div class="mini-quiz" id="mq-agile">
+    <div class="mini-quiz-header">
+      <span class="mq-badge">Mini Quiz</span>
+      <span class="mq-title">Agile SDLC — Check Your Understanding</span>
+    </div>
+    <div class="mq-question" id="mqblock-agile_q0">
+      <p>Q1. The Agile Manifesto prioritizes 'Working software over comprehensive documentation.' This means:</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('agile_q0',0,1,'agile')" data-mq="agile_q0" data-idx="0"><span class="mq-letter">A</span>Documentation is banned in Agile projects</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('agile_q0',1,1,'agile')" data-mq="agile_q0" data-idx="1"><span class="mq-letter">B</span>Delivering functional software is more valuable than writing extensive docs, though docs still matter</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('agile_q0',2,1,'agile')" data-mq="agile_q0" data-idx="2"><span class="mq-letter">C</span>Agile teams never write any documentation at all</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('agile_q0',3,1,'agile')" data-mq="agile_q0" data-idx="3"><span class="mq-letter">D</span>Documentation must always be completed before coding begins</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-agile_q0"></div>
+      <div style="display:none" id="mqex-agile_q0">Agile values working software MORE than documentation — but documentation still exists. The manifesto says 'over', not 'instead of.'</div>
+    </div>
+    <div class="mq-question" id="mqblock-agile_q1">
+      <p>Q2. In Agile, a 'Sprint' typically lasts:</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('agile_q1',0,1,'agile')" data-mq="agile_q1" data-idx="0"><span class="mq-letter">A</span>6 months</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('agile_q1',1,1,'agile')" data-mq="agile_q1" data-idx="1"><span class="mq-letter">B</span>1–4 weeks</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('agile_q1',2,1,'agile')" data-mq="agile_q1" data-idx="2"><span class="mq-letter">C</span>1 year</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('agile_q1',3,1,'agile')" data-mq="agile_q1" data-idx="3"><span class="mq-letter">D</span>As long as it takes to finish all features</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-agile_q1"></div>
+      <div style="display:none" id="mqex-agile_q1">Agile sprints are short, time-boxed iterations — typically 1 to 4 weeks — producing a potentially shippable product increment at the end.</div>
+    </div>
+    <div class="mq-question" id="mqblock-agile_q2">
+      <p>Q3. Which Agile principle BEST explains why customer collaboration is essential?</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('agile_q2',0,1,'agile')" data-mq="agile_q2" data-idx="0"><span class="mq-letter">A</span>Customers pay the bills, so they should control daily development decisions</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('agile_q2',1,1,'agile')" data-mq="agile_q2" data-idx="1"><span class="mq-letter">B</span>Requirements change, so continuous customer input ensures the team builds the right thing</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('agile_q2',2,1,'agile')" data-mq="agile_q2" data-idx="2"><span class="mq-letter">C</span>Customers write all the code in Agile projects</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('agile_q2',3,1,'agile')" data-mq="agile_q2" data-idx="3"><span class="mq-letter">D</span>Customer collaboration replaces the need for a development team</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-agile_q2"></div>
+      <div style="display:none" id="mqex-agile_q2">Agile embraces changing requirements. Regular customer collaboration ensures the team adapts to new needs and builds what truly delivers value.</div>
+    </div>
+    <div class="mq-question" id="mqblock-agile_q3">
+      <p>Q4. Which of the following is an Agile methodology?</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('agile_q3',0,2,'agile')" data-mq="agile_q3" data-idx="0"><span class="mq-letter">A</span>Waterfall</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('agile_q3',1,2,'agile')" data-mq="agile_q3" data-idx="1"><span class="mq-letter">B</span>Big Bang</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('agile_q3',2,2,'agile')" data-mq="agile_q3" data-idx="2"><span class="mq-letter">C</span>Scrum</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('agile_q3',3,2,'agile')" data-mq="agile_q3" data-idx="3"><span class="mq-letter">D</span>V-Model</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-agile_q3"></div>
+      <div style="display:none" id="mqex-agile_q3">Scrum is a popular Agile framework. Others include Kanban, XP (Extreme Programming), and SAFe — all iterative and collaborative approaches.</div>
+    </div>
+    <div class="mq-question" id="mqblock-agile_q4">
+      <p>Q5. Agile's 'Individuals and interactions over processes and tools' means:</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('agile_q4',0,1,'agile')" data-mq="agile_q4" data-idx="0"><span class="mq-letter">A</span>Agile teams use no tools or processes whatsoever</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('agile_q4',1,1,'agile')" data-mq="agile_q4" data-idx="1"><span class="mq-letter">B</span>Human communication and collaboration are more important than rigid adherence to tools</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('agile_q4',2,1,'agile')" data-mq="agile_q4" data-idx="2"><span class="mq-letter">C</span>Individual developers work alone without team interaction</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('agile_q4',3,1,'agile')" data-mq="agile_q4" data-idx="3"><span class="mq-letter">D</span>Processes are more important than people in Agile</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-agile_q4"></div>
+      <div style="display:none" id="mqex-agile_q4">The Agile Manifesto places human collaboration above strict process compliance — team dynamics and communication drive success more than any specific tool.</div>
+    </div>
+    <div class="mq-score-row">
+      <span class="mq-score-label">Score:</span>
+      <span class="mq-score-val" id="mqscore-agile">0 / 5</span>
+      <button class="mq-reset-btn" onclick="mqReset('agile',5)">↺ Reset</button>
+    </div>
+  </div>
+
+  <!-- ══ RUP ════════════════════════════════ -->
+  <div id="rup" class="section">
+    <div class="card">
+      <div class="card-header"><div class="card-icon">🔄</div><h2>4. Rational Unified Process (RUP)</h2></div>
+      <div class="card-body">
+        <p class="desc">RUP is an iterative software development process framework by Rational Software Corporation (IBM). It is not a single prescriptive process — it is an adaptable framework to be tailored per project needs.</p>
+        <h3 class="sub">Four Phases</h3>
+        <div class="rup-phases">
+          <div class="rup-phase">🌱<br><strong>Inception</strong><div class="label">Scope &amp; Feasibility</div></div>
+          <div class="rup-phase">📐<br><strong>Elaboration</strong><div class="label">Architecture &amp; Risk</div></div>
+          <div class="rup-phase">🔨<br><strong>Construction</strong><div class="label">Build &amp; Test</div></div>
+          <div class="rup-phase">🚀<br><strong>Transition</strong><div class="label">Deploy &amp; Release</div></div>
+        </div>
+        <h3 class="sub">Key Disciplines (UPEDU)</h3>
+        <div class="info-grid">
+          <div class="info-tile"><h4>Engineering Workflows</h4><p>Business Modeling, Requirements, Analysis &amp; Design, Implementation, Test, Deployment</p></div>
+          <div class="info-tile"><h4>Supporting Workflows</h4><p>Config &amp; Change Management, Project Management, Environment</p></div>
+        </div>
+        <h3 class="sub">Artifacts (MRDI)</h3>
+        <div class="info-grid">
+          <div class="info-tile"><h4>M – Management</h4><p>Project plans, iteration plans, risk lists.</p></div>
+          <div class="info-tile"><h4>R – Requirements</h4><p>Use cases, vision document, glossary.</p></div>
+          <div class="info-tile"><h4>D – Design</h4><p>Architecture document, design models.</p></div>
+          <div class="info-tile"><h4>I – Implementation</h4><p>Source code components, build, implementation model.</p></div>
+        </div>
+        <h3 class="sub">UPEDU Roles</h3>
+        <div class="highlight-box">
+          Analyst · Designer · Implementer · Integrator · Tester · Change Control Manager · Configuration Manager · Project Manager · Reviewer · Other Stakeholders
+        </div>
+        <div class="highlight-box" style="margin-top:10px;">
+          <strong>Definition:</strong> An <em>iteration</em> is a distinct sequence of activities with an established plan and evaluation criteria resulting in modified artifacts.
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- mini quiz: rup -->
+  <div class="mini-quiz" id="mq-rup">
+    <div class="mini-quiz-header">
+      <span class="mq-badge">Mini Quiz</span>
+      <span class="mq-title">Rational Unified Process (RUP) — Check Your Understanding</span>
+    </div>
+    <div class="mq-question" id="mqblock-rup_q0">
+      <p>Q1. RUP organizes development into how many phases?</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('rup_q0',0,1,'rup')" data-mq="rup_q0" data-idx="0"><span class="mq-letter">A</span>2 phases</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('rup_q0',1,1,'rup')" data-mq="rup_q0" data-idx="1"><span class="mq-letter">B</span>4 phases</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('rup_q0',2,1,'rup')" data-mq="rup_q0" data-idx="2"><span class="mq-letter">C</span>6 phases</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('rup_q0',3,1,'rup')" data-mq="rup_q0" data-idx="3"><span class="mq-letter">D</span>8 phases</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-rup_q0"></div>
+      <div style="display:none" id="mqex-rup_q0">RUP has 4 phases: Inception, Elaboration, Construction, and Transition — each with specific goals and milestones.</div>
+    </div>
+    <div class="mq-question" id="mqblock-rup_q1">
+      <p>Q2. In RUP, the PRIMARY goal of the Inception phase is to:</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('rup_q1',0,1,'rup')" data-mq="rup_q1" data-idx="0"><span class="mq-letter">A</span>Write all the source code for the system</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('rup_q1',1,1,'rup')" data-mq="rup_q1" data-idx="1"><span class="mq-letter">B</span>Establish the business case, project scope, and feasibility</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('rup_q1',2,1,'rup')" data-mq="rup_q1" data-idx="2"><span class="mq-letter">C</span>Deploy the final product to users</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('rup_q1',3,1,'rup')" data-mq="rup_q1" data-idx="3"><span class="mq-letter">D</span>Test all components of the system</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-rup_q1"></div>
+      <div style="display:none" id="mqex-rup_q1">Inception: define the scope, feasibility, and business case. The key milestone is the Lifecycle Objective (LCO) — deciding whether to proceed.</div>
+    </div>
+    <div class="mq-question" id="mqblock-rup_q2">
+      <p>Q3. Which RUP phase focuses on building the majority of the system's functionality?</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('rup_q2',0,2,'rup')" data-mq="rup_q2" data-idx="0"><span class="mq-letter">A</span>Inception</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('rup_q2',1,2,'rup')" data-mq="rup_q2" data-idx="1"><span class="mq-letter">B</span>Elaboration</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('rup_q2',2,2,'rup')" data-mq="rup_q2" data-idx="2"><span class="mq-letter">C</span>Construction</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('rup_q2',3,2,'rup')" data-mq="rup_q2" data-idx="3"><span class="mq-letter">D</span>Transition</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-rup_q2"></div>
+      <div style="display:none" id="mqex-rup_q2">Construction: the bulk of development happens here — the team builds the system through multiple iterations, with a working product at the end.</div>
+    </div>
+    <div class="mq-question" id="mqblock-rup_q3">
+      <p>Q4. RUP is described as 'use-case driven.' This means:</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('rup_q3',0,1,'rup')" data-mq="rup_q3" data-idx="0"><span class="mq-letter">A</span>Requirements are written only by business analysts</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('rup_q3',1,1,'rup')" data-mq="rup_q3" data-idx="1"><span class="mq-letter">B</span>Use cases describe interactions between users and the system and drive all development activities</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('rup_q3',2,1,'rup')" data-mq="rup_q3" data-idx="2"><span class="mq-letter">C</span>The system is built from the user interface down to the database</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('rup_q3',3,1,'rup')" data-mq="rup_q3" data-idx="3"><span class="mq-letter">D</span>Only technical use cases are considered, not user stories</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-rup_q3"></div>
+      <div style="display:none" id="mqex-rup_q3">Use-case driven: use cases capture functional requirements and serve as the foundation for design, implementation, and testing throughout RUP.</div>
+    </div>
+    <div class="mq-question" id="mqblock-rup_q4">
+      <p>Q5. The Transition phase in RUP primarily involves:</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('rup_q4',0,2,'rup')" data-mq="rup_q4" data-idx="0"><span class="mq-letter">A</span>Analyzing requirements and creating the architecture</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('rup_q4',1,2,'rup')" data-mq="rup_q4" data-idx="1"><span class="mq-letter">B</span>Building the majority of the features</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('rup_q4',2,2,'rup')" data-mq="rup_q4" data-idx="2"><span class="mq-letter">C</span>Deploying software to the user environment and handling user feedback</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('rup_q4',3,2,'rup')" data-mq="rup_q4" data-idx="3"><span class="mq-letter">D</span>Establishing the project's business case</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-rup_q4"></div>
+      <div style="display:none" id="mqex-rup_q4">Transition: deliver the system to end users, conduct beta testing, fix bugs from user feedback, and train users — moving from development to production.</div>
+    </div>
+    <div class="mq-score-row">
+      <span class="mq-score-label">Score:</span>
+      <span class="mq-score-val" id="mqscore-rup">0 / 5</span>
+      <button class="mq-reset-btn" onclick="mqReset('rup',5)">↺ Reset</button>
+    </div>
+  </div>
+
+  <!-- ══ SCRUM ══════════════════════════════ -->
+  <div id="scrum" class="section">
+    <div class="card">
+      <div class="card-header"><div class="card-icon">🏃</div><h2>5. Scrum</h2></div>
+      <div class="card-body">
+        <p class="desc">Scrum is the most popular Agile framework. It organizes work into short, time-boxed iterations called <strong>Sprints</strong> and defines clear roles and ceremonies.</p>
+        <h3 class="sub">Gathering Requirements</h3>
+        <div class="info-grid">
+          <div class="info-tile"><h4>User Stories</h4><p><em>As a [who], I want [what], Because [why]</em> — captures user needs simply.</p></div>
+          <div class="info-tile"><h4>Product Backlog</h4><p>Ordered list of all desired work for the product. The single source of requirements.</p></div>
+          <div class="info-tile"><h4>Tools</h4><p>Use Trello, Jira, or other project management tools to manage the backlog.</p></div>
+        </div>
+        <h3 class="sub">Team Roles</h3>
+        <div class="scrum-grid">
+          <div class="scrum-card"><span class="emoji">👑</span><h4>Product Owner</h4><p>Represents stakeholders. Owns and prioritizes the Product Backlog.</p></div>
+          <div class="scrum-card"><span class="emoji">🛡️</span><h4>Scrum Master</h4><p>Facilitates the process, removes impediments, coaches the team.</p></div>
+          <div class="scrum-card"><span class="emoji">👥</span><h4>Development Team</h4><p>Everyone else. Self-organizing, cross-functional team that delivers the work.</p></div>
+        </div>
+        <h3 class="sub">Release Planning &amp; Sprints</h3>
+        <div class="info-grid">
+          <div class="info-tile"><h4>Release Planning</h4><p>Pick stories for next release, prioritize, and estimate time. Produces Sprint Backlog.</p></div>
+          <div class="info-tile"><h4>Sprint Duration</h4><p>3–30 days, usually <strong>2 weeks</strong>. Fixed time-boxes with a specific goal.</p></div>
+          <div class="info-tile"><h4>Sprint Goal</h4><p>Work on user stories and get them <strong>100% ship-ready</strong> (Definition of Done).</p></div>
+        </div>
+        <h3 class="sub">Scrum Ceremonies</h3>
+        <div class="scrum-grid">
+          <div class="scrum-card"><span class="emoji">🌅</span><h4>Daily Scrum</h4><p>Daily standup meeting, max 15 min. What did you do? Any blockers?</p></div>
+          <div class="scrum-card"><span class="emoji">🔍</span><h4>Sprint Review</h4><p>Demo the sprint increment to stakeholders at end of sprint.</p></div>
+          <div class="scrum-card"><span class="emoji">🔁</span><h4>Sprint Retrospective</h4><p>What was good? What was bad? How to improve next sprint?</p></div>
+        </div>
+        <h3 class="sub">Burndown Chart</h3>
+        <div class="highlight-box">
+          Tracks <strong>hours remaining</strong> vs. time. Updated daily to show actual progress vs. ideal line. Helps detect deviations early and re-plan if needed.
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- mini quiz: scrum -->
+  <div class="mini-quiz" id="mq-scrum">
+    <div class="mini-quiz-header">
+      <span class="mq-badge">Mini Quiz</span>
+      <span class="mq-title">Scrum — Check Your Understanding</span>
+    </div>
+    <div class="mq-question" id="mqblock-scrum_q0">
+      <p>Q1. In Scrum, the Product Backlog is:</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('scrum_q0',0,1,'scrum')" data-mq="scrum_q0" data-idx="0"><span class="mq-letter">A</span>A list of all bugs found in the last Sprint</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('scrum_q0',1,1,'scrum')" data-mq="scrum_q0" data-idx="1"><span class="mq-letter">B</span>An ordered list of everything that might be needed in the product, managed by the Product Owner</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('scrum_q0',2,1,'scrum')" data-mq="scrum_q0" data-idx="2"><span class="mq-letter">C</span>The Sprint plan created by the Development Team</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('scrum_q0',3,1,'scrum')" data-mq="scrum_q0" data-idx="3"><span class="mq-letter">D</span>A meeting held every 24 hours to inspect progress</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-scrum_q0"></div>
+      <div style="display:none" id="mqex-scrum_q0">The Product Backlog is the master list of all desired product features and requirements, owned and prioritized by the Product Owner.</div>
+    </div>
+    <div class="mq-question" id="mqblock-scrum_q1">
+      <p>Q2. What is the PRIMARY purpose of the Daily Scrum (Daily Standup)?</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('scrum_q1',0,2,'scrum')" data-mq="scrum_q1" data-idx="0"><span class="mq-letter">A</span>To report progress to management and stakeholders</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('scrum_q1',1,2,'scrum')" data-mq="scrum_q1" data-idx="1"><span class="mq-letter">B</span>To demonstrate completed features to the Product Owner</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('scrum_q1',2,2,'scrum')" data-mq="scrum_q1" data-idx="2"><span class="mq-letter">C</span>To inspect progress toward the Sprint Goal and adapt the plan for the next 24 hours</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('scrum_q1',3,2,'scrum')" data-mq="scrum_q1" data-idx="3"><span class="mq-letter">D</span>To add new items to the Product Backlog</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-scrum_q1"></div>
+      <div style="display:none" id="mqex-scrum_q1">The Daily Scrum (≤15 minutes) synchronizes the team: what was done yesterday, what will be done today, and any blockers — keeping everyone aligned.</div>
+    </div>
+    <div class="mq-question" id="mqblock-scrum_q2">
+      <p>Q3. Who is responsible for maximizing the value of the product in Scrum?</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('scrum_q2',0,2,'scrum')" data-mq="scrum_q2" data-idx="0"><span class="mq-letter">A</span>Scrum Master</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('scrum_q2',1,2,'scrum')" data-mq="scrum_q2" data-idx="1"><span class="mq-letter">B</span>Development Team</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('scrum_q2',2,2,'scrum')" data-mq="scrum_q2" data-idx="2"><span class="mq-letter">C</span>Product Owner</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('scrum_q2',3,2,'scrum')" data-mq="scrum_q2" data-idx="3"><span class="mq-letter">D</span>Stakeholders</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-scrum_q2"></div>
+      <div style="display:none" id="mqex-scrum_q2">The Product Owner owns the Product Backlog, prioritizes features by business value, and ensures the team builds the right product.</div>
+    </div>
+    <div class="mq-question" id="mqblock-scrum_q3">
+      <p>Q4. A Sprint Review differs from a Sprint Retrospective in that:</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('scrum_q3',0,1,'scrum')" data-mq="scrum_q3" data-idx="0"><span class="mq-letter">A</span>The Review is internal; the Retrospective involves customers</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('scrum_q3',1,1,'scrum')" data-mq="scrum_q3" data-idx="1"><span class="mq-letter">B</span>The Review inspects the product increment with stakeholders; the Retrospective inspects the team's process</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('scrum_q3',2,1,'scrum')" data-mq="scrum_q3" data-idx="2"><span class="mq-letter">C</span>The Review happens daily; the Retrospective happens weekly</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('scrum_q3',3,1,'scrum')" data-mq="scrum_q3" data-idx="3"><span class="mq-letter">D</span>They are the same meeting held twice</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-scrum_q3"></div>
+      <div style="display:none" id="mqex-scrum_q3">Sprint Review: inspect WHAT was built (product). Sprint Retrospective: inspect HOW the team worked (process). Both happen at the end of each Sprint.</div>
+    </div>
+    <div class="mq-question" id="mqblock-scrum_q4">
+      <p>Q5. In Scrum, the Sprint Backlog is created during:</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('scrum_q4',0,2,'scrum')" data-mq="scrum_q4" data-idx="0"><span class="mq-letter">A</span>The Daily Scrum</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('scrum_q4',1,2,'scrum')" data-mq="scrum_q4" data-idx="1"><span class="mq-letter">B</span>Sprint Review</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('scrum_q4',2,2,'scrum')" data-mq="scrum_q4" data-idx="2"><span class="mq-letter">C</span>Sprint Planning</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('scrum_q4',3,2,'scrum')" data-mq="scrum_q4" data-idx="3"><span class="mq-letter">D</span>Sprint Retrospective</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-scrum_q4"></div>
+      <div style="display:none" id="mqex-scrum_q4">Sprint Planning: the team selects items from the Product Backlog and creates the Sprint Backlog — the plan for achieving the Sprint Goal.</div>
+    </div>
+    <div class="mq-score-row">
+      <span class="mq-score-label">Score:</span>
+      <span class="mq-score-val" id="mqscore-scrum">0 / 5</span>
+      <button class="mq-reset-btn" onclick="mqReset('scrum',5)">↺ Reset</button>
+    </div>
+  </div>
+
+  <!-- ══ COMPARE ════════════════════════════ -->
+  <div id="compare" class="section">
+    <div class="card">
+      <div class="card-header"><div class="card-icon">⚖️</div><h2>Model Comparison</h2></div>
+      <div class="card-body">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Aspect</th>
+              <th>Waterfall</th>
+              <th>Incremental</th>
+              <th>Agile/Scrum</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Approach</strong></td>
+              <td>Sequential, linear</td>
+              <td>Sequential in increments</td>
+              <td>Iterative &amp; adaptive</td>
+            </tr>
+            <tr>
+              <td><strong>Requirements</strong></td>
+              <td><span class="tag tag-bad">Must be fixed upfront</span></td>
+              <td><span class="tag tag-med">Mostly known, may evolve</span></td>
+              <td><span class="tag tag-good">Can change anytime</span></td>
+            </tr>
+            <tr>
+              <td><strong>Customer Feedback</strong></td>
+              <td>Only at end</td>
+              <td>After each increment</td>
+              <td>After each sprint</td>
+            </tr>
+            <tr>
+              <td><strong>Risk Management</strong></td>
+              <td><span class="tag tag-bad">Late discovery</span></td>
+              <td><span class="tag tag-med">Moderate</span></td>
+              <td><span class="tag tag-good">Early &amp; continuous</span></td>
+            </tr>
+            <tr>
+              <td><strong>Documentation</strong></td>
+              <td>Heavy</td>
+              <td>Moderate</td>
+              <td>Minimal</td>
+            </tr>
+            <tr>
+              <td><strong>Team Size</strong></td>
+              <td>Any</td>
+              <td>Any</td>
+              <td>Small (5–9 ideal)</td>
+            </tr>
+            <tr>
+              <td><strong>Best For</strong></td>
+              <td>Stable, well-defined projects</td>
+              <td>Complex projects needing early delivery</td>
+              <td>Fast-changing, innovative projects</td>
+            </tr>
+            <tr>
+              <td><strong>Delivery</strong></td>
+              <td>One final delivery</td>
+              <td>Multiple planned releases</td>
+              <td>Continuous delivery per sprint</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="highlight-box" style="margin-top:18px;">
+          <strong>Remember:</strong> RUP is an iterative, adaptable <em>framework</em> — not a prescriptive process. Organizations tailor it to their needs. A SW process defines: <em>activities, their order, roles, and deliverables</em>.
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- mini quiz: compare -->
+  <div class="mini-quiz" id="mq-compare">
+    <div class="mini-quiz-header">
+      <span class="mq-badge">Mini Quiz</span>
+      <span class="mq-title">Model Comparison — Check Your Understanding</span>
+    </div>
+    <div class="mq-question" id="mqblock-compare_q0">
+      <p>Q1. Which process model delivers a COMPLETE working system only at the end of the project?</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('compare_q0',0,3,'compare')" data-mq="compare_q0" data-idx="0"><span class="mq-letter">A</span>Scrum</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('compare_q0',1,3,'compare')" data-mq="compare_q0" data-idx="1"><span class="mq-letter">B</span>Incremental</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('compare_q0',2,3,'compare')" data-mq="compare_q0" data-idx="2"><span class="mq-letter">C</span>Agile/XP</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('compare_q0',3,3,'compare')" data-mq="compare_q0" data-idx="3"><span class="mq-letter">D</span>Waterfall</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-compare_q0"></div>
+      <div style="display:none" id="mqex-compare_q0">Waterfall delivers everything at the end of its linear sequential process. All other options deliver working software iteratively or in increments.</div>
+    </div>
+    <div class="mq-question" id="mqblock-compare_q1">
+      <p>Q2. A team is building a military aircraft control system with fixed requirements and strict documentation needs. Which model is MOST appropriate?</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('compare_q1',0,1,'compare')" data-mq="compare_q1" data-idx="0"><span class="mq-letter">A</span>Scrum</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('compare_q1',1,1,'compare')" data-mq="compare_q1" data-idx="1"><span class="mq-letter">B</span>Waterfall</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('compare_q1',2,1,'compare')" data-mq="compare_q1" data-idx="2"><span class="mq-letter">C</span>Extreme Programming (XP)</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('compare_q1',3,1,'compare')" data-mq="compare_q1" data-idx="3"><span class="mq-letter">D</span>Kanban</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-compare_q1"></div>
+      <div style="display:none" id="mqex-compare_q1">Waterfall suits safety-critical systems with stable, well-defined requirements and mandatory formal documentation — like aerospace and defense projects.</div>
+    </div>
+    <div class="mq-question" id="mqblock-compare_q2">
+      <p>Q3. Which TWO models share the concept of short iterative cycles producing working software?</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('compare_q2',0,2,'compare')" data-mq="compare_q2" data-idx="0"><span class="mq-letter">A</span>Waterfall and RUP</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('compare_q2',1,2,'compare')" data-mq="compare_q2" data-idx="1"><span class="mq-letter">B</span>Waterfall and Incremental</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('compare_q2',2,2,'compare')" data-mq="compare_q2" data-idx="2"><span class="mq-letter">C</span>Scrum and Agile/XP</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('compare_q2',3,2,'compare')" data-mq="compare_q2" data-idx="3"><span class="mq-letter">D</span>Waterfall and Scrum</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-compare_q2"></div>
+      <div style="display:none" id="mqex-compare_q2">Scrum uses Sprints (1-4 weeks); Agile/XP uses short iterations. Both are iterative, producing working software increments every cycle.</div>
+    </div>
+    <div class="mq-question" id="mqblock-compare_q3">
+      <p>Q4. The key difference between RUP and pure Agile methods is that RUP:</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('compare_q3',0,2,'compare')" data-mq="compare_q3" data-idx="0"><span class="mq-letter">A</span>Has no documentation or formal phases</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('compare_q3',1,2,'compare')" data-mq="compare_q3" data-idx="1"><span class="mq-letter">B</span>Uses short 2-week sprints exclusively</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('compare_q3',2,2,'compare')" data-mq="compare_q3" data-idx="2"><span class="mq-letter">C</span>Is a heavyweight, architecture-driven process with 4 formal phases and many roles</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('compare_q3',3,2,'compare')" data-mq="compare_q3" data-idx="3"><span class="mq-letter">D</span>Only works for open-source projects</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-compare_q3"></div>
+      <div style="display:none" id="mqex-compare_q3">RUP is a formal, architecture-centric, use-case-driven process with 4 phases (Inception, Elaboration, Construction, Transition) — heavier than pure Agile.</div>
+    </div>
+    <div class="mq-question" id="mqblock-compare_q4">
+      <p>Q5. In the comparison table, which model is rated BEST for 'Handling Changing Requirements'?</p>
+      <ul class="mq-options">
+        <li><button class="mq-option-btn" onclick="mqAnswer('compare_q4',0,2,'compare')" data-mq="compare_q4" data-idx="0"><span class="mq-letter">A</span>Waterfall</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('compare_q4',1,2,'compare')" data-mq="compare_q4" data-idx="1"><span class="mq-letter">B</span>Incremental</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('compare_q4',2,2,'compare')" data-mq="compare_q4" data-idx="2"><span class="mq-letter">C</span>Agile / Scrum</button></li>
+        <li><button class="mq-option-btn" onclick="mqAnswer('compare_q4',3,2,'compare')" data-mq="compare_q4" data-idx="3"><span class="mq-letter">D</span>RUP</button></li>
+      </ul>
+      <div class="mq-feedback" id="mqfb-compare_q4"></div>
+      <div style="display:none" id="mqex-compare_q4">Agile/Scrum is specifically designed for changing requirements — short iterations, continuous feedback, and embracing change as a competitive advantage.</div>
+    </div>
+    <div class="mq-score-row">
+      <span class="mq-score-label">Score:</span>
+      <span class="mq-score-val" id="mqscore-compare">0 / 5</span>
+      <button class="mq-reset-btn" onclick="mqReset('compare',5)">↺ Reset</button>
+    </div>
+  </div>
+
+  <!-- ══ QUIZ ═══════════════════════════════ -->
+  <div id="section-quiz" class="section">
+    <div class="quiz-header">
+      <h2>📝 Final Exam Quiz</h2>
+      <p>30 questions covering all topics from Lecture 14 · Software Process Models</p>
+    </div>
+
+    <div id="quiz-form">
+
+      <!-- Q1 -->
+      <div class="q-block">
+        <div class="q-num">1</div>
+        <div class="q-text">Which phase of the Software Life Cycle involves checking if a system can be built practically?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q1" value="a"> Conception</label>
+          <label class="opt"><input type="radio" name="q1" value="b"> Feasibility Study / Domain Analysis</label>
+          <label class="opt"><input type="radio" name="q1" value="c"> Detailed Design</label>
+          <label class="opt"><input type="radio" name="q1" value="d"> Deployment</label>
+        </div>
+        <div class="q-feedback" id="f1"></div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="q-block">
+        <div class="q-num">2</div>
+        <div class="q-text">The four fundamental process activities in software engineering are Specification, Development, Validation, and ___.</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q2" value="a"> Deployment</label>
+          <label class="opt"><input type="radio" name="q2" value="b"> Testing</label>
+          <label class="opt"><input type="radio" name="q2" value="c"> Evolution</label>
+          <label class="opt"><input type="radio" name="q2" value="d"> Management</label>
+        </div>
+        <div class="q-feedback" id="f2"></div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="q-block">
+        <div class="q-num">3</div>
+        <div class="q-text">In the Waterfall model, the Design phase produces which of the following?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q3" value="a"> Source code and databases</label>
+          <label class="opt"><input type="radio" name="q3" value="b"> Data structures, software architecture, interface representations</label>
+          <label class="opt"><input type="radio" name="q3" value="c"> User training materials</label>
+          <label class="opt"><input type="radio" name="q3" value="d"> Test plans and acceptance criteria</label>
+        </div>
+        <div class="q-feedback" id="f3"></div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="q-block">
+        <div class="q-num">4</div>
+        <div class="q-text">Which is a major weakness of the Waterfall model?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q4" value="a"> It is too iterative for most projects</label>
+          <label class="opt"><input type="radio" name="q4" value="b"> Milestones are not clearly defined</label>
+          <label class="opt"><input type="radio" name="q4" value="c"> Integration occurs as one big bang at the end</label>
+          <label class="opt"><input type="radio" name="q4" value="d"> It requires daily standup meetings</label>
+        </div>
+        <div class="q-feedback" id="f4"></div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="q-block">
+        <div class="q-num">5</div>
+        <div class="q-text">The Waterfall model works best when:</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q5" value="a"> Requirements are expected to change frequently</label>
+          <label class="opt"><input type="radio" name="q5" value="b"> The product definition is stable and technology is understood</label>
+          <label class="opt"><input type="radio" name="q5" value="c"> A quick prototype is needed</label>
+          <label class="opt"><input type="radio" name="q5" value="d"> The team is small and co-located</label>
+        </div>
+        <div class="q-feedback" id="f5"></div>
+      </div>
+
+      <!-- Q6 -->
+      <div class="q-block">
+        <div class="q-num">6</div>
+        <div class="q-text">In the Incremental model, each increment is essentially a:</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q6" value="a"> Sprint cycle</label>
+          <label class="opt"><input type="radio" name="q6" value="b"> Mini-waterfall</label>
+          <label class="opt"><input type="radio" name="q6" value="c"> RUP iteration</label>
+          <label class="opt"><input type="radio" name="q6" value="d"> Stand-alone prototype</label>
+        </div>
+        <div class="q-feedback" id="f6"></div>
+      </div>
+
+      <!-- Q7 -->
+      <div class="q-block">
+        <div class="q-num">7</div>
+        <div class="q-text">Which statement correctly describes the Incremental model?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q7" value="a"> The entire system is built before any testing begins</label>
+          <label class="opt"><input type="radio" name="q7" value="b"> Requirements must be completely fixed before starting</label>
+          <label class="opt"><input type="radio" name="q7" value="c"> Each release adds function to the previous release</label>
+          <label class="opt"><input type="radio" name="q7" value="d"> Documentation is minimized in every phase</label>
+        </div>
+        <div class="q-feedback" id="f7"></div>
+      </div>
+
+      <!-- Q8 -->
+      <div class="q-block">
+        <div class="q-num">8</div>
+        <div class="q-text">A benefit of the Incremental model is that customers:</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q8" value="a"> Never see the product until full completion</label>
+          <label class="opt"><input type="radio" name="q8" value="b"> Get important functionality delivered early</label>
+          <label class="opt"><input type="radio" name="q8" value="c"> Must sign off all requirements before development</label>
+          <label class="opt"><input type="radio" name="q8" value="d"> Are not involved until deployment</label>
+        </div>
+        <div class="q-feedback" id="f8"></div>
+      </div>
+
+      <!-- Q9 -->
+      <div class="q-block">
+        <div class="q-num">9</div>
+        <div class="q-text">Which Agile principle states that "working software is the primary measure of progress"?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q9" value="a"> Principle 3</label>
+          <label class="opt"><input type="radio" name="q9" value="b"> Principle 5</label>
+          <label class="opt"><input type="radio" name="q9" value="c"> Principle 7</label>
+          <label class="opt"><input type="radio" name="q9" value="d"> Principle 10</label>
+        </div>
+        <div class="q-feedback" id="f9"></div>
+      </div>
+
+      <!-- Q10 -->
+      <div class="q-block">
+        <div class="q-num">10</div>
+        <div class="q-text">Agile Principle #10 emphasizes:</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q10" value="a"> Comprehensive documentation</label>
+          <label class="opt"><input type="radio" name="q10" value="b"> Simplicity — maximizing the amount of work NOT done</label>
+          <label class="opt"><input type="radio" name="q10" value="c"> Daily face-to-face meetings</label>
+          <label class="opt"><input type="radio" name="q10" value="d"> Technical excellence in architecture</label>
+        </div>
+        <div class="q-feedback" id="f10"></div>
+      </div>
+
+      <!-- Q11 -->
+      <div class="q-block">
+        <div class="q-num">11</div>
+        <div class="q-text">According to Agile principles, the best architectures and designs emerge from:</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q11" value="a"> A single senior architect</label>
+          <label class="opt"><input type="radio" name="q11" value="b"> Detailed upfront planning</label>
+          <label class="opt"><input type="radio" name="q11" value="c"> Self-organizing teams</label>
+          <label class="opt"><input type="radio" name="q11" value="d"> Customer-driven design sessions</label>
+        </div>
+        <div class="q-feedback" id="f11"></div>
+      </div>
+
+      <!-- Q12 -->
+      <div class="q-block">
+        <div class="q-num">12</div>
+        <div class="q-text">Which of the following is NOT listed as an Agile method in the lecture?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q12" value="a"> Feature Driven Development (FDD)</label>
+          <label class="opt"><input type="radio" name="q12" value="b"> Extreme Programming (XP)</label>
+          <label class="opt"><input type="radio" name="q12" value="c"> Critical Path Method (CPM)</label>
+          <label class="opt"><input type="radio" name="q12" value="d"> Scrum</label>
+        </div>
+        <div class="q-feedback" id="f12"></div>
+      </div>
+
+      <!-- Q13 -->
+      <div class="q-block">
+        <div class="q-num">13</div>
+        <div class="q-text">RUP was created by which organization?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q13" value="a"> Microsoft</label>
+          <label class="opt"><input type="radio" name="q13" value="b"> Google</label>
+          <label class="opt"><input type="radio" name="q13" value="c"> Rational Software Corporation (IBM)</label>
+          <label class="opt"><input type="radio" name="q13" value="d"> The Agile Alliance</label>
+        </div>
+        <div class="q-feedback" id="f13"></div>
+      </div>
+
+      <!-- Q14 -->
+      <div class="q-block">
+        <div class="q-num">14</div>
+        <div class="q-text">RUP is best described as:</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q14" value="a"> A single concrete prescriptive process</label>
+          <label class="opt"><input type="radio" name="q14" value="b"> An adaptable process framework that can be tailored</label>
+          <label class="opt"><input type="radio" name="q14" value="c"> A waterfall-only methodology</label>
+          <label class="opt"><input type="radio" name="q14" value="d"> An extreme programming variant</label>
+        </div>
+        <div class="q-feedback" id="f14"></div>
+      </div>
+
+      <!-- Q15 -->
+      <div class="q-block">
+        <div class="q-num">15</div>
+        <div class="q-text">What are the four phases of RUP in order?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q15" value="a"> Planning → Design → Build → Test</label>
+          <label class="opt"><input type="radio" name="q15" value="b"> Inception → Elaboration → Construction → Transition</label>
+          <label class="opt"><input type="radio" name="q15" value="c"> Analysis → Design → Coding → Deployment</label>
+          <label class="opt"><input type="radio" name="q15" value="d"> Requirements → Architecture → Integration → Release</label>
+        </div>
+        <div class="q-feedback" id="f15"></div>
+      </div>
+
+      <!-- Q16 -->
+      <div class="q-block">
+        <div class="q-num">16</div>
+        <div class="q-text">In the MRDI artifact notation used in UPEDU, what does "R" stand for?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q16" value="a"> Roles</label>
+          <label class="opt"><input type="radio" name="q16" value="b"> Requirements artifacts</label>
+          <label class="opt"><input type="radio" name="q16" value="c"> Reviews</label>
+          <label class="opt"><input type="radio" name="q16" value="d"> Release artifacts</label>
+        </div>
+        <div class="q-feedback" id="f16"></div>
+      </div>
+
+      <!-- Q17 -->
+      <div class="q-block">
+        <div class="q-num">17</div>
+        <div class="q-text">According to the lecture, an iteration in RUP is defined as:</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q17" value="a"> A two-week sprint with a daily standup</label>
+          <label class="opt"><input type="radio" name="q17" value="b"> A distinct sequence of activities with established plan and evaluation criteria resulting in modified artifacts</label>
+          <label class="opt"><input type="radio" name="q17" value="c"> A phase in the waterfall model</label>
+          <label class="opt"><input type="radio" name="q17" value="d"> A set of user stories from the product backlog</label>
+        </div>
+        <div class="q-feedback" id="f17"></div>
+      </div>
+
+      <!-- Q18 -->
+      <div class="q-block">
+        <div class="q-num">18</div>
+        <div class="q-text">Which UPEDU role is responsible for planning system integration?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q18" value="a"> Analyst</label>
+          <label class="opt"><input type="radio" name="q18" value="b"> Tester</label>
+          <label class="opt"><input type="radio" name="q18" value="c"> Integrator</label>
+          <label class="opt"><input type="radio" name="q18" value="d"> Configuration Manager</label>
+        </div>
+        <div class="q-feedback" id="f18"></div>
+      </div>
+
+      <!-- Q19 -->
+      <div class="q-block">
+        <div class="q-num">19</div>
+        <div class="q-text">In Scrum, who owns and prioritizes the Product Backlog?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q19" value="a"> Scrum Master</label>
+          <label class="opt"><input type="radio" name="q19" value="b"> Development Team</label>
+          <label class="opt"><input type="radio" name="q19" value="c"> Product Owner</label>
+          <label class="opt"><input type="radio" name="q19" value="d"> Project Manager</label>
+        </div>
+        <div class="q-feedback" id="f19"></div>
+      </div>
+
+      <!-- Q20 -->
+      <div class="q-block">
+        <div class="q-num">20</div>
+        <div class="q-text">What is the typical duration of a Scrum sprint?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q20" value="a"> 1 day to 3 days</label>
+          <label class="opt"><input type="radio" name="q20" value="b"> 3 to 30 days, usually 2 weeks</label>
+          <label class="opt"><input type="radio" name="q20" value="c"> 2 to 6 months</label>
+          <label class="opt"><input type="radio" name="q20" value="d"> Exactly one calendar month</label>
+        </div>
+        <div class="q-feedback" id="f20"></div>
+      </div>
+
+      <!-- Q21 -->
+      <div class="q-block">
+        <div class="q-num">21</div>
+        <div class="q-text">The Scrum Daily Standup meeting should last a maximum of:</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q21" value="a"> 5 minutes</label>
+          <label class="opt"><input type="radio" name="q21" value="b"> 15 minutes</label>
+          <label class="opt"><input type="radio" name="q21" value="c"> 30 minutes</label>
+          <label class="opt"><input type="radio" name="q21" value="d"> 1 hour</label>
+        </div>
+        <div class="q-feedback" id="f21"></div>
+      </div>
+
+      <!-- Q22 -->
+      <div class="q-block">
+        <div class="q-num">22</div>
+        <div class="q-text">The Sprint Retrospective answers which set of questions?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q22" value="a"> What to build? For whom? Why?</label>
+          <label class="opt"><input type="radio" name="q22" value="b"> What was good? What was bad? How to improve?</label>
+          <label class="opt"><input type="radio" name="q22" value="c"> What did you do? Any blockers?</label>
+          <label class="opt"><input type="radio" name="q22" value="d"> Which stories are done? Which are remaining?</label>
+        </div>
+        <div class="q-feedback" id="f22"></div>
+      </div>
+
+      <!-- Q23 -->
+      <div class="q-block">
+        <div class="q-num">23</div>
+        <div class="q-text">The Scrum Burndown Chart tracks:</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q23" value="a"> Number of bugs found per day</label>
+          <label class="opt"><input type="radio" name="q23" value="b"> Team member attendance</label>
+          <label class="opt"><input type="radio" name="q23" value="c"> Hours remaining vs. time, updated daily to show deviations</label>
+          <label class="opt"><input type="radio" name="q23" value="d"> Features completed vs. features planned per release</label>
+        </div>
+        <div class="q-feedback" id="f23"></div>
+      </div>
+
+      <!-- Q24 -->
+      <div class="q-block">
+        <div class="q-num">24</div>
+        <div class="q-text">In Scrum, user stories are written in the format:</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q24" value="a"> "The system shall [requirement number] perform [function]"</label>
+          <label class="opt"><input type="radio" name="q24" value="b"> "As a [who], I want [what], Because [why]"</label>
+          <label class="opt"><input type="radio" name="q24" value="c"> "Given [precondition], when [action], then [result]"</label>
+          <label class="opt"><input type="radio" name="q24" value="d"> "Use case [ID]: [actor] wants to [goal]"</label>
+        </div>
+        <div class="q-feedback" id="f24"></div>
+      </div>
+
+      <!-- Q25 -->
+      <div class="q-block">
+        <div class="q-num">25</div>
+        <div class="q-text">Which model is best described as being for projects where "quality is more important than cost or schedule"?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q25" value="a"> Scrum</label>
+          <label class="opt"><input type="radio" name="q25" value="b"> Agile</label>
+          <label class="opt"><input type="radio" name="q25" value="c"> Waterfall</label>
+          <label class="opt"><input type="radio" name="q25" value="d"> Incremental</label>
+        </div>
+        <div class="q-feedback" id="f25"></div>
+      </div>
+
+      <!-- Q26 -->
+      <div class="q-block">
+        <div class="q-num">26</div>
+        <div class="q-text">A software process model describes which four elements?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q26" value="a"> Budget, timeline, team size, and technology stack</label>
+          <label class="opt"><input type="radio" name="q26" value="b"> Activities, their order, roles responsible, and deliverables produced</label>
+          <label class="opt"><input type="radio" name="q26" value="c"> Requirements, design, testing, and deployment</label>
+          <label class="opt"><input type="radio" name="q26" value="d"> Sprints, backlogs, reviews, and retrospectives</label>
+        </div>
+        <div class="q-feedback" id="f26"></div>
+      </div>
+
+      <!-- Q27 -->
+      <div class="q-block">
+        <div class="q-num">27</div>
+        <div class="q-text">Which model is most appropriate for a project involving new/unfamiliar technology?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q27" value="a"> Waterfall — because it is structured</label>
+          <label class="opt"><input type="radio" name="q27" value="b"> Incremental — to manage risk gradually</label>
+          <label class="opt"><input type="radio" name="q27" value="c"> Waterfall — because it reduces documentation</label>
+          <label class="opt"><input type="radio" name="q27" value="d"> Scrum is never used with new technology</label>
+        </div>
+        <div class="q-feedback" id="f27"></div>
+      </div>
+
+      <!-- Q28 -->
+      <div class="q-block">
+        <div class="q-num">28</div>
+        <div class="q-text">The Agile principle about "face-to-face conversation" (Principle 6) states it is the most:</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q28" value="a"> Formal method of conveying information</label>
+          <label class="opt"><input type="radio" name="q28" value="b"> Efficient and effective method of conveying information to a development team</label>
+          <label class="opt"><input type="radio" name="q28" value="c"> Documented method of tracking progress</label>
+          <label class="opt"><input type="radio" name="q28" value="d"> Cost-effective method for distributed teams</label>
+        </div>
+        <div class="q-feedback" id="f28"></div>
+      </div>
+
+      <!-- Q29 -->
+      <div class="q-block">
+        <div class="q-num">29</div>
+        <div class="q-text">In UPEDU's Implementation Discipline, which activity is performed by the Integrator role?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q29" value="a"> Review Code</label>
+          <label class="opt"><input type="radio" name="q29" value="b"> Fix a Defect</label>
+          <label class="opt"><input type="radio" name="q29" value="c"> Plan System Integration &amp; Integrate System</label>
+          <label class="opt"><input type="radio" name="q29" value="d"> Perform Unit Tests</label>
+        </div>
+        <div class="q-feedback" id="f29"></div>
+      </div>
+
+      <!-- Q30 -->
+      <div class="q-block">
+        <div class="q-num">30</div>
+        <div class="q-text">Agile Principle #12 states that the team should, at regular intervals:</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q30" value="a"> Freeze requirements and code freeze</label>
+          <label class="opt"><input type="radio" name="q30" value="b"> Deliver a complete product release</label>
+          <label class="opt"><input type="radio" name="q30" value="c"> Reflect on how to become more effective and adjust behavior accordingly</label>
+          <label class="opt"><input type="radio" name="q30" value="d"> Replace the Product Owner if targets are missed</label>
+        </div>
+        <div class="q-feedback" id="f30"></div>
+      </div>
+
+    </div><!-- /quiz-form -->
+
+    <div class="quiz-controls">
+      <button class="btn-primary" onclick="gradeQuiz()">✅ Submit Quiz</button>
+      <button class="btn-secondary" onclick="resetQuiz()">🔄 Reset</button>
+    </div>
+
+    <div id="score-card">
+      <h2>🎉 Quiz Complete!</h2>
+      <div class="score-big" id="score-pct">0%</div>
+      <div class="score-label" id="score-text">You answered 0 out of 30 correctly</div>
+      <div class="score-bars">
+        <div class="score-bar-item"><div class="score-circle" id="sc-correct">0</div><p>✅ Correct</p></div>
+        <div class="score-bar-item"><div class="score-circle" id="sc-wrong">0</div><p>❌ Wrong</p></div>
+        <div class="score-bar-item"><div class="score-circle" id="sc-unanswered">0</div><p>⬜ Skipped</p></div>
+      </div>
+      <div style="margin-top:22px; font-size:1.2rem;" id="score-emoji"></div>
+    </div>
+
+  </div><!-- /section-quiz -->
+
+</div><!-- /container -->
+
+<footer>
+  CS251 – Intro. Software Engineering · Lecture 14 · Dr. Mohammad El-Ramly · Winter 2026
+</footer>
+
+<script>
+  // ── Tab navigation ──────────────────────
+  function showSection(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    event.currentTarget.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ── Answer key ──────────────────────────
+  const answers = {
+    q1:'b', q2:'c', q3:'b', q4:'c', q5:'b',
+    q6:'b', q7:'c', q8:'b', q9:'c', q10:'b',
+    q11:'c', q12:'c', q13:'c', q14:'b', q15:'b',
+    q16:'b', q17:'b', q18:'c', q19:'c', q20:'b',
+    q21:'b', q22:'b', q23:'c', q24:'b', q25:'c',
+    q26:'b', q27:'b', q28:'b', q29:'c', q30:'c'
+  };
+
+  const explanations = {
+    q1:"Feasibility Study / Domain Analysis checks practical viability and explores the domain before committing to development.",
+    q2:"The four fundamental process activities are Specification, Development, Validation, and Evolution.",
+    q3:"The Design phase covers data structures, software architecture, interface representations, and algorithmic details.",
+    q4:"Waterfall integration happens at the end ('big bang'), making late-stage integration failures costly to fix.",
+    q5:"Waterfall is best when the product definition is stable, requirements are well-known, and technology is understood.",
+    q6:"Each increment is a mini-waterfall — it goes through all phases (design, code, test) for that subset of requirements.",
+    q7:"The Incremental model adds function with each release until all designed functionality is implemented.",
+    q8:"By delivering high-priority features first, customers receive important functionality early in the process.",
+    q9:"Agile Principle #7 states that working software is the primary measure of progress.",
+    q10:"Principle #10 promotes simplicity — the art of maximizing the amount of work NOT done.",
+    q11:"Agile Principle #11 states the best architectures, requirements, and designs emerge from self-organizing teams.",
+    q12:"Critical Path Method (CPM) is a project scheduling technique, not an Agile methodology.",
+    q13:"RUP was created by Rational Software Corporation, a division of IBM.",
+    q14:"RUP is an adaptable process framework, not a single concrete prescriptive process.",
+    q15:"The four RUP phases are: Inception → Elaboration → Construction → Transition.",
+    q16:"In MRDI, 'R' stands for Requirements artifacts (use cases, vision documents, etc.).",
+    q17:"An iteration is a distinct sequence of activities with an established plan and evaluation criteria resulting in modified artifacts.",
+    q18:"The Integrator role plans and executes system integration activities in UPEDU.",
+    q19:"The Product Owner owns, manages, and prioritizes the Product Backlog in Scrum.",
+    q20:"Scrum sprints typically last 3 to 30 days, with 2 weeks being the most common duration.",
+    q21:"The Daily Scrum (standup) has a strict 15-minute time-box maximum.",
+    q22:"The Sprint Retrospective asks: What was good? What was bad? How can we improve?",
+    q23:"The Burndown Chart tracks hours remaining vs. time, updated daily to detect deviations from the ideal line.",
+    q24:"Scrum user stories follow the format: 'As a [who], I want [what], Because [why]'.",
+    q25:"Waterfall strengths include being well-suited for projects where quality is more important than cost or schedule.",
+    q26:"A software process model describes activities, their order, the roles responsible, and the deliverables produced.",
+    q27:"The Incremental model is listed as appropriate for projects involving new technology, managing risk gradually.",
+    q28:"Agile Principle #6 states face-to-face conversation is the most efficient and effective method of conveying information.",
+    q29:"The Integrator role performs 'Plan System Integration' and 'Integrate System' in the UPEDU Implementation Discipline.",
+    q30:"Principle #12 states the team reflects at regular intervals on how to become more effective and adjusts accordingly."
+  };
+
+  function gradeQuiz() {
+    let correct = 0, wrong = 0, unanswered = 0;
+
+    for (let i = 1; i <= 30; i++) {
+      const name = 'q' + i;
+      const selected = document.querySelector(`input[name="${name}"]:checked`);
+      const feedback = document.getElementById('f' + i);
+      const opts = document.querySelectorAll(`input[name="${name}"]`);
+
+      // Reset styles
+      opts.forEach(o => o.closest('.opt').classList.remove('correct','wrong'));
+
+      if (!selected) {
+        unanswered++;
+        feedback.className = 'q-feedback wrong';
+        feedback.textContent = '⬜ You skipped this question. Correct answer: ' + answers[name].toUpperCase() + '. ' + explanations[name];
+        feedback.style.display = 'block';
+      } else if (selected.value === answers[name]) {
+        correct++;
+        selected.closest('.opt').classList.add('correct');
+        feedback.className = 'q-feedback correct';
+        feedback.textContent = '✅ Correct! ' + explanations[name];
+        feedback.style.display = 'block';
+      } else {
+        wrong++;
+        selected.closest('.opt').classList.add('wrong');
+        // Highlight correct
+        opts.forEach(o => { if(o.value === answers[name]) o.closest('.opt').classList.add('correct'); });
+        feedback.className = 'q-feedback wrong';
+        feedback.textContent = '❌ Incorrect. Correct answer: ' + answers[name].toUpperCase() + '. ' + explanations[name];
+        feedback.style.display = 'block';
+      }
+    }
+
+    const pct = Math.round((correct / 30) * 100);
+    document.getElementById('score-pct').textContent = pct + '%';
+    document.getElementById('score-text').textContent = 'You answered ' + correct + ' out of 30 correctly';
+    document.getElementById('sc-correct').textContent = correct;
+    document.getElementById('sc-wrong').textContent = wrong;
+    document.getElementById('sc-unanswered').textContent = unanswered;
+    let emoji = pct >= 90 ? '🏆 Outstanding! You mastered this lecture!' :
+                pct >= 75 ? '🌟 Great work! Keep it up!' :
+                pct >= 60 ? '📚 Good effort. Review the weak areas.' :
+                            '💪 Keep studying! You got this.';
+    document.getElementById('score-emoji').textContent = emoji;
+    const card = document.getElementById('score-card');
+    card.style.display = 'block';
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function resetQuiz() {
+    for (let i = 1; i <= 30; i++) {
+      document.querySelectorAll(`input[name="q${i}"]`).forEach(o => {
+        o.checked = false;
+        o.closest('.opt').classList.remove('correct','wrong');
+      });
+      const f = document.getElementById('f' + i);
+      f.className = 'q-feedback';
+      f.style.display = 'none';
+      f.textContent = '';
+    }
+    document.getElementById('score-card').style.display = 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+
+<script>
+/* ── Mini Quiz Engine ── */
+var _mqS = {}, _mqA = {};
+function mqAnswer(qkey, chosen, correct, qid) {
+  var btns = document.querySelectorAll('[data-mq="' + qkey + '"]');
+  btns.forEach(function(b){ b.disabled = true; });
+  btns.forEach(function(b, i){
+    if (i === correct) b.classList.add('mq-correct');
+    else if (i === chosen && chosen !== correct) b.classList.add('mq-wrong');
+    else if (i === correct && chosen !== correct) b.classList.add('mq-reveal');
+  });
+  var fb = document.getElementById('mqfb-' + qkey);
+  var ex = document.getElementById('mqex-' + qkey).textContent;
+  if (!_mqA[qkey]) {
+    _mqA[qkey] = true;
+    _mqS[qid] = (_mqS[qid] || 0) + (chosen === correct ? 1 : 0);
+    var tot = document.querySelectorAll('#mq-' + qid + ' .mq-question').length;
+    document.getElementById('mqscore-' + qid).textContent = _mqS[qid] + ' / ' + tot;
+  }
+  fb.textContent = (chosen === correct ? '✓ Correct! ' : '✗ Wrong. ') + ex;
+  fb.className = 'mq-feedback show ' + (chosen === correct ? 'mq-fb-correct' : 'mq-fb-wrong');
+}
+function mqReset(qid, tot) {
+  var w = document.getElementById('mq-' + qid);
+  w.querySelectorAll('.mq-option-btn').forEach(function(b){ b.disabled = false; b.className = 'mq-option-btn'; });
+  w.querySelectorAll('.mq-feedback').forEach(function(f){ f.className = 'mq-feedback'; f.textContent = ''; });
+  _mqS[qid] = 0;
+  Object.keys(_mqA).forEach(function(k){ if (k.indexOf(qid + '_') === 0) delete _mqA[k]; });
+  document.getElementById('mqscore-' + qid).textContent = '0 / ' + tot;
+}
+</script>
+
+</body>
+</html>

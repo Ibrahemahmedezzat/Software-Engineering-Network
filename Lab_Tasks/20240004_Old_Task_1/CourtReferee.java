@@ -1,0 +1,2 @@
+class CourtReferee extends Refree {
+}

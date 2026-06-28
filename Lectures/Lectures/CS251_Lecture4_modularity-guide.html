@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS251 – Modularity Deep Dive</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f1a;
+    --card: #141728;
+    --card2: #1a1f35;
+    --border: #252a45;
+    --text: #e8eaf6;
+    --muted: #8892b0;
+    --green: #64ffda;
+    --blue: #5b9ef7;
+    --purple: #c084fc;
+    --orange: #fb923c;
+    --red: #f87171;
+    --yellow: #facc15;
+    --pink: #f472b6;
+    --cyan: #22d3ee;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  /* ─── HERO ─── */
+  .hero {
+    background: linear-gradient(135deg, #0d0f1a 0%, #131838 40%, #1a1040 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 60px 40px 50px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(91,158,247,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero .badge {
+    display: inline-block;
+    background: rgba(100,255,218,0.08);
+    border: 1px solid rgba(100,255,218,0.3);
+    color: var(--green);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 16px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--blue), var(--purple), var(--green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.1;
+    margin-bottom: 14px;
+  }
+  .hero p { color: var(--muted); max-width: 580px; margin: 0 auto; font-size: 15px; }
+
+  /* ─── NAV TABS ─── */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    padding: 18px 40px 0;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    background: var(--bg);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .tab-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all .2s;
+    border-bottom: 2px solid transparent;
+    letter-spacing: .3px;
+  }
+  .tab-btn:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+  .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); background: rgba(91,158,247,0.06); }
+
+  /* ─── MAIN ─── */
+  .main { max-width: 1100px; margin: 0 auto; padding: 40px 30px 80px; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ─── SECTION TITLE ─── */
+  .sec-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.7rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .sec-sub { color: var(--muted); margin-bottom: 32px; font-size: 14px; }
+
+  /* ─── CARD ─── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin-bottom: 20px;
+  }
+  .card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .card p { color: #b0bcd8; font-size: 14px; }
+
+  /* ─── HIGHLIGHT BOX ─── */
+  .highlight {
+    border-left: 4px solid;
+    padding: 14px 20px;
+    border-radius: 0 10px 10px 0;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  .hl-green  { border-color: var(--green);  background: rgba(100,255,218,0.05); color: #a7f3d0; }
+  .hl-red    { border-color: var(--red);    background: rgba(248,113,113,0.06); color: #fca5a5; }
+  .hl-blue   { border-color: var(--blue);   background: rgba(91,158,247,0.06);  color: #93c5fd; }
+  .hl-yellow { border-color: var(--yellow); background: rgba(250,204,21,0.06);  color: #fde68a; }
+  .hl-purple { border-color: var(--purple); background: rgba(192,132,252,0.06); color: #d8b4fe; }
+  .hl-orange { border-color: var(--orange); background: rgba(251,146,60,0.06);  color: #fdba74; }
+
+  /* ─── CODE BLOCK ─── */
+  pre {
+    background: #0a0c18;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    overflow-x: auto;
+    line-height: 1.8;
+    margin: 14px 0;
+  }
+  .kw  { color: #c084fc; }
+  .cls { color: #22d3ee; }
+  .fn  { color: #64ffda; }
+  .str { color: #86efac; }
+  .cm  { color: #4a5568; font-style: italic; }
+  .num { color: #fb923c; }
+  .var { color: #e8eaf6; }
+
+  /* ─── GRID 2-COL ─── */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width:700px){ .grid2 { grid-template-columns: 1fr; } }
+
+  /* ─── COHESION SCALE ─── */
+  .scale-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 24px 0;
+  }
+  .scale-item {
+    display: grid;
+    grid-template-columns: 120px 1fr 60px;
+    align-items: center;
+    gap: 14px;
+  }
+  .scale-label { font-size: 13px; font-weight: 600; text-align: right; }
+  .scale-track { height: 28px; border-radius: 6px; position: relative; display: flex; align-items: center; padding: 0 10px; }
+  .scale-track span { font-size: 11px; font-weight: 600; color: #0d0f1a; }
+  .scale-score { font-size: 12px; font-family: 'JetBrains Mono', monospace; text-align: center; }
+
+  /* ─── COUPLING DIAGRAM ─── */
+  .coupling-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin: 24px 0;
+  }
+  .couple-card {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: transform .2s, border-color .2s;
+    cursor: default;
+  }
+  .couple-card:hover { transform: translateY(-3px); }
+  .couple-card .icon { font-size: 2rem; margin-bottom: 8px; }
+  .couple-card h4 { font-family: 'Syne', sans-serif; font-size: .9rem; font-weight: 700; margin-bottom: 6px; }
+  .couple-card p  { font-size: 12px; color: var(--muted); }
+  .couple-card .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-top: 10px;
+  }
+  .good  { border-color: rgba(100,255,218,0.3); }
+  .good .tag  { background: rgba(100,255,218,0.12); color: var(--green); }
+  .bad   { border-color: rgba(248,113,113,0.3); }
+  .bad .tag   { background: rgba(248,113,113,0.12); color: var(--red); }
+  .mixed { border-color: rgba(250,204,21,0.3); }
+  .mixed .tag { background: rgba(250,204,21,0.1); color: var(--yellow); }
+
+  /* ─── CYCLOMATIC VISUAL ─── */
+  .cc-formula {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 16px 0;
+  }
+  .cc-pill {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+  }
+  .cc-pill span { color: var(--cyan); font-weight: 600; }
+
+  /* ─── COMPLEXITY TABLE ─── */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 16px 0; }
+  th { background: var(--card2); color: var(--muted); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+  td { padding: 12px 14px; border-bottom: 1px solid rgba(37,42,69,0.6); color: #c5cfe8; }
+  tr:last-child td { border-bottom: none; }
+
+  /* ─── ANALOGY BOX ─── */
+  .analogy {
+    background: linear-gradient(135deg, rgba(91,158,247,0.08), rgba(192,132,252,0.06));
+    border: 1px solid rgba(91,158,247,0.2);
+    border-radius: 14px;
+    padding: 22px 28px;
+    margin: 20px 0;
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+  }
+  .analogy .emoji { font-size: 2.2rem; flex-shrink: 0; }
+  .analogy h4 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: .95rem; margin-bottom: 6px; color: var(--blue); }
+  .analogy p  { font-size: 13.5px; color: #a8b4d0; }
+
+  /* ─── QUIZ ─── */
+  .quiz-q { background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; margin-bottom: 14px; }
+  .quiz-q p { font-size: 14px; font-weight: 600; margin-bottom: 14px; color: var(--text); }
+  .quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-opt {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all .15s;
+    text-align: left;
+    color: #b0bcd8;
+  }
+  .quiz-opt:hover { border-color: var(--blue); color: var(--text); background: rgba(91,158,247,0.06); }
+  .quiz-opt.correct  { border-color: var(--green);  background: rgba(100,255,218,0.08); color: var(--green); }
+  .quiz-opt.wrong    { border-color: var(--red);    background: rgba(248,113,113,0.08); color: var(--red); }
+  .quiz-feedback { font-size: 12px; margin-top: 10px; padding: 8px 14px; border-radius: 6px; display: none; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok  { background: rgba(100,255,218,0.08); color: var(--green); }
+  .quiz-feedback.no  { background: rgba(248,113,113,0.08); color: var(--red); }
+
+  /* ─── SCROLL REVEAL ─── */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+  .reveal { animation: fadeUp .4s ease both; }
+  .d1 { animation-delay: .05s; }
+  .d2 { animation-delay: .1s; }
+  .d3 { animation-delay: .15s; }
+  .d4 { animation-delay: .2s; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="badge">CS251 · Lecture 4 · Cairo University</div>
+  <h1>Software Design<br>& Modularity</h1>
+  <p>A visual, example-rich study companion covering complexity, cohesion, and coupling — in one page.</p>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('intro')">🏗 Modularity</button>
+  <button class="tab-btn" onclick="showTab('complexity')">🔢 Complexity</button>
+  <button class="tab-btn" onclick="showTab('cohesion')">🧲 Cohesion</button>
+  <button class="tab-btn" onclick="showTab('coupling')">🔗 Coupling</button>
+  <button class="tab-btn" onclick="showTab('quiz')">🧠 Quiz</button>
+</div>
+
+<!-- ════════════════ SECTION 1: MODULARITY ════════════════ -->
+<div class="main">
+<div class="section active" id="sec-intro">
+
+  <p class="sec-title reveal d1">🏗 What is Modularity?</p>
+  <p class="sec-sub reveal d2">Breaking software into well-defined, independent pieces — like LEGO bricks, not a sand castle.</p>
+
+  <div class="analogy reveal d2">
+    <div class="emoji">🏰</div>
+    <div>
+      <h4>The LEGO Analogy</h4>
+      <p>A <strong>sand castle</strong> looks like software without modularity — you can't move one tower without destroying another. A <strong>LEGO castle</strong> is modular: you can swap, replace, and reuse individual bricks freely. Good software is LEGO, not sand.</p>
+    </div>
+  </div>
+
+  <div class="highlight hl-blue reveal d3">
+    <strong>"A mechanism for improving the flexibility and comprehensibility of a system while allowing the shortening of its development time."</strong><br>
+    — David Parnas, 1972
+  </div>
+
+  <div class="grid2 reveal d3">
+    <div class="card">
+      <h3 style="color:var(--green)">✅ Benefits of Modularity</h3>
+      <p>• Each piece can be <strong>studied in isolation</strong><br>
+         • Parts can be <strong>replaced or reused</strong> in other software<br>
+         • Easier to <strong>test</strong> and <strong>debug</strong><br>
+         • Teams can work on different modules <strong>in parallel</strong></p>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--cyan)">📦 What is a Module?</h3>
+      <p>• "A <em>logically separable</em> part of a program"<br>
+         • "A set of source code files under <em>version control</em> that can be manipulated as one"<br>
+         • "A collection of <em>data</em> and the <em>routines</em> that act on it"</p>
+    </div>
+  </div>
+
+  <div class="card reveal d4">
+    <h3 style="color:var(--purple)">🗂 Design Levels</h3>
+    <p>Good software design works at multiple levels simultaneously:</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+      <span style="background:rgba(192,132,252,0.1);border:1px solid rgba(192,132,252,0.3);color:var(--purple);padding:6px 14px;border-radius:20px;font-size:13px;">🏛 Architecture</span>
+      <span style="background:rgba(91,158,247,0.1);border:1px solid rgba(91,158,247,0.3);color:var(--blue);padding:6px 14px;border-radius:20px;font-size:13px;">📦 Module / Class Level</span>
+      <span style="background:rgba(100,255,218,0.1);border:1px solid rgba(100,255,218,0.3);color:var(--green);padding:6px 14px;border-radius:20px;font-size:13px;">⚙️ Algorithms</span>
+      <span style="background:rgba(250,204,21,0.1);border:1px solid rgba(250,204,21,0.3);color:var(--yellow);padding:6px 14px;border-radius:20px;font-size:13px;">🗄 Database</span>
+      <span style="background:rgba(251,146,60,0.1);border:1px solid rgba(251,146,60,0.3);color:var(--orange);padding:6px 14px;border-radius:20px;font-size:13px;">🖥 User Interface</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- ════════════════ SECTION 2: COMPLEXITY ════════════════ -->
+<div class="section" id="sec-complexity">
+
+  <p class="sec-title">🔢 Cyclomatic Complexity</p>
+  <p class="sec-sub">Measuring how "tangled" your code logic is — fewer independent paths = simpler code.</p>
+
+  <div class="highlight hl-blue">
+    <strong>Definition:</strong> The number of <em>independent paths</em> through a piece of code. More paths → harder to test, understand, and maintain.
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--cyan)">🧮 Three Ways to Calculate V(G)</h3>
+    <div class="cc-formula">
+      <div class="cc-pill">Method 1: <span>binary decisions + 1</span></div>
+      <div class="cc-pill">Method 2: <span>enclosed areas + 1</span></div>
+      <div class="cc-pill">Method 3: <span>Edges − Nodes + 2</span></div>
+    </div>
+    <div class="highlight hl-yellow">
+      <strong>Example:</strong> A graph with 9 edges and 7 nodes → V(G) = 9 − 7 + 2 = <strong>4</strong>. This means there are 4 independent test paths needed.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--orange)">⚠️ Important: What's a "Simple Decision"?</h3>
+    <p style="margin-bottom:12px">A simple decision is a branch that chooses between <strong>exactly 2 options</strong> (binary). A switch/case or multi-branch if must be broken into binary decisions first before counting.</p>
+    <div class="grid2">
+      <div class="highlight hl-red">
+        ❌ <strong>NOT simple:</strong><br>
+        <code style="font-family:'JetBrains Mono',monospace;font-size:12px;">if (x == 1) ...
+else if (x == 2) ...
+else if (x == 3) ...</code><br><br>
+        This is 2 binary decisions → counts as 2, not 1.
+      </div>
+      <div class="highlight hl-green">
+        ✅ <strong>Simple decisions:</strong><br>
+        <code style="font-family:'JetBrains Mono',monospace;font-size:12px;">if (a > b) ...   // 1 decision
+if (x == 0) ...  // 1 decision</code><br><br>
+        Each chooses between exactly 2 paths.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--green)">📊 Complexity Scale</h3>
+    <table>
+      <thead>
+        <tr><th>V(G) Range</th><th>Meaning</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        <tr><td style="color:var(--green);font-weight:600">1 – 10</td><td>Simple, easy to understand</td><td>✅ No action needed</td></tr>
+        <tr><td style="color:var(--yellow);font-weight:600">11 – 20</td><td>Moderate complexity</td><td>⚠️ More testing needed, consider refactoring</td></tr>
+        <tr><td style="color:var(--orange);font-weight:600">21 – 50</td><td>High complexity</td><td>🔶 Candidate for refactoring/breaking apart</td></tr>
+        <tr><td style="color:var(--red);font-weight:600">&gt; 50</td><td>Very complex</td><td>🚨 Red flag — must refactor</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--purple)">💻 Example: Count the Complexity</h3>
+    <p style="margin-bottom:12px;font-size:13px">How many binary decisions does this C++ function have? Count = <strong>5 decisions → V(G) = 6</strong></p>
+<pre><span class="kw">std::string</span> <span class="fn">categorize</span>(<span class="kw">int</span> <span class="var">value</span>) {
+  <span class="kw">if</span> (<span class="var">value</span> > <span class="num">100</span>)       <span class="kw">return</span> <span class="str">"Very High"</span>;   <span class="cm">// decision 1</span>
+  <span class="kw">else if</span> (<span class="var">value</span> > <span class="num">75</span>)  <span class="kw">return</span> <span class="str">"High"</span>;        <span class="cm">// decision 2</span>
+  <span class="kw">else if</span> (<span class="var">value</span> > <span class="num">50</span>)  <span class="kw">return</span> <span class="str">"Medium High"</span>; <span class="cm">// decision 3</span>
+  <span class="kw">else if</span> (<span class="var">value</span> > <span class="num">25</span>)  <span class="kw">return</span> <span class="str">"Medium Low"</span>;  <span class="cm">// decision 4</span>
+  <span class="kw">else if</span> (<span class="var">value</span> > <span class="num">0</span>)   <span class="kw">return</span> <span class="str">"Low"</span>;         <span class="cm">// decision 5</span>
+  <span class="kw">else</span>                  <span class="kw">return</span> <span class="str">"Negative"</span>;
+}</pre>
+    <div class="highlight hl-yellow">V(G) = 5 decisions + 1 = <strong>6</strong> — still in the "manageable" range ✅</div>
+  </div>
+
+</div>
+
+<!-- ════════════════ SECTION 3: COHESION ════════════════ -->
+<div class="section" id="sec-cohesion">
+
+  <p class="sec-title">🧲 Module Cohesion</p>
+  <p class="sec-sub">How strongly related are the things <em>inside</em> a single module? Higher is better.</p>
+
+  <div class="analogy">
+    <div class="emoji">🎯</div>
+    <div>
+      <h4>Simple Analogy</h4>
+      <p>Imagine a toolbox. A <strong>high-cohesion</strong> toolbox has all painting tools (brushes, rollers, trays). A <strong>low-cohesion</strong> toolbox has a paintbrush, a wrench, a calculator, and a spoon — related to nothing. Hard to know what the box is even for!</p>
+    </div>
+  </div>
+
+  <!-- SCALE -->
+  <div class="card">
+    <h3 style="color:var(--cyan);margin-bottom:18px">📐 Cohesion Scale (0 → 6)</h3>
+    <div class="scale-bar">
+      <div class="scale-item">
+        <div class="scale-label" style="color:var(--green)">Functional</div>
+        <div class="scale-track" style="background:linear-gradient(90deg,var(--green),#4ade80);width:100%"><span>Single well-defined purpose</span></div>
+        <div class="scale-score" style="color:var(--green)">6 ★★★</div>
+      </div>
+      <div class="scale-item">
+        <div class="scale-label" style="color:#4ade80">Sequential</div>
+        <div class="scale-track" style="background:linear-gradient(90deg,#4ade80,#86efac);width:83%"><span>Output → Input flow</span></div>
+        <div class="scale-score" style="color:#4ade80">5</div>
+      </div>
+      <div class="scale-item">
+        <div class="scale-label" style="color:var(--cyan)">Communicational</div>
+        <div class="scale-track" style="background:linear-gradient(90deg,var(--cyan),#67e8f9);width:67%"><span>Same data / output</span></div>
+        <div class="scale-score" style="color:var(--cyan)">4</div>
+      </div>
+      <div class="scale-item">
+        <div class="scale-label" style="color:var(--yellow)">Procedural</div>
+        <div class="scale-track" style="background:linear-gradient(90deg,var(--yellow),#fde68a);width:50%"><span>Fixed execution order</span></div>
+        <div class="scale-score" style="color:var(--yellow)">3</div>
+      </div>
+      <div class="scale-item">
+        <div class="scale-label" style="color:var(--orange)">Temporal</div>
+        <div class="scale-track" style="background:linear-gradient(90deg,var(--orange),#fdba74);width:33%"><span>Same time, unrelated tasks</span></div>
+        <div class="scale-score" style="color:var(--orange)">2</div>
+      </div>
+      <div class="scale-item">
+        <div class="scale-label" style="color:#f87171">Logical</div>
+        <div class="scale-track" style="background:linear-gradient(90deg,#f87171,#fca5a5);width:17%"><span>Similar logic, diff data</span></div>
+        <div class="scale-score" style="color:#f87171">1</div>
+      </div>
+      <div class="scale-item">
+        <div class="scale-label" style="color:var(--red)">Coincidental</div>
+        <div class="scale-track" style="background:var(--red);width:6%; min-width:60px"><span>Random</span></div>
+        <div class="scale-score" style="color:var(--red)">0 💀</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FUNCTIONAL -->
+  <div class="card">
+    <h3 style="color:var(--green)">🥇 Functional Cohesion — BEST</h3>
+    <p>All methods work together to perform <strong>one single, well-defined task</strong>. Module has a single responsibility. Promotes clarity and reusability.</p>
+    <div class="highlight hl-green">Example: A <code>Circle</code> class — all methods work exclusively on a circle's geometry.</div>
+<pre><span class="kw">class</span> <span class="cls">Circle</span> {
+  <span class="kw">private</span>: <span class="kw">double</span> <span class="var">radius</span>;
+<span class="kw">public</span>:
+  <span class="kw">double</span> <span class="fn">area</span>()          { <span class="kw">return</span> <span class="num">3.14</span> * <span class="var">radius</span> * <span class="var">radius</span>; }  <span class="cm">// ✅ same task</span>
+  <span class="kw">double</span> <span class="fn">circumference</span>() { <span class="kw">return</span> <span class="num">2</span> * <span class="num">3.14</span> * <span class="var">radius</span>; }       <span class="cm">// ✅ same task</span>
+};</pre>
+  </div>
+
+  <!-- SEQUENTIAL -->
+  <div class="card">
+    <h3 style="color:#4ade80">➡️ Sequential Cohesion — GOOD</h3>
+    <p>Output of one method feeds directly as input to the next. A data pipeline pattern.</p>
+    <div class="highlight hl-green">Data flows: <strong>readData() → transformData() → saveData()</strong></div>
+<pre><span class="kw">void</span> <span class="fn">processData</span>() {
+  <span class="kw">auto</span> <span class="var">data</span>          = <span class="fn">readData</span>();        <span class="cm">// Step 1: produces data</span>
+  <span class="kw">auto</span> <span class="var">processedData</span> = <span class="fn">transformData</span>(<span class="var">data</span>); <span class="cm">// Step 2: consumes it</span>
+  <span class="fn">saveData</span>(<span class="var">processedData</span>);               <span class="cm">// Step 3: consumes result</span>
+}</pre>
+  </div>
+
+  <!-- COMMUNICATIONAL -->
+  <div class="card">
+    <h3 style="color:var(--cyan)">📬 Communicational Cohesion — GOOD</h3>
+    <p>Methods operate on the <strong>same data</strong> (like a shared class attribute or same parameter), but don't necessarily pass results between each other.</p>
+    <div class="highlight hl-blue">All methods below operate on the same <code>orderId</code>.</div>
+<pre><span class="kw">void</span> <span class="fn">processOrder</span>(<span class="kw">int</span> <span class="var">orderId</span>) {
+  <span class="fn">readOrder</span>(<span class="var">orderId</span>);       <span class="cm">// reads from DB by id</span>
+  <span class="fn">calculateTotal</span>(<span class="var">orderId</span>);  <span class="cm">// computes cost for same id</span>
+  <span class="fn">printInvoice</span>(<span class="var">orderId</span>);    <span class="cm">// prints for same id</span>
+}</pre>
+  </div>
+
+  <!-- PROCEDURAL -->
+  <div class="card">
+    <h3 style="color:var(--yellow)">📋 Procedural Cohesion — FAIRLY BAD</h3>
+    <p>Methods must follow a specific execution order, but the tasks themselves are <strong>not logically related</strong> — just sequenced.</p>
+    <div class="highlight hl-yellow">Notice: checking file permissions and sending an email — these aren't the same concern! They just happen in sequence.</div>
+    <div style="display:flex;flex-direction:column;gap:6px;margin-top:14px">
+      <div style="background:rgba(250,204,21,0.06);border:1px solid rgba(250,204,21,0.2);border-radius:8px;padding:8px 14px;font-size:13px;">1️⃣ Check file permissions</div>
+      <div style="background:rgba(250,204,21,0.06);border:1px solid rgba(250,204,21,0.2);border-radius:8px;padding:8px 14px;font-size:13px;">2️⃣ Read payments file</div>
+      <div style="background:rgba(250,204,21,0.06);border:1px solid rgba(250,204,21,0.2);border-radius:8px;padding:8px 14px;font-size:13px;">3️⃣ Compute cumulative payments</div>
+      <div style="background:rgba(250,204,21,0.06);border:1px solid rgba(250,204,21,0.2);border-radius:8px;padding:8px 14px;font-size:13px;">4️⃣ Prepare report</div>
+      <div style="background:rgba(250,204,21,0.06);border:1px solid rgba(250,204,21,0.2);border-radius:8px;padding:8px 14px;font-size:13px;">5️⃣ Publish report</div>
+      <div style="background:rgba(250,204,21,0.06);border:1px solid rgba(250,204,21,0.2);border-radius:8px;padding:8px 14px;font-size:13px;">6️⃣ Send email announcement</div>
+    </div>
+  </div>
+
+  <!-- SEQUENTIAL vs PROCEDURAL -->
+  <div class="card">
+    <h3 style="color:var(--blue)">🔍 Sequential vs. Procedural — The Key Difference</h3>
+    <div class="grid2">
+      <div class="highlight hl-green">
+        <strong>Sequential:</strong> The <em>data itself</em> flows from one method to the next.<br><br>
+        read → transform → save<br>
+        <small>(result of read goes INTO transform)</small>
+      </div>
+      <div class="highlight hl-yellow">
+        <strong>Procedural:</strong> The <em>execution order</em> matters, but data doesn't flow between steps.<br><br>
+        checkPermissions → readFile → sendEmail<br>
+        <small>(steps are sequential but unrelated in purpose)</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEMPORAL -->
+  <div class="card">
+    <h3 style="color:var(--orange)">⏰ Temporal Cohesion — BAD</h3>
+    <p>Elements are grouped simply because they happen at the same time (e.g., at startup), not because they're logically related.</p>
+    <div class="highlight hl-orange">A "System Startup" module that initializes the database, loads config, and starts the logger — three unrelated concerns lumped together just because they run at boot time.</div>
+<pre><span class="kw">class</span> <span class="cls">Initialization</span> {
+  <span class="fn">initializeSystem</span>() {
+    <span class="fn">setupDatabase</span>();    <span class="cm">// DB concern</span>
+    <span class="fn">loadConfiguration</span>();<span class="cm">// Config concern</span>
+    <span class="fn">initializeLogger</span>(); <span class="cm">// Logging concern</span>
+  }                        <span class="cm">// ← 3 unrelated things!</span>
+}</pre>
+  </div>
+
+  <!-- COINCIDENTAL -->
+  <div class="card">
+    <h3 style="color:var(--red)">💀 Coincidental Cohesion — WORST</h3>
+    <p>Elements are grouped with <strong>absolutely no meaningful relationship</strong>. A "utility" class that's really a junk drawer.</p>
+<pre><span class="kw">class</span> <span class="cls">Utility</span> {        <span class="cm">// ← what does this even do?</span>
+  <span class="fn">printMessage</span>() { ... } <span class="cm">// printing</span>
+  <span class="fn">add</span>(<span class="var">a</span>, <span class="var">b</span>) { ... }      <span class="cm">// math</span>
+  <span class="fn">logError</span>() { ... }     <span class="cm">// logging</span>
+}                          <span class="cm">// ← completely unrelated!</span></pre>
+    <div class="highlight hl-red">This module has <strong>no single reason to exist</strong>. It will have unrelated reasons to change in the future → hard to maintain, test, and understand.</div>
+  </div>
+
+</div>
+
+<!-- ════════════════ SECTION 4: COUPLING ════════════════ -->
+<div class="section" id="sec-coupling">
+
+  <p class="sec-title">🔗 Module Coupling</p>
+  <p class="sec-sub">How much do modules depend on each other? Lower coupling = more independence = better design.</p>
+
+  <div class="analogy">
+    <div class="emoji">🔌</div>
+    <div>
+      <h4>Simple Analogy</h4>
+      <p>Think of your phone charger. <strong>Low coupling</strong> = a USB-C cable (universal, easy to swap). <strong>High coupling</strong> = a device where the battery is soldered to the motherboard which is glued to the screen — change one thing and you break everything else.</p>
+    </div>
+  </div>
+
+  <!-- OVERVIEW CARDS -->
+  <div class="coupling-grid">
+    <div class="couple-card good">
+      <div class="icon">🎯</div>
+      <h4 style="color:var(--green)">Data Coupling</h4>
+      <p>Communicate via clean parameters only. No shared state.</p>
+      <span class="tag">✅ BEST</span>
+    </div>
+    <div class="couple-card mixed">
+      <div class="icon">🌐</div>
+      <h4 style="color:var(--yellow)">Common Environment</h4>
+      <p>Share global variables. Can work but risky.</p>
+      <span class="tag">⚠️ BAD</span>
+    </div>
+    <div class="couple-card mixed">
+      <div class="icon">🚦</div>
+      <h4 style="color:var(--yellow)">Control Coupling</h4>
+      <p>One module passes flags to control another's behavior.</p>
+      <span class="tag">⚠️ MIXED</span>
+    </div>
+    <div class="couple-card bad">
+      <div class="icon">🔓</div>
+      <h4 style="color:var(--red)">Content Coupling</h4>
+      <p>One module directly accesses another's private data.</p>
+      <span class="tag">❌ BAD</span>
+    </div>
+    <div class="couple-card bad">
+      <div class="icon">💥</div>
+      <h4 style="color:var(--red)">Pathological Coupling</h4>
+      <p>Modules are so intertwined that changing one breaks many.</p>
+      <span class="tag">💀 WORST</span>
+    </div>
+  </div>
+
+  <!-- DATA COUPLING -->
+  <div class="card">
+    <h3 style="color:var(--green)">🎯 Data Coupling — BEST</h3>
+    <p>Modules communicate <strong>only through method parameters</strong>. No shared internal state, no global variables. Each module is independent.</p>
+<pre><span class="kw">class</span> <span class="cls">ModuleA</span> {
+  <span class="fn">calculate</span>(<span class="var">value</span>) {
+    <span class="kw">return</span> <span class="var">value</span> * <span class="num">2</span>;  <span class="cm">// only uses its own parameter</span>
+  }
+}
+<span class="kw">class</span> <span class="cls">ModuleB</span> {
+  <span class="fn">display</span>(<span class="var">a</span>) {
+    <span class="kw">const</span> <span class="var">result</span> = <span class="var">a</span>.<span class="fn">calculate</span>(<span class="num">5</span>); <span class="cm">// passes data as argument</span>
+    console.log(<span class="str">"Result: "</span> + <span class="var">result</span>);
+  }
+}</pre>
+    <div class="highlight hl-green">ModuleA doesn't know anything about ModuleB's internals and vice versa. Clean interface!</div>
+  </div>
+
+  <!-- COMMON ENV -->
+  <div class="card">
+    <h3 style="color:var(--yellow)">🌐 Common Environment (Global) Coupling — BAD</h3>
+    <p>Modules share a <strong>global variable</strong>. Changing it in one place can silently break all other modules that use it.</p>
+<pre><span class="kw">let</span> <span class="var">globalCounter</span> = <span class="num">0</span>; <span class="cm">// ⚠️ shared by everyone</span>
+
+<span class="kw">class</span> <span class="cls">ModuleA</span> {
+  <span class="fn">increment</span>() { <span class="var">globalCounter</span>++; }  <span class="cm">// modifies global</span>
+}
+<span class="kw">class</span> <span class="cls">ModuleB</span> {
+  <span class="fn">display</span>()   { console.log(<span class="var">globalCounter</span>); } <span class="cm">// depends on global</span>
+}</pre>
+    <div class="highlight hl-yellow">If someone renames <code>globalCounter</code> or changes its type — both modules break. And you have to track down every single file that touches it.</div>
+  </div>
+
+  <!-- CONTROL -->
+  <div class="card">
+    <h3 style="color:var(--orange)">🚦 Control Coupling — MIXED</h3>
+    <p>Module A passes a <strong>flag</strong> to Module B telling it what to do. The caller is controlling the internal logic of the callee.</p>
+    <div class="grid2">
+      <div>
+        <div class="highlight hl-red">❌ With flag (control coupling)</div>
+<pre><span class="fn">a.process</span>(<span class="num">1</span>); <span class="cm">// What does 1 mean?</span>
+<span class="fn">a.process</span>(<span class="num">2</span>); <span class="cm">// Has to know internals!</span></pre>
+      </div>
+      <div>
+        <div class="highlight hl-green">✅ Without flag (better)</div>
+<pre><span class="fn">a.doActionOne</span>(); <span class="cm">// Clear!</span>
+<span class="fn">a.doActionTwo</span>(); <span class="cm">// Obvious!</span></pre>
+      </div>
+    </div>
+    <div class="highlight hl-orange">The caller shouldn't need to know the internal logic of the callee. Give each behavior its own named method instead.</div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="card">
+    <h3 style="color:var(--red)">🔓 Content Coupling — BAD</h3>
+    <p>Module B directly accesses or modifies Module A's <strong>private data</strong>. Breaks encapsulation completely.</p>
+    <div class="grid2">
+      <div>
+        <div class="highlight hl-red">❌ Direct private access</div>
+<pre><span class="kw">class</span> <span class="cls">ModuleB</span> {
+  <span class="fn">manipulate</span>(<span class="cls">ModuleA</span>& <span class="var">a</span>) {
+    <span class="var">a</span>.data = <span class="num">10</span>; <span class="cm">// 💀 private!</span>
+  }
+};</pre>
+      </div>
+      <div>
+        <div class="highlight hl-green">✅ Use public interface</div>
+<pre><span class="kw">class</span> <span class="cls">ModuleB</span> {
+  <span class="fn">manipulate</span>(<span class="cls">ModuleA</span>& <span class="var">a</span>) {
+    <span class="var">a</span>.<span class="fn">setData</span>(<span class="num">10</span>); <span class="cm">// ✅</span>
+  }
+};</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- PATHOLOGICAL -->
+  <div class="card">
+    <h3 style="color:var(--red)">💥 Pathological Coupling — WORST</h3>
+    <p>Modules are so deeply intertwined that they affect each other's <strong>internal state and behavior</strong> in unpredictable ways. Changing one module forces changes in many others.</p>
+    <div class="highlight hl-red">In the example below: ModuleB changes ModuleA's internal state by calling setState(), then ModuleA's behaviour changes based on that external manipulation. The system becomes unpredictable — hard to test, debug, or modify.</div>
+<pre><span class="kw">class</span> <span class="cls">ModuleB</span> {
+  <span class="fn">changeModuleAState</span>(<span class="cls">ModuleA</span>& <span class="var">a</span>, <span class="kw">int</span> <span class="var">nSt</span>) {
+    <span class="var">a</span>.<span class="fn">setState</span>(<span class="var">nSt</span>);   <span class="cm">// ModuleB reaching into A's internals</span>
+  }
+};
+<span class="cm">// Then in main:</span>
+<span class="var">moduleB</span>.<span class="fn">changeModuleAState</span>(<span class="var">moduleA</span>, <span class="num">1</span>); <span class="cm">// B controls A from outside</span>
+<span class="var">moduleA</span>.<span class="fn">execute</span>();  <span class="cm">// A's behavior now depends on B's actions</span></pre>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="card">
+    <h3 style="color:var(--cyan)">📊 Coupling Summary</h3>
+    <table>
+      <thead><tr><th>Type</th><th>What happens</th><th>Rating</th></tr></thead>
+      <tbody>
+        <tr><td style="color:var(--green)">Data</td><td>Communicate via parameters only</td><td style="color:var(--green)">✅ Best</td></tr>
+        <tr><td style="color:var(--yellow)">Common Environment</td><td>Share global variables</td><td style="color:var(--yellow)">⚠️ Bad</td></tr>
+        <tr><td style="color:var(--orange)">Control</td><td>Pass flags to control behavior</td><td style="color:var(--orange)">⚠️ Mixed</td></tr>
+        <tr><td style="color:var(--red)">Content</td><td>Access another's private data</td><td style="color:var(--red)">❌ Bad</td></tr>
+        <tr><td style="color:var(--red)">Pathological</td><td>Deeply intertwined, unpredictable</td><td style="color:var(--red)">💀 Worst</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- ════════════════ SECTION 5: QUIZ ════════════════ -->
+<div class="section" id="sec-quiz">
+
+  <p class="sec-title">🧠 Quick Check</p>
+  <p class="sec-sub">Test yourself — click an answer to reveal if you're right.</p>
+
+  <div class="quiz-q">
+    <p>1. A class <code>Circle</code> has methods: <code>area()</code>, <code>circumference()</code>, and <code>diameter()</code>. What type of cohesion is this?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="answer(this,'wrong','1')">Sequential Cohesion</button>
+      <button class="quiz-opt" onclick="answer(this,'correct','1')">Functional Cohesion</button>
+      <button class="quiz-opt" onclick="answer(this,'wrong','1')">Temporal Cohesion</button>
+      <button class="quiz-opt" onclick="answer(this,'wrong','1')">Logical Cohesion</button>
+    </div>
+    <div class="quiz-feedback" id="fb1"></div>
+  </div>
+
+  <div class="quiz-q">
+    <p>2. Two modules share a global variable <code>config</code>. What type of coupling is this?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="answer(this,'wrong','2')">Data Coupling</button>
+      <button class="quiz-opt" onclick="answer(this,'wrong','2')">Content Coupling</button>
+      <button class="quiz-opt" onclick="answer(this,'correct','2')">Common Environment Coupling</button>
+      <button class="quiz-opt" onclick="answer(this,'wrong','2')">Control Coupling</button>
+    </div>
+    <div class="quiz-feedback" id="fb2"></div>
+  </div>
+
+  <div class="quiz-q">
+    <p>3. A function has 4 binary decisions. What is its Cyclomatic Complexity V(G)?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="answer(this,'wrong','3')">4</button>
+      <button class="quiz-opt" onclick="answer(this,'correct','3')">5</button>
+      <button class="quiz-opt" onclick="answer(this,'wrong','3')">3</button>
+      <button class="quiz-opt" onclick="answer(this,'wrong','3')">6</button>
+    </div>
+    <div class="quiz-feedback" id="fb3"></div>
+  </div>
+
+  <div class="quiz-q">
+    <p>4. Module A passes a boolean flag <code>isAdminMode</code> to Module B to change its behavior. What type of coupling?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="answer(this,'wrong','4')">Data Coupling</button>
+      <button class="quiz-opt" onclick="answer(this,'correct','4')">Control Coupling</button>
+      <button class="quiz-opt" onclick="answer(this,'wrong','4')">Content Coupling</button>
+      <button class="quiz-opt" onclick="answer(this,'wrong','4')">Pathological Coupling</button>
+    </div>
+    <div class="quiz-feedback" id="fb4"></div>
+  </div>
+
+  <div class="quiz-q">
+    <p>5. A "Utils" class contains: <code>sendEmail()</code>, <code>calculateTax()</code>, and <code>resizeImage()</code> — completely unrelated methods. What cohesion type is this?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="answer(this,'wrong','5')">Temporal Cohesion</button>
+      <button class="quiz-opt" onclick="answer(this,'wrong','5')">Logical Cohesion</button>
+      <button class="quiz-opt" onclick="answer(this,'correct','5')">Coincidental Cohesion</button>
+      <button class="quiz-opt" onclick="answer(this,'wrong','5')">Procedural Cohesion</button>
+    </div>
+    <div class="quiz-feedback" id="fb5"></div>
+  </div>
+
+  <div class="quiz-q">
+    <p>6. A pipeline class has: <code>readData()</code> → <code>validateData(data)</code> → <code>storeData(validData)</code> where each step feeds its result to the next. What cohesion type?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="answer(this,'wrong','6')">Functional Cohesion</button>
+      <button class="quiz-opt" onclick="answer(this,'correct','6')">Sequential Cohesion</button>
+      <button class="quiz-opt" onclick="answer(this,'wrong','6')">Communicational Cohesion</button>
+      <button class="quiz-opt" onclick="answer(this,'wrong','6')">Procedural Cohesion</button>
+    </div>
+    <div class="quiz-feedback" id="fb6"></div>
+  </div>
+
+</div>
+</div><!-- end main -->
+
+<script>
+const feedbacks = {
+  '1': { ok: "✅ Correct! All methods serve a single well-defined purpose: describing a circle. That's the hallmark of functional cohesion.", no: "❌ Not quite. Every method here is exclusively about circle geometry — one purpose = Functional Cohesion." },
+  '2': { ok: "✅ Correct! Sharing a global variable = Common Environment (Global) Coupling. It's bad because changing the global breaks both modules.", no: "❌ That's not right. A shared global variable is Classic Common Environment Coupling." },
+  '3': { ok: "✅ Correct! V(G) = decisions + 1 = 4 + 1 = 5.", no: "❌ Remember: V(G) = number of binary decisions + 1. So 4 decisions → V(G) = 5." },
+  '4': { ok: "✅ Correct! Passing a flag to control another module's behaviour is Control Coupling.", no: "❌ When you pass a flag (boolean/int) to dictate what another module does, that's Control Coupling." },
+  '5': { ok: "✅ Correct! No meaningful relationship between the methods = Coincidental Cohesion. The worst type.", no: "❌ When methods are grouped with absolutely no logical relationship, that's Coincidental Cohesion — the worst (score 0)." },
+  '6': { ok: "✅ Correct! The output of each step is the input of the next — that's the definition of Sequential Cohesion.", no: "❌ When data flows from one method to the next (output becomes input), that's Sequential Cohesion." }
+};
+
+function answer(btn, result, qid) {
+  const q = btn.closest('.quiz-q');
+  const opts = q.querySelectorAll('.quiz-opt');
+  opts.forEach(o => o.disabled = true);
+  btn.classList.add(result);
+  const fb = document.getElementById('fb'+qid);
+  fb.textContent = feedbacks[qid][result === 'correct' ? 'ok' : 'no'];
+  fb.className = 'quiz-feedback show ' + (result === 'correct' ? 'ok' : 'no');
+}
+
+function showTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('sec-'+name).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+</script>
+</body>
+</html>

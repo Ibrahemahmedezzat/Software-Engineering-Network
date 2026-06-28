@@ -1,0 +1,1 @@
+{"name":"Local: Main","url":"d:\\Software_Engineering\\java\\Main.java","tests":[{"id":1771644902557,"input":"Hello World! Java is working.","output":"Hello World! Java is working."},{"id":1771644922835,"input":"","output":""}],"interactive":false,"memoryLimit":1024,"timeLimit":3000,"srcPath":"d:\\Software_Engineering\\java\\Main.java","group":"local","local":true}

@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS251 – Software Economics Study Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+
+  :root {
+    --bg: #0d0f14;
+    --bg2: #13161e;
+    --bg3: #1a1e2a;
+    --border: #252a3a;
+    --accent: #6c63ff;
+    --accent2: #ff6b6b;
+    --accent3: #ffd166;
+    --accent4: #06d6a0;
+    --text: #e8eaf0;
+    --text2: #9099b4;
+    --card: #161924;
+    --correct: #06d6a0;
+    --wrong: #ff6b6b;
+    --neutral: #6c63ff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.7;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #0d0f14 0%, #1a1030 50%, #0d0f14 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 2.5rem 2rem 2rem;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  header h1 {
+    font-size: clamp(1.4rem, 3vw, 2.2rem);
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--accent), var(--accent3), var(--accent4));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  header p { color: var(--text2); font-size: .9rem; margin-top:.3rem; }
+
+  /* ── NAV TABS ── */
+  .nav-tabs {
+    display: flex; flex-wrap: wrap; gap: .5rem;
+    justify-content: center;
+    padding: 1rem 2rem;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 97px; z-index: 99;
+  }
+  .tab-btn {
+    padding: .45rem 1rem;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--text2);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: .82rem;
+    font-family: inherit;
+    transition: all .2s;
+  }
+  .tab-btn:hover, .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* ── MAIN LAYOUT ── */
+  main { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem 6rem; }
+
+  section { display: none; }
+  section.active { display: block; }
+
+  /* ── CONTENT CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.8rem;
+    margin-bottom: 1.5rem;
+  }
+  .card h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    display: flex; align-items: center; gap: .6rem;
+  }
+  .card h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--accent3);
+    margin: 1.2rem 0 .5rem;
+  }
+  .card p { color: var(--text2); margin-bottom: .8rem; }
+  .card ul, .card ol { padding-left: 1.4rem; color: var(--text2); }
+  .card li { margin-bottom: .5rem; }
+  .card li strong { color: var(--text); }
+
+  .badge {
+    font-size: .7rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .08em;
+    padding: .2rem .6rem; border-radius: 99px;
+    background: var(--accent); color: #fff;
+  }
+  .badge.yellow { background: var(--accent3); color: #111; }
+  .badge.green { background: var(--accent4); color: #111; }
+  .badge.red { background: var(--accent2); color: #fff; }
+
+  /* ── DIAGRAM BOXES ── */
+  .diagram {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem;
+    margin: 1rem 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .82rem;
+    overflow-x: auto;
+  }
+  .cone-viz {
+    display: flex; flex-direction: column; align-items: center;
+    gap: .4rem; margin: 1rem 0;
+  }
+  .cone-row {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; max-width: 600px; gap: 1rem;
+    padding: .5rem .8rem;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .cone-row .phase { font-weight: 600; font-size: .85rem; min-width: 130px; }
+  .cone-row .info { font-size: .78rem; color: var(--text2); text-align: center; flex: 1; }
+  .cone-row .bar {
+    height: 8px; border-radius: 4px; background: var(--accent);
+    opacity: .8;
+  }
+
+  .phase-req .bar { width: 200px; background: var(--accent2); }
+  .phase-design .bar { width: 150px; background: var(--accent3); }
+  .phase-dev .bar { width: 100px; background: var(--accent); }
+  .phase-test .bar { width: 60px; background: var(--accent4); }
+  .phase-delivery .bar { width: 20px; background: var(--accent4); }
+
+  /* timeline */
+  .timeline { position: relative; padding-left: 1.5rem; }
+  .timeline::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 2px; background: var(--border);
+  }
+  .tl-item {
+    position: relative; margin-bottom: 1.2rem;
+    padding: .8rem 1rem;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .tl-item::before {
+    content: attr(data-year);
+    position: absolute; left: -4.5rem;
+    font-size: .7rem; font-weight: 700;
+    color: var(--accent); font-family: 'JetBrains Mono', monospace;
+  }
+  .tl-item .outcome {
+    font-size: .8rem; color: var(--text2); margin-top: .3rem;
+  }
+  .win { color: var(--correct); }
+  .lose { color: var(--wrong); }
+
+  /* pricing grid */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1rem 0; }
+  @media(max-width:600px){ .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  .price-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+  }
+  .price-card h4 { font-size: .95rem; font-weight: 700; margin-bottom: .5rem; }
+  .price-card p { font-size: .82rem; color: var(--text2); margin: 0; }
+  .price-card .model { font-size: .72rem; color: var(--accent3); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; margin-bottom: .3rem; }
+
+  /* code block */
+  .code {
+    background: #0a0c10;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .82rem;
+    color: var(--accent4);
+    overflow-x: auto;
+    margin: .8rem 0;
+  }
+  .code .kw { color: var(--accent3); }
+  .code .cm { color: #4a5568; font-style: italic; }
+
+  /* pros/cons */
+  .pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+  @media(max-width:500px){ .pros-cons { grid-template-columns: 1fr; } }
+  .pro-box, .con-box {
+    padding: 1rem; border-radius: 8px;
+  }
+  .pro-box { background: #06d6a015; border: 1px solid #06d6a040; }
+  .con-box { background: #ff6b6b15; border: 1px solid #ff6b6b40; }
+  .pro-box h4 { color: var(--correct); margin-bottom: .5rem; font-size: .9rem; }
+  .con-box h4 { color: var(--wrong); margin-bottom: .5rem; font-size: .9rem; }
+  .pro-box li, .con-box li { font-size: .82rem; color: var(--text2); }
+
+  /* ── QUIZ ── */
+  .quiz-section { margin-top: 1.5rem; }
+  .quiz-header {
+    display: flex; align-items: center; gap: .8rem;
+    padding: 1rem 1.4rem;
+    background: linear-gradient(90deg, #6c63ff22, transparent);
+    border: 1px solid var(--accent);
+    border-radius: 10px 10px 0 0;
+    margin-bottom: 0;
+  }
+  .quiz-header h3 { font-size: 1rem; color: var(--accent); margin: 0; }
+
+  .quiz-body {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 10px 10px;
+    padding: 1.4rem;
+  }
+  .question { margin-bottom: 1.4rem; }
+  .question p {
+    font-size: .92rem; color: var(--text);
+    margin-bottom: .7rem; font-weight: 500;
+  }
+  .options { display: flex; flex-direction: column; gap: .4rem; }
+  .option {
+    display: flex; align-items: center; gap: .7rem;
+    padding: .6rem .9rem;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all .18s;
+    font-size: .87rem;
+    color: var(--text2);
+  }
+  .option:hover { border-color: var(--accent); color: var(--text); }
+  .option.selected { border-color: var(--accent); background: #6c63ff18; color: var(--text); }
+  .option.correct { border-color: var(--correct); background: #06d6a015; color: var(--correct); }
+  .option.wrong { border-color: var(--wrong); background: #ff6b6b15; color: var(--wrong); }
+  .option.reveal-correct { border-color: var(--correct); background: #06d6a015; color: var(--correct); }
+  .option.disabled { cursor: default; }
+
+  .opt-letter {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .72rem; font-weight: 700; flex-shrink: 0;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .option.correct .opt-letter { background: var(--correct); color: #111; }
+  .option.wrong .opt-letter { background: var(--wrong); color: #fff; }
+  .option.reveal-correct .opt-letter { background: var(--correct); color: #111; }
+
+  .explanation {
+    margin-top: .6rem; padding: .6rem .9rem;
+    background: #6c63ff12;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+    font-size: .83rem; color: var(--text2);
+    display: none;
+  }
+  .explanation.show { display: block; }
+
+  .quiz-submit {
+    margin-top: 1rem;
+    padding: .6rem 1.6rem;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: .9rem;
+    font-family: inherit;
+    font-weight: 600;
+    transition: opacity .2s;
+  }
+  .quiz-submit:hover { opacity: .85; }
+  .quiz-submit:disabled { opacity: .4; cursor: default; }
+
+  .quiz-result {
+    margin-top: 1rem;
+    padding: .8rem 1.2rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: .9rem;
+    display: none;
+  }
+  .quiz-result.show { display: block; }
+  .quiz-result.pass { background: #06d6a015; border: 1px solid var(--correct); color: var(--correct); }
+  .quiz-result.fail { background: #ff6b6b15; border: 1px solid var(--wrong); color: var(--wrong); }
+
+  /* FINAL EXAM */
+  .exam-progress {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+  }
+  .progress-bar-wrap { flex: 1; min-width: 140px; }
+  .progress-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent4)); border-radius: 3px; transition: width .3s; }
+  .progress-label { font-size: .8rem; color: var(--text2); margin-top: .3rem; }
+  .score-badge {
+    font-size: 1.1rem; font-weight: 700; color: var(--accent3);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .exam-nav {
+    display: flex; gap: .6rem; justify-content: flex-end; margin-top: 1.2rem; flex-wrap: wrap;
+  }
+  .btn {
+    padding: .5rem 1.2rem;
+    border-radius: 7px;
+    font-size: .87rem;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--text);
+    transition: all .2s;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.primary:hover { opacity: .85; }
+  .btn:disabled { opacity: .35; cursor: default; }
+
+  .exam-final-result {
+    text-align: center;
+    padding: 2rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-top: 1rem;
+  }
+  .big-score { font-size: 4rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .score-label { color: var(--text2); font-size: .95rem; margin: .5rem 0 1.5rem; }
+  .grade-A { color: var(--correct); }
+  .grade-B { color: var(--accent4); }
+  .grade-C { color: var(--accent3); }
+  .grade-D, .grade-F { color: var(--wrong); }
+
+  /* Q number grid for exam */
+  .q-grid {
+    display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: 1rem;
+  }
+  .q-dot {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--bg3); border: 1px solid var(--border);
+    font-size: .72rem; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    transition: all .15s;
+  }
+  .q-dot.current { border-color: var(--accent); color: var(--accent); }
+  .q-dot.answered-correct { background: var(--correct); color: #111; border-color: var(--correct); }
+  .q-dot.answered-wrong { background: var(--wrong); color: #fff; border-color: var(--wrong); }
+  .q-dot.answered-ungraded { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  footer {
+    text-align: center; padding: 2rem; color: var(--text2); font-size: .78rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>CS251 · Software Engineering Economics</h1>
+  <p>Set 19 · Winter 2026 — Interactive Study Guide</p>
+</header>
+
+<div class="nav-tabs">
+  <button class="tab-btn active" onclick="showSection('s1',this)">1 · Intro & Cost Estimation</button>
+  <button class="tab-btn" onclick="showSection('s2',this)">2 · IP & Copyright</button>
+  <button class="tab-btn" onclick="showSection('s3',this)">3 · Software Patents</button>
+  <button class="tab-btn" onclick="showSection('s4',this)">4 · Business Models</button>
+  <button class="tab-btn" onclick="showSection('s5',this)">5 · COCOMO II</button>
+  <button class="tab-btn" onclick="showSection('exam',this)">🎯 Final Exam (30 Q)</button>
+</div>
+
+<main>
+
+<!-- ═══════════════════════════════════════════════════════ SECTION 1 -->
+<section id="s1" class="active">
+  <div class="card">
+    <h2><span class="badge">01</span> Where Are We? — Course Overview</h2>
+    <p>Software Economics is the final module of CS251, following: Test → Implement → Design → Analysis → Requirement, and management topics: Process Management, Project Management, Configuration Management, Quality Assurance, Professional Ethics.</p>
+    <h3>Why Does Economics Matter for SWE?</h3>
+    <ul>
+      <li>Every project must be <strong>planned, estimated, and justified</strong> economically.</li>
+      <li>Budget overruns and schedule failures are a systemic problem in software.</li>
+      <li>Cost models help decide: <strong>make vs. buy</strong>, staffing, timelines.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2><span class="badge yellow">02</span> Cost Estimation — Cone of Uncertainty</h2>
+    <p>The <strong>Cone of Uncertainty</strong> visualises how estimate accuracy improves as a project progresses. Early estimates are inherently wide; later estimates narrow as more is known.</p>
+
+    <div class="cone-viz">
+      <div class="cone-row phase-req">
+        <span class="phase" style="color:var(--accent2)">📋 Requirement</span>
+        <span class="info">Less information · <strong>Higher uncertainty</strong></span>
+        <div class="bar"></div>
+      </div>
+      <div class="cone-row phase-design">
+        <span class="phase" style="color:var(--accent3)">🎨 Design</span>
+        <span class="info">More information · Less uncertainty</span>
+        <div class="bar"></div>
+      </div>
+      <div class="cone-row phase-dev">
+        <span class="phase" style="color:var(--accent)">💻 Development</span>
+        <span class="info">Even more information · Lower uncertainty</span>
+        <div class="bar"></div>
+      </div>
+      <div class="cone-row phase-test">
+        <span class="phase" style="color:var(--accent4)">🧪 Testing</span>
+        <span class="info">Most information · Low uncertainty</span>
+        <div class="bar"></div>
+      </div>
+      <div class="cone-row phase-delivery">
+        <span class="phase" style="color:var(--accent4)">🚀 Delivery</span>
+        <span class="info">Complete information · <strong>Lowest uncertainty</strong></span>
+        <div class="bar"></div>
+      </div>
+    </div>
+
+    <h3>Key Insight</h3>
+    <p>Estimating cost during Requirements can be off by a factor of <strong>4× or more</strong>. This is not a failure — it is the nature of software. The cone reminds managers not to hold early estimates as commitments.</p>
+
+    <h3>Common Estimation Methods</h3>
+    <ul>
+      <li><strong>Expert Judgment</strong> — Experienced developers estimate.</li>
+      <li><strong>Analogy</strong> — Compare to similar past projects.</li>
+      <li><strong>Algorithmic models</strong> — COCOMO, Function Points (covered in Section 5).</li>
+      <li><strong>Bottom-up</strong> — Break work into tasks; sum estimates.</li>
+      <li><strong>Top-down</strong> — Overall estimate decomposed into parts.</li>
+    </ul>
+  </div>
+
+  <!-- MINI QUIZ 1 -->
+  <div class="quiz-section">
+    <div class="quiz-header"><span>🧠</span><h3>Mini Quiz — Section 1</h3></div>
+    <div class="quiz-body" id="mq1-body">
+      <div class="question" id="mq1-q1">
+        <p>1. At which phase of development is the level of uncertainty in cost estimation <em>highest</em>?</p>
+        <div class="options">
+          <div class="option" onclick="pickOption(this,'mq1-q1','A')"><span class="opt-letter">A</span> Testing Phase</div>
+          <div class="option" onclick="pickOption(this,'mq1-q1','B')"><span class="opt-letter">B</span> Requirement Phase</div>
+          <div class="option" onclick="pickOption(this,'mq1-q1','C')"><span class="opt-letter">C</span> Delivery Phase</div>
+          <div class="option" onclick="pickOption(this,'mq1-q1','D')"><span class="opt-letter">D</span> Development Phase</div>
+        </div>
+        <div class="explanation" id="exp-mq1-q1">✅ <strong>Requirement Phase</strong> — the least information is known, so the cone is widest (highest uncertainty).</div>
+      </div>
+
+      <div class="question" id="mq1-q2">
+        <p>2. The Cone of Uncertainty tells us that as more information becomes available, cost estimate uncertainty:</p>
+        <div class="options">
+          <div class="option" onclick="pickOption(this,'mq1-q2','A')"><span class="opt-letter">A</span> Increases</div>
+          <div class="option" onclick="pickOption(this,'mq1-q2','B')"><span class="opt-letter">B</span> Stays the same</div>
+          <div class="option" onclick="pickOption(this,'mq1-q2','C')"><span class="opt-letter">C</span> Decreases</div>
+          <div class="option" onclick="pickOption(this,'mq1-q2','D')"><span class="opt-letter">D</span> First increases then decreases</div>
+        </div>
+        <div class="explanation" id="exp-mq1-q2">✅ <strong>Decreases</strong> — More information → narrower cone → lower uncertainty.</div>
+      </div>
+
+      <div class="question" id="mq1-q3">
+        <p>3. Which estimation method relies on decomposing work into individual tasks and summing them?</p>
+        <div class="options">
+          <div class="option" onclick="pickOption(this,'mq1-q3','A')"><span class="opt-letter">A</span> Analogy-based</div>
+          <div class="option" onclick="pickOption(this,'mq1-q3','B')"><span class="opt-letter">B</span> Expert Judgment</div>
+          <div class="option" onclick="pickOption(this,'mq1-q3','C')"><span class="opt-letter">C</span> Bottom-up estimation</div>
+          <div class="option" onclick="pickOption(this,'mq1-q3','D')"><span class="opt-letter">D</span> Top-down estimation</div>
+        </div>
+        <div class="explanation" id="exp-mq1-q3">✅ <strong>Bottom-up estimation</strong> — break work into tasks then sum. Top-down goes the other direction.</div>
+      </div>
+
+      <button class="quiz-submit" onclick="gradeQuiz('mq1',['B','C','C'])">Submit Quiz</button>
+      <div class="quiz-result" id="mq1-result"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ SECTION 2 -->
+<section id="s2">
+  <div class="card">
+    <h2><span class="badge red">03</span> Intellectual Property & Copyright</h2>
+    <h3>What is Copyright?</h3>
+    <ul>
+      <li><strong>Automatic protection</strong> for original creative works.</li>
+      <li>Applies to: code, text, images, music, and more.</li>
+      <li>Only <strong>people</strong> (not animals or corporations directly) can own copyright in many jurisdictions.</li>
+      <li>Lasts author's lifetime + 70 years (varies by country).</li>
+    </ul>
+
+    <h3>Case Study #1 — The Monkey Selfie (Naruto vs. Slater)</h3>
+    <div class="diagram">
+      📸 Photographer Slater goes to Indonesia to photograph macaques.<br>
+      🐒 A monkey named Naruto grabs the camera → takes selfie.<br>
+      👨 Slater posts the photo, claims copyright.<br>
+      🌐 Wikipedia publishes it as public domain — no one owns it.<br>
+      ⚖️  PETA sues on Naruto's behalf.<br>
+      👨‍⚖️ Judge rules: animals CANNOT hold copyright.<br>
+      ❓ Open question: if animals can't own it, and Slater didn't take it — who owns it?<br>
+      📌 Conclusion: the photo is in the <strong>public domain</strong>.
+    </div>
+
+    <h3>Case Study #2 — Oracle v. Google (Java APIs)</h3>
+    <p>One of the most significant software copyright cases in history.</p>
+
+    <div class="timeline" style="padding-left:5rem; margin-top:.5rem;">
+      <div class="tl-item" data-year="2010">
+        Oracle claims Google copied 37 Java API packages in Android. Seeks <strong>$9 billion</strong> in damages.
+        <div class="outcome">Case begins.</div>
+      </div>
+      <div class="tl-item" data-year="2012">
+        U.S. District Court (Judge Alsup) rules APIs <strong>cannot be copyrighted</strong> — they are functional.
+        <div class="outcome win">🟢 Google wins (Round 1)</div>
+      </div>
+      <div class="tl-item" data-year="2014">
+        Federal Circuit overturns — declares APIs <strong>can be copyrighted</strong>.
+        <div class="outcome lose">🔴 Oracle wins (Round 2)</div>
+      </div>
+      <div class="tl-item" data-year="2016">
+        Jury trial on fair use — finds Google's use of Java APIs <strong>was fair use</strong>.
+        <div class="outcome win">🟢 Google wins (Round 3)</div>
+      </div>
+      <div class="tl-item" data-year="2018">
+        Federal Circuit reverses the jury — Google's use <strong>was NOT fair use</strong>.
+        <div class="outcome lose">🔴 Oracle wins (Round 4)</div>
+      </div>
+      <div class="tl-item" data-year="2021">
+        U.S. Supreme Court rules Google's copying of Java APIs <strong>was fair use</strong> — transformative and limited to functional elements.
+        <div class="outcome win">🟢 Google wins (Final — Round 5)</div>
+      </div>
+    </div>
+
+    <h3>Summary</h3>
+    <ul>
+      <li>Case duration: <strong>11 years</strong> (2010 → 2021).</li>
+      <li>Issue: Are Java APIs copyrightable? Is copying them fair use?</li>
+      <li><strong>Final answer:</strong> APIs <em>are</em> copyrightable, but Google's use was <em>fair use</em> because it was transformative and limited to functional elements.</li>
+    </ul>
+
+    <h3>Fair Use (US law)</h3>
+    <ul>
+      <li>Allows limited use of copyrighted material without permission.</li>
+      <li>Factors: purpose, nature of work, amount used, market effect.</li>
+      <li><strong>Transformative</strong> use is strongly favored.</li>
+    </ul>
+  </div>
+
+  <!-- MINI QUIZ 2 -->
+  <div class="quiz-section">
+    <div class="quiz-header"><span>🧠</span><h3>Mini Quiz — Section 2</h3></div>
+    <div class="quiz-body" id="mq2-body">
+      <div class="question" id="mq2-q1">
+        <p>1. In the Monkey Selfie case (Naruto vs. Slater), the court ruled that:</p>
+        <div class="options">
+          <div class="option" onclick="pickOption(this,'mq2-q1','A')"><span class="opt-letter">A</span> The photographer Slater owns the copyright</div>
+          <div class="option" onclick="pickOption(this,'mq2-q1','B')"><span class="opt-letter">B</span> Animals cannot hold copyright</div>
+          <div class="option" onclick="pickOption(this,'mq2-q1','C')"><span class="opt-letter">C</span> PETA owns the photo on behalf of the monkey</div>
+          <div class="option" onclick="pickOption(this,'mq2-q1','D')"><span class="opt-letter">D</span> The photo belongs to the Indonesian government</div>
+        </div>
+        <div class="explanation" id="exp-mq2-q1">✅ <strong>Animals cannot hold copyright</strong> — copyright is for people, not animals, so the photo is in the public domain.</div>
+      </div>
+
+      <div class="question" id="mq2-q2">
+        <p>2. In Oracle v. Google (2010–2021), who won the FINAL Supreme Court ruling?</p>
+        <div class="options">
+          <div class="option" onclick="pickOption(this,'mq2-q2','A')"><span class="opt-letter">A</span> Oracle</div>
+          <div class="option" onclick="pickOption(this,'mq2-q2','B')"><span class="opt-letter">B</span> Google</div>
+          <div class="option" onclick="pickOption(this,'mq2-q2','C')"><span class="opt-letter">C</span> Neither — the case was dismissed</div>
+          <div class="option" onclick="pickOption(this,'mq2-q2','D')"><span class="opt-letter">D</span> Oracle won on copyright; Google won on damages</div>
+        </div>
+        <div class="explanation" id="exp-mq2-q2">✅ <strong>Google</strong> won the final Supreme Court ruling in 2021 — its use of Java APIs was deemed fair use.</div>
+      </div>
+
+      <div class="question" id="mq2-q3">
+        <p>3. The Supreme Court's key reason for ruling in Google's favor was that Google's copying was:</p>
+        <div class="options">
+          <div class="option" onclick="pickOption(this,'mq2-q3','A')"><span class="opt-letter">A</span> Too small to matter</div>
+          <div class="option" onclick="pickOption(this,'mq2-q3','B')"><span class="opt-letter">B</span> Not copyrightable because APIs are functional</div>
+          <div class="option" onclick="pickOption(this,'mq2-q3','C')"><span class="opt-letter">C</span> Transformative and limited to functional elements — fair use</div>
+          <div class="option" onclick="pickOption(this,'mq2-q3','D')"><span class="opt-letter">D</span> Authorized by Sun Microsystems before Oracle bought them</div>
+        </div>
+        <div class="explanation" id="exp-mq2-q3">✅ <strong>Transformative and limited to functional elements</strong> — this is the fair use reasoning the Supreme Court used.</div>
+      </div>
+
+      <div class="question" id="mq2-q4">
+        <p>4. How many rounds (court decisions) did the Oracle v. Google case take from start to finish?</p>
+        <div class="options">
+          <div class="option" onclick="pickOption(this,'mq2-q4','A')"><span class="opt-letter">A</span> 2</div>
+          <div class="option" onclick="pickOption(this,'mq2-q4','B')"><span class="opt-letter">B</span> 3</div>
+          <div class="option" onclick="pickOption(this,'mq2-q4','C')"><span class="opt-letter">C</span> 5</div>
+          <div class="option" onclick="pickOption(this,'mq2-q4','D')"><span class="opt-letter">D</span> 7</div>
+        </div>
+        <div class="explanation" id="exp-mq2-q4">✅ <strong>5 rounds</strong> — District Court → Federal Circuit → Jury Trial → Federal Circuit again → Supreme Court.</div>
+      </div>
+
+      <button class="quiz-submit" onclick="gradeQuiz('mq2',['B','B','C','C'])">Submit Quiz</button>
+      <div class="quiz-result" id="mq2-result"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ SECTION 3 -->
+<section id="s3">
+  <div class="card">
+    <h2><span class="badge">04</span> Software Patents</h2>
+    <h3>What is a Patent?</h3>
+    <ul>
+      <li>Grants <strong>exclusive rights</strong> to an invention for ~20 years.</li>
+      <li><strong>Prevents others</strong> from making, using, or selling without permission.</li>
+      <li>For software: protects <strong>specific code, processes, functionality, or technical methods</strong>.</li>
+    </ul>
+
+    <h3>The Software Patents Dilemma</h3>
+    <div class="diagram">
+⚙️  Software is fundamentally code (instructions + algorithms).
+❓  Should algorithms be treated like physical inventions (engines, medicine)?
+⚡  Challenge: "obvious" or independently discoverable inventions.
+    </div>
+
+    <div class="pros-cons">
+      <div class="pro-box">
+        <h4>✅ For Patents (Pro-Innovation)</h4>
+        <ul>
+          <li>Essential for <strong>encouraging innovation</strong></li>
+          <li>Prevents competitors from copying costly innovations</li>
+          <li>Incentivizes investment in groundbreaking technologies</li>
+          <li>Provides financial backing for R&D</li>
+        </ul>
+      </div>
+      <div class="con-box">
+        <h4>❌ Against Patents (Stifling Innovation)</h4>
+        <ul>
+          <li>Patents issued for <strong>obvious or widely used ideas</strong></li>
+          <li>Leads to "Patent Trolls" — companies suing rather than innovating</li>
+          <li>EFF Study: Much patented software is too broad/generic</li>
+          <li>Legal minefield for small developers (e.g., "one-click purchase")</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Case Study — Apple vs. Samsung</h3>
+    <p>Apple claimed Samsung infringed on iPhone UI software patents (e.g., <strong>bounce-back effect</strong>, tap-to-zoom, rubber-banding).</p>
+    <ul>
+      <li>In 2012, a U.S. jury awarded Apple <strong>over $1 billion</strong> in damages.</li>
+      <li>The case became famous as the "UI animations" patent war.</li>
+    </ul>
+    <h3>Criticism of the Decision</h3>
+    <ul>
+      <li>Critics argued: tap-to-zoom and rubber-banding are <strong>simple, intuitive ideas</strong> — shouldn't be patentable.</li>
+      <li><strong>Impact:</strong> Patenting basic functionalities hurts competition and makes it harder for smaller companies to innovate without fear of litigation.</li>
+    </ul>
+  </div>
+
+  <!-- MINI QUIZ 3 -->
+  <div class="quiz-section">
+    <div class="quiz-header"><span>🧠</span><h3>Mini Quiz — Section 3</h3></div>
+    <div class="quiz-body" id="mq3-body">
+      <div class="question" id="mq3-q1">
+        <p>1. A software patent typically grants exclusive rights for how long?</p>
+        <div class="options">
+          <div class="option" onclick="pickOption(this,'mq3-q1','A')"><span class="opt-letter">A</span> 5 years</div>
+          <div class="option" onclick="pickOption(this,'mq3-q1','B')"><span class="opt-letter">B</span> Author's lifetime + 70 years</div>
+          <div class="option" onclick="pickOption(this,'mq3-q1','C')"><span class="opt-letter">C</span> 20 years</div>
+          <div class="option" onclick="pickOption(this,'mq3-q1','D')"><span class="opt-letter">D</span> Indefinitely</div>
+        </div>
+        <div class="explanation" id="exp-mq3-q1">✅ <strong>~20 years</strong> — that's the standard patent term. Lifetime+70 is copyright duration.</div>
+      </div>
+
+      <div class="question" id="mq3-q2">
+        <p>2. In the Apple vs. Samsung case, which UI feature was at the center of the patent dispute?</p>
+        <div class="options">
+          <div class="option" onclick="pickOption(this,'mq3-q2','A')"><span class="opt-letter">A</span> Swipe-to-unlock</div>
+          <div class="option" onclick="pickOption(this,'mq3-q2','B')"><span class="opt-letter">B</span> Bounce-back (rubber-banding) effect</div>
+          <div class="option" onclick="pickOption(this,'mq3-q2','C')"><span class="opt-letter">C</span> Face ID recognition</div>
+          <div class="option" onclick="pickOption(this,'mq3-q2','D')"><span class="opt-letter">D</span> Notification center pull-down</div>
+        </div>
+        <div class="explanation" id="exp-mq3-q2">✅ The <strong>bounce-back/rubber-banding effect</strong> (and tap-to-zoom) were the key UI patents in the Apple vs. Samsung case.</div>
+      </div>
+
+      <div class="question" id="mq3-q3">
+        <p>3. "Patent Trolls" are companies that primarily:</p>
+        <div class="options">
+          <div class="option" onclick="pickOption(this,'mq3-q3','A')"><span class="opt-letter">A</span> Develop cutting-edge software</div>
+          <div class="option" onclick="pickOption(this,'mq3-q3','B')"><span class="opt-letter">B</span> License patents to other companies</div>
+          <div class="option" onclick="pickOption(this,'mq3-q3','C')"><span class="opt-letter">C</span> Acquire patents and sue others rather than innovate</div>
+          <div class="option" onclick="pickOption(this,'mq3-q3','D')"><span class="opt-letter">D</span> Oppose all software patents publicly</div>
+        </div>
+        <div class="explanation" id="exp-mq3-q3">✅ Patent Trolls (NPEs) hold patents not to build products but to <strong>sue others</strong>, generating revenue from litigation.</div>
+      </div>
+
+      <button class="quiz-submit" onclick="gradeQuiz('mq3',['C','B','C'])">Submit Quiz</button>
+      <div class="quiz-result" id="mq3-result"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ SECTION 4 -->
+<section id="s4">
+  <div class="card">
+    <h2><span class="badge green">05</span> Software Business Models & Pricing</h2>
+    <p>Software companies use a variety of models to generate revenue. Understanding these models is essential for software economics.</p>
+
+    <div class="grid-2">
+      <div class="price-card">
+        <div class="model">SaaS</div>
+        <h4>☁️ Salesforce</h4>
+        <p><strong>Revenue:</strong> Monthly/annual CRM subscriptions.<br><strong>Why:</strong> Removed upfront license costs → made enterprise software accessible.</p>
+      </div>
+      <div class="price-card">
+        <div class="model">Open Source Monetization</div>
+        <h4>🎩 Red Hat</h4>
+        <p><strong>Revenue:</strong> Free Linux code + paid enterprise support &amp; certified builds.<br><strong>Why:</strong> Enterprises want reliability/security beyond free code.</p>
+      </div>
+      <div class="price-card">
+        <div class="model">Freemium</div>
+        <h4>🎵 Spotify</h4>
+        <p><strong>Revenue:</strong> Ads on free tier + premium subscriptions.<br><strong>Why:</strong> Lowered entry barrier → scaled globally.</p>
+      </div>
+      <div class="price-card">
+        <div class="model">Freemium + Enterprise Upsell</div>
+        <h4>📹 Zoom</h4>
+        <p><strong>Revenue:</strong> Free meetings drive adoption; paid plans unlock features.<br><strong>Why:</strong> Viral growth during pandemic → easy entry point.</p>
+      </div>
+      <div class="price-card">
+        <div class="model">Skimming Strategy</div>
+        <h4>🍎 Apple</h4>
+        <p><strong>Revenue:</strong> Premium pricing at launch → reduced to capture mass market.<br><strong>Why:</strong> Builds prestige → maximizes margins → expands user base.</p>
+      </div>
+      <div class="price-card">
+        <div class="model">Dynamic Subscription Pricing</div>
+        <h4>🎬 Netflix</h4>
+        <p><strong>Revenue:</strong> Adjusts fees by region &amp; competition.<br><strong>Why:</strong> Streaming wars force constant pricing/content shifts.</p>
+      </div>
+    </div>
+
+    <h3>Key Takeaways</h3>
+    <ul>
+      <li><strong>SaaS</strong> → predictable recurring revenue</li>
+      <li><strong>Open Source</strong> → monetized trust + support</li>
+      <li><strong>Freemium</strong> → viral growth funnel</li>
+      <li><strong>Skimming</strong> → prestige + mass adoption</li>
+      <li><strong>Dynamic Pricing</strong> → competitive survival</li>
+    </ul>
+
+    <h3>Industry Playbook — Legacy Transformers</h3>
+    <div class="grid-2">
+      <div class="price-card">
+        <h4>Microsoft</h4>
+        <div class="model">Perpetual → Subscription (Office 365)</div>
+        <p>Secured predictable recurring revenue and neutralized piracy.</p>
+      </div>
+      <div class="price-card">
+        <h4>Adobe</h4>
+        <div class="model">Creative Suite → Creative Cloud</div>
+        <p>Forced subscription model → improved retention → compounding ARR growth.</p>
+      </div>
+      <div class="price-card">
+        <h4>Oracle</h4>
+        <div class="model">On-Premise → Cloud Infrastructure</div>
+        <p>Promoted cloud adoption by highlighting lower TCO (reduced maintenance, staffing, hardware upgrades).</p>
+      </div>
+      <div class="price-card">
+        <h4>SAP</h4>
+        <div class="model">Value-Based Enterprise Pricing</div>
+        <p>Used deep ROI calculations to justify massive upfront ERP implementation costs by proving long-term efficiency gains.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MINI QUIZ 4 -->
+  <div class="quiz-section">
+    <div class="quiz-header"><span>🧠</span><h3>Mini Quiz — Section 4</h3></div>
+    <div class="quiz-body" id="mq4-body">
+      <div class="question" id="mq4-q1">
+        <p>1. Spotify's business model is best described as:</p>
+        <div class="options">
+          <div class="option" onclick="pickOption(this,'mq4-q1','A')"><span class="opt-letter">A</span> Skimming strategy</div>
+          <div class="option" onclick="pickOption(this,'mq4-q1','B')"><span class="opt-letter">B</span> SaaS subscription</div>
+          <div class="option" onclick="pickOption(this,'mq4-q1','C')"><span class="opt-letter">C</span> Freemium funnel</div>
+          <div class="option" onclick="pickOption(this,'mq4-q1','D')"><span class="opt-letter">D</span> Open source monetization</div>
+        </div>
+        <div class="explanation" id="exp-mq4-q1">✅ <strong>Freemium funnel</strong> — free tier with ads + premium subscriptions. The free layer drives mass adoption.</div>
+      </div>
+
+      <div class="question" id="mq4-q2">
+        <p>2. Red Hat makes money primarily by:</p>
+        <div class="options">
+          <div class="option" onclick="pickOption(this,'mq4-q2','A')"><span class="opt-letter">A</span> Selling proprietary Linux distributions</div>
+          <div class="option" onclick="pickOption(this,'mq4-q2','B')"><span class="opt-letter">B</span> Charging for free Linux + providing paid enterprise support and certified builds</div>
+          <div class="option" onclick="pickOption(this,'mq4-q2','C')"><span class="opt-letter">C</span> Advertising on open-source platforms</div>
+          <div class="option" onclick="pickOption(this,'mq4-q2','D')"><span class="opt-letter">D</span> Locking customers into 20-year contracts</div>
+        </div>
+        <div class="explanation" id="exp-mq4-q2">✅ Red Hat gives away free code but sells <strong>enterprise support, reliability, and certified builds</strong> — open source monetization.</div>
+      </div>
+
+      <div class="question" id="mq4-q3">
+        <p>3. Apple's pricing approach — launching at a high price then lowering it — is called:</p>
+        <div class="options">
+          <div class="option" onclick="pickOption(this,'mq4-q3','A')"><span class="opt-letter">A</span> Penetration pricing</div>
+          <div class="option" onclick="pickOption(this,'mq4-q3','B')"><span class="opt-letter">B</span> Dynamic pricing</div>
+          <div class="option" onclick="pickOption(this,'mq4-q3','C')"><span class="opt-letter">C</span> Freemium pricing</div>
+          <div class="option" onclick="pickOption(this,'mq4-q3','D')"><span class="opt-letter">D</span> Price skimming</div>
+        </div>
+        <div class="explanation" id="exp-mq4-q3">✅ <strong>Price skimming</strong> — premium launch price captures early adopters (high margin), then price drops to reach mass market.</div>
+      </div>
+
+      <div class="question" id="mq4-q4">
+        <p>4. Microsoft's main motivation for switching from perpetual licenses to Office 365 subscriptions was to:</p>
+        <div class="options">
+          <div class="option" onclick="pickOption(this,'mq4-q4','A')"><span class="opt-letter">A</span> Make products cheaper for consumers</div>
+          <div class="option" onclick="pickOption(this,'mq4-q4','B')"><span class="opt-letter">B</span> Secure predictable recurring revenue and neutralize piracy</div>
+          <div class="option" onclick="pickOption(this,'mq4-q4','C')"><span class="opt-letter">C</span> Compete directly with open-source software</div>
+          <div class="option" onclick="pickOption(this,'mq4-q4','D')"><span class="opt-letter">D</span> Respond to government anti-monopoly regulations</div>
+        </div>
+        <div class="explanation" id="exp-mq4-q4">✅ <strong>Predictable recurring revenue and neutralizing piracy</strong> — subscriptions make piracy pointless and ensure steady income.</div>
+      </div>
+
+      <button class="quiz-submit" onclick="gradeQuiz('mq4',['C','B','D','B'])">Submit Quiz</button>
+      <div class="quiz-result" id="mq4-result"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ SECTION 5 -->
+<section id="s5">
+  <div class="card">
+    <h2><span class="badge yellow">06</span> Algorithmic Cost Estimation — COCOMO II</h2>
+    <p>COCOMO II (Constructive Cost Model) is the most widely used algorithmic method for estimating software development effort and schedule.</p>
+
+    <h3>The Formula</h3>
+    <div class="code">
+<span class="cm">// COCOMO II Post-Architecture Model</span>
+PM = A × (Size)<sup>E</sup> × ∏ EM<sub>i</sub>
+
+<span class="kw">Where:</span>
+  PM   = Person-Months (effort)
+  A    = Constant ≈ 2.94
+  Size = Project size in KSLOC or Function Points
+  E    = Scale factor (reflects economies/diseconomies of scale)
+  EM_i = Effort Multipliers (cost drivers)
+    </div>
+
+    <h3>Components Explained</h3>
+    <ul>
+      <li><strong>Person-Months (PM)</strong> — How many person-months of effort are required to build the software.</li>
+      <li><strong>Constant A ≈ 2.94</strong> — Calibrated from historical project data.</li>
+      <li><strong>Size</strong> — Measured in KSLOC (thousands of source lines of code) or Function Points.</li>
+      <li><strong>Scale Factor E</strong> — Derived from 5 scale drivers (Precedentedness, Development Flexibility, Architecture/Risk Resolution, Team Cohesion, Process Maturity). Reflects whether larger projects are more or less efficient than smaller ones.</li>
+      <li><strong>Effort Multipliers EM<sub>i</sub></strong> — Cost drivers such as: reliability required, database size, product complexity, reuse required, documentation, personnel capability/experience, use of tools, schedule pressure, site location.</li>
+    </ul>
+
+    <h3>Worked Example (from slides)</h3>
+    <div class="code">
+<span class="cm">// Given values:</span>
+Project size  = 10 KSLOC
+A             = 2.94
+E (scale)     = 1.1
+EM product    = 1.2   <span class="cm">// combined effort multipliers</span>
+
+<span class="kw">Calculation:</span>
+PM = 2.94 × (10)^1.1 × 1.2
+PM = 2.94 × 12.59 × 1.2
+PM ≈ <span class="kw">41 Person-Months</span>
+    </div>
+
+    <h3>Scale Factor E — Key Drivers</h3>
+    <div class="diagram">
+      <strong>5 Scale Drivers (each rated Very Low → Extra High):</strong><br><br>
+      1. PREC  – Precedentedness (has a similar project been done?)<br>
+      2. FLEX  – Development Flexibility (rigidity of requirements)<br>
+      3. RESL  – Architecture/Risk Resolution<br>
+      4. TEAM  – Team Cohesion<br>
+      5. PMAT  – Process Maturity (CMMI level)
+    </div>
+
+    <h3>Effort Multipliers (EMs) — Examples</h3>
+    <ul>
+      <li><strong>RELY</strong> — Required software reliability (higher = more effort)</li>
+      <li><strong>CPLX</strong> — Product complexity</li>
+      <li><strong>ACAP</strong> — Analyst capability (higher skill = <em>less</em> effort multiplier)</li>
+      <li><strong>TOOL</strong> — Use of software tools</li>
+      <li><strong>SCED</strong> — Schedule pressure</li>
+    </ul>
+
+    <h3>COCOMO II vs. Earlier Models</h3>
+    <ul>
+      <li><strong>Basic COCOMO</strong> — Simple formula; only 3 development modes.</li>
+      <li><strong>Intermediate COCOMO</strong> — Adds cost drivers.</li>
+      <li><strong>Advanced / COCOMO II</strong> — Most accurate; uses scale factors + many EMs. Designed for modern development processes.</li>
+    </ul>
+  </div>
+
+  <!-- MINI QUIZ 5 -->
+  <div class="quiz-section">
+    <div class="quiz-header"><span>🧠</span><h3>Mini Quiz — Section 5</h3></div>
+    <div class="quiz-body" id="mq5-body">
+      <div class="question" id="mq5-q1">
+        <p>1. In the COCOMO II formula PM = A × (Size)<sup>E</sup> × ∏EM<sub>i</sub>, what does PM stand for?</p>
+        <div class="options">
+          <div class="option" onclick="pickOption(this,'mq5-q1','A')"><span class="opt-letter">A</span> Project Manager</div>
+          <div class="option" onclick="pickOption(this,'mq5-q1','B')"><span class="opt-letter">B</span> Person-Months (effort)</div>
+          <div class="option" onclick="pickOption(this,'mq5-q1','C')"><span class="opt-letter">C</span> Performance Metric</div>
+          <div class="option" onclick="pickOption(this,'mq5-q1','D')"><span class="opt-letter">D</span> Project Milestone</div>
+        </div>
+        <div class="explanation" id="exp-mq5-q1">✅ <strong>Person-Months</strong> — PM measures the effort required expressed in person-months.</div>
+      </div>
+
+      <div class="question" id="mq5-q2">
+        <p>2. Using the example from the slides (Size=10 KSLOC, A=2.94, E=1.1, EM product=1.2), the result is approximately:</p>
+        <div class="options">
+          <div class="option" onclick="pickOption(this,'mq5-q2','A')"><span class="opt-letter">A</span> 12 Person-Months</div>
+          <div class="option" onclick="pickOption(this,'mq5-q2','B')"><span class="opt-letter">B</span> 41 Person-Months</div>
+          <div class="option" onclick="pickOption(this,'mq5-q2','C')"><span class="opt-letter">C</span> 100 Person-Months</div>
+          <div class="option" onclick="pickOption(this,'mq5-q2','D')"><span class="opt-letter">D</span> 29 Person-Months</div>
+        </div>
+        <div class="explanation" id="exp-mq5-q2">✅ <strong>41 Person-Months</strong> — as shown in the slides: 2.94 × 10^1.1 × 1.2 ≈ 41.</div>
+      </div>
+
+      <div class="question" id="mq5-q3">
+        <p>3. The Scale Factor E in COCOMO II is derived from which of the following factors?</p>
+        <div class="options">
+          <div class="option" onclick="pickOption(this,'mq5-q3','A')"><span class="opt-letter">A</span> Team size and project budget</div>
+          <div class="option" onclick="pickOption(this,'mq5-q3','B')"><span class="opt-letter">B</span> Reliability, complexity, analyst capability, tools, and schedule</div>
+          <div class="option" onclick="pickOption(this,'mq5-q3','C')"><span class="opt-letter">C</span> Precedentedness, flexibility, risk resolution, team cohesion, process maturity</div>
+          <div class="option" onclick="pickOption(this,'mq5-q3','D')"><span class="opt-letter">D</span> Lines of code and language type</div>
+        </div>
+        <div class="explanation" id="exp-mq5-q3">✅ <strong>PREC, FLEX, RESL, TEAM, PMAT</strong> — the 5 scale drivers. Option B describes Effort Multipliers (EMs), not the Scale Factor.</div>
+      </div>
+
+      <div class="question" id="mq5-q4">
+        <p>4. A high ACAP (Analyst Capability) rating in COCOMO II will:</p>
+        <div class="options">
+          <div class="option" onclick="pickOption(this,'mq5-q4','A')"><span class="opt-letter">A</span> Increase the effort estimate</div>
+          <div class="option" onclick="pickOption(this,'mq5-q4','B')"><span class="opt-letter">B</span> Have no effect on the estimate</div>
+          <div class="option" onclick="pickOption(this,'mq5-q4','C')"><span class="opt-letter">C</span> Decrease the effort estimate</div>
+          <div class="option" onclick="pickOption(this,'mq5-q4','D')"><span class="opt-letter">D</span> Only affect the schedule, not the effort</div>
+        </div>
+        <div class="explanation" id="exp-mq5-q4">✅ <strong>Decrease the effort estimate</strong> — capable analysts produce the same result with less effort, so the EM value is &lt;1, reducing PM.</div>
+      </div>
+
+      <button class="quiz-submit" onclick="gradeQuiz('mq5',['B','B','C','C'])">Submit Quiz</button>
+      <div class="quiz-result" id="mq5-result"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ FINAL EXAM -->
+<section id="exam">
+  <div class="card">
+    <h2>🎯 Final Exam — 30 Questions</h2>
+    <p style="color:var(--text2)">Covers all topics: Cost Estimation, Cone of Uncertainty, IP/Copyright, Oracle v. Google, Monkey Selfie, Software Patents, Apple v. Samsung, Business Models, COCOMO II. Equal difficulty distribution.</p>
+  </div>
+
+  <div id="exam-container">
+    <div class="exam-progress">
+      <div class="progress-bar-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="exam-prog-fill" style="width:0%"></div></div>
+        <div class="progress-label" id="exam-prog-label">Question 1 of 30</div>
+      </div>
+      <div class="score-badge" id="exam-score-live">Score: 0/0</div>
+    </div>
+
+    <div class="q-grid" id="q-dots"></div>
+
+    <div class="card" id="exam-question-card">
+      <div class="question" id="exam-q-display">
+        <!-- Question rendered here -->
+      </div>
+      <div class="exam-nav">
+        <button class="btn" id="btn-prev" onclick="examNav(-1)" disabled>← Prev</button>
+        <button class="btn primary" id="btn-check" onclick="checkAnswer()">Check Answer</button>
+        <button class="btn" id="btn-next" onclick="examNav(1)" disabled>Next →</button>
+      </div>
+    </div>
+
+    <div id="exam-final" style="display:none">
+      <div class="exam-final-result">
+        <div class="big-score" id="final-score-display"></div>
+        <div class="score-label" id="final-grade"></div>
+        <button class="btn primary" onclick="restartExam()">Retake Exam</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>CS251 · Software Engineering Economics · Set 19 · Winter 2026</footer>
+
+<script>
+// ── TAB NAVIGATION ──
+function showSection(id, btn) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if(id === 'exam') initExam();
+}
+
+// ── MINI QUIZ LOGIC ──
+const quizAnswers = {};
+
+function pickOption(el, qId, letter) {
+  const q = document.getElementById(qId);
+  if (q.dataset.locked) return;
+  q.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  quizAnswers[qId] = letter;
+}
+
+function gradeQuiz(quizId, correct) {
+  const body = document.getElementById(quizId + '-body');
+  const result = document.getElementById(quizId + '-result');
+  let score = 0;
+
+  correct.forEach((ans, i) => {
+    const qId = quizId + '-q' + (i+1);
+    const q = document.getElementById(qId);
+    q.dataset.locked = 'true';
+    const chosen = quizAnswers[qId];
+    const opts = q.querySelectorAll('.option');
+    opts.forEach(o => {
+      o.classList.add('disabled');
+      const letter = o.querySelector('.opt-letter').textContent;
+      if (letter === ans) o.classList.add('reveal-correct');
+      if (chosen && letter === chosen && chosen !== ans) o.classList.add('wrong');
+    });
+    const exp = document.getElementById('exp-' + qId);
+    if (exp) exp.classList.add('show');
+    if (chosen === ans) score++;
+  });
+
+  result.classList.add('show');
+  const pct = score / correct.length;
+  result.className = 'quiz-result show ' + (pct >= 0.6 ? 'pass' : 'fail');
+  result.textContent = `Result: ${score}/${correct.length} — ` + (pct >= 0.6 ? '✅ Good job!' : '📖 Review the material and try again.');
+
+  document.querySelector(`#${quizId}-body .quiz-submit`).disabled = true;
+}
+
+// ── FINAL EXAM DATA ──
+const examQuestions = [
+  // Section 1 – Cost Estimation & Cone
+  { q:"According to the Cone of Uncertainty diagram, which phase has the LOWEST level of uncertainty?", opts:["Requirement Phase","Design Phase","Development Phase","Delivery Phase"], ans:3, exp:"Delivery has complete information and therefore the lowest uncertainty — the cone narrows to its tip at delivery." },
+  { q:"Which of the following is NOT a common method of software cost estimation?", opts:["Expert Judgment","Analogy-based","Random sampling","Bottom-up estimation"], ans:2, exp:"Random sampling is not a recognized cost estimation method. Expert judgment, analogy, and bottom-up/top-down are all standard approaches." },
+  { q:"The Cone of Uncertainty is primarily used to illustrate that early cost estimates:", opts:["Are always accurate if done by experts","Have high uncertainty that decreases as more information is known","Are only useful in agile projects","Must use algorithmic models like COCOMO"], ans:1, exp:"The core message of the Cone of Uncertainty is that early estimates have inherently wide ranges (high uncertainty) that narrow as the project progresses and more is known." },
+  { q:"In the context of software economics, which estimation method compares a new project to similar completed projects?", opts:["Top-down estimation","Analogy-based estimation","Expert Judgment","Function point analysis"], ans:1, exp:"Analogy-based estimation uses historical data from similar projects as a reference baseline for the new estimate." },
+  { q:"At which stage does the Cone of Uncertainty have its WIDEST spread (highest uncertainty)?", opts:["Testing Phase","Delivery Phase","Requirement Phase","Development Phase"], ans:2, exp:"The Requirement Phase is the earliest phase — the least information is known, so the cone is at its widest (highest uncertainty)." },
+
+  // Section 2 – IP & Copyright
+  { q:"In the Monkey Selfie case (Naruto vs. Slater), the court determined that:", opts:["Slater owned the copyright because he set up the equipment","PETA owns the copyright on behalf of Naruto","Animals cannot hold copyright — the photo is in the public domain","The Indonesian government owns the photo"], ans:2, exp:"The court ruled that copyright is reserved for people, not animals. Since the monkey took the photo, and animals can't hold copyright, no one owns it — it's in the public domain." },
+  { q:"Oracle v. Google (2010–2021) was primarily about which legal question?", opts:["Whether Google could use Oracle's database without a license","Whether Java APIs are copyrightable and whether copying them constitutes fair use","Whether Oracle's trademark was infringed by Android","Whether Google's search algorithm was stolen from Oracle"], ans:1, exp:"The central questions were: (1) Are Java APIs copyrightable? and (2) Was Google's copying of those APIs fair use? Both were answered by the Supreme Court in 2021." },
+  { q:"In 2012, who initially WON the Oracle v. Google case at the district court level?", opts:["Oracle","Google","Neither — the case was settled","Both parties split the ruling"], ans:1, exp:"Judge Alsup at the U.S. District Court ruled in Google's favor (Round 1) — finding that APIs cannot be copyrighted because they are functional." },
+  { q:"How many years did the Oracle v. Google legal battle last?", opts:["5 years","8 years","11 years","15 years"], ans:2, exp:"The case lasted 11 years, from Oracle filing the lawsuit in 2010 to the Supreme Court ruling in 2021." },
+  { q:"The U.S. Supreme Court's 2021 ruling in Oracle v. Google held that Google's copying was fair use because it was:", opts:["Identical to open-source software","Permitted by the original Sun Microsystems license","Transformative and limited to functional elements","Too small in scope to be legally significant"], ans:2, exp:"The Supreme Court ruled Google's use was fair use because it was transformative (used to create a new mobile platform — Android) and limited to the functional interface elements needed." },
+
+  // More Copyright
+  { q:"Which type of intellectual property protection is given AUTOMATICALLY without registration?", opts:["Patents","Trademarks","Copyright","Trade Secrets"], ans:2, exp:"Copyright protection is automatic from the moment an original work is created — no registration is required (though registration has benefits for enforcement)." },
+  { q:"In the Monkey Selfie case, PETA sued because:", opts:["Slater was trespassing in the protected forest","They wanted the monkey to have copyright so profits could fund monkey welfare","PETA owned the camera that was used","They believed the photographer infringed on existing wildlife laws"], ans:1, exp:"PETA argued that Naruto (the monkey) should hold the copyright so that proceeds from selling the photo could be used to improve the living conditions of monkeys in the area." },
+
+  // Section 3 – Patents
+  { q:"A software patent differs from copyright in that it:", opts:["Lasts longer than copyright","Protects the expression of an idea, not the idea itself","Protects specific technical processes and functionality, not just expression","Does not require any registration or filing"], ans:2, exp:"Patents protect ideas, processes, methods, and functionality — not just the specific expression. Copyright only protects the expression (the actual code text), not the underlying idea or algorithm." },
+  { q:"Apple was awarded over $1 billion in damages in its lawsuit against Samsung, primarily due to Samsung infringing on patents related to:", opts:["Battery technology and charging speed","iPhone UI software features like bounce-back and tap-to-zoom","Apple's App Store payment system","Siri voice recognition technology"], ans:1, exp:"The Apple v. Samsung case centered on iPhone UI software patents — specifically the bounce-back (rubber-banding) effect, tap-to-zoom, and other interface animations." },
+  { q:"Critics of the Apple v. Samsung verdict argued that tap-to-zoom and rubber-banding features:", opts:["Were actually invented by Samsung first","Are simple and intuitive ideas that should not be patentable","Are physical inventions, not software, so patents don't apply","Were already in the public domain before Apple filed the patent"], ans:1, exp:"A common criticism was that these interactions are simple, intuitive, and discoverable independently — making them poor candidates for patent protection that could harm competition." },
+  { q:"Which of the following BEST describes the concern about 'Patent Trolls' in software?", opts:["They steal code from open-source projects","They patent obvious ideas and sue companies rather than building products","They use copyright instead of patents to stifle competition","They only target large corporations, not individual developers"], ans:1, exp:"Patent trolls (Non-Practicing Entities) acquire patents not to build products but to use them as weapons — suing companies for royalties without ever creating anything." },
+
+  // Section 4 – Business Models
+  { q:"Netflix's dynamic subscription pricing model is driven primarily by:", opts:["Advertising revenue fluctuations","The need to adjust prices by region and respond to streaming competition","Customer loyalty rewards","Government regulations on streaming services"], ans:1, exp:"Netflix uses dynamic pricing because the streaming wars force constant content investment and competitive pricing — fees vary by region based on purchasing power and local competition." },
+  { q:"Zoom's freemium model succeeded rapidly during the pandemic because:", opts:["It was the only video conferencing tool available","Free meetings drove viral adoption; enterprises then upgraded to paid plans","Google and Microsoft had pulled their competing products","Government mandates required businesses to use Zoom"], ans:1, exp:"Zoom's easy entry point (free meetings up to 40 min) drove viral growth. The friction of the time limit then pushed teams to upgrade to paid plans for unrestricted use." },
+  { q:"SAP justifies its high enterprise software prices using:", opts:["Freemium model with limited free tier","Deep ROI calculations showing long-term efficiency gains from ERP implementation","Open-source code with paid certification","Per-user SaaS subscription pricing"], ans:1, exp:"SAP uses value-based enterprise pricing — it provides detailed ROI analyses that demonstrate how the ERP system's efficiency gains justify the large upfront implementation cost." },
+  { q:"Adobe's shift from Creative Suite to Creative Cloud is an example of:", opts:["Open source monetization","Skimming strategy","Perpetual license to SaaS subscription transformation","Freemium with enterprise upsell"], ans:2, exp:"Adobe moved from one-time perpetual license sales to a monthly/annual subscription (Creative Cloud) — this is the classic legacy software to SaaS transformation." },
+  { q:"Which software company uses the Open Source Monetization model by offering free Linux but charging for enterprise support?", opts:["Microsoft","Adobe","Red Hat","Salesforce"], ans:2, exp:"Red Hat gives away free, open-source Linux code but sells enterprise-grade support, certified builds, and reliability guarantees to businesses that need them." },
+
+  // Section 5 – COCOMO II
+  { q:"In COCOMO II: PM = A × (Size)^E × ∏EM_i — what does the variable 'E' (exponent/Scale Factor) primarily reflect?", opts:["The number of experienced engineers on the team","Economies or diseconomies of scale based on project characteristics","The effort required per line of code","The time constraint imposed by management"], ans:1, exp:"The Scale Factor E reflects whether the project will experience economies of scale (E < 1) or diseconomies of scale (E > 1) based on 5 factors: PREC, FLEX, RESL, TEAM, PMAT." },
+  { q:"In COCOMO II, what are 'Effort Multipliers' (EMs) used for?", opts:["To convert KSLOC to function points","To adjust the base effort estimate for specific project cost drivers (reliability, complexity, team skill, etc.)","To calculate the number of team members needed","To determine the project schedule in months"], ans:1, exp:"Effort Multipliers adjust the base formula for specific cost drivers. An EM > 1 increases estimated effort; an EM < 1 decreases it." },
+  { q:"What does KSLOC stand for in the context of COCOMO II?", opts:["Key Software Lines of Code","Thousands of Source Lines of Code","Knowledge-based Software LOC estimation","Kernel Software Lines of Computation"], ans:1, exp:"KSLOC = Kilo Source Lines of Code = thousands of source lines of code. It's the primary size measure in COCOMO II." },
+  { q:"Using the COCOMO II formula with A=2.94, Size=10 KSLOC, E=1.1, and EM product=1.2, the effort estimate PM equals approximately:", opts:["12 PM","24 PM","41 PM","65 PM"], ans:2, exp:"PM = 2.94 × (10)^1.1 × 1.2 = 2.94 × 12.59 × 1.2 ≈ 41 person-months, as shown in the slides." },
+  { q:"Which of the following is one of the FIVE Scale Drivers that determine the Scale Factor E in COCOMO II?", opts:["Database Size (DATA)","Required Reliability (RELY)","Team Cohesion (TEAM)","Use of Software Tools (TOOL)"], ans:2, exp:"TEAM (Team Cohesion) is one of the 5 scale drivers: PREC, FLEX, RESL, TEAM, PMAT. RELY, DATA, and TOOL are Effort Multipliers (EMs), not scale drivers." },
+
+  // Mixed / Synthesis
+  { q:"Which combination correctly matches a company to its primary business model?", opts:["Spotify → SaaS | Salesforce → Freemium","Salesforce → SaaS | Spotify → Freemium","Red Hat → Skimming | Apple → Open Source","Netflix → Freemium | Zoom → Dynamic Pricing"], ans:1, exp:"Salesforce uses SaaS (monthly CRM subscriptions). Spotify uses Freemium (free with ads + premium tier). The other options mix up the models." },
+  { q:"The Cone of Uncertainty diagram supports which best practice in software project management?", opts:["Commit to a fixed budget at the Requirements phase and never revise it","Avoid all estimation until the Design phase is complete","Treat early estimates as ranges, not commitments, and refine them over time","Always use bottom-up estimation regardless of project phase"], ans:2, exp:"The Cone shows that early estimates are inherently imprecise. Best practice: treat them as ranges, communicate uncertainty clearly, and refine estimates as more information emerges." },
+  { q:"Both the Oracle v. Google case and the Apple v. Samsung case involve which shared theme?", opts:["Database software copyright","The tension between protecting IP and allowing innovation in software","Antitrust violations by tech companies","Government regulation of the app store marketplace"], ans:1, exp:"Both cases are fundamentally about the tension between IP protection (which incentivizes innovation) and the freedom to build on existing ideas/technologies (which also drives innovation)." },
+  { q:"A software company has a large established product and wants to reduce piracy while ensuring predictable revenue. Based on the slide examples, the most appropriate business model shift would be to:", opts:["Move to a freemium model","Switch to dynamic pricing like Netflix","Transition from perpetual licenses to a subscription (SaaS) model like Microsoft","Open-source the product like Red Hat"], ans:2, exp:"Microsoft's shift to Office 365 subscriptions is the textbook example — subscriptions make piracy much harder (continuous authentication) and generate predictable recurring revenue vs. lumpy perpetual license sales." }
+];
+
+// ── EXAM STATE ──
+let examState = {
+  current: 0,
+  userAnswers: new Array(30).fill(null),
+  checked: new Array(30).fill(false),
+};
+
+function initExam() {
+  examState = { current:0, userAnswers: new Array(30).fill(null), checked: new Array(30).fill(false) };
+  buildQDots();
+  renderExamQuestion();
+  document.getElementById('exam-final').style.display = 'none';
+  document.getElementById('exam-question-card').style.display = '';
+  document.getElementById('exam-prog-fill').parentElement.parentElement.parentElement.style.display = '';
+}
+
+function buildQDots() {
+  const grid = document.getElementById('q-dots');
+  grid.innerHTML = '';
+  examQuestions.forEach((_,i) => {
+    const d = document.createElement('div');
+    d.className = 'q-dot' + (i===0?' current':'');
+    d.textContent = i+1;
+    d.onclick = () => { examState.current = i; renderExamQuestion(); };
+    grid.appendChild(d);
+  });
+}
+
+function renderExamQuestion() {
+  const i = examState.current;
+  const q = examQuestions[i];
+  const checked = examState.checked[i];
+  const chosen = examState.userAnswers[i];
+
+  // update dots
+  document.querySelectorAll('.q-dot').forEach((d,idx) => {
+    d.className = 'q-dot';
+    if(idx === i) d.classList.add('current');
+    if(examState.checked[idx] !== false && examState.checked[idx] !== undefined) {
+      d.classList.add(examState.userAnswers[idx] === examQuestions[idx].ans ? 'answered-correct' : 'answered-wrong');
+    } else if(examState.userAnswers[idx] !== null) {
+      d.classList.add('answered-ungraded');
+    }
+  });
+
+  // progress
+  const answered = examState.checked.filter(Boolean).length;
+  document.getElementById('exam-prog-fill').style.width = (answered/30*100)+'%';
+  document.getElementById('exam-prog-label').textContent = `Question ${i+1} of 30`;
+  const correct = examState.checked.reduce((s,c,idx) => s + (c && examState.userAnswers[idx]===examQuestions[idx].ans ? 1:0),0);
+  document.getElementById('exam-score-live').textContent = `Score: ${correct}/${answered}`;
+
+  // render question
+  const letters = ['A','B','C','D'];
+  let html = `<p style="font-weight:600;color:var(--text);margin-bottom:.8rem">${i+1}. ${q.q}</p><div class="options">`;
+  q.opts.forEach((opt,oi) => {
+    let cls = 'option';
+    if(checked) {
+      cls += ' disabled';
+      if(oi === q.ans) cls += ' reveal-correct';
+      else if(oi === chosen) cls += ' wrong';
+    } else {
+      if(oi === chosen) cls += ' selected';
+    }
+    html += `<div class="${cls}" onclick="examPick(${oi})"><span class="opt-letter">${letters[oi]}</span>${opt}</div>`;
+  });
+  html += `</div>`;
+  if(checked) {
+    html += `<div class="explanation show" style="margin-top:.8rem">${examState.userAnswers[i]===q.ans?'✅':'❌'} ${q.exp}</div>`;
+  }
+  document.getElementById('exam-q-display').innerHTML = html;
+
+  // buttons
+  document.getElementById('btn-prev').disabled = i === 0;
+  document.getElementById('btn-next').disabled = i === 29;
+  document.getElementById('btn-check').disabled = chosen === null;
+  document.getElementById('btn-check').textContent = checked ? 'Checked ✓' : 'Check Answer';
+  document.getElementById('btn-check').disabled = checked;
+
+  // if all checked, show finish button
+  if(examState.checked.every(Boolean)) {
+    document.getElementById('btn-next').style.display = 'none';
+    const nav = document.querySelector('.exam-nav');
+    if(!document.getElementById('btn-finish')) {
+      const fb = document.createElement('button');
+      fb.id = 'btn-finish'; fb.className = 'btn primary';
+      fb.textContent = '🏁 Finish & See Results';
+      fb.onclick = showFinalResult;
+      nav.appendChild(fb);
+    }
+  }
+}
+
+function examPick(optIdx) {
+  if(examState.checked[examState.current]) return;
+  examState.userAnswers[examState.current] = optIdx;
+  document.getElementById('btn-check').disabled = false;
+  renderExamQuestion();
+}
+
+function checkAnswer() {
+  const i = examState.current;
+  if(examState.userAnswers[i] === null || examState.checked[i]) return;
+  examState.checked[i] = true;
+  renderExamQuestion();
+  // auto-advance after delay
+  if(i < 29) setTimeout(() => { examState.current = i+1; renderExamQuestion(); }, 1200);
+}
+
+function examNav(dir) {
+  examState.current = Math.max(0, Math.min(29, examState.current + dir));
+  renderExamQuestion();
+}
+
+function showFinalResult() {
+  const correct = examState.checked.reduce((s,c,idx) => s+(c && examState.userAnswers[idx]===examQuestions[idx].ans?1:0),0);
+  const pct = correct/30;
+  let grade, cls;
+  if(pct>=0.9){grade='A – Excellent!';cls='grade-A';}
+  else if(pct>=0.8){grade='B – Good';cls='grade-B';}
+  else if(pct>=0.7){grade='C – Satisfactory';cls='grade-C';}
+  else if(pct>=0.6){grade='D – Needs Review';cls='grade-D';}
+  else{grade='F – Study More';cls='grade-F';}
+
+  document.getElementById('exam-question-card').style.display='none';
+  document.getElementById('exam-final').style.display='';
+  document.getElementById('final-score-display').className=`big-score ${cls}`;
+  document.getElementById('final-score-display').textContent=`${correct}/30`;
+  document.getElementById('final-grade').textContent=grade+` (${Math.round(pct*100)}%)`;
+}
+
+function restartExam() {
+  initExam();
+  const fb = document.getElementById('btn-finish');
+  if(fb) fb.remove();
+  document.getElementById('btn-next').style.display='';
+}
+</script>
+</body>
+</html>

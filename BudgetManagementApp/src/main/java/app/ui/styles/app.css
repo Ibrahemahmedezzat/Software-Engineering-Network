@@ -1,0 +1,96 @@
+/* ── Global Dark Theme ─────────────────────────────────────── */
+.root {
+    -fx-background-color: #0F1117;
+    -fx-font-family: "System";
+}
+
+.scroll-pane {
+    -fx-background: #0F1117;
+    -fx-background-color: transparent;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar:vertical .thumb,
+.scroll-bar:horizontal .thumb {
+    -fx-background-color: #252840;
+    -fx-background-radius: 4px;
+}
+
+.scroll-bar:vertical,
+.scroll-bar:horizontal {
+    -fx-background-color: transparent;
+}
+
+/* ── Buttons ───────────────────────────────────────────────── */
+.button:hover {
+    -fx-opacity: 0.88;
+}
+
+.button:pressed {
+    -fx-opacity: 0.75;
+}
+
+/* ── ComboBox dropdown ─────────────────────────────────────── */
+.combo-box-popup .list-cell {
+    -fx-background-color: #1E2235;
+    -fx-text-fill: white;
+}
+
+.combo-box-popup .list-cell:hover {
+    -fx-background-color: #252840;
+}
+
+/* ── Text field focus ──────────────────────────────────────── */
+.text-field:focused,
+.password-field:focused {
+    -fx-border-color: #4F8EF7;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 10;
+}
+
+/* ── Progress bar ──────────────────────────────────────────── */
+.progress-bar > .bar {
+    -fx-background-radius: 4px;
+}
+
+.progress-bar > .track {
+    -fx-background-radius: 4px;
+}
+
+/* ── Charts ────────────────────────────────────────────────── */
+.chart {
+    -fx-background-color: transparent;
+}
+
+.chart-plot-background {
+    -fx-background-color: transparent;
+}
+
+.chart-vertical-grid-lines,
+.chart-horizontal-grid-lines {
+    -fx-stroke: #252840;
+}
+
+.chart-legend {
+    -fx-background-color: transparent;
+    -fx-text-fill: #8B8FA8;
+}
+
+.default-color0.chart-bar  { -fx-bar-fill: #4F8EF7; }
+.default-color1.chart-bar  { -fx-bar-fill: #E74C3C; }
+
+.default-color0.chart-pie  { -fx-pie-color: #4F8EF7; }
+.default-color1.chart-pie  { -fx-pie-color: #2ECC71; }
+.default-color2.chart-pie  { -fx-pie-color: #E74C3C; }
+.default-color3.chart-pie  { -fx-pie-color: #F39C12; }
+.default-color4.chart-pie  { -fx-pie-color: #9B59B6; }
+.default-color5.chart-pie  { -fx-pie-color: #1ABC9C; }
+
+/* ── Split pane divider ────────────────────────────────────── */
+.split-pane-divider {
+    -fx-background-color: #1A1D2E;
+    -fx-padding: 0 1;
+}

@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);min-height:100vh;padding:24px 16px 48px;color:#fff}
+.hero{text-align:center;padding:28px 20px 22px;background:rgba(255,255,255,0.06);border-radius:20px;border:1px solid rgba(255,255,255,0.13);margin-bottom:28px}
+.badge{display:inline-block;background:linear-gradient(90deg,#a855f7,#3b82f6);color:#fff;font-size:11px;font-weight:700;letter-spacing:2px;padding:4px 16px;border-radius:20px;margin-bottom:10px;text-transform:uppercase}
+.hero h1{font-size:26px;font-weight:800;background:linear-gradient(90deg,#f9a8d4,#a78bfa,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
+.hero p{color:rgba(255,255,255,0.55);font-size:13px}
+.sec{font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.4);margin:24px 0 12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+.card{border-radius:14px;padding:16px;border:1px solid rgba(255,255,255,0.1);cursor:pointer;transition:transform .18s,box-shadow .18s;position:relative;overflow:hidden}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 36px rgba(0,0,0,0.45)}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:14px 14px 0 0}
+.card .ic{font-size:24px;margin-bottom:8px;display:block}
+.card h3{font-size:13px;font-weight:700;margin-bottom:5px;line-height:1.3}
+.card p{font-size:11px;line-height:1.6;opacity:.72}
+.cp{background:rgba(109,40,217,.18)}.cp::before{background:linear-gradient(90deg,#a855f7,#7c3aed)}
+.cb{background:rgba(37,99,235,.18)}.cb::before{background:linear-gradient(90deg,#3b82f6,#0ea5e9)}
+.ct{background:rgba(13,148,136,.18)}.ct::before{background:linear-gradient(90deg,#14b8a6,#06b6d4)}
+.cr{background:rgba(225,29,72,.18)}.cr::before{background:linear-gradient(90deg,#f43f5e,#ec4899)}
+.ca{background:rgba(217,119,6,.18)}.ca::before{background:linear-gradient(90deg,#f59e0b,#f97316)}
+.cg{background:rgba(22,163,74,.18)}.cg::before{background:linear-gradient(90deg,#22c55e,#10b981)}
+.ci{background:rgba(79,70,229,.18)}.ci::before{background:linear-gradient(90deg,#6366f1,#a855f7)}
+.cs{background:rgba(8,145,178,.18)}.cs::before{background:linear-gradient(90deg,#0ea5e9,#14b8a6)}
+.co{background:rgba(234,88,12,.18)}.co::before{background:linear-gradient(90deg,#f97316,#f59e0b)}
+.hg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+.hcard{border-radius:12px;padding:12px 10px;border:1px solid rgba(255,255,255,0.09);cursor:pointer;transition:transform .15s,border-color .15s;background:rgba(255,255,255,0.05)}
+.hcard:hover{transform:translateY(-2px);border-color:rgba(168,85,247,.5)}
+.hnum{font-size:10px;font-weight:700;letter-spacing:1px;background:linear-gradient(90deg,#a855f7,#3b82f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:3px}
+.hcard .hi{font-size:20px;margin-bottom:5px;display:block}
+.hcard h4{font-size:11px;font-weight:700;margin-bottom:3px;line-height:1.3}
+.hcard p{font-size:10px;opacity:.6;line-height:1.4}
+.sus{background:rgba(255,255,255,0.05);border-radius:14px;padding:18px;border:1px solid rgba(255,255,255,0.1);margin-bottom:14px}
+.sus h3{font-size:13px;font-weight:700;margin-bottom:12px}
+.sus-bar{height:18px;border-radius:9px;background:linear-gradient(90deg,#ef4444 0%,#f97316 30%,#eab308 55%,#22c55e 75%,#10b981 100%);position:relative;margin-bottom:6px}
+.sus-labels{display:flex;justify-content:space-between;font-size:10px;opacity:.55}
+.sus-markers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.sus-m{border-radius:8px;padding:8px 10px;text-align:center}
+.sus-m .score{font-size:16px;font-weight:800;margin-bottom:2px}
+.sus-m p{font-size:10px;opacity:.7}
+.sm-f{background:rgba(239,68,68,.2)}.sm-f .score{color:#f87171}
+.sm-c{background:rgba(234,179,8,.2)}.sm-c .score{color:#fbbf24}
+.sm-a{background:rgba(34,197,94,.2)}.sm-a .score{color:#4ade80}
+.wcag{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.wc{border-radius:14px;padding:16px 12px;text-align:center;border:1px solid rgba(255,255,255,0.1)}
+.wc-ic{font-size:28px;margin-bottom:8px;display:block}
+.wc h4{font-size:12px;font-weight:700;margin-bottom:6px}
+.wc p{font-size:10px;opacity:.65;line-height:1.5}
+.wc1{background:rgba(37,99,235,.2);border-color:rgba(59,130,246,.3)}
+.wc2{background:rgba(13,148,136,.2);border-color:rgba(20,184,166,.3)}
+.wc3{background:rgba(217,119,6,.2);border-color:rgba(245,158,11,.3)}
+.wc4{background:rgba(109,40,217,.2);border-color:rgba(168,85,247,.3)}
+.cmp{display:grid;grid-template-columns:1fr 32px 1fr;gap:12px;align-items:center;margin-bottom:14px}
+.cmp-box{background:rgba(255,255,255,0.06);border-radius:14px;padding:18px;text-align:center;border:1px solid rgba(255,255,255,0.1)}
+.cmp-vs{text-align:center;font-size:12px;font-weight:700;opacity:.4}
+.cmp-box h4{font-size:13px;font-weight:700;margin-bottom:8px}
+.cmp-box p{font-size:11px;opacity:.65;line-height:1.6}
+.cmp-tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;margin-bottom:8px}
+.inc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.inccard{border-radius:12px;padding:14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.09);text-align:center}
+.inccard span{font-size:22px;display:block;margin-bottom:6px}
+.inccard h5{font-size:11px;font-weight:700;margin-bottom:3px}
+.inccard p{font-size:10px;opacity:.6;line-height:1.4}
+.info{background:rgba(255,255,255,0.05);border-radius:10px;padding:12px 14px;border-left:3px solid #a855f7;margin:10px 0;font-size:12px;line-height:1.7;opacity:.85}
+.info b{color:#c4b5fd}
+.bad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.bdcard{border-radius:12px;padding:14px 10px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);text-align:center}
+.bdcard span{font-size:22px;display:block;margin-bottom:5px}
+.bdcard h5{font-size:11px;font-weight:700;margin-bottom:3px;color:#fca5a5}
+.bdcard p{font-size:10px;opacity:.65;line-height:1.4}
+
+/* ===== QUIZ STYLES ===== */
+.quiz-block{background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.3);border-radius:16px;padding:20px;margin:18px 0 28px}
+.quiz-title{font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#c4b5fd;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.quiz-title::before{content:'✏️'}
+.q-item{margin-bottom:16px}
+.q-text{font-size:13px;font-weight:600;margin-bottom:10px;line-height:1.5;color:#f1f5f9}
+.q-options{display:flex;flex-direction:column;gap:7px}
+.q-opt{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);cursor:pointer;font-size:12px;transition:all .15s;user-select:none}
+.q-opt:hover{background:rgba(168,85,247,0.15);border-color:rgba(168,85,247,0.4)}
+.q-opt.selected{background:rgba(168,85,247,0.2);border-color:#a855f7}
+.q-opt.correct{background:rgba(34,197,94,0.2);border-color:#22c55e;color:#4ade80}
+.q-opt.wrong{background:rgba(239,68,68,0.2);border-color:#ef4444;color:#f87171}
+.q-opt input[type=radio]{display:none}
+.q-circle{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,0.3);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px}
+.q-opt.selected .q-circle{border-color:#a855f7;background:#a855f7}
+.q-opt.correct .q-circle{border-color:#22c55e;background:#22c55e}
+.q-opt.wrong .q-circle{border-color:#ef4444;background:#ef4444}
+.quiz-check-btn{margin-top:14px;padding:9px 22px;background:linear-gradient(90deg,#a855f7,#3b82f6);border:none;border-radius:10px;color:#fff;font-size:12px;font-weight:700;cursor:pointer;transition:opacity .15s}
+.quiz-check-btn:hover{opacity:.85}
+.quiz-check-btn:disabled{opacity:.4;cursor:not-allowed}
+.quiz-result{margin-top:12px;padding:10px 14px;border-radius:10px;font-size:12px;font-weight:700;display:none}
+.quiz-result.show{display:block}
+.quiz-result.pass{background:rgba(34,197,94,0.2);border:1px solid #22c55e;color:#4ade80}
+.quiz-result.fail{background:rgba(239,68,68,0.15);border:1px solid #ef4444;color:#f87171}
+.q-feedback{font-size:11px;margin-top:5px;padding:6px 10px;border-radius:8px;display:none;line-height:1.5}
+.q-feedback.show{display:block}
+.q-feedback.ok{background:rgba(34,197,94,0.15);color:#86efac}
+.q-feedback.nope{background:rgba(239,68,68,0.12);color:#fca5a5}
+
+/* ===== FINAL EXAM STYLES ===== */
+.exam-section{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);border-radius:20px;padding:24px;margin-top:36px}
+.exam-header{text-align:center;margin-bottom:24px}
+.exam-badge{display:inline-block;background:linear-gradient(90deg,#f59e0b,#ef4444);color:#fff;font-size:11px;font-weight:700;letter-spacing:2px;padding:5px 18px;border-radius:20px;margin-bottom:10px;text-transform:uppercase}
+.exam-header h2{font-size:22px;font-weight:800;background:linear-gradient(90deg,#fbbf24,#f87171,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
+.exam-header p{font-size:12px;color:rgba(255,255,255,0.5)}
+.exam-progress{background:rgba(255,255,255,0.1);border-radius:10px;height:6px;margin-bottom:24px;overflow:hidden}
+.exam-progress-fill{height:100%;background:linear-gradient(90deg,#a855f7,#3b82f6);border-radius:10px;transition:width .4s}
+.exam-q{margin-bottom:20px;padding:16px;background:rgba(255,255,255,0.04);border-radius:12px;border:1px solid rgba(255,255,255,0.08)}
+.exam-q-num{font-size:10px;font-weight:700;letter-spacing:1px;color:#a78bfa;margin-bottom:6px}
+.exam-submit-btn{display:block;width:100%;padding:14px;background:linear-gradient(90deg,#f59e0b,#ef4444);border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:800;cursor:pointer;margin-top:20px;transition:opacity .15s}
+.exam-submit-btn:hover{opacity:.88}
+.exam-submit-btn:disabled{opacity:.4;cursor:not-allowed}
+.exam-score-box{text-align:center;padding:28px;background:rgba(255,255,255,0.05);border-radius:16px;margin-top:20px;display:none}
+.exam-score-box.show{display:block}
+.exam-score-num{font-size:52px;font-weight:900;margin-bottom:6px}
+.exam-score-label{font-size:13px;opacity:.7;margin-bottom:16px}
+.exam-grade{display:inline-block;padding:6px 20px;border-radius:20px;font-size:14px;font-weight:800;margin-bottom:20px}
+.grade-a{background:rgba(34,197,94,.25);color:#4ade80;border:1px solid #22c55e}
+.grade-b{background:rgba(234,179,8,.25);color:#fbbf24;border:1px solid #eab308}
+.grade-c{background:rgba(249,115,22,.25);color:#fb923c;border:1px solid #f97316}
+.grade-f{background:rgba(239,68,68,.25);color:#f87171;border:1px solid #ef4444}
+.exam-answers-review{margin-top:20px;text-align:left}
+.exam-ans{padding:10px 14px;border-radius:10px;margin-bottom:8px;font-size:12px;line-height:1.6}
+.exam-ans.correct{background:rgba(34,197,94,0.15);border-left:3px solid #22c55e}
+.exam-ans.wrong{background:rgba(239,68,68,0.12);border-left:3px solid #ef4444}
+.exam-retry-btn{padding:10px 24px;background:linear-gradient(90deg,#a855f7,#3b82f6);border:none;border-radius:10px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;margin-top:12px}
+</style></head><body>
+
+<div class="hero">
+  <div class="badge">CS251 · Lecture 7</div>
+  <h1>UI Design: The Essential Guide</h1>
+  <p>Usability · Accessibility · Inclusive Design · Nielsen's 10 Heuristics</p>
+</div>
+
+<!-- 1. BAD DESIGNS -->
+<div class="sec">① Common Bad Design Problems</div>
+<div class="bad">
+  <div class="bdcard"><span>🚪</span><h5>Inconsistent</h5><p>Same object behaves differently in different places</p></div>
+  <div class="bdcard"><span>🍳</span><h5>Poor Layout</h5><p>Controls don't map to the things they control</p></div>
+  <div class="bdcard"><span>🤔</span><h5>Not Self-Evident</h5><p>User can't tell what to do without reading instructions</p></div>
+  <div class="bdcard"><span>💬</span><h5>Unclear Errors</h5><p>"Invalid password" — but no hint what's actually wrong</p></div>
+</div>
+
+<!-- QUIZ 1 -->
+<div class="quiz-block" id="quiz1">
+  <div class="quiz-title">Section Quiz — Bad Design Problems</div>
+  <div class="q-item">
+    <div class="q-text">Q1. Which of the following best describes a "bad design" issue?</div>
+    <div class="q-options" data-correct="b">
+      <div class="q-opt" data-val="a"><div class="q-circle"></div> The interface uses colorful icons</div>
+      <div class="q-opt" data-val="b"><div class="q-circle"></div> The same button behaves differently in different parts of the app</div>
+      <div class="q-opt" data-val="c"><div class="q-circle"></div> The app has a search feature</div>
+      <div class="q-opt" data-val="d"><div class="q-circle"></div> The layout uses grid columns</div>
+    </div>
+    <div class="q-feedback" id="q1fb"></div>
+  </div>
+  <div class="q-item">
+    <div class="q-text">Q2. An error message that just says "Invalid input" with no further guidance is an example of:</div>
+    <div class="q-options" data-correct="c">
+      <div class="q-opt" data-val="a"><div class="q-circle"></div> Minimalist design</div>
+      <div class="q-opt" data-val="b"><div class="q-circle"></div> Good error prevention</div>
+      <div class="q-opt" data-val="c"><div class="q-circle"></div> Unclear error feedback</div>
+      <div class="q-opt" data-val="d"><div class="q-circle"></div> Efficiency heuristic</div>
+    </div>
+    <div class="q-feedback" id="q2fb"></div>
+  </div>
+  <div class="q-item">
+    <div class="q-text">Q3. "Controls don't map to the things they control" refers to which bad design problem?</div>
+    <div class="q-options" data-correct="b">
+      <div class="q-opt" data-val="a"><div class="q-circle"></div> Inconsistency</div>
+      <div class="q-opt" data-val="b"><div class="q-circle"></div> Poor layout / mapping</div>
+      <div class="q-opt" data-val="c"><div class="q-circle"></div> Feature creep</div>
+      <div class="q-opt" data-val="d"><div class="q-circle"></div> No testing</div>
+    </div>
+    <div class="q-feedback" id="q3fb"></div>
+  </div>
+  <button class="quiz-check-btn" onclick="checkQuiz('quiz1',3)">Check Answers</button>
+  <div class="quiz-result" id="quiz1-result"></div>
+</div>
+
+<!-- 2. USABILITY -->
+<div class="sec">② What is Usability? (ISO Definition)</div>
+<div class="info"><b>Usability</b> = the extent to which a system can be used by <b>specified users</b> to achieve <b>specified goals</b> with <b>effectiveness</b>, <b>efficiency</b>, and <b>satisfaction</b> in a specified context of use.<br><br>"We can't predict a software system's usability without testing it with real users." — Ferre et al., 2001</div>
+
+<div class="g3">
+  <div class="card cp"><span class="ic">🎯</span><h3>Effectiveness</h3><p>Can the user <b>complete the task</b> successfully? No errors or misunderstandings. E.g. Bank transfer completed without help.</p></div>
+  <div class="card cb"><span class="ic">⚡</span><h3>Efficiency</h3><p>Can the user complete the task <b>quickly with minimal effort</b>? E.g. Transfer done in 3 clicks vs 15 steps.</p></div>
+  <div class="card ct"><span class="ic">😊</span><h3>Satisfaction</h3><p>Does the user <b>enjoy</b> using the system? Measured via surveys. E.g. App feels intuitive and visually pleasant.</p></div>
+</div>
+
+<div class="sec">Common Usability Pitfalls</div>
+<div class="g4">
+  <div class="card cr"><span class="ic">🌊</span><h3>Feature Creep</h3><p>Too many features clutter the interface and overwhelm users</p></div>
+  <div class="card ca"><span class="ic">🙉</span><h3>Ignoring Feedback</h3><p>Not considering real user needs and behaviors during design</p></div>
+  <div class="card co"><span class="ic">🌀</span><h3>Over-Complicating</h3><p>Interfaces too complex for what users actually need to do</p></div>
+  <div class="card cr"><span class="ic">🧪</span><h3>No Testing</h3><p>Relying on developer assumptions instead of real user tests</p></div>
+</div>
+
+<!-- QUIZ 2 -->
+<div class="quiz-block" id="quiz2">
+  <div class="quiz-title">Section Quiz — Usability</div>
+  <div class="q-item">
+    <div class="q-text">Q1. According to the ISO definition, which THREE components make up usability?</div>
+    <div class="q-options" data-correct="b">
+      <div class="q-opt" data-val="a"><div class="q-circle"></div> Speed, beauty, and innovation</div>
+      <div class="q-opt" data-val="b"><div class="q-circle"></div> Effectiveness, efficiency, and satisfaction</div>
+      <div class="q-opt" data-val="c"><div class="q-circle"></div> Learnability, memorability, and errors</div>
+      <div class="q-opt" data-val="d"><div class="q-circle"></div> Functionality, reliability, and performance</div>
+    </div>
+    <div class="q-feedback" id="q2_1fb"></div>
+  </div>
+  <div class="q-item">
+    <div class="q-text">Q2. A user completes a bank transfer in 3 clicks instead of 15 steps. This is an example of:</div>
+    <div class="q-options" data-correct="b">
+      <div class="q-opt" data-val="a"><div class="q-circle"></div> Effectiveness</div>
+      <div class="q-opt" data-val="b"><div class="q-circle"></div> Efficiency</div>
+      <div class="q-opt" data-val="c"><div class="q-circle"></div> Satisfaction</div>
+      <div class="q-opt" data-val="d"><div class="q-circle"></div> Accessibility</div>
+    </div>
+    <div class="q-feedback" id="q2_2fb"></div>
+  </div>
+  <div class="q-item">
+    <div class="q-text">Q3. Adding too many features that clutter the interface is called:</div>
+    <div class="q-options" data-correct="a">
+      <div class="q-opt" data-val="a"><div class="q-circle"></div> Feature creep</div>
+      <div class="q-opt" data-val="b"><div class="q-circle"></div> Over-accessibility</div>
+      <div class="q-opt" data-val="c"><div class="q-circle"></div> Efficiency gain</div>
+      <div class="q-opt" data-val="d"><div class="q-circle"></div> SUS improvement</div>
+    </div>
+    <div class="q-feedback" id="q2_3fb"></div>
+  </div>
+  <div class="q-item">
+    <div class="q-text">Q4. Which statement about usability testing is TRUE?</div>
+    <div class="q-options" data-correct="c">
+      <div class="q-opt" data-val="a"><div class="q-circle"></div> Developers can accurately predict usability without user tests</div>
+      <div class="q-opt" data-val="b"><div class="q-circle"></div> Usability only needs to be tested at the end of development</div>
+      <div class="q-opt" data-val="c"><div class="q-circle"></div> We cannot predict usability without testing with real users</div>
+      <div class="q-opt" data-val="d"><div class="q-circle"></div> Satisfaction is not part of usability</div>
+    </div>
+    <div class="q-feedback" id="q2_4fb"></div>
+  </div>
+  <button class="quiz-check-btn" onclick="checkQuiz('quiz2',4)">Check Answers</button>
+  <div class="quiz-result" id="quiz2-result"></div>
+</div>
+
+<!-- 3. SUS -->
+<div class="sec">③ Usability Metrics — SUS (System Usability Scale)</div>
+<div class="sus">
+  <h3>📊 SUS — Developed by John Brooke, 1986</h3>
+  <div class="info" style="margin-bottom:14px"><b>10 questions</b>, each rated 1–5. Score formula: <b>[(Odd items − 1) + (5 − Even items)] × 2.5</b><br>Final score is 0–100. Higher = better usability. Average across all users.</div>
+  <div class="sus-bar"></div>
+  <div class="sus-labels"><span>0 — Terrible</span><span>50 — Below avg</span><span>68 — Average</span><span>80+ — Excellent</span><span>100</span></div>
+  <div class="sus-markers">
+    <div class="sus-m sm-f"><div class="score">≤ 51</div><p>Grade F — Fix this fast! Major usability issues.</p></div>
+    <div class="sus-m sm-c"><div class="score">~68</div><p>Grade C — OK but needs improvement.</p></div>
+    <div class="sus-m sm-a"><div class="score">≥ 80</div><p>Grade A — Users love it & recommend it!</p></div>
+  </div>
+</div>
+
+<div class="g2" style="margin-bottom:14px">
+  <div class="card cg"><span class="ic">✅</span><h3>SUS Pros</h3><p>Quick (5 min), standardized, reliable, widely used across industries, works for any system type.</p></div>
+  <div class="card cr"><span class="ic">⚠️</span><h3>SUS Limitations</h3><p>Subjective (mood-dependent). Single score — doesn't reveal <em>which</em> specific parts are bad.</p></div>
+</div>
+
+<div class="info"><b>UMUX</b> (Usability Metric for User Experience) = shorter alternative — only <b>4 questions</b> on a 1–7 scale. Strongly correlates with SUS. Great for rapid prototyping & quick feedback loops.</div>
+
+<!-- QUIZ 3 -->
+<div class="quiz-block" id="quiz3">
+  <div class="quiz-title">Section Quiz — SUS & Usability Metrics</div>
+  <div class="q-item">
+    <div class="q-text">Q1. Who developed the SUS (System Usability Scale) and in what year?</div>
+    <div class="q-options" data-correct="b">
+      <div class="q-opt" data-val="a"><div class="q-circle"></div> Jakob Nielsen, 1994</div>
+      <div class="q-opt" data-val="b"><div class="q-circle"></div> John Brooke, 1986</div>
+      <div class="q-opt" data-val="c"><div class="q-circle"></div> Don Norman, 1988</div>
+      <div class="q-opt" data-val="d"><div class="q-circle"></div> ISO Committee, 2000</div>
+    </div>
+    <div class="q-feedback" id="q3_1fb"></div>
+  </div>
+  <div class="q-item">
+    <div class="q-text">Q2. A SUS score of 75 means the system is:</div>
+    <div class="q-options" data-correct="b">
+      <div class="q-opt" data-val="a"><div class="q-circle"></div> Grade F — needs immediate fixing</div>
+      <div class="q-opt" data-val="b"><div class="q-circle"></div> Above average but not excellent</div>
+      <div class="q-opt" data-val="c"><div class="q-circle"></div> Grade A — users love it</div>
+      <div class="q-opt" data-val="d"><div class="q-circle"></div> Below average — major issues</div>
+    </div>
+    <div class="q-feedback" id="q3_2fb"></div>
+  </div>
+  <div class="q-item">
+    <div class="q-text">Q3. What is a key LIMITATION of SUS?</div>
+    <div class="q-options" data-correct="d">
+      <div class="q-opt" data-val="a"><div class="q-circle"></div> It takes too long to complete</div>
+      <div class="q-opt" data-val="b"><div class="q-circle"></div> It can only be used for mobile apps</div>
+      <div class="q-opt" data-val="c"><div class="q-circle"></div> It is not reliable across industries</div>
+      <div class="q-opt" data-val="d"><div class="q-circle"></div> It gives a single score and doesn't identify which parts are bad</div>
+    </div>
+    <div class="q-feedback" id="q3_3fb"></div>
+  </div>
+  <div class="q-item">
+    <div class="q-text">Q4. UMUX uses how many questions and what scale?</div>
+    <div class="q-options" data-correct="c">
+      <div class="q-opt" data-val="a"><div class="q-circle"></div> 10 questions on a 1–5 scale</div>
+      <div class="q-opt" data-val="b"><div class="q-circle"></div> 5 questions on a 1–10 scale</div>
+      <div class="q-opt" data-val="c"><div class="q-circle"></div> 4 questions on a 1–7 scale</div>
+      <div class="q-opt" data-val="d"><div class="q-circle"></div> 7 questions on a 1–4 scale</div>
+    </div>
+    <div class="q-feedback" id="q3_4fb"></div>
+  </div>
+  <button class="quiz-check-btn" onclick="checkQuiz('quiz3',4)">Check Answers</button>
+  <div class="quiz-result" id="quiz3-result"></div>
+</div>
+
+<!-- 4. NIELSEN'S 10 -->
+<div class="sec">④ Nielsen's 10 Usability Heuristics (1994)</div>
+<div class="hg">
+  <div class="hcard"><div class="hnum">H1</div><span class="hi">📡</span><h4>Visibility of Status</h4><p>Keep users informed about what's happening via timely feedback.</p></div>
+  <div class="hcard"><div class="hnum">H2</div><span class="hi">🌍</span><h4>Real-World Match</h4><p>Use words & concepts familiar to users, not system jargon.</p></div>
+  <div class="hcard"><div class="hnum">H3</div><span class="hi">↩️</span><h4>User Control</h4><p>Allow undo/redo. Users need an easy exit from mistakes.</p></div>
+  <div class="hcard"><div class="hnum">H4</div><span class="hi">🔁</span><h4>Consistency</h4><p>Follow platform conventions. Same UI patterns everywhere.</p></div>
+  <div class="hcard"><div class="hnum">H5</div><span class="hi">🛡️</span><h4>Error Prevention</h4><p>Prevent problems before they occur — better than good errors.</p></div>
+</div>
+<div class="hg">
+  <div class="hcard"><div class="hnum">H6</div><span class="hi">👁️</span><h4>Recognition > Recall</h4><p>Make options visible. Don't force users to memorize things.</p></div>
+  <div class="hcard"><div class="hnum">H7</div><span class="hi">⚙️</span><h4>Flexibility</h4><p>Support both novices and experts with shortcuts & filters.</p></div>
+  <div class="hcard"><div class="hnum">H8</div><span class="hi">🎨</span><h4>Minimalist Design</h4><p>No irrelevant info. Every extra item competes with what matters.</p></div>
+  <div class="hcard"><div class="hnum">H9</div><span class="hi">🚨</span><h4>Help with Errors</h4><p>Clear, plain-language error messages that guide recovery.</p></div>
+  <div class="hcard"><div class="hnum">H10</div><span class="hi">📖</span><h4>Help & Docs</h4><p>Easy-to-find help when needed. Best if not needed at all!</p></div>
+</div>
+
+<!-- QUIZ 4 -->
+<div class="quiz-block" id="quiz4">
+  <div class="quiz-title">Section Quiz — Nielsen's 10 Heuristics</div>
+  <div class="q-item">
+    <div class="q-text">Q1. A loading bar that shows download progress is an example of which heuristic?</div>
+    <div class="q-options" data-correct="a">
+      <div class="q-opt" data-val="a"><div class="q-circle"></div> H1 — Visibility of System Status</div>
+      <div class="q-opt" data-val="b"><div class="q-circle"></div> H5 — Error Prevention</div>
+      <div class="q-opt" data-val="c"><div class="q-circle"></div> H8 — Minimalist Design</div>
+      <div class="q-opt" data-val="d"><div class="q-circle"></div> H10 — Help & Documentation</div>
+    </div>
+    <div class="q-feedback" id="q4_1fb"></div>
+  </div>
+  <div class="q-item">
+    <div class="q-text">Q2. "Recognition over recall" means designers should:</div>
+    <div class="q-options" data-correct="b">
+      <div class="q-opt" data-val="a"><div class="q-circle"></div> Train users to memorize menu options</div>
+      <div class="q-opt" data-val="b"><div class="q-circle"></div> Make options visible so users don't have to remember them</div>
+      <div class="q-opt" data-val="c"><div class="q-circle"></div> Avoid showing too many options at once</div>
+      <div class="q-opt" data-val="d"><div class="q-circle"></div> Use only text labels with no icons</div>
+    </div>
+    <div class="q-feedback" id="q4_2fb"></div>
+  </div>
+  <div class="q-item">
+    <div class="q-text">Q3. Which heuristic says "prevent errors before they happen"?</div>
+    <div class="q-options" data-correct="c">
+      <div class="q-opt" data-val="a"><div class="q-circle"></div> H3 — User Control & Freedom</div>
+      <div class="q-opt" data-val="b"><div class="q-circle"></div> H9 — Help with Errors</div>
+      <div class="q-opt" data-val="c"><div class="q-circle"></div> H5 — Error Prevention</div>
+      <div class="q-opt" data-val="d"><div class="q-circle"></div> H4 — Consistency</div>
+    </div>
+    <div class="q-feedback" id="q4_3fb"></div>
+  </div>
+  <div class="q-item">
+    <div class="q-text">Q4. An app that allows keyboard shortcuts for expert users while still being usable for beginners applies which heuristic?</div>
+    <div class="q-options" data-correct="d">
+      <div class="q-opt" data-val="a"><div class="q-circle"></div> H2 — Real-World Match</div>
+      <div class="q-opt" data-val="b"><div class="q-circle"></div> H4 — Consistency</div>
+      <div class="q-opt" data-val="c"><div class="q-circle"></div> H8 — Minimalist Design</div>
+      <div class="q-opt" data-val="d"><div class="q-circle"></div> H7 — Flexibility & Efficiency</div>
+    </div>
+    <div class="q-feedback" id="q4_4fb"></div>
+  </div>
+  <button class="quiz-check-btn" onclick="checkQuiz('quiz4',4)">Check Answers</button>
+  <div class="quiz-result" id="quiz4-result"></div>
+</div>
+
+<!-- 5. USABILITY vs ACCESSIBILITY -->
+<div class="sec">⑤ Usability vs Accessibility</div>
+<div class="cmp">
+  <div class="cmp-box">
+    <div class="cmp-tag" style="background:rgba(168,85,247,.25);color:#d8b4fe">ISO Definition</div>
+    <h4>🎯 Usability</h4>
+    <p>Designed for <b>specified users</b> to achieve <b>specified goals</b>. Focused on typical users in a defined context. Effectiveness + Efficiency + Satisfaction.</p>
+  </div>
+  <div class="cmp-vs">vs</div>
+  <div class="cmp-box">
+    <div class="cmp-tag" style="background:rgba(20,184,166,.25);color:#5eead4">ISO Definition</div>
+    <h4>♿ Accessibility</h4>
+    <p>Designed for <b>widest range</b> of people — including those with disabilities, cognitive, sensory, or physical differences. No one left behind.</p>
+  </div>
+</div>
+
+<!-- QUIZ 5 -->
+<div class="quiz-block" id="quiz5">
+  <div class="quiz-title">Section Quiz — Usability vs Accessibility</div>
+  <div class="q-item">
+    <div class="q-text">Q1. What is the main difference between usability and accessibility?</div>
+    <div class="q-options" data-correct="b">
+      <div class="q-opt" data-val="a"><div class="q-circle"></div> Usability is about visual design; accessibility is about speed</div>
+      <div class="q-opt" data-val="b"><div class="q-circle"></div> Usability targets specified users; accessibility aims to include everyone including those with disabilities</div>
+      <div class="q-opt" data-val="c"><div class="q-circle"></div> They are the same concept with different names</div>
+      <div class="q-opt" data-val="d"><div class="q-circle"></div> Accessibility is only required for government websites</div>
+    </div>
+    <div class="q-feedback" id="q5_1fb"></div>
+  </div>
+  <div class="q-item">
+    <div class="q-text">Q2. A product can be usable but not accessible. This means:</div>
+    <div class="q-options" data-correct="c">
+      <div class="q-opt" data-val="a"><div class="q-circle"></div> Most users find it fast but not satisfying</div>
+      <div class="q-opt" data-val="b"><div class="q-circle"></div> It works well on mobile but not desktop</div>
+      <div class="q-opt" data-val="c"><div class="q-circle"></div> It works well for typical users but excludes people with disabilities</div>
+      <div class="q-opt" data-val="d"><div class="q-circle"></div> It has great visual design but poor navigation</div>
+    </div>
+    <div class="q-feedback" id="q5_2fb"></div>
+  </div>
+  <div class="q-item">
+    <div class="q-text">Q3. Accessibility includes designing for people with which types of differences?</div>
+    <div class="q-options" data-correct="d">
+      <div class="q-opt" data-val="a"><div class="q-circle"></div> Only visual impairments</div>
+      <div class="q-opt" data-val="b"><div class="q-circle"></div> Only physical disabilities</div>
+      <div class="q-opt" data-val="c"><div class="q-circle"></div> Visual and hearing impairments only</div>
+      <div class="q-opt" data-val="d"><div class="q-circle"></div> Cognitive, sensory, and physical differences</div>
+    </div>
+    <div class="q-feedback" id="q5_3fb"></div>
+  </div>
+  <button class="quiz-check-btn" onclick="checkQuiz('quiz5',3)">Check Answers</button>
+  <div class="quiz-result" id="quiz5-result"></div>
+</div>
+
+<!-- 6. WCAG POUR -->
+<div class="sec">⑥ Accessibility Legal Requirements — WCAG POUR Principles</div>
+<div class="wcag">
+  <div class="wc wc1"><span class="wc-ic">👁️</span><h4>Perceivable</h4><p>Alt text for images. High color contrast. Captions for audio/video content.</p></div>
+  <div class="wc wc2"><span class="wc-ic">⌨️</span><h4>Operable</h4><p>Full keyboard navigation. No time limits. Large touch targets for motor impaired.</p></div>
+  <div class="wc wc3"><span class="wc-ic">🧠</span><h4>Understandable</h4><p>Plain language. Predictable navigation. Clear field labels in forms.</p></div>
+  <div class="wc wc4"><span class="wc-ic">🔧</span><h4>Robust</h4><p>Works with screen readers (JAWS, NVDA), voice tools, across all browsers & devices.</p></div>
+</div>
+
+<div class="info"><b>Case Study — Domino's Pizza (2019):</b> A blind man (Guillermo Robles) couldn't order pizza via their website using a screen reader. The U.S. Supreme Court ruled that the <b>ADA applies to digital platforms</b>. Lesson: Digital accessibility is a <b>legal requirement</b>, not optional. Design with accessibility from <b>day one</b>.</div>
+
+<!-- QUIZ 6 -->
+<div class="quiz-block" id="quiz6">
+  <div class="quiz-title">Section Quiz — WCAG POUR Principles</div>
+  <div class="q-item">
+    <div class="q-text">Q1. What does "POUR" stand for in WCAG?</div>
+    <div class="q-options" data-correct="b">
+      <div class="q-opt" data-val="a"><div class="q-circle"></div> Practical, Organized, Useful, Reliable</div>
+      <div class="q-opt" data-val="b"><div class="q-circle"></div> Perceivable, Operable, Understandable, Robust</div>
+      <div class="q-opt" data-val="c"><div class="q-circle"></div> Portable, Optimized, Universal, Readable</div>
+      <div class="q-opt" data-val="d"><div class="q-circle"></div> Predictable, Open, Usable, Responsive</div>
+    </div>
+    <div class="q-feedback" id="q6_1fb"></div>
+  </div>
+  <div class="q-item">
+    <div class="q-text">Q2. Adding alt text to images addresses which WCAG principle?</div>
+    <div class="q-options" data-correct="a">
+      <div class="q-opt" data-val="a"><div class="q-circle"></div> Perceivable</div>
+      <div class="q-opt" data-val="b"><div class="q-circle"></div> Operable</div>
+      <div class="q-opt" data-val="c"><div class="q-circle"></div> Understandable</div>
+      <div class="q-opt" data-val="d"><div class="q-circle"></div> Robust</div>
+    </div>
+    <div class="q-feedback" id="q6_2fb"></div>
+  </div>
+  <div class="q-item">
+    <div class="q-text">Q3. The Domino's Pizza case (2019) established that:</div>
+    <div class="q-options" data-correct="c">
+      <div class="q-opt" data-val="a"><div class="q-circle"></div> Websites only need to be accessible on desktop</div>
+      <div class="q-opt" data-val="b"><div class="q-circle"></div> Screen readers are optional add-ons</div>
+      <div class="q-opt" data-val="c"><div class="q-circle"></div> The ADA applies to digital platforms — accessibility is a legal requirement</div>
+      <div class="q-opt" data-val="d"><div class="q-circle"></div> Blind users cannot use food ordering apps</div>
+    </div>
+    <div class="q-feedback" id="q6_3fb"></div>
+  </div>
+  <div class="q-item">
+    <div class="q-text">Q4. Ensuring a website works with JAWS and NVDA screen readers addresses which WCAG principle?</div>
+    <div class="q-options" data-correct="d">
+      <div class="q-opt" data-val="a"><div class="q-circle"></div> Perceivable</div>
+      <div class="q-opt" data-val="b"><div class="q-circle"></div> Operable</div>
+      <div class="q-opt" data-val="c"><div class="q-circle"></div> Understandable</div>
+      <div class="q-opt" data-val="d"><div class="q-circle"></div> Robust</div>
+    </div>
+    <div class="q-feedback" id="q6_4fb"></div>
+  </div>
+  <button class="quiz-check-btn" onclick="checkQuiz('quiz6',4)">Check Answers</button>
+  <div class="quiz-result" id="quiz6-result"></div>
+</div>
+
+<!-- 7. INCLUSIVE DESIGN -->
+<div class="sec">⑦ Inclusive Design — Design for Everyone</div>
+<div class="inc">
+  <div class="inccard"><span>🧠</span><h5>Cognitive Abilities</h5><p>Simple language, clear steps, dyslexia-friendly fonts</p></div>
+  <div class="inccard"><span>👂</span><h5>Sensory Abilities</h5><p>Captions, high contrast, screen reader support</p></div>
+  <div class="inccard"><span>♿</span><h5>Physical Abilities</h5><p>Keyboard nav, large buttons, voice control</p></div>
+  <div class="inccard"><span>🌐</span><h5>Language Barriers</h5><p>Multi-language support, plain simple wording</p></div>
+  <div class="inccard"><span>🌍</span><h5>Cultural Diversity</h5><p>Culturally neutral icons, local conventions</p></div>
+  <div class="inccard"><span>💰</span><h5>Socioeconomic</h5><p>Low-bandwidth mode, works on older devices</p></div>
+</div>
+
+<div class="g3">
+  <div class="card cp"><span class="ic">🔍</span><h3>Recognize Exclusion</h3><p>Acknowledge bias and identify who is being excluded by current design decisions.</p></div>
+  <div class="card cb"><span class="ic">👥</span><h3>Learn from Diversity</h3><p>Include diverse people in the design process. Their perspectives are the key to true insight.</p></div>
+  <div class="card cg"><span class="ic">🎯</span><h3>Solve for One, Extend to Many</h3><p>Designing for disabilities benefits everyone. Captions help deaf users AND people in noisy rooms.</p></div>
+</div>
+
+<div class="info"><b>Key Fact:</b> 15% of the global population — roughly <b>1 billion people</b> — live with some form of disability. If your tech isn't inclusive, you're excluding 1 billion potential users.<br><br><b>Google's Project Euphonia:</b> Trained AI on non-standard speech patterns to help people with speech impairments use voice recognition. Inclusive AI = better AI for everyone.</div>
+
+<!-- QUIZ 7 -->
+<div class="quiz-block" id="quiz7">
+  <div class="quiz-title">Section Quiz — Inclusive Design</div>
+  <div class="q-item">
+    <div class="q-text">Q1. "Solve for one, extend to many" means:</div>
+    <div class="q-options" data-correct="b">
+      <div class="q-opt" data-val="a"><div class="q-circle"></div> Only design for the most common user type</div>
+      <div class="q-opt" data-val="b"><div class="q-circle"></div> Features designed for people with disabilities often benefit all users</div>
+      <div class="q-opt" data-val="c"><div class="q-circle"></div> One designer should handle all accessibility requirements</div>
+      <div class="q-opt" data-val="d"><div class="q-circle"></div> Build one version and extend it only if users complain</div>
+    </div>
+    <div class="q-feedback" id="q7_1fb"></div>
+  </div>
+  <div class="q-item">
+    <div class="q-text">Q2. Approximately what percentage of the global population lives with some form of disability?</div>
+    <div class="q-options" data-correct="c">
+      <div class="q-opt" data-val="a"><div class="q-circle"></div> 5%</div>
+      <div class="q-opt" data-val="b"><div class="q-circle"></div> 10%</div>
+      <div class="q-opt" data-val="c"><div class="q-circle"></div> 15%</div>
+      <div class="q-opt" data-val="d"><div class="q-circle"></div> 25%</div>
+    </div>
+    <div class="q-feedback" id="q7_2fb"></div>
+  </div>
+  <div class="q-item">
+    <div class="q-text">Q3. Google's Project Euphonia is an example of:</div>
+    <div class="q-options" data-correct="d">
+      <div class="q-opt" data-val="a"><div class="q-circle"></div> A new programming framework for UI</div>
+      <div class="q-opt" data-val="b"><div class="q-circle"></div> A WCAG compliance tool</div>
+      <div class="q-opt" data-val="c"><div class="q-circle"></div> A SUS measurement system</div>
+      <div class="q-opt" data-val="d"><div class="q-circle"></div> Inclusive AI helping people with speech impairments use voice recognition</div>
+    </div>
+    <div class="q-feedback" id="q7_3fb"></div>
+  </div>
+  <div class="q-item">
+    <div class="q-text">Q4. Supporting low-bandwidth mode and older devices falls under which inclusive design dimension?</div>
+    <div class="q-options" data-correct="b">
+      <div class="q-opt" data-val="a"><div class="q-circle"></div> Cultural diversity</div>
+      <div class="q-opt" data-val="b"><div class="q-circle"></div> Socioeconomic inclusivity</div>
+      <div class="q-opt" data-val="c"><div class="q-circle"></div> Physical abilities</div>
+      <div class="q-opt" data-val="d"><div class="q-circle"></div> Sensory abilities</div>
+    </div>
+    <div class="q-feedback" id="q7_4fb"></div>
+  </div>
+  <button class="quiz-check-btn" onclick="checkQuiz('quiz7',4)">Check Answers</button>
+  <div class="quiz-result" id="quiz7-result"></div>
+</div>
+
+<!-- ===== FINAL EXAM ===== -->
+<div class="exam-section" id="finalExam">
+  <div class="exam-header">
+    <div class="exam-badge">📝 Final Exam</div>
+    <h2>Comprehensive Exam — Lecture 7</h2>
+    <p>30 Questions · All Topics Covered · Answer all before submitting</p>
+  </div>
+  <div class="exam-progress"><div class="exam-progress-fill" id="examProgress" style="width:0%"></div></div>
+  <div id="examQuestions"></div>
+  <button class="exam-submit-btn" id="examSubmitBtn" onclick="submitExam()" disabled>Submit Exam</button>
+  <div class="exam-score-box" id="examScoreBox">
+    <div class="exam-score-num" id="examScoreNum"></div>
+    <div class="exam-score-label">out of 30 correct</div>
+    <div class="exam-grade" id="examGrade"></div>
+    <div style="font-size:13px;opacity:.7;margin-bottom:16px" id="examMsg"></div>
+    <div class="exam-answers-review" id="examReview"></div>
+    <button class="exam-retry-btn" onclick="retryExam()">🔄 Retry Exam</button>
+  </div>
+</div>
+
+<script>
+// ===== MINI QUIZ LOGIC =====
+function checkQuiz(quizId, total) {
+  const block = document.getElementById(quizId);
+  const groups = block.querySelectorAll('.q-options');
+  let score = 0;
+  let allAnswered = true;
+
+  groups.forEach((grp, i) => {
+    const correct = grp.dataset.correct;
+    const selected = grp.querySelector('.q-opt.selected');
+    const num = i + 1;
+    const fbId = quizId === 'quiz1' ? 'q' + num + 'fb'
+      : quizId.replace('quiz','q') + '_' + num + 'fb';
+    const fb = document.getElementById(fbId);
+
+    if (!selected) { allAnswered = false; return; }
+
+    grp.querySelectorAll('.q-opt').forEach(o => {
+      o.style.pointerEvents = 'none';
+      if (o.dataset.val === correct) o.classList.add('correct');
+    });
+
+    if (selected.dataset.val === correct) {
+      score++;
+      selected.classList.add('correct');
+      if (fb) { fb.className = 'q-feedback show ok'; fb.textContent = '✓ Correct!'; }
+    } else {
+      selected.classList.add('wrong');
+      if (fb) { fb.className = 'q-feedback show nope'; fb.textContent = '✗ Incorrect. The correct answer is highlighted in green.'; }
+    }
+  });
+
+  if (!allAnswered) { alert('Please answer all questions before checking.'); return; }
+
+  const result = document.getElementById(quizId + '-result');
+  const pct = Math.round((score / total) * 100);
+  result.className = 'quiz-result show ' + (pct >= 60 ? 'pass' : 'fail');
+  result.textContent = (pct >= 60 ? '🎉' : '📚') + ' Score: ' + score + '/' + total + ' (' + pct + '%) — ' + (pct >= 60 ? 'Well done!' : 'Review the section and try again.');
+  block.querySelector('.quiz-check-btn').disabled = true;
+}
+
+document.querySelectorAll('.q-options').forEach(grp => {
+  grp.querySelectorAll('.q-opt').forEach(opt => {
+    opt.addEventListener('click', function() {
+      if (this.style.pointerEvents === 'none') return;
+      grp.querySelectorAll('.q-opt').forEach(o => { o.classList.remove('selected'); o.querySelector('.q-circle').innerHTML = ''; });
+      this.classList.add('selected');
+      this.querySelector('.q-circle').innerHTML = '●';
+    });
+  });
+});
+
+// ===== FINAL EXAM DATA =====
+const examData = [
+  { q: "1. According to the ISO definition, usability is measured by which three components?", opts: ["Speed, beauty, and reliability","Effectiveness, efficiency, and satisfaction","Learnability, errors, and memorability","Functionality, security, and performance"], ans: 1 },
+  { q: "2. Which of the following is a common bad design problem?", opts: ["Having a search bar","Using consistent button styles","Same element behaves differently in different parts of the app","Using color to highlight important actions"], ans: 2 },
+  { q: "3. SUS stands for:", opts: ["Simple Usability System","System Usability Scale","Standard User Survey","Software Usability Score"], ans: 1 },
+  { q: "4. Who developed SUS?", opts: ["Jakob Nielsen","Don Norman","John Brooke","ISO Committee"], ans: 2 },
+  { q: "5. In SUS, a score of 68 means the system is:", opts: ["Grade A — excellent","Grade F — needs immediate fixing","At the average usability threshold","Perfectly designed"], ans: 2 },
+  { q: "6. What is the SUS score formula applied to?", opts: ["Average of all 10 questions rated 1–10","[(Odd items−1)+(5−Even items)]×2.5","Sum of all ratings divided by 10","The highest score minus the lowest score"], ans: 1 },
+  { q: "7. Nielsen's 10 Heuristics were published in which year?", opts: ["1986","1990","1994","2001"], ans: 2 },
+  { q: "8. Which heuristic is demonstrated by showing a progress bar during file upload?", opts: ["H5 — Error Prevention","H1 — Visibility of System Status","H8 — Minimalist Design","H10 — Help & Documentation"], ans: 1 },
+  { q: "9. H2 (Real-World Match) means designers should:", opts: ["Use technical database terms in the UI","Use words and concepts familiar to users, not system jargon","Match the real physical layout of keyboards","Mirror the user's mental model of the backend"], ans: 1 },
+  { q: "10. Which heuristic requires that error messages use plain language and guide recovery?", opts: ["H5 — Error Prevention","H3 — User Control","H9 — Help Users Recognize & Recover from Errors","H1 — Visibility of Status"], ans: 2 },
+  { q: "11. What does WCAG stand for?", opts: ["Web Content Accessibility Guidelines","Web Compatibility Assessment Guide","Wide Coverage Accessibility Goals","World Content Access Group"], ans: 0 },
+  { q: "12. WCAG POUR stands for:", opts: ["Practical, Open, Universal, Readable","Perceivable, Operable, Understandable, Robust","Portable, Organized, Usable, Reliable","Predictable, Optimized, User-friendly, Responsive"], ans: 1 },
+  { q: "13. Adding captions to video content satisfies which WCAG principle?", opts: ["Operable","Robust","Perceivable","Understandable"], ans: 2 },
+  { q: "14. The Domino's Pizza legal case (2019) established that:", opts: ["Pizza companies must offer online ordering","The ADA applies to digital platforms, making accessibility legally required","Screen readers are optional for food delivery sites","Only government sites must be accessible"], ans: 1 },
+  { q: "15. UMUX has how many questions?", opts: ["10","7","5","4"], ans: 3 },
+  { q: "16. What is a key advantage of UMUX over SUS?", opts: ["It gives a more detailed score breakdown","It is faster with only 4 questions on a 1–7 scale","It does not require real users to complete","It scores on a 0–200 scale for more precision"], ans: 1 },
+  { q: "17. 'Feature creep' refers to:", opts: ["Gradually improving features over time","Adding too many features that clutter and overwhelm the interface","Testing too many prototypes","Removing features users rely on"], ans: 1 },
+  { q: "18. Inclusive design aims to:", opts: ["Design only for users with disabilities","Design only for the majority of users","Design for the widest range of people possible","Design based on the most profitable user segment"], ans: 2 },
+  { q: "19. 'Solve for one, extend to many' is a principle of:", opts: ["SUS scoring","Nielsen's heuristics","Inclusive design","WCAG compliance"], ans: 2 },
+  { q: "20. Approximately what percentage of the global population lives with some form of disability?", opts: ["5%","10%","15%","20%"], ans: 2 },
+  { q: "21. H4 (Consistency and Standards) means:", opts: ["All users must follow the same workflow","The same UI patterns and conventions should be used throughout the product","Designers must follow ISO standards in all projects","The design should be consistent with the developer's preferences"], ans: 1 },
+  { q: "22. A blind user cannot navigate a website using a keyboard. Which WCAG principle is violated?", opts: ["Perceivable","Operable","Understandable","Robust"], ans: 1 },
+  { q: "23. H8 (Minimalist Design) states that:", opts: ["Design should use only one color","Irrelevant information competes with relevant info and should be removed","Users prefer simple interfaces with no icons","Every screen should have fewer than 5 elements"], ans: 1 },
+  { q: "24. Google's Project Euphonia is best described as:", opts: ["A web accessibility audit tool","AI trained on non-standard speech to help people with speech impairments","A new UI design framework","A WCAG compliance checker"], ans: 1 },
+  { q: "25. H3 (User Control and Freedom) emphasizes the importance of:", opts: ["Limiting user choices to reduce errors","Providing undo/redo functionality so users can recover from mistakes","Automatically saving all user actions","Preventing users from accessing advanced settings"], ans: 1 },
+  { q: "26. Which of the following is an example of the 'Understandable' WCAG principle?", opts: ["Providing alt text for images","Ensuring keyboard navigation works","Using plain language and clear field labels in forms","Making the site work with JAWS screen reader"], ans: 2 },
+  { q: "27. The SUS score range is:", opts: ["0–10","0–50","0–100","0–1000"], ans: 2 },
+  { q: "28. Which inclusive design dimension involves supporting dyslexia-friendly fonts and simple language?", opts: ["Sensory abilities","Physical abilities","Cognitive abilities","Socioeconomic inclusivity"], ans: 2 },
+  { q: "29. Which statement about SUS is FALSE?", opts: ["SUS was developed in 1986","SUS uses 10 questions rated 1–5","SUS identifies exactly which parts of the system are problematic","A SUS score of 80+ is considered excellent"], ans: 2 },
+  { q: "30. H7 (Flexibility and Efficiency of Use) is demonstrated by:", opts: ["Hiding all menus by default","Providing keyboard shortcuts for experienced users while keeping the interface simple for beginners","Allowing users to change the app's color scheme","Requiring all users to complete an onboarding tutorial"], ans: 1 }
+];
+
+let examAnswers = {};
+
+function buildExam() {
+  const container = document.getElementById('examQuestions');
+  container.innerHTML = '';
+  examAnswers = {};
+  document.getElementById('examProgress').style.width = '0%';
+  document.getElementById('examSubmitBtn').disabled = true;
+  document.getElementById('examScoreBox').className = 'exam-score-box';
+
+  examData.forEach((item, idx) => {
+    const div = document.createElement('div');
+    div.className = 'exam-q';
+    div.innerHTML = `<div class="exam-q-num">Question ${idx+1} of 30</div>
+      <div class="q-text">${item.q}</div>
+      <div class="q-options" id="eq${idx}">
+        ${item.opts.map((o,i) => `<div class="q-opt" data-val="${i}" onclick="selectExamOpt(${idx},${i},this)"><div class="q-circle"></div> ${o}</div>`).join('')}
+      </div>`;
+    container.appendChild(div);
+  });
+}
+
+function selectExamOpt(qIdx, val, el) {
+  const grp = document.getElementById('eq'+qIdx);
+  grp.querySelectorAll('.q-opt').forEach(o => { o.classList.remove('selected'); o.querySelector('.q-circle').innerHTML=''; });
+  el.classList.add('selected');
+  el.querySelector('.q-circle').innerHTML = '●';
+  examAnswers[qIdx] = val;
+  const pct = (Object.keys(examAnswers).length / 30) * 100;
+  document.getElementById('examProgress').style.width = pct + '%';
+  document.getElementById('examSubmitBtn').disabled = Object.keys(examAnswers).length < 30;
+}
+
+function submitExam() {
+  let score = 0;
+  let reviewHTML = '<div style="font-size:13px;font-weight:700;margin-bottom:10px;color:rgba(255,255,255,.7)">Detailed Review:</div>';
+  examData.forEach((item, idx) => {
+    const userAns = examAnswers[idx];
+    const correct = item.ans;
+    const isCorrect = userAns === correct;
+    if (isCorrect) score++;
+    reviewHTML += `<div class="exam-ans ${isCorrect?'correct':'wrong'}">
+      <b>Q${idx+1}:</b> ${item.q.replace(/^\d+\. /,'')} <br>
+      ${isCorrect ? '✓ Your answer: ' : '✗ You answered: '}<b>${item.opts[userAns]}</b>
+      ${!isCorrect ? ' | ✓ Correct: <b>'+item.opts[correct]+'</b>' : ''}
+    </div>`;
+  });
+
+  const pct = Math.round((score/30)*100);
+  let grade, gradeClass, msg;
+  if (pct >= 90) { grade='A'; gradeClass='grade-a'; msg='Outstanding! You have an excellent grasp of all lecture topics.'; }
+  else if (pct >= 75) { grade='B'; gradeClass='grade-b'; msg='Good work! Review the questions you missed and you\'re ready.'; }
+  else if (pct >= 60) { grade='C'; gradeClass='grade-c'; msg='You passed. Focus on sections where you made mistakes.'; }
+  else { grade='F'; gradeClass='grade-f'; msg='Needs improvement. Re-read the lecture content and try again.'; }
+
+  document.getElementById('examScoreNum').textContent = score + '/30';
+  document.getElementById('examScoreNum').style.color = pct>=75?'#4ade80':pct>=60?'#fbbf24':'#f87171';
+  document.getElementById('examGrade').textContent = 'Grade ' + grade + ' — ' + pct + '%';
+  document.getElementById('examGrade').className = 'exam-grade ' + gradeClass;
+  document.getElementById('examMsg').textContent = msg;
+  document.getElementById('examReview').innerHTML = reviewHTML;
+  document.getElementById('examScoreBox').className = 'exam-score-box show';
+  document.getElementById('examSubmitBtn').disabled = true;
+
+  // Lock exam options
+  document.querySelectorAll('#examQuestions .q-opt').forEach(o => o.style.pointerEvents='none');
+
+  document.getElementById('examScoreBox').scrollIntoView({behavior:'smooth'});
+}
+
+function retryExam() {
+  buildExam();
+  document.getElementById('finalExam').scrollIntoView({behavior:'smooth'});
+}
+
+buildExam();
+</script>
+</body></html>

@@ -1,0 +1,6 @@
+.text-field,
+.password-field{
+
+    -fx-background-radius: 10;
+    -fx-padding: 10;
+}

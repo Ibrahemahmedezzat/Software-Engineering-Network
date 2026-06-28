@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS251 – Observer Pattern & MVC | Lecture 13</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Code+Pro:wght@400;600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2230;
+    --border: #30363d;
+    --accent: #f0a500;
+    --accent2: #e05c2f;
+    --accent3: #3fb68f;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --correct: #3fb68f;
+    --wrong: #e05c2f;
+    --code-bg: #0d1117;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Lato', sans-serif;
+    line-height: 1.7;
+    font-size: 16px;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    background: linear-gradient(135deg, #0d1117 0%, #1a2a1a 50%, #0d1117 100%);
+    border-bottom: 2px solid var(--accent);
+    padding: 60px 40px 50px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; left: -80px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(240,165,0,0.12), transparent 70%);
+    border-radius: 50%;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; right: -60px;
+    width: 250px; height: 250px;
+    background: radial-gradient(circle, rgba(63,182,143,0.10), transparent 70%);
+    border-radius: 50%;
+  }
+  .hero-label {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 52px);
+    color: #fff;
+    line-height: 1.15;
+    margin-bottom: 12px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero-sub {
+    color: var(--muted);
+    font-size: 14px;
+    letter-spacing: 2px;
+  }
+  .hero-badges {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    background: rgba(240,165,0,0.12);
+    border: 1px solid rgba(240,165,0,0.3);
+    color: var(--accent);
+    padding: 5px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-family: 'Source Code Pro', monospace;
+    letter-spacing: 1px;
+  }
+
+  /* ===== NAV ===== */
+  .toc {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 40px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .toc-label { color: var(--muted); font-size: 12px; margin-right: 10px; font-family: 'Source Code Pro', monospace; }
+  .toc a {
+    color: var(--muted);
+    text-decoration: none;
+    padding: 4px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .toc a:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* ===== LAYOUT ===== */
+  .container { max-width: 900px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  /* ===== SECTIONS ===== */
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 32px;
+    overflow: hidden;
+    animation: fadeUp 0.4s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-header {
+    background: linear-gradient(90deg, var(--surface2), var(--surface));
+    border-bottom: 1px solid var(--border);
+    padding: 18px 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .section-icon {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .section-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: #fff;
+  }
+  .section-header .section-num {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+  .section-body { padding: 28px; }
+
+  /* ===== CONTENT ===== */
+  h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    color: var(--accent);
+    margin: 22px 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(240,165,0,0.2);
+  }
+  h3:first-child { margin-top: 0; }
+
+  p { color: #c9d1d9; margin-bottom: 14px; }
+
+  .highlight-box {
+    background: rgba(240,165,0,0.07);
+    border-left: 3px solid var(--accent);
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 16px 0;
+    color: #c9d1d9;
+    font-size: 15px;
+  }
+  .highlight-box strong { color: var(--accent); }
+
+  .info-box {
+    background: rgba(63,182,143,0.07);
+    border-left: 3px solid var(--accent3);
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 16px 0;
+    color: #c9d1d9;
+    font-size: 15px;
+  }
+  .info-box strong { color: var(--accent3); }
+
+  .warn-box {
+    background: rgba(224,92,47,0.07);
+    border-left: 3px solid var(--accent2);
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 16px 0;
+    color: #c9d1d9;
+    font-size: 15px;
+  }
+  .warn-box strong { color: var(--accent2); }
+
+  /* ===== GRID CARDS ===== */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin: 16px 0;
+  }
+  .card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--accent); }
+  .card-title {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .card p { font-size: 14px; color: var(--muted); margin: 0; }
+
+  /* ===== UML DIAGRAM ===== */
+  .uml-diagram {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin: 16px 0;
+    overflow-x: auto;
+  }
+  .uml-diagram svg { max-width: 100%; }
+
+  /* ===== CODE BLOCK ===== */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin: 16px 0;
+    overflow-x: auto;
+  }
+  .code-block pre {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 13px;
+    color: #e6edf3;
+    line-height: 1.6;
+  }
+  .code-kw { color: #ff7b72; }
+  .code-cls { color: #79c0ff; }
+  .code-fn { color: #d2a8ff; }
+  .code-str { color: #a5d6ff; }
+  .code-cm { color: #6a737d; font-style: italic; }
+
+  /* ===== FLOW ===== */
+  .flow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0;
+    margin: 20px 0;
+    justify-content: center;
+  }
+  .flow-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 20px;
+    text-align: center;
+    min-width: 110px;
+  }
+  .flow-box .fb-label { font-size: 11px; color: var(--muted); font-family: 'Source Code Pro', monospace; margin-bottom: 4px; }
+  .flow-box .fb-name { font-size: 14px; font-weight: 700; }
+  .flow-box.model .fb-name { color: var(--accent2); }
+  .flow-box.view .fb-name { color: var(--accent3); }
+  .flow-box.ctrl .fb-name { color: var(--accent); }
+  .flow-arrow { color: var(--muted); font-size: 20px; padding: 0 6px; }
+
+  /* ===== PLAYER CARDS (Observer roles) ===== */
+  .player-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin: 16px 0;
+  }
+  .player-card {
+    border-radius: 10px;
+    padding: 18px;
+    border: 1px solid;
+  }
+  .player-card.subject { border-color: rgba(240,165,0,0.5); background: rgba(240,165,0,0.05); }
+  .player-card.observer { border-color: rgba(63,182,143,0.5); background: rgba(63,182,143,0.05); }
+  .player-card.concrete { border-color: rgba(224,92,47,0.5); background: rgba(224,92,47,0.05); }
+  .player-card h4 { font-size: 14px; font-family: 'Source Code Pro', monospace; margin-bottom: 8px; }
+  .player-card.subject h4 { color: var(--accent); }
+  .player-card.observer h4 { color: var(--accent3); }
+  .player-card.concrete h4 { color: var(--accent2); }
+  .player-card ul { list-style: none; padding: 0; }
+  .player-card ul li { font-size: 13px; color: var(--muted); padding: 3px 0; }
+  .player-card ul li::before { content: '→ '; }
+
+  /* ===== QUIZ ===== */
+  .quiz-section {
+    background: var(--surface2);
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    padding: 28px;
+    margin: 32px 0;
+  }
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .quiz-icon {
+    background: var(--accent);
+    color: #000;
+    width: 38px; height: 38px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .quiz-header h3 {
+    margin: 0;
+    border: none;
+    padding: 0;
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: #fff;
+  }
+  .quiz-header .quiz-count {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'Source Code Pro', monospace;
+  }
+
+  .quiz-q {
+    margin-bottom: 20px;
+    padding: 18px;
+    background: var(--bg);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .quiz-q .q-text {
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .q-num {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .option-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--muted);
+    font-size: 13px;
+    font-family: 'Lato', sans-serif;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--text); }
+  .option-btn .opt-label {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-family: 'Source Code Pro', monospace;
+    flex-shrink: 0;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .option-btn.correct { border-color: var(--correct); background: rgba(63,182,143,0.1); color: var(--correct); }
+  .option-btn.wrong { border-color: var(--wrong); background: rgba(224,92,47,0.1); color: var(--wrong); }
+  .option-btn:disabled { cursor: default; }
+
+  .feedback { font-size: 13px; margin-top: 10px; padding: 8px 12px; border-radius: 6px; display: none; }
+  .feedback.correct { background: rgba(63,182,143,0.1); color: var(--correct); border: 1px solid rgba(63,182,143,0.3); display: block; }
+  .feedback.wrong { background: rgba(224,92,47,0.1); color: var(--accent2); border: 1px solid rgba(224,92,47,0.3); display: block; }
+
+  .quiz-submit-btn {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 10px 28px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 16px;
+    font-family: 'Lato', sans-serif;
+    transition: opacity 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .quiz-submit-btn:hover { opacity: 0.85; }
+  .quiz-submit-btn:disabled { opacity: 0.4; cursor: default; }
+
+  .quiz-result {
+    margin-top: 16px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    display: none;
+    align-items: center;
+    gap: 10px;
+  }
+  .quiz-result.show { display: flex; }
+  .quiz-result.good { background: rgba(63,182,143,0.1); border: 1px solid rgba(63,182,143,0.3); color: var(--correct); }
+  .quiz-result.bad { background: rgba(224,92,47,0.1); border: 1px solid rgba(224,92,47,0.3); color: var(--accent2); }
+  .quiz-result.ok { background: rgba(240,165,0,0.1); border: 1px solid rgba(240,165,0,0.3); color: var(--accent); }
+
+  /* ===== FINAL EXAM ===== */
+  .exam-section {
+    background: var(--surface);
+    border: 2px solid var(--accent2);
+    border-radius: 14px;
+    padding: 32px;
+    margin-top: 40px;
+  }
+  .exam-hero {
+    text-align: center;
+    padding: 20px 0 28px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 30px;
+  }
+  .exam-hero h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: var(--accent2);
+    margin-bottom: 8px;
+  }
+  .exam-hero p { color: var(--muted); font-size: 14px; }
+  .exam-meta {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .exam-meta span {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 12px;
+    color: var(--accent2);
+    background: rgba(224,92,47,0.1);
+    border: 1px solid rgba(224,92,47,0.3);
+    padding: 4px 12px;
+    border-radius: 4px;
+  }
+
+  .exam-q {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+  .exam-q .q-text { font-size: 14px; color: var(--text); margin-bottom: 12px; font-weight: 700; line-height: 1.5; }
+
+  .submit-exam-btn {
+    display: block;
+    width: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    color: #000;
+    border: none;
+    padding: 16px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    margin-top: 28px;
+    font-family: 'Playfair Display', serif;
+    letter-spacing: 1px;
+    transition: opacity 0.2s;
+  }
+  .submit-exam-btn:hover { opacity: 0.9; }
+  .submit-exam-btn:disabled { opacity: 0.4; cursor: default; }
+
+  .exam-results {
+    display: none;
+    padding: 28px;
+    border-radius: 10px;
+    margin-top: 24px;
+    text-align: center;
+  }
+  .exam-results.show { display: block; }
+  .exam-score {
+    font-family: 'Playfair Display', serif;
+    font-size: 56px;
+    font-weight: 900;
+    margin: 10px 0;
+  }
+  .exam-grade {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    font-family: 'Source Code Pro', monospace;
+  }
+  .exam-breakdown {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+  }
+  .eb-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 20px;
+    text-align: center;
+  }
+  .eb-val { font-size: 22px; font-weight: 900; font-family: 'Playfair Display', serif; }
+  .eb-lbl { font-size: 11px; color: var(--muted); font-family: 'Source Code Pro', monospace; margin-top: 2px; }
+
+  .review-list { text-align: left; margin-top: 20px; }
+  .review-item {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .review-item.correct { background: rgba(63,182,143,0.08); border: 1px solid rgba(63,182,143,0.2); color: var(--correct); }
+  .review-item.wrong { background: rgba(224,92,47,0.08); border: 1px solid rgba(224,92,47,0.2); color: var(--accent2); }
+  .review-item .ri-icon { flex-shrink: 0; font-size: 14px; margin-top: 1px; }
+  .review-item .ri-text { color: var(--muted); }
+  .review-item .ri-text strong { color: var(--text); }
+  .review-item .ri-answer { color: var(--accent3); font-style: italic; font-size: 12px; display: block; margin-top: 3px; }
+
+  .restart-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 10px 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: 'Lato', sans-serif;
+    margin-top: 20px;
+    transition: all 0.2s;
+  }
+  .restart-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* progress bar */
+  .progress-bar { background: var(--border); border-radius: 4px; height: 4px; margin-bottom: 20px; }
+  .progress-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent2), var(--accent)); transition: width 0.4s; }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* ===== TAGS ===== */
+  .tag { display: inline-block; background: rgba(240,165,0,0.1); border: 1px solid rgba(240,165,0,0.25); color: var(--accent); border-radius: 4px; padding: 2px 8px; font-size: 11px; font-family: 'Source Code Pro', monospace; margin: 2px; }
+
+  /* ===== STEP LIST ===== */
+  .steps { counter-reset: step; padding-left: 0; list-style: none; }
+  .steps li { counter-increment: step; padding: 10px 14px 10px 50px; position: relative; margin-bottom: 8px; background: var(--surface2); border-radius: 6px; font-size: 14px; color: #c9d1d9; }
+  .steps li::before { content: counter(step); position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #000; font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center; font-family: 'Source Code Pro', monospace; }
+
+  @media (max-width: 600px) {
+    .hero { padding: 40px 20px 36px; }
+    .toc { padding: 10px 16px; }
+    .container { padding: 24px 14px 60px; }
+    .section-body { padding: 18px; }
+    .flow { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-label">CS251 · Intro Software Engineering</div>
+  <h1>Lecture 13<br><span>Observer Pattern & MVC</span></h1>
+  <div class="hero-sub">Mohammad El-Ramly, PhD &nbsp;·&nbsp; Winter 2026</div>
+  <div class="hero-badges">
+    <span class="badge">Design Patterns</span>
+    <span class="badge">Observer</span>
+    <span class="badge">Strategy</span>
+    <span class="badge">MVC Architecture</span>
+    <span class="badge">GoF</span>
+  </div>
+</div>
+
+<!-- TOC NAV -->
+<nav class="toc">
+  <span class="toc-label">Jump to →</span>
+  <a href="#dp-intro">Design Patterns</a>
+  <a href="#strategy">Strategy</a>
+  <a href="#observer">Observer</a>
+  <a href="#mvc">MVC</a>
+  <a href="#mvp">MVP</a>
+  <a href="#final-exam">📝 Final Exam</a>
+</nav>
+
+<div class="container">
+
+<!-- ============================================================ -->
+<!-- SECTION 1: DESIGN PATTERNS INTRO -->
+<!-- ============================================================ -->
+<div class="section" id="dp-intro">
+  <div class="section-header">
+    <div class="section-icon">📐</div>
+    <div>
+      <div class="section-num">SECTION 01</div>
+      <h2>Design Patterns — Overview</h2>
+    </div>
+  </div>
+  <div class="section-body">
+    <h3>What Are Design Patterns?</h3>
+    <p>Design patterns represent <strong>reusable solutions</strong> to problems that arise when developing software within a particular context. They are <em>problem/solution pairs</em> tied to a specific context — not finished code, but templates you adapt.</p>
+    <div class="highlight-box">
+      <strong>Key idea:</strong> A pattern describes a recurring design structure, the context in which it applies, and the forces at play. Learning patterns means learning the vocabulary of good software design.
+    </div>
+
+    <h3>The GoF Catalog</h3>
+    <p>The "Gang of Four" (GoF) book catalogued 23 classic patterns in three families:</p>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">🏗️ Creational</div>
+        <p>Deal with object creation. Examples: Singleton, Factory Method, Abstract Factory, Builder, Prototype.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">🔗 Structural</div>
+        <p>Deal with class/object composition. Examples: Adapter, Bridge, Composite, Decorator, Facade, Proxy.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">🔄 Behavioral</div>
+        <p>Deal with communication between objects. Examples: <strong>Observer</strong>, Strategy, Command, Iterator, Template Method.</p>
+      </div>
+    </div>
+    <div class="info-box"><strong>This lecture focuses on:</strong> Observer (behavioral) and MVC (architectural pattern built on Observer + Strategy).</div>
+  </div>
+</div>
+
+<!-- MINI QUIZ 1 -->
+<div class="quiz-section" id="quiz1">
+  <div class="quiz-header">
+    <div class="quiz-icon">🧠</div>
+    <div>
+      <h3>Mini Quiz — Design Patterns Basics</h3>
+      <div class="quiz-count">3 questions · Select the best answer</div>
+    </div>
+  </div>
+  <div id="mq1-content">
+    <div class="quiz-q" id="mq1-q1">
+      <div class="q-num">Q1</div>
+      <div class="q-text">Which of the following best describes a design pattern?</div>
+      <div class="options">
+        <button class="option-btn" onclick="selectMQ('mq1','q1','A',false,this)"><span class="opt-label">A</span>A complete, ready-to-use block of code you copy into your project</button>
+        <button class="option-btn" onclick="selectMQ('mq1','q1','B',true,this)"><span class="opt-label">B</span>A reusable solution template for a recurring design problem in a specific context</button>
+        <button class="option-btn" onclick="selectMQ('mq1','q1','C',false,this)"><span class="opt-label">C</span>A programming language feature like generics or interfaces</button>
+        <button class="option-btn" onclick="selectMQ('mq1','q1','D',false,this)"><span class="opt-label">D</span>A tool in an IDE that auto-generates boilerplate</button>
+      </div>
+      <div class="feedback" id="mq1-q1-fb"></div>
+    </div>
+    <div class="quiz-q" id="mq1-q2">
+      <div class="q-num">Q2</div>
+      <div class="q-text">The Observer pattern belongs to which GoF category?</div>
+      <div class="options">
+        <button class="option-btn" onclick="selectMQ('mq1','q2','A',false,this)"><span class="opt-label">A</span>Creational</button>
+        <button class="option-btn" onclick="selectMQ('mq1','q2','B',false,this)"><span class="opt-label">B</span>Structural</button>
+        <button class="option-btn" onclick="selectMQ('mq1','q2','C',true,this)"><span class="opt-label">C</span>Behavioral</button>
+        <button class="option-btn" onclick="selectMQ('mq1','q2','D',false,this)"><span class="opt-label">D</span>Architectural</button>
+      </div>
+      <div class="feedback" id="mq1-q2-fb"></div>
+    </div>
+    <div class="quiz-q" id="mq1-q3">
+      <div class="q-num">Q3</div>
+      <div class="q-text">How many classic design patterns did the GoF book catalogue?</div>
+      <div class="options">
+        <button class="option-btn" onclick="selectMQ('mq1','q3','A',false,this)"><span class="opt-label">A</span>10</button>
+        <button class="option-btn" onclick="selectMQ('mq1','q3','B',false,this)"><span class="opt-label">B</span>15</button>
+        <button class="option-btn" onclick="selectMQ('mq1','q3','C',true,this)"><span class="opt-label">C</span>23</button>
+        <button class="option-btn" onclick="selectMQ('mq1','q3','D',false,this)"><span class="opt-label">D</span>30</button>
+      </div>
+      <div class="feedback" id="mq1-q3-fb"></div>
+    </div>
+    <button class="quiz-submit-btn" id="mq1-submit" onclick="submitMQ('mq1',3)" disabled>Check Answers</button>
+    <div class="quiz-result" id="mq1-result"></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 2: STRATEGY PATTERN -->
+<!-- ============================================================ -->
+<div class="section" id="strategy">
+  <div class="section-header">
+    <div class="section-icon">♟️</div>
+    <div>
+      <div class="section-num">SECTION 02</div>
+      <h2>The Strategy Pattern</h2>
+    </div>
+  </div>
+  <div class="section-body">
+    <h3>Intent</h3>
+    <p>Define a <strong>family of algorithms</strong>, encapsulate each one, and make them interchangeable. Strategy lets the algorithm vary independently from the clients that use it.</p>
+
+    <div class="highlight-box">
+      <strong>In one sentence:</strong> When an object can encode one of its behaviors as an object that can be swapped at runtime.
+    </div>
+
+    <h3>Problem It Solves</h3>
+    <p>Sometimes a class needs to support different behaviors (algorithms) that can change. Instead of using if/else chains or subclassing for every variant, Strategy externalises each algorithm into its own class.</p>
+
+    <h3>Structure</h3>
+    <div class="uml-diagram">
+      <svg viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg" font-family="'Source Code Pro', monospace" font-size="12">
+        <!-- Context -->
+        <rect x="10" y="60" width="160" height="60" rx="6" fill="#1c2230" stroke="#30363d" stroke-width="1.5"/>
+        <text x="90" y="84" fill="#f0a500" text-anchor="middle" font-weight="bold" font-size="13">Context</text>
+        <line x1="10" y1="92" x2="170" y2="92" stroke="#30363d" stroke-width="1"/>
+        <text x="90" y="108" fill="#8b949e" text-anchor="middle">contextInterface()</text>
+
+        <!-- Strategy (interface) -->
+        <rect x="280" y="30" width="180" height="70" rx="6" fill="#1c2230" stroke="#3fb68f" stroke-width="1.5"/>
+        <text x="370" y="52" fill="#3fb68f" text-anchor="middle" font-style="italic" font-size="11">«interface»</text>
+        <text x="370" y="68" fill="#fff" text-anchor="middle" font-weight="bold" font-size="13">Strategy</text>
+        <line x1="280" y1="76" x2="460" y2="76" stroke="#30363d" stroke-width="1"/>
+        <text x="370" y="92" fill="#8b949e" text-anchor="middle">algorithmInterface()</text>
+
+        <!-- Arrow context->strategy (aggregation) -->
+        <line x1="170" y1="90" x2="278" y2="70" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="4,2"/>
+        <polygon points="278,70 265,64 263,75" fill="#8b949e"/>
+        <text x="210" y="73" fill="#f0a500" font-size="10">strategy</text>
+
+        <!-- ConcreteStrategyA -->
+        <rect x="170" y="150" width="140" height="55" rx="6" fill="#1c2230" stroke="#30363d" stroke-width="1.5"/>
+        <text x="240" y="170" fill="#e05c2f" text-anchor="middle" font-weight="bold" font-size="12">ConcreteStratA</text>
+        <line x1="170" y1="178" x2="310" y2="178" stroke="#30363d" stroke-width="1"/>
+        <text x="240" y="194" fill="#8b949e" text-anchor="middle">algorithmInterface()</text>
+
+        <!-- ConcreteStrategyB -->
+        <rect x="325" y="150" width="140" height="55" rx="6" fill="#1c2230" stroke="#30363d" stroke-width="1.5"/>
+        <text x="395" y="170" fill="#e05c2f" text-anchor="middle" font-weight="bold" font-size="12">ConcreteStratB</text>
+        <line x1="325" y1="178" x2="465" y2="178" stroke="#30363d" stroke-width="1"/>
+        <text x="395" y="194" fill="#8b949e" text-anchor="middle">algorithmInterface()</text>
+
+        <!-- ConcreteStrategyC -->
+        <rect x="480" y="150" width="140" height="55" rx="6" fill="#1c2230" stroke="#30363d" stroke-width="1.5"/>
+        <text x="550" y="170" fill="#e05c2f" text-anchor="middle" font-weight="bold" font-size="12">ConcreteStratC</text>
+        <line x1="480" y1="178" x2="620" y2="178" stroke="#30363d" stroke-width="1"/>
+        <text x="550" y="194" fill="#8b949e" text-anchor="middle">algorithmInterface()</text>
+
+        <!-- Inheritance arrows -->
+        <line x1="240" y1="150" x2="330" y2="100" stroke="#3fb68f" stroke-width="1.5"/>
+        <line x1="395" y1="150" x2="370" y2="100" stroke="#3fb68f" stroke-width="1.5"/>
+        <line x1="550" y1="150" x2="410" y2="100" stroke="#3fb68f" stroke-width="1.5"/>
+        <polygon points="370,100 363,112 377,112" fill="none" stroke="#3fb68f" stroke-width="1.5"/>
+      </svg>
+    </div>
+
+    <h3>Key Participants</h3>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">Context</div>
+        <p>Maintains a reference to a Strategy object. Delegates the algorithm call to it.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">Strategy (interface)</div>
+        <p>Declares a common interface for all supported algorithms.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">ConcreteStrategy</div>
+        <p>Implements the algorithm using the Strategy interface.</p>
+      </div>
+    </div>
+
+    <h3>Real-Life Example</h3>
+    <p>A sorting object that can switch between <span class="tag">BubbleSort</span> <span class="tag">MergeSort</span> <span class="tag">QuickSort</span> strategies at runtime without changing the class that calls it.</p>
+
+    <div class="code-block"><pre>
+<span class="code-kw">interface</span> <span class="code-cls">SortStrategy</span> {
+    <span class="code-fn">sort</span>(<span class="code-cls">int</span>[] data);
+}
+
+<span class="code-kw">class</span> <span class="code-cls">BubbleSort</span> <span class="code-kw">implements</span> <span class="code-cls">SortStrategy</span> {
+    <span class="code-kw">public void</span> <span class="code-fn">sort</span>(<span class="code-cls">int</span>[] data) { <span class="code-cm">/* bubble sort logic */</span> }
+}
+
+<span class="code-kw">class</span> <span class="code-cls">Sorter</span> {  <span class="code-cm">// Context</span>
+    <span class="code-kw">private</span> <span class="code-cls">SortStrategy</span> strategy;
+    <span class="code-kw">void</span> <span class="code-fn">setStrategy</span>(<span class="code-cls">SortStrategy</span> s) { strategy = s; }
+    <span class="code-kw">void</span> <span class="code-fn">sort</span>(<span class="code-cls">int</span>[] data) { strategy.<span class="code-fn">sort</span>(data); }
+}</pre></div>
+  </div>
+</div>
+
+<!-- MINI QUIZ 2 -->
+<div class="quiz-section" id="quiz2">
+  <div class="quiz-header">
+    <div class="quiz-icon">🧠</div>
+    <div>
+      <h3>Mini Quiz — Strategy Pattern</h3>
+      <div class="quiz-count">3 questions</div>
+    </div>
+  </div>
+  <div id="mq2-content">
+    <div class="quiz-q">
+      <div class="q-num">Q1</div>
+      <div class="q-text">What is the main benefit of the Strategy pattern?</div>
+      <div class="options">
+        <button class="option-btn" onclick="selectMQ('mq2','q1','A',false,this)"><span class="opt-label">A</span>It ensures only one instance of a class is created</button>
+        <button class="option-btn" onclick="selectMQ('mq2','q1','B',true,this)"><span class="opt-label">B</span>It allows algorithms to be swapped independently of the clients that use them</button>
+        <button class="option-btn" onclick="selectMQ('mq2','q1','C',false,this)"><span class="opt-label">C</span>It creates complex objects step by step</button>
+        <button class="option-btn" onclick="selectMQ('mq2','q1','D',false,this)"><span class="opt-label">D</span>It provides a simplified interface to a complex subsystem</button>
+      </div>
+      <div class="feedback" id="mq2-q1-fb"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="q-num">Q2</div>
+      <div class="q-text">In the Strategy pattern, which component holds a reference to the strategy object?</div>
+      <div class="options">
+        <button class="option-btn" onclick="selectMQ('mq2','q2','A',true,this)"><span class="opt-label">A</span>Context</button>
+        <button class="option-btn" onclick="selectMQ('mq2','q2','B',false,this)"><span class="opt-label">B</span>ConcreteStrategy</button>
+        <button class="option-btn" onclick="selectMQ('mq2','q2','C',false,this)"><span class="opt-label">C</span>Observer</button>
+        <button class="option-btn" onclick="selectMQ('mq2','q2','D',false,this)"><span class="opt-label">D</span>Subject</button>
+      </div>
+      <div class="feedback" id="mq2-q2-fb"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="q-num">Q3</div>
+      <div class="q-text">Strategy pattern replaces the need for which bad practice when handling different behaviors?</div>
+      <div class="options">
+        <button class="option-btn" onclick="selectMQ('mq2','q3','A',false,this)"><span class="opt-label">A</span>Using interfaces</button>
+        <button class="option-btn" onclick="selectMQ('mq2','q3','B',false,this)"><span class="opt-label">B</span>Writing loops</button>
+        <button class="option-btn" onclick="selectMQ('mq2','q3','C',true,this)"><span class="opt-label">C</span>Long if/else chains or subclassing for every variant</button>
+        <button class="option-btn" onclick="selectMQ('mq2','q3','D',false,this)"><span class="opt-label">D</span>Using constructors</button>
+      </div>
+      <div class="feedback" id="mq2-q3-fb"></div>
+    </div>
+    <button class="quiz-submit-btn" id="mq2-submit" onclick="submitMQ('mq2',3)" disabled>Check Answers</button>
+    <div class="quiz-result" id="mq2-result"></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 3: OBSERVER PATTERN -->
+<!-- ============================================================ -->
+<div class="section" id="observer">
+  <div class="section-header">
+    <div class="section-icon">👁️</div>
+    <div>
+      <div class="section-num">SECTION 03</div>
+      <h2>The Observer Pattern</h2>
+    </div>
+  </div>
+  <div class="section-body">
+    <h3>Core Idea</h3>
+    <p>The Observer pattern (also known as <strong>Publish / Subscribe</strong>) defines a one-to-many dependency between objects. When one object (the <em>subject</em>) changes state, all its dependents (<em>observers</em>) are notified and updated automatically.</p>
+
+    <div class="highlight-box">
+      <strong>One-liner:</strong> When one object notifies a collection of other objects about changes.
+    </div>
+
+    <h3>Real-World Analogy</h3>
+    <p>Think of a <strong>newspaper subscription</strong>. When the publisher prints a new edition (state change), every subscriber (observer) gets their copy — automatically, without the publisher knowing who exactly reads it.</p>
+
+    <p>Or the <strong>Manager & Office Boy</strong> analogy from the slides: the office boy registers ("I'm here at your service"), and the manager calls whenever needed ("Hay, I need something"). The office boy doesn't poll — he waits to be called.</p>
+
+    <h3>Key Players</h3>
+    <div class="player-grid">
+      <div class="player-card subject">
+        <h4>Subject (Observable)</h4>
+        <ul>
+          <li>Holds list of observers</li>
+          <li>attach(Observer)</li>
+          <li>detach(Observer)</li>
+          <li>notify() — calls update() on each</li>
+        </ul>
+      </div>
+      <div class="player-card observer">
+        <h4>Observer (interface)</h4>
+        <ul>
+          <li>update() interface</li>
+          <li>Gets notified of changes</li>
+          <li>Pulls state from subject</li>
+        </ul>
+      </div>
+      <div class="player-card concrete">
+        <h4>ConcreteSubject</h4>
+        <ul>
+          <li>Stores subjectState</li>
+          <li>setState() / getState()</li>
+          <li>Calls notify() on change</li>
+        </ul>
+      </div>
+      <div class="player-card concrete">
+        <h4>ConcreteObserver</h4>
+        <ul>
+          <li>Implements update()</li>
+          <li>Stores observerState</li>
+          <li>Gets state from subject</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>UML Class Diagram</h3>
+    <div class="uml-diagram">
+      <svg viewBox="0 0 700 260" xmlns="http://www.w3.org/2000/svg" font-family="'Source Code Pro', monospace" font-size="12">
+        <!-- Subject -->
+        <rect x="20" y="20" width="190" height="80" rx="6" fill="#1c2230" stroke="#f0a500" stroke-width="1.5"/>
+        <text x="115" y="40" fill="#f0a500" text-anchor="middle" font-weight="bold" font-size="13">Subject</text>
+        <line x1="20" y1="48" x2="210" y2="48" stroke="#30363d" stroke-width="1"/>
+        <text x="115" y="63" fill="#8b949e" text-anchor="middle">attach(Observer)</text>
+        <text x="115" y="77" fill="#8b949e" text-anchor="middle">detach(Observer)</text>
+        <text x="115" y="91" fill="#8b949e" text-anchor="middle">notify()</text>
+
+        <!-- Observer (interface) -->
+        <rect x="480" y="20" width="180" height="65" rx="6" fill="#1c2230" stroke="#3fb68f" stroke-width="1.5"/>
+        <text x="570" y="40" fill="#3fb68f" text-anchor="middle" font-style="italic" font-size="11">«interface»</text>
+        <text x="570" y="56" fill="#fff" text-anchor="middle" font-weight="bold" font-size="13">Observer</text>
+        <line x1="480" y1="62" x2="660" y2="62" stroke="#30363d" stroke-width="1"/>
+        <text x="570" y="77" fill="#8b949e" text-anchor="middle">update()</text>
+
+        <!-- Arrow Subject --> Observer (uses) -->
+        <line x1="210" y1="55" x2="478" y2="52" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="4,2"/>
+        <polygon points="478,52 464,46 463,58" fill="#8b949e"/>
+        <text x="320" y="45" fill="#8b949e" font-size="10">observers (list)</text>
+
+        <!-- ConcreteSubject -->
+        <rect x="20" y="160" width="190" height="80" rx="6" fill="#1c2230" stroke="#e05c2f" stroke-width="1.5"/>
+        <text x="115" y="179" fill="#e05c2f" text-anchor="middle" font-weight="bold" font-size="12">ConcreteSubject</text>
+        <line x1="20" y1="186" x2="210" y2="186" stroke="#30363d" stroke-width="1"/>
+        <text x="115" y="200" fill="#8b949e" text-anchor="middle">subjectState</text>
+        <text x="115" y="215" fill="#8b949e" text-anchor="middle">getState()</text>
+        <text x="115" y="229" fill="#8b949e" text-anchor="middle">setState()</text>
+
+        <!-- ConcreteObserver -->
+        <rect x="480" y="160" width="180" height="80" rx="6" fill="#1c2230" stroke="#e05c2f" stroke-width="1.5"/>
+        <text x="570" y="179" fill="#e05c2f" text-anchor="middle" font-weight="bold" font-size="12">ConcreteObserver</text>
+        <line x1="480" y1="186" x2="660" y2="186" stroke="#30363d" stroke-width="1"/>
+        <text x="570" y="200" fill="#8b949e" text-anchor="middle">observerState</text>
+        <text x="570" y="215" fill="#8b949e" text-anchor="middle">update()</text>
+        <text x="570" y="229" fill="#3fb68f" text-anchor="middle" font-size="10">observerState = subject.getState()</text>
+
+        <!-- Inheritance arrows -->
+        <line x1="115" y1="160" x2="115" y2="100" stroke="#f0a500" stroke-width="1.5"/>
+        <polygon points="115,100 109,112 121,112" fill="none" stroke="#f0a500" stroke-width="1.5"/>
+
+        <line x1="570" y1="160" x2="570" y2="85" stroke="#3fb68f" stroke-width="1.5"/>
+        <polygon points="570,85 564,97 576,97" fill="none" stroke="#3fb68f" stroke-width="1.5"/>
+
+        <!-- observes arrow -->
+        <line x1="480" y1="200" x2="212" y2="200" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="4,2"/>
+        <polygon points="212,200 225,194 225,206" fill="#8b949e"/>
+        <text x="330" y="195" fill="#8b949e" font-size="10">observes subject</text>
+      </svg>
+    </div>
+
+    <h3>Sequence of Events</h3>
+    <ol class="steps">
+      <li>ConcreteObserver registers with ConcreteSubject via <code>attach(this)</code></li>
+      <li>Client calls <code>setState()</code> on ConcreteSubject</li>
+      <li>ConcreteSubject calls <code>notify()</code> — which loops over all attached observers</li>
+      <li>Each observer's <code>update()</code> is called</li>
+      <li>Each observer calls <code>subject.getState()</code> to fetch the new data</li>
+    </ol>
+
+    <h3>Observer in Java Swing</h3>
+    <p>In Java Swing, the Observer pattern is used extensively. <strong>Event listeners</strong> are observers. The <code>ActionListener</code> interface plays the role of Observer, and UI components (buttons, text fields) are the Subjects.</p>
+    <div class="code-block"><pre>
+<span class="code-cm">// Subject (button) registers the observer (listener)</span>
+button.<span class="code-fn">addActionListener</span>(<span class="code-kw">new</span> <span class="code-cls">GameListener</span>());
+
+<span class="code-cm">// Observer (listener)</span>
+<span class="code-kw">class</span> <span class="code-cls">GameListener</span> <span class="code-kw">implements</span> <span class="code-cls">ActionListener</span> {
+    <span class="code-kw">public void</span> <span class="code-fn">actionPerformed</span>(<span class="code-cls">ActionEvent</span> e) {
+        <span class="code-cm">// Reacts to button click (state change in subject)</span>
+        game.<span class="code-fn">makeMove</span>();
+    }
+}</pre></div>
+
+    <h3>Spreadsheet Example</h3>
+    <p>A classic example: one data model (Subject) drives three different views (Observers) — a bar chart, a pie chart, and a data table. When any cell changes, all three update automatically.</p>
+    <div class="info-box">
+      <strong>Subject:</strong> The spreadsheet data cells.<br>
+      <strong>Observers:</strong> Bar chart view, Pie chart view, Table view.<br>
+      When data changes → all charts refresh automatically.
+    </div>
+  </div>
+</div>
+
+<!-- MINI QUIZ 3 -->
+<div class="quiz-section" id="quiz3">
+  <div class="quiz-header">
+    <div class="quiz-icon">🧠</div>
+    <div>
+      <h3>Mini Quiz — Observer Pattern</h3>
+      <div class="quiz-count">4 questions</div>
+    </div>
+  </div>
+  <div id="mq3-content">
+    <div class="quiz-q">
+      <div class="q-num">Q1</div>
+      <div class="q-text">What is another well-known name for the Observer pattern?</div>
+      <div class="options">
+        <button class="option-btn" onclick="selectMQ('mq3','q1','A',false,this)"><span class="opt-label">A</span>Singleton / Factory</button>
+        <button class="option-btn" onclick="selectMQ('mq3','q1','B',true,this)"><span class="opt-label">B</span>Publish / Subscribe</button>
+        <button class="option-btn" onclick="selectMQ('mq3','q1','C',false,this)"><span class="opt-label">C</span>Command / Query</button>
+        <button class="option-btn" onclick="selectMQ('mq3','q1','D',false,this)"><span class="opt-label">D</span>Model / View</button>
+      </div>
+      <div class="feedback" id="mq3-q1-fb"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="q-num">Q2</div>
+      <div class="q-text">What does the Subject's <code>notify()</code> method do?</div>
+      <div class="options">
+        <button class="option-btn" onclick="selectMQ('mq3','q2','A',false,this)"><span class="opt-label">A</span>Creates a new observer and adds it to the list</button>
+        <button class="option-btn" onclick="selectMQ('mq3','q2','B',false,this)"><span class="opt-label">B</span>Sends an email notification to the developer</button>
+        <button class="option-btn" onclick="selectMQ('mq3','q2','C',true,this)"><span class="opt-label">C</span>Calls update() on each registered observer</button>
+        <button class="option-btn" onclick="selectMQ('mq3','q2','D',false,this)"><span class="opt-label">D</span>Removes all observers from the list</button>
+      </div>
+      <div class="feedback" id="mq3-q2-fb"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="q-num">Q3</div>
+      <div class="q-text">In Java Swing, which class/interface plays the role of the Observer?</div>
+      <div class="options">
+        <button class="option-btn" onclick="selectMQ('mq3','q3','A',false,this)"><span class="opt-label">A</span>JFrame</button>
+        <button class="option-btn" onclick="selectMQ('mq3','q3','B',false,this)"><span class="opt-label">B</span>JButton</button>
+        <button class="option-btn" onclick="selectMQ('mq3','q3','C',true,this)"><span class="opt-label">C</span>ActionListener</button>
+        <button class="option-btn" onclick="selectMQ('mq3','q3','D',false,this)"><span class="opt-label">D</span>JPanel</button>
+      </div>
+      <div class="feedback" id="mq3-q3-fb"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="q-num">Q4</div>
+      <div class="q-text">After an observer's <code>update()</code> is called, what does it typically do next?</div>
+      <div class="options">
+        <button class="option-btn" onclick="selectMQ('mq3','q4','A',false,this)"><span class="opt-label">A</span>Detaches itself from the subject</button>
+        <button class="option-btn" onclick="selectMQ('mq3','q4','B',false,this)"><span class="opt-label">B</span>Creates a new subject</button>
+        <button class="option-btn" onclick="selectMQ('mq3','q4','C',true,this)"><span class="opt-label">C</span>Calls getState() on the subject to retrieve the new data</button>
+        <button class="option-btn" onclick="selectMQ('mq3','q4','D',false,this)"><span class="opt-label">D</span>Calls notify() again to chain updates</button>
+      </div>
+      <div class="feedback" id="mq3-q4-fb"></div>
+    </div>
+    <button class="quiz-submit-btn" id="mq3-submit" onclick="submitMQ('mq3',4)" disabled>Check Answers</button>
+    <div class="quiz-result" id="mq3-result"></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 4: MVC -->
+<!-- ============================================================ -->
+<div class="section" id="mvc">
+  <div class="section-header">
+    <div class="section-icon">🏛️</div>
+    <div>
+      <div class="section-num">SECTION 04</div>
+      <h2>Model-View-Controller (MVC)</h2>
+    </div>
+  </div>
+  <div class="section-body">
+    <h3>What is MVC?</h3>
+    <p>MVC is an <strong>Architectural Pattern</strong> — not a low-level design solution like Strategy or Observer. It concerns the overall structure of an interactive application and how it is divided into meaningful parts. It predates the GoF patterns.</p>
+
+    <div class="info-box">
+      <strong>MVC = Model + View + Controller</strong><br>
+      Three separate components, usually implemented as separate classes, each with a distinct responsibility.
+    </div>
+
+    <h3>The Three Components</h3>
+    <div class="flow">
+      <div class="flow-box model">
+        <div class="fb-label">Data & Logic</div>
+        <div class="fb-name">Model</div>
+      </div>
+      <div class="flow-arrow">⟷</div>
+      <div class="flow-box ctrl">
+        <div class="fb-label">Mediator</div>
+        <div class="fb-name">Controller</div>
+      </div>
+      <div class="flow-arrow">⟷</div>
+      <div class="flow-box view">
+        <div class="fb-label">Presentation</div>
+        <div class="fb-name">View</div>
+      </div>
+    </div>
+
+    <h3>Model — The "Brain"</h3>
+    <div class="highlight-box">
+      The Model holds <strong>data, business logic, rules, and strategies</strong>. It is the internal representation of the application state.
+    </div>
+    <p>Responsibilities:</p>
+    <ul class="steps">
+      <li>Provide access to the <strong>state</strong> of the system (getters)</li>
+      <li>Provide access to the system's <strong>functionality</strong> (business methods)</li>
+      <li><strong>Notify</strong> registered views (observers) that its state has changed</li>
+    </ul>
+    <p>The Model is the <strong>Observable / Subject</strong> in Observer pattern terms.</p>
+
+    <h3>View — The "Face"</h3>
+    <div class="highlight-box">
+      The View <strong>displays the state of the model</strong> to the user and usually provides UI components that allow the user to interact.
+    </div>
+    <p>The View is the <strong>Observer</strong>. It registers with the Model to be notified of changes. A single Model can have <strong>multiple simultaneous views</strong> (e.g., a table view and a chart view of the same data).</p>
+
+    <h3>Controller — The "Bridge"</h3>
+    <div class="highlight-box">
+      The Controller <strong>mediates between View and Model</strong>. It accepts user input and sends messages to the Model, which may then notify its observers.
+    </div>
+    <p>Responsibilities: accepts button clicks, key presses, mouse movements, sends appropriate messages to the Model and View. In Java, <strong>Listeners are Controllers</strong> — they are also observers of the View.</p>
+
+    <h3>Architecture Diagram</h3>
+    <div class="uml-diagram">
+      <svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg" font-family="'Source Code Pro', monospace" font-size="12">
+        <!-- Model -->
+        <rect x="220" y="20" width="180" height="70" rx="8" fill="#1c2230" stroke="#e05c2f" stroke-width="2"/>
+        <text x="310" y="45" fill="#e05c2f" text-anchor="middle" font-weight="bold" font-size="14">Model</text>
+        <line x1="220" y1="52" x2="400" y2="52" stroke="#30363d" stroke-width="1"/>
+        <text x="310" y="65" fill="#8b949e" text-anchor="middle">business logic</text>
+        <text x="310" y="80" fill="#8b949e" text-anchor="middle">data &amp; state</text>
+
+        <!-- View -->
+        <rect x="420" y="150" width="180" height="70" rx="8" fill="#1c2230" stroke="#3fb68f" stroke-width="2"/>
+        <text x="510" y="175" fill="#3fb68f" text-anchor="middle" font-weight="bold" font-size="14">View</text>
+        <line x1="420" y1="182" x2="600" y2="182" stroke="#30363d" stroke-width="1"/>
+        <text x="510" y="195" fill="#8b949e" text-anchor="middle">model representation</text>
+        <text x="510" y="210" fill="#8b949e" text-anchor="middle">user interface</text>
+
+        <!-- Controller -->
+        <rect x="20" y="150" width="180" height="70" rx="8" fill="#1c2230" stroke="#f0a500" stroke-width="2"/>
+        <text x="110" y="175" fill="#f0a500" text-anchor="middle" font-weight="bold" font-size="14">Controller</text>
+        <line x1="20" y1="182" x2="200" y2="182" stroke="#30363d" stroke-width="1"/>
+        <text x="110" y="195" fill="#8b949e" text-anchor="middle">user interaction</text>
+        <text x="110" y="210" fill="#8b949e" text-anchor="middle">event handling</text>
+
+        <!-- User -->
+        <ellipse cx="110" cy="262" rx="45" ry="14" fill="#1c2230" stroke="#30363d" stroke-width="1"/>
+        <text x="110" y="266" fill="#8b949e" text-anchor="middle" font-size="11">User</text>
+
+        <!-- Arrows -->
+        <!-- Model -> View (Update / Notify) -->
+        <path d="M400 55 Q520 55 510 148" fill="none" stroke="#3fb68f" stroke-width="1.5" marker-end="url(#arrowG)"/>
+        <text x="490" y="95" fill="#3fb68f" font-size="10">notify / update</text>
+
+        <!-- View -> Controller (User Actions) -->
+        <path d="M420 195 L202 195" fill="none" stroke="#f0a500" stroke-width="1.5" marker-end="url(#arrowY)"/>
+        <text x="285" y="188" fill="#f0a500" font-size="10">user actions</text>
+
+        <!-- Controller -> Model (Set State) -->
+        <path d="M110 150 Q110 55 218 55" fill="none" stroke="#e05c2f" stroke-width="1.5" marker-end="url(#arrowR)"/>
+        <text x="118" y="95" fill="#e05c2f" font-size="10">set state</text>
+
+        <!-- Model -> Controller (Get State) -->
+        <path d="M222 65 Q150 65 150 148" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="4,2"/>
+        <text x="148" y="115" fill="#8b949e" font-size="10">get state</text>
+
+        <!-- User -> Controller -->
+        <line x1="110" y1="248" x2="110" y2="222" stroke="#f0a500" stroke-width="1.5" marker-end="url(#arrowY)"/>
+
+        <!-- Defs -->
+        <defs>
+          <marker id="arrowG" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L6,3 z" fill="#3fb68f"/>
+          </marker>
+          <marker id="arrowY" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L6,3 z" fill="#f0a500"/>
+          </marker>
+          <marker id="arrowR" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L6,3 z" fill="#e05c2f"/>
+          </marker>
+        </defs>
+      </svg>
+    </div>
+
+    <h3>Benefits of MVC</h3>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">🔍 Clarity of Design</div>
+        <p>Separation of concerns makes code easier to implement, read, and maintain.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">🧩 Modularity</div>
+        <p>Changes to one component don't affect others. Teams can develop Model, View, and Controller in parallel once interfaces are agreed.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">👁️ Multiple Views</div>
+        <p>One Model can power many views simultaneously — spreadsheet + chart + pivot table all from the same data.</p>
+      </div>
+    </div>
+
+    <div class="warn-box">
+      <strong>Golden Rule:</strong> Never mix Model code with GUI/View code! The Model must remain completely independent of how it is displayed.
+    </div>
+
+    <h3>MVC in a TicTacToe Game</h3>
+    <div class="code-block"><pre>
+<span class="code-cm">// Model</span>
+<span class="code-kw">class</span> <span class="code-cls">TTTGame</span> { <span class="code-cm">/* board state, win logic */</span> }
+
+<span class="code-cm">// Views (both observe the Game model)</span>
+<span class="code-kw">class</span> <span class="code-cls">TextFieldView</span>  { <span class="code-cm">/* shows board as text */</span> }
+<span class="code-kw">class</span> <span class="code-cls">DrawingView</span>     { <span class="code-cm">/* shows board as graphics */</span> }
+
+<span class="code-cm">// Controllers (listen to view events, update model)</span>
+<span class="code-kw">class</span> <span class="code-cls">MouseListener</span>   <span class="code-kw">implements</span> <span class="code-cls">MouseListener</span>  { }
+<span class="code-kw">class</span> <span class="code-cls">ActionListener</span>  <span class="code-kw">implements</span> <span class="code-cls">ActionListener</span> { }</pre></div>
+
+    <h3>Combining Controller and View</h3>
+    <p>Sometimes, especially in small programs, the Controller and View are combined into one class when they are tightly interdependent. However, <strong>the Model must always remain independent</strong>.</p>
+
+    <h3>MVC Variants (Web)</h3>
+    <p>Most web frameworks use MVC variations. Sun (Oracle) officially recommends MVC as the architectural pattern for interactive web-tier applications. Examples: Spring MVC, Rails, Django, ASP.NET MVC.</p>
+  </div>
+</div>
+
+<!-- MINI QUIZ 4 -->
+<div class="quiz-section" id="quiz4">
+  <div class="quiz-header">
+    <div class="quiz-icon">🧠</div>
+    <div>
+      <h3>Mini Quiz — MVC Architecture</h3>
+      <div class="quiz-count">4 questions</div>
+    </div>
+  </div>
+  <div id="mq4-content">
+    <div class="quiz-q">
+      <div class="q-num">Q1</div>
+      <div class="q-text">In MVC, the Model acts as which role in the Observer pattern?</div>
+      <div class="options">
+        <button class="option-btn" onclick="selectMQ('mq4','q1','A',false,this)"><span class="opt-label">A</span>Observer</button>
+        <button class="option-btn" onclick="selectMQ('mq4','q1','B',true,this)"><span class="opt-label">B</span>Observable / Subject</button>
+        <button class="option-btn" onclick="selectMQ('mq4','q1','C',false,this)"><span class="opt-label">C</span>Controller</button>
+        <button class="option-btn" onclick="selectMQ('mq4','q1','D',false,this)"><span class="opt-label">D</span>Listener</button>
+      </div>
+      <div class="feedback" id="mq4-q1-fb"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="q-num">Q2</div>
+      <div class="q-text">Which MVC component is responsible for accepting user input like button clicks and key presses?</div>
+      <div class="options">
+        <button class="option-btn" onclick="selectMQ('mq4','q2','A',false,this)"><span class="opt-label">A</span>Model</button>
+        <button class="option-btn" onclick="selectMQ('mq4','q2','B',false,this)"><span class="opt-label">B</span>View</button>
+        <button class="option-btn" onclick="selectMQ('mq4','q2','C',true,this)"><span class="opt-label">C</span>Controller</button>
+        <button class="option-btn" onclick="selectMQ('mq4','q2','D',false,this)"><span class="opt-label">D</span>Subject</button>
+      </div>
+      <div class="feedback" id="mq4-q2-fb"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="q-num">Q3</div>
+      <div class="q-text">What is the key rule that must NEVER be violated in MVC?</div>
+      <div class="options">
+        <button class="option-btn" onclick="selectMQ('mq4','q3','A',false,this)"><span class="opt-label">A</span>The View must never be updated more than once per second</button>
+        <button class="option-btn" onclick="selectMQ('mq4','q3','B',false,this)"><span class="opt-label">B</span>The Controller must be a singleton</button>
+        <button class="option-btn" onclick="selectMQ('mq4','q3','C',true,this)"><span class="opt-label">C</span>Never mix Model code with GUI/View code</button>
+        <button class="option-btn" onclick="selectMQ('mq4','q3','D',false,this)"><span class="opt-label">D</span>The Model must only have one View</button>
+      </div>
+      <div class="feedback" id="mq4-q3-fb"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="q-num">Q4</div>
+      <div class="q-text">What is a key benefit of MVC's "multiple views" capability?</div>
+      <div class="options">
+        <button class="option-btn" onclick="selectMQ('mq4','q4','A',false,this)"><span class="opt-label">A</span>It makes the model run faster</button>
+        <button class="option-btn" onclick="selectMQ('mq4','q4','B',true,this)"><span class="opt-label">B</span>One model can power multiple displays (e.g., table + chart) simultaneously</button>
+        <button class="option-btn" onclick="selectMQ('mq4','q4','C',false,this)"><span class="opt-label">C</span>It reduces the number of classes needed</button>
+        <button class="option-btn" onclick="selectMQ('mq4','q4','D',false,this)"><span class="opt-label">D</span>It removes the need for a Controller</button>
+      </div>
+      <div class="feedback" id="mq4-q4-fb"></div>
+    </div>
+    <button class="quiz-submit-btn" id="mq4-submit" onclick="submitMQ('mq4',4)" disabled>Check Answers</button>
+    <div class="quiz-result" id="mq4-result"></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 5: MVP -->
+<!-- ============================================================ -->
+<div class="section" id="mvp">
+  <div class="section-header">
+    <div class="section-icon">🔄</div>
+    <div>
+      <div class="section-num">SECTION 05</div>
+      <h2>MVP — Model View Presenter</h2>
+    </div>
+  </div>
+  <div class="section-body">
+    <h3>MVP: An Evolution of MVC</h3>
+    <p>MVP is an updated variation of MVC where the <strong>Presenter</strong> replaces the Controller as the mediating component. The Presenter communicates directly with both the View and the Model, making it easier to test UI logic independently.</p>
+
+    <div class="flow">
+      <div class="flow-box model">
+        <div class="fb-label">Data</div>
+        <div class="fb-name">Model</div>
+      </div>
+      <div class="flow-arrow">⟷</div>
+      <div class="flow-box ctrl">
+        <div class="fb-label">Communicates with both</div>
+        <div class="fb-name">Presenter</div>
+      </div>
+      <div class="flow-arrow">⟷</div>
+      <div class="flow-box view">
+        <div class="fb-label">Representation</div>
+        <div class="fb-name">View</div>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <strong>Key difference:</strong> In MVC, the View can talk directly to the Model. In MVP, all communication between Model and View goes through the Presenter, making the View more "passive" (dumb view).
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">MVC</div>
+        <p>View can directly observe the Model. Controller handles input.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">MVP</div>
+        <p>View is passive. All Model↔View interaction goes through the Presenter. Easier to unit test.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MINI QUIZ 5 -->
+<div class="quiz-section" id="quiz5">
+  <div class="quiz-header">
+    <div class="quiz-icon">🧠</div>
+    <div>
+      <h3>Mini Quiz — MVP & Review</h3>
+      <div class="quiz-count">3 questions</div>
+    </div>
+  </div>
+  <div id="mq5-content">
+    <div class="quiz-q">
+      <div class="q-num">Q1</div>
+      <div class="q-text">In MVP, what replaces the Controller from MVC?</div>
+      <div class="options">
+        <button class="option-btn" onclick="selectMQ('mq5','q1','A',false,this)"><span class="opt-label">A</span>Provider</button>
+        <button class="option-btn" onclick="selectMQ('mq5','q1','B',true,this)"><span class="opt-label">B</span>Presenter</button>
+        <button class="option-btn" onclick="selectMQ('mq5','q1','C',false,this)"><span class="opt-label">C</span>Publisher</button>
+        <button class="option-btn" onclick="selectMQ('mq5','q1','D',false,this)"><span class="opt-label">D</span>Proxy</button>
+      </div>
+      <div class="feedback" id="mq5-q1-fb"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="q-num">Q2</div>
+      <div class="q-text">Which pattern do both Strategy and Observer belong to in the GoF classification?</div>
+      <div class="options">
+        <button class="option-btn" onclick="selectMQ('mq5','q2','A',false,this)"><span class="opt-label">A</span>Creational</button>
+        <button class="option-btn" onclick="selectMQ('mq5','q2','B',false,this)"><span class="opt-label">B</span>Structural</button>
+        <button class="option-btn" onclick="selectMQ('mq5','q2','C',true,this)"><span class="opt-label">C</span>Behavioral</button>
+        <button class="option-btn" onclick="selectMQ('mq5','q2','D',false,this)"><span class="opt-label">D</span>Architectural</button>
+      </div>
+      <div class="feedback" id="mq5-q2-fb"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="q-num">Q3</div>
+      <div class="q-text">MVC is described as an "architectural pattern" rather than a design pattern because…</div>
+      <div class="options">
+        <button class="option-btn" onclick="selectMQ('mq5','q3','A',false,this)"><span class="opt-label">A</span>It was invented after the GoF book</button>
+        <button class="option-btn" onclick="selectMQ('mq5','q3','B',false,this)"><span class="opt-label">B</span>It uses more than 3 classes</button>
+        <button class="option-btn" onclick="selectMQ('mq5','q3','C',true,this)"><span class="opt-label">C</span>It concerns the overall structure of an entire application, not a low-level design solution</button>
+        <button class="option-btn" onclick="selectMQ('mq5','q3','D',false,this)"><span class="opt-label">D</span>It cannot be implemented in Java</button>
+      </div>
+      <div class="feedback" id="mq5-q3-fb"></div>
+    </div>
+    <button class="quiz-submit-btn" id="mq5-submit" onclick="submitMQ('mq5',3)" disabled>Check Answers</button>
+    <div class="quiz-result" id="mq5-result"></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- FINAL EXAM — 30 QUESTIONS -->
+<!-- ============================================================ -->
+<div class="exam-section" id="final-exam">
+  <div class="exam-hero">
+    <h2>📝 Final Exam</h2>
+    <p>Lecture 13 — Observer Pattern & MVC Architecture</p>
+    <div class="exam-meta">
+      <span>30 Questions</span>
+      <span>Multiple Choice</span>
+      <span>All Topics</span>
+    </div>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="exam-progress" style="width:0%"></div></div>
+
+  <div id="exam-questions"></div>
+
+  <button class="submit-exam-btn" id="exam-submit-btn" onclick="submitExam()" disabled>
+    Submit Final Exam
+  </button>
+
+  <div class="exam-results" id="exam-results"></div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// ============================================================
+// MINI QUIZ ENGINE
+// ============================================================
+const mq = {};
+
+function selectMQ(quizId, qId, choice, correct, btn) {
+  const key = quizId + '-' + qId;
+  if (mq[key] && mq[key].answered) return;
+  if (!mq[key]) mq[key] = {};
+  mq[key].correct = correct;
+  mq[key].answered = true;
+
+  const container = btn.closest('.quiz-q');
+  const btns = container.querySelectorAll('.option-btn');
+  btns.forEach(b => {
+    b.disabled = true;
+    const isCorrect = b.onclick.toString().includes('true');
+    if (isCorrect) b.classList.add('correct');
+  });
+  if (!correct) btn.classList.add('wrong');
+
+  const fb = document.getElementById(quizId + '-' + qId + '-fb');
+  if (fb) {
+    fb.textContent = correct ? '✅ Correct! Well done.' : '❌ Incorrect. The highlighted option is the correct answer.';
+    fb.className = 'feedback ' + (correct ? 'correct' : 'wrong');
+  }
+
+  checkMQReady(quizId);
+}
+
+function checkMQReady(quizId) {
+  const btn = document.getElementById(quizId + '-submit');
+  if (!btn) return;
+  const numQ = parseInt(btn.getAttribute('onclick').match(/\d+/)[0]);
+  let answered = 0;
+  for (let i = 1; i <= numQ; i++) {
+    if (mq[quizId + '-q' + i] && mq[quizId + '-q' + i].answered) answered++;
+  }
+  if (answered === numQ) btn.disabled = false;
+}
+
+function submitMQ(quizId, numQ) {
+  let correct = 0;
+  for (let i = 1; i <= numQ; i++) {
+    const k = quizId + '-q' + i;
+    if (mq[k] && mq[k].correct) correct++;
+  }
+  const el = document.getElementById(quizId + '-result');
+  const pct = Math.round(correct/numQ*100);
+  el.className = 'quiz-result show ' + (pct >= 70 ? 'good' : pct >= 50 ? 'ok' : 'bad');
+  el.innerHTML = (pct >= 70 ? '🎉' : pct >= 50 ? '👍' : '📚') +
+    ` &nbsp; <strong>${correct}/${numQ}</strong> correct (${pct}%) — ` +
+    (pct >= 70 ? 'Great job! Move on.' : pct >= 50 ? 'Good, review the section again.' : 'Re-read this section carefully.');
+  document.getElementById(quizId + '-submit').disabled = true;
+}
+
+// ============================================================
+// FINAL EXAM
+// ============================================================
+const examQuestions = [
+  // Design Patterns General
+  { q: "Design patterns were popularized by the 'Gang of Four' book. What did they catalogue?", opts: ["10 patterns in 2 families","23 patterns in 3 families","15 patterns in 1 family","30 patterns in 4 families"], ans: 1 },
+  { q: "Which of the following is NOT a GoF Creational pattern?", opts: ["Factory Method","Singleton","Observer","Builder"], ans: 2 },
+  { q: "What does a design pattern primarily provide?", opts: ["A complete code file to copy into your project","A reusable solution template for a recurring design problem","A UML tool","A programming language syntax extension"], ans: 1 },
+  { q: "Which GoF category deals with communication between objects?", opts: ["Creational","Structural","Behavioral","Architectural"], ans: 2 },
+  { q: "Decorator and Facade are examples of which GoF pattern family?", opts: ["Creational","Structural","Behavioral","Compositional"], ans: 1 },
+
+  // Strategy Pattern
+  { q: "The Strategy pattern's main purpose is to:", opts: ["Ensure only one instance of a class is created","Allow algorithms to be swapped independently of the clients that use them","Add responsibilities to objects dynamically","Provide a simplified interface to a complex subsystem"], ans: 1 },
+  { q: "In the Strategy pattern, which component delegates algorithm execution to a strategy object?", opts: ["ConcreteStrategy","Observer","Context","Subject"], ans: 2 },
+  { q: "All ConcreteStrategy classes must implement:", opts: ["A common Observer interface","A common AlgorithmInterface defined by the Strategy interface","The attach() and detach() methods","The update() method"], ans: 1 },
+  { q: "Can the Context change its strategy at runtime?", opts: ["No, it is set at compile-time only","Yes, strategies can be swapped at runtime","Only by creating a new Context object","Only if the language supports reflection"], ans: 1 },
+  { q: "Which problem does the Strategy pattern primarily solve?", opts: ["Object creation with many steps","Multiple inheritance conflicts","Allowing different behaviors without changing the class of an object","Composing objects into tree structures"], ans: 2 },
+
+  // Observer Pattern
+  { q: "The Observer pattern is also known as:", opts: ["Factory / Builder","Publish / Subscribe","Command / Query","Decorator / Facade"], ans: 1 },
+  { q: "What relationship does the Observer pattern define?", opts: ["One-to-one","Many-to-many","One-to-many","Many-to-one"], ans: 2 },
+  { q: "What does the Subject's attach() method do?", opts: ["Calls update() on all observers","Removes an observer from the list","Adds an observer to the list","Notifies all observers"], ans: 2 },
+  { q: "When the ConcreteSubject's state changes, what does it call?", opts: ["attach()","detach()","notify()","subscribe()"], ans: 2 },
+  { q: "After update() is called on a ConcreteObserver, it typically calls:", opts: ["notify() to chain updates","detach() to unregister","subject.getState() to get the new data","attach() to re-register"], ans: 2 },
+  { q: "In the Observer pattern, what does the Subject maintain?", opts: ["A single observer reference","A collection (list) of observers","A reference to the Controller","A copy of each observer's state"], ans: 1 },
+  { q: "In a Java Swing TicTacToe game, which class represents the Subject (Observable)?", opts: ["JFrame","ActionListener","TTTGame","JButton"], ans: 2 },
+  { q: "In Java Swing, Listeners implement which role in the Observer pattern?", opts: ["Subject","ConcreteSubject","Observer","ConcreteSubject and Observer simultaneously"], ans: 2 },
+  { q: "In the spreadsheet analogy, what are the pie chart and bar chart?", opts: ["Subjects","Controllers","Models","Observers"], ans: 3 },
+  { q: "Which method in the Observer interface must ConcreteObservers implement?", opts: ["attach()","notify()","update()","subscribe()"], ans: 2 },
+
+  // MVC Architecture
+  { q: "MVC stands for:", opts: ["Model-View-Command","Model-View-Controller","Mediator-View-Controller","Model-View-Compositor"], ans: 1 },
+  { q: "How is MVC different from Strategy and Observer?", opts: ["MVC is a low-level design solution","MVC is concerned with the architecture/structure of an entire application","MVC was invented by the GoF","MVC applies only to databases"], ans: 1 },
+  { q: "In MVC, the Model plays which role from the Observer pattern?", opts: ["Observer","Concrete Observer","Observable / Subject","Controller"], ans: 2 },
+  { q: "In MVC, the View plays which role from the Observer pattern?", opts: ["Subject","Observable","Observer","Presenter"], ans: 2 },
+  { q: "What is the Controller's primary responsibility in MVC?", opts: ["Storing business data","Displaying the model to the user","Accepting user input and mediating between View and Model","Running background threads"], ans: 2 },
+  { q: "Which of the following is a key benefit of MVC?", opts: ["All three components must always be in one class","The Model can be replaced without affecting the View","Multiple Views can display the same Model simultaneously","The Controller must be a singleton"], ans: 2 },
+  { q: "In Java MVC, what plays the role of Controller?", opts: ["JFrame","The Model class","Listeners (e.g., ActionListener)","Interfaces"], ans: 2 },
+  { q: "In MVP (Model-View-Presenter), what replaces the Controller?", opts: ["Provider","Publisher","Presenter","Proxy"], ans: 2 },
+  { q: "What is the golden rule of MVC design?", opts: ["The View must be a singleton","Never mix Model code with GUI/View code","The Controller must extend the Model","The View must have direct access to the database"], ans: 1 },
+  { q: "When can the Controller and View be combined in MVC?", opts: ["Never — they must always be separate","Always — they should be in one class","In small programs where they are very interdependent, while the Model remains independent","Only in web applications"], ans: 2 }
+];
+
+// State
+const examState = { answers: new Array(30).fill(null), submitted: false };
+
+function buildExam() {
+  const container = document.getElementById('exam-questions');
+  examQuestions.forEach((q, i) => {
+    const div = document.createElement('div');
+    div.className = 'exam-q';
+    div.id = 'eq-' + i;
+    div.innerHTML = `
+      <div class="q-num">Q${i+1} / 30</div>
+      <div class="q-text">${q.q}</div>
+      <div class="options" id="eq-opts-${i}">
+        ${q.opts.map((opt, j) => `
+          <button class="option-btn" id="eq-btn-${i}-${j}" onclick="selectExam(${i},${j})">
+            <span class="opt-label">${['A','B','C','D'][j]}</span>${opt}
+          </button>`).join('')}
+      </div>`;
+    container.appendChild(div);
+  });
+}
+
+function selectExam(qi, choice) {
+  if (examState.submitted) return;
+  examState.answers[qi] = choice;
+
+  // Update UI for this question
+  for (let j = 0; j < 4; j++) {
+    const b = document.getElementById('eq-btn-' + qi + '-' + j);
+    if (b) {
+      b.style.borderColor = j === choice ? 'var(--accent)' : '';
+      b.style.color = j === choice ? 'var(--accent)' : '';
+      b.style.background = j === choice ? 'rgba(240,165,0,0.08)' : '';
+    }
+  }
+
+  // Update progress
+  const answered = examState.answers.filter(a => a !== null).length;
+  document.getElementById('exam-progress').style.width = (answered/30*100) + '%';
+
+  const submitBtn = document.getElementById('exam-submit-btn');
+  if (answered === 30) submitBtn.disabled = false;
+}
+
+function submitExam() {
+  if (examState.submitted) return;
+  examState.submitted = true;
+  document.getElementById('exam-submit-btn').disabled = true;
+
+  let correct = 0;
+  const wrongList = [];
+
+  examQuestions.forEach((q, i) => {
+    const chosen = examState.answers[i];
+    const isCorrect = chosen === q.ans;
+    if (isCorrect) {
+      correct++;
+    } else {
+      wrongList.push({ i, q: q.q, chosen, correct: q.ans, opts: q.opts });
+    }
+
+    // Colour buttons
+    for (let j = 0; j < q.opts.length; j++) {
+      const b = document.getElementById('eq-btn-' + i + '-' + j);
+      if (!b) continue;
+      b.disabled = true;
+      b.style.borderColor = '';
+      b.style.color = '';
+      b.style.background = '';
+      if (j === q.ans) { b.classList.add('correct'); }
+      else if (j === chosen && chosen !== q.ans) { b.classList.add('wrong'); }
+    }
+  });
+
+  const pct = Math.round(correct/30*100);
+  let grade, gradeCls;
+  if (pct >= 90) { grade = 'A+  Excellent!'; gradeCls = 'correct'; }
+  else if (pct >= 80) { grade = 'A  Very Good'; gradeCls = 'correct'; }
+  else if (pct >= 70) { grade = 'B  Good'; gradeCls = 'correct'; }
+  else if (pct >= 60) { grade = 'C  Acceptable'; gradeCls = 'ok'; }
+  else { grade = 'F  Needs Review'; gradeCls = 'wrong'; }
+
+  const el = document.getElementById('exam-results');
+  el.className = 'exam-results show';
+  el.style.background = pct >= 70 ? 'rgba(63,182,143,0.06)' : 'rgba(224,92,47,0.06)';
+  el.style.border = '1px solid ' + (pct >= 70 ? 'rgba(63,182,143,0.2)' : 'rgba(224,92,47,0.2)');
+
+  let reviewHTML = '';
+  if (wrongList.length > 0) {
+    reviewHTML = '<div class="review-list"><h3 style="color:var(--accent2);border-color:rgba(224,92,47,0.2);margin-bottom:12px;">Questions to Review</h3>';
+    wrongList.forEach(w => {
+      const yourAns = w.chosen !== null ? w.opts[w.chosen] : 'Not answered';
+      const correctAns = w.opts[w.correct];
+      reviewHTML += `
+        <div class="review-item wrong">
+          <span class="ri-icon">✗</span>
+          <div class="ri-text">
+            <strong>Q${w.i+1}: ${w.q}</strong>
+            <span class="ri-answer">Your answer: "${yourAns}" &nbsp;|&nbsp; Correct: "${correctAns}"</span>
+          </div>
+        </div>`;
+    });
+    reviewHTML += '</div>';
+  } else {
+    reviewHTML = '<div style="color:var(--correct);font-size:14px;margin-top:14px;">🎯 Perfect score! You answered all questions correctly.</div>';
+  }
+
+  el.innerHTML = `
+    <div class="exam-score" style="color:${pct>=70?'var(--correct)':'var(--accent2)'}">${correct}/30</div>
+    <div class="exam-grade" style="color:${pct>=70?'var(--correct)':'var(--accent2)'}">${grade}</div>
+    <p style="color:var(--muted);font-size:14px">${pct}% — ${30-correct} question${30-correct!==1?'s':''} incorrect</p>
+    <div class="exam-breakdown">
+      <div class="eb-item"><div class="eb-val" style="color:var(--correct)">${correct}</div><div class="eb-lbl">Correct</div></div>
+      <div class="eb-item"><div class="eb-val" style="color:var(--accent2)">${30-correct}</div><div class="eb-lbl">Incorrect</div></div>
+      <div class="eb-item"><div class="eb-val" style="color:var(--accent)">${pct}%</div><div class="eb-lbl">Score</div></div>
+    </div>
+    ${reviewHTML}
+    <button class="restart-btn" onclick="restartExam()">🔄 Restart Exam</button>`;
+
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function restartExam() {
+  examState.answers.fill(null);
+  examState.submitted = false;
+  document.getElementById('exam-questions').innerHTML = '';
+  document.getElementById('exam-results').className = 'exam-results';
+  document.getElementById('exam-progress').style.width = '0%';
+  document.getElementById('exam-submit-btn').disabled = true;
+  buildExam();
+  document.getElementById('final-exam').scrollIntoView({ behavior: 'smooth' });
+}
+
+// Init
+buildExam();
+</script>
+</body>
+</html>

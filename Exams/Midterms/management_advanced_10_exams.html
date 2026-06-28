@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Management — 10 Advanced Exams</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky:#e8f4fd;--sky2:#d0e9f9;--sky3:#b8ddf5;
+  --cream:#faf7f2;--cream2:#f3ede3;
+  --blue:#2980b9;--blue2:#1a6fa8;--blue3:#0d5a8e;
+  --sand:#c9a96e;
+  --text:#1a2733;--text2:#3d5a6e;--text3:#7a9aad;
+  --border:#c5ddef;--border2:#a8ccde;
+  --correct:#1a7a4a;--correct-bg:#d4f0e2;
+  --wrong:#b83232;--wrong-bg:#fae0e0;
+  --shadow:0 2px 16px rgba(41,128,185,.10);
+  --shadow2:0 6px 32px rgba(41,128,185,.18);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:linear-gradient(160deg,var(--sky) 0%,var(--cream) 55%,var(--sky2) 100%);min-height:100vh;color:var(--text);}
+
+/* HEADER */
+.hdr{background:linear-gradient(135deg,#0d5a8e 0%,#1a6fa8 45%,#2980b9 80%,#3498db 100%);padding:52px 24px 44px;text-align:center;position:relative;overflow:hidden;}
+.hdr::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(255,255,255,.07) 0%,transparent 55%),radial-gradient(ellipse at 80% 30%,rgba(255,255,255,.05) 0%,transparent 45%);}
+.hdr::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),var(--sand),rgba(255,255,255,.5),transparent);}
+.hdr-inner{position:relative;z-index:1;}
+.hdr-pill{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:11px;letter-spacing:.22em;text-transform:uppercase;padding:5px 20px;border-radius:50px;margin-bottom:22px;font-family:'DM Mono',monospace;}
+.hdr h1{font-family:'DM Serif Display',serif;font-size:clamp(2.2rem,5.5vw,3.8rem);color:#fff;line-height:1.05;margin-bottom:10px;}
+.hdr h1 em{color:#a8d8f0;font-style:normal;}
+.hdr-sub{color:rgba(255,255,255,.78);font-size:.98rem;font-weight:300;margin-bottom:20px;}
+.hdr-tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
+.hdr-tag{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:11.5px;padding:4px 14px;border-radius:50px;}
+
+/* SELECTOR */
+.sel-wrap{max-width:980px;margin:0 auto;padding:36px 20px 0;}
+.sel-label{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.18em;color:var(--text3);text-transform:uppercase;margin-bottom:14px;font-weight:500;}
+.exam-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px;margin-bottom:28px;}
+.eb{background:var(--cream);border:1.5px solid var(--border);border-radius:16px;padding:18px 14px 14px;cursor:pointer;text-align:center;transition:all .22s;position:relative;overflow:hidden;}
+.eb::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--blue2),var(--blue));transform:scaleX(0);transform-origin:left;transition:transform .3s;}
+.eb:hover{border-color:var(--blue);box-shadow:var(--shadow2);transform:translateY(-3px);}
+.eb:hover::after,.eb.active::after{transform:scaleX(1);}
+.eb.active{border-color:var(--blue);background:var(--sky);box-shadow:var(--shadow2);}
+.eb.done{border-color:#38a86e;}
+.eb .en{font-family:'DM Serif Display',serif;font-size:2rem;color:var(--blue2);line-height:1;margin-bottom:5px;}
+.eb .et{font-size:11px;color:var(--text2);font-weight:500;line-height:1.4;}
+.eb .ebadge{display:none;margin-top:8px;font-size:10.5px;font-weight:600;color:var(--correct);background:var(--correct-bg);padding:2px 10px;border-radius:50px;}
+.eb.done .ebadge{display:inline-block;}
+
+.divider{height:1px;max-width:980px;margin:24px auto 0;background:linear-gradient(90deg,transparent,var(--border2),transparent);}
+
+/* EXAM WRAP */
+.ew{max-width:860px;margin:0 auto;padding:28px 20px 60px;}
+.exam-hdr{background:var(--cream);border:1.5px solid var(--border);border-radius:18px;padding:22px 26px;margin-bottom:22px;box-shadow:var(--shadow);}
+.exam-hdr-top{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;}
+.eht-info h2{font-family:'DM Serif Display',serif;font-size:1.4rem;color:var(--text);margin-bottom:3px;}
+.eht-info p{font-size:12.5px;color:var(--text2);}
+.eht-stats{display:flex;gap:18px;margin-left:auto;flex-shrink:0;}
+.stat-box{text-align:center;}
+.stat-val{font-family:'DM Serif Display',serif;font-size:1.7rem;color:var(--blue2);line-height:1;}
+.stat-lab{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;font-family:'DM Mono',monospace;}
+.prog-wrap{margin-top:14px;height:5px;background:var(--sky2);border-radius:50px;overflow:hidden;}
+.prog-bar{height:100%;background:linear-gradient(90deg,var(--blue2),var(--blue));border-radius:50px;transition:width .4s;}
+
+/* PART HEADER */
+.part-hdr{
+  background:linear-gradient(135deg,var(--blue3),var(--blue2));
+  color:#fff;border-radius:14px;padding:14px 22px;margin-bottom:18px;
+  font-family:'DM Serif Display',serif;font-size:1.15rem;
+  display:flex;align-items:center;gap:10px;
+}
+.part-hdr .part-num{
+  background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);
+  font-family:'DM Mono',monospace;font-size:11px;padding:3px 12px;border-radius:50px;letter-spacing:.15em;
+}
+
+/* DIAGRAM BLOCK */
+.diag-block{
+  background:var(--sky);border:1.5px solid var(--border2);border-radius:14px;
+  padding:16px 20px;margin-bottom:16px;
+}
+.diag-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.18em;color:var(--blue2);text-transform:uppercase;margin-bottom:6px;}
+.diag-title{font-family:'DM Serif Display',serif;font-size:1.1rem;color:var(--text);margin-bottom:8px;}
+.diag-desc{font-size:.88rem;color:var(--text2);line-height:1.7;}
+.diag-desc strong{color:var(--text);font-weight:600;}
+
+/* QUESTION CARD */
+.qcard{background:var(--cream);border:1.5px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin-bottom:14px;box-shadow:var(--shadow);animation:qin .28s ease;}
+@keyframes qin{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.qtag{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:600;padding:3px 12px;border-radius:50px;font-family:'DM Mono',monospace;letter-spacing:.08em;margin-bottom:12px;}
+.qnum{font-size:10px;color:var(--text3);margin-bottom:2px;font-family:'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;}
+.qtext{font-size:1rem;line-height:1.68;color:var(--text);font-weight:500;margin-bottom:20px;}
+.qtext em{color:var(--blue2);font-style:normal;font-weight:600;}
+.opts{display:flex;flex-direction:column;gap:9px;}
+.opt{background:var(--sky);border:1.5px solid var(--border);border-radius:12px;padding:12px 16px;cursor:pointer;text-align:left;font-size:.91rem;font-family:'DM Sans',sans-serif;color:var(--text);transition:all .18s;display:flex;align-items:center;gap:11px;}
+.opt:hover:not(:disabled){border-color:var(--blue);background:var(--sky2);transform:translateX(3px);}
+.olabel{min-width:26px;height:26px;border-radius:50%;background:var(--cream2);border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--blue2);transition:all .18s;flex-shrink:0;}
+.opt:hover:not(:disabled) .olabel{background:var(--blue);border-color:var(--blue);color:#fff;}
+.opt.correct{background:var(--correct-bg);border-color:var(--correct);color:var(--correct);}
+.opt.correct .olabel{background:var(--correct);border-color:var(--correct);color:#fff;}
+.opt.wrong{background:var(--wrong-bg);border-color:var(--wrong);color:var(--wrong);}
+.opt.wrong .olabel{background:var(--wrong);border-color:var(--wrong);color:#fff;}
+.opt:disabled{cursor:not-allowed;}
+
+/* NAV */
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:10px;}
+.nbtn{padding:11px 24px;border-radius:50px;border:none;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .18s;}
+.nbtn-p{background:linear-gradient(135deg,var(--blue3),var(--blue2));color:#fff;box-shadow:0 4px 14px rgba(41,128,185,.28);}
+.nbtn-p:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(41,128,185,.38);}
+.nbtn-s{background:var(--cream);color:var(--text2);border:1.5px solid var(--border);}
+.nbtn-s:hover{border-color:var(--blue);color:var(--blue);}
+
+/* RESULTS */
+.result-wrap{background:var(--cream);border:1.5px solid var(--border);border-radius:20px;padding:38px 26px;text-align:center;box-shadow:var(--shadow2);animation:qin .4s ease;}
+.res-emoji{font-size:3.8rem;margin-bottom:14px;}
+.res-title{font-family:'DM Serif Display',serif;font-size:2rem;color:var(--text);margin-bottom:6px;}
+.res-score{font-family:'DM Serif Display',serif;font-size:4rem;color:var(--blue2);line-height:1;margin:14px 0 4px;}
+.res-pct{font-size:.93rem;color:var(--text2);margin-bottom:26px;}
+.res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;}
+.rs{background:var(--sky);border-radius:14px;padding:14px 8px;}
+.rs-val{font-family:'DM Serif Display',serif;font-size:1.8rem;margin-bottom:3px;}
+.rs-lab{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;font-family:'DM Mono',monospace;}
+.rs.g .rs-val{color:var(--correct);}
+.rs.r .rs-val{color:var(--wrong);}
+.rs.y .rs-val{color:#c4870a;}
+.res-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:30px;}
+.rev-title{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px;text-align:left;}
+.ritem{background:var(--cream);border:1.5px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:10px;text-align:left;}
+.ritem.rc{border-left:4px solid var(--correct);}
+.ritem.rw{border-left:4px solid var(--wrong);}
+.rq{font-size:.88rem;font-weight:600;margin-bottom:8px;line-height:1.5;color:var(--text);}
+.ra{font-size:.8rem;margin-bottom:3px;}
+.ra.ct{color:var(--correct);}
+.ra.wt{color:var(--wrong);}
+
+@media(max-width:600px){.eht-stats{margin-left:0;}.res-grid{grid-template-columns:1fr 1fr;}.qcard{padding:18px 14px;}}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-inner">
+    <div class="hdr-pill">Fundamentals of Management · Dr. Doaa Saleh</div>
+    <h1>Management — <em>10 Advanced Exams</em></h1>
+    <div class="hdr-sub">Part 1: Theory MCQs · Part 2: Diagram-Based MCQs · University Exam Style</div>
+    <div class="hdr-tags">
+      <span class="hdr-tag">Decision Making</span>
+      <span class="hdr-tag">Organizing & Structure</span>
+      <span class="hdr-tag">HRM</span>
+      <span class="hdr-tag">Classical Theory</span>
+      <span class="hdr-tag">Planning & MBO</span>
+      <span class="hdr-tag">Use Cases</span>
+      <span class="hdr-tag">Class Diagrams</span>
+      <span class="hdr-tag">State Diagrams</span>
+    </div>
+  </div>
+</div>
+
+<div class="sel-wrap">
+  <div class="sel-label">Select an Exam</div>
+  <div class="exam-grid" id="examGrid"></div>
+</div>
+
+<div class="divider"></div>
+
+<div class="ew" id="examWrap" style="display:none;">
+  <div class="exam-hdr">
+    <div class="exam-hdr-top">
+      <div class="eht-info">
+        <h2 id="examTitle"></h2>
+        <p id="examSub"></p>
+      </div>
+      <div class="eht-stats">
+        <div class="stat-box"><div class="stat-val" id="sQ">1</div><div class="stat-lab">Question</div></div>
+        <div class="stat-val" style="padding:0 6px;font-family:'DM Serif Display',serif;font-size:1.7rem;color:var(--text3);align-self:flex-start;margin-top:2px;">/</div>
+        <div class="stat-box"><div class="stat-val" id="sTotal">65</div><div class="stat-lab">Total</div></div>
+        <div class="stat-box" style="margin-left:10px;"><div class="stat-val" id="sScore">0</div><div class="stat-lab">Score</div></div>
+      </div>
+    </div>
+    <div class="prog-wrap"><div class="prog-bar" id="progBar" style="width:0%"></div></div>
+  </div>
+  <div id="qArea"></div>
+  <div class="nav-row" id="navRow">
+    <button class="nbtn nbtn-s" id="btnBack" onclick="goBack()">← Back</button>
+    <button class="nbtn nbtn-p" id="btnNext" onclick="goNext()">Next →</button>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   QUESTION BANK
+   type: "theory" | "diagram"
+   t: topic tag
+   diag: diagram metadata (for diagram questions)
+   a: correct answer index (0-based)
+═══════════════════════════════════════════════════════ */
+const BANK = [
+
+/* ══════════════════════════════════
+   PART 1 — THEORY
+══════════════════════════════════ */
+
+/* ─── DECISION MAKING ─── */
+{type:"theory",t:"Decision Making",
+ q:"A manager must choose between launching a new product in Q1 or Q3. Market data is unavailable. This scenario BEST represents decision-making under:",
+ o:["Risk — probabilities can be mathematically estimated","Uncertainty — probabilities are unknown or cannot be assigned","Certainty — the outcome of each alternative is known","Bounded rationality — the manager satisfices rather than optimizes"],
+ a:1},
+
+{type:"theory",t:"Decision Making",
+ q:"Which of the following BEST distinguishes a programmed decision from a non-programmed decision?",
+ o:["Programmed decisions are made by top management; non-programmed by lower management","Programmed decisions follow established procedures for recurring situations; non-programmed require unique judgment","Programmed decisions involve higher risk; non-programmed are safer and routine","Programmed decisions are strategic; non-programmed are operational"],
+ a:1},
+
+{type:"theory",t:"Decision Making",
+ q:"In the rational decision-making model, the FIRST step a manager should take after identifying a problem is:",
+ o:["Select the alternative with the highest expected value","Implement the most familiar solution to save time","List all possible alternative solutions before evaluating them","Apply corrective action based on past performance data"],
+ a:2},
+
+{type:"theory",t:"Decision Making",
+ q:"A manager uses past experience and instinct to make a quick staffing decision. This approach is BEST described as:",
+ o:["Operations research","Probability theory","Intuition-based decision making","The nominal group technique"],
+ a:2},
+
+{type:"theory",t:"Decision Making",
+ q:"Which statement about Decision Trees is INCORRECT?",
+ o:["They map sequences of decisions and chance events with associated probabilities","They allow managers to calculate expected values for each decision path","They are most useful when decisions are independent and have no time sequence","They visually represent the range of possible outcomes and their likelihoods"],
+ a:2},
+
+{type:"theory",t:"Decision Making",
+ q:"In a decision situation, the 'Discretionary Area' refers to:",
+ o:["The time period allotted for making the decision","The range of acceptable alternatives within all applicable constraints","The authority delegated to middle managers for routine decisions","The budget approved for implementing the chosen alternative"],
+ a:1},
+
+{type:"theory",t:"Decision Making",
+ q:"A manager avoids a technically superior solution because it would require retraining staff. This BEST illustrates which constraint on listing alternatives?",
+ o:["Economic factors limiting financial resources","Technological factors limiting system capability","Human/biological factors limiting organizational acceptance","Authority factors restricting the manager's formal decision scope"],
+ a:2},
+
+{type:"theory",t:"Decision Making",
+ q:"Group decision making is MOST advantageous when:",
+ o:["Speed is the primary concern and the problem is well-structured","The decision requires diverse expertise and high commitment to implementation","The decision scope is narrow and affects only one department","The manager has full information and wishes to maintain control"],
+ a:1},
+
+{type:"theory",t:"Decision Making",
+ q:"In the Nominal Group Technique (NGT), which step occurs IMMEDIATELY after participants silently write their ideas?",
+ o:["The group votes anonymously on all submitted ideas","Ideas are discussed openly and evaluated collaboratively","Each participant presents one idea at a time in round-robin fashion","The facilitator ranks ideas based on frequency of mention"],
+ a:2},
+
+{type:"theory",t:"Decision Making",
+ q:"Which of the following is NOT one of the five elements of a decision situation as defined in classical management theory?",
+ o:["The decision maker","Goals to be served","The discretionary area","Relevant alternatives"],
+ a:2},
+
+/* ─── ORGANIZING ─── */
+{type:"theory",t:"Organizing",
+ q:"A company groups its employees by Marketing, Finance, Operations, and HR. This BEST represents which type of departmentalization?",
+ o:["Product departmentalization","Customer departmentalization","Functional departmentalization","Geographic departmentalization"],
+ a:2},
+
+{type:"theory",t:"Organizing",
+ q:"Which of the following is an advantage of geographic departmentalization over functional departmentalization?",
+ o:["Easier to attribute performance credit to specific functions","Better focus on regional differences and local market adaptation","Simpler coordination across the entire organization","Clearer career paths for functional specialists"],
+ a:1},
+
+{type:"theory",t:"Organizing",
+ q:"Unity of Command is violated when:",
+ o:["A manager supervises more than ten subordinates directly","An employee receives instructions from two different supervisors simultaneously","A department has both line and staff authority","A flat organizational structure replaces a tall hierarchical one"],
+ a:1},
+
+{type:"theory",t:"Organizing",
+ q:"A company reduces its management levels from 8 to 4. This change would MOST LIKELY result in:",
+ o:["A narrower span of management and increased coordination costs","A wider span of management and faster communication flow","Greater specialization at each remaining management level","More rigid formal procedures and bureaucratic overhead"],
+ a:1},
+
+{type:"theory",t:"Organizing",
+ q:"Which of the following factors would INCREASE the appropriate span of management for a supervisor?",
+ o:["High complexity of tasks performed by subordinates","Greater geographic dispersion of subordinates across locations","High similarity among the functions performed by subordinates","Intensive need for coordination between subordinate roles"],
+ a:2},
+
+{type:"theory",t:"Organizing",
+ q:"Formal organizational structure differs from informal organizational structure in that:",
+ o:["Formal structure emerges from social interactions; informal is designed by management","Formal structure is officially designed by management; informal emerges from social relationships","Formal structure is flexible and changing; informal is stable and documented","Formal structure exists only in small organizations; informal in large ones"],
+ a:1},
+
+{type:"theory",t:"Organizing",
+ q:"Matrix departmentalization is MOST criticized for:",
+ o:["Its inability to pool human resources across different project needs","Creating unclear authority structures and potential conflicts from dual reporting","Its rigidity in responding to changes in the external environment","Reducing employee specialization and technical skill development"],
+ a:1},
+
+{type:"theory",t:"Organizing",
+ q:"The scalar relationship in an organization refers to:",
+ o:["The ratio of managers to non-managers in the hierarchy","The chain of command from the highest to the lowest level in the organization","The mathematical relationship between span of management and organizational height","The balance between line authority and staff authority across departments"],
+ a:1},
+
+/* ─── HRM ─── */
+{type:"theory",t:"HRM",
+ q:"A manager uses Wikstrom's 3-record HR Inventory System. Which record is PERSON-centered, tracking an employee's performance and future potential?",
+ o:["Position Replacement Form","Management Manpower Replacement Chart","Management Inventory Card","Human Resource Audit Report"],
+ a:2},
+
+{type:"theory",t:"HRM",
+ q:"The Selection process is entirely dependent on Recruitment because:",
+ o:["Selection sets the standards that Recruitment must meet in advance","Managers can only select candidates from those who were recruited","Selection interviews are always conducted by the same team that recruits","Recruitment determines the selection criteria used to evaluate candidates"],
+ a:1},
+
+{type:"theory",t:"HRM",
+ q:"During the Selection Funnel, at which stage is a candidate MOST LIKELY eliminated due to negative personality aspects?",
+ o:["Preliminary screening of records","Intelligence and aptitude tests","Personality tests and reference checks","Diagnostic interview"],
+ a:2},
+
+{type:"theory",t:"HRM",
+ q:"A company promotes an internal candidate to fill a vacant position. Which of the following is NOT a benefit of this approach?",
+ o:["It brings fresh perspectives and new ideas from outside the organization","It builds employee morale by demonstrating advancement opportunities","It reduces onboarding time as the candidate knows the organization","It can weaken a competitor if they lose a trained employee"],
+ a:0},
+
+{type:"theory",t:"HRM",
+ q:"The FIRST step in the 4-step Training Cycle is:",
+ o:["Design the training program based on learning objectives","Deliver training using the most appropriate technique","Identify the gap between required and current employee performance","Evaluate training effectiveness using pre- and post-tests"],
+ a:2},
+
+{type:"theory",t:"HRM",
+ q:"Which of the following best distinguishes a Job Description from a Job Specification?",
+ o:["Job Description lists required qualifications; Job Specification lists required duties","Job Description focuses on the job itself; Job Specification focuses on the person required","Job Description is used for external recruitment; Job Specification is for internal promotions","Job Description is prepared after hiring; Job Specification is prepared before hiring"],
+ a:1},
+
+{type:"theory",t:"HRM",
+ q:"Equal Employment Opportunity legislation protects the right of citizens to obtain employment based primarily on:",
+ o:["Seniority and years of prior work experience","Merit and performance, not personal characteristics","Organizational need and managerial preference","Social connections and professional network"],
+ a:1},
+
+/* ─── CLASSICAL THEORY ─── */
+{type:"theory",t:"Classical Theory",
+ q:"Weber's Bureaucratic Model has three core concepts. Which of the following is NOT one of them?",
+ o:["Detailed procedures and written rules","Impersonal relationships among organization members","Participatory decision-making at all levels","A clearly outlined organizational hierarchy"],
+ a:2},
+
+{type:"theory",t:"Classical Theory",
+ q:"Weber cautioned that managers tend to overemphasize bureaucratic merits. His PRIMARY concern was that bureaucracy:",
+ o:["Is too costly to implement in large organizations","Gives insufficient attention to the human variable within organizations","Creates excessive informal relationships that undermine authority","Slows down decision making by requiring written documentation"],
+ a:1},
+
+{type:"theory",t:"Classical Theory",
+ q:"Division of labor increases efficiency primarily because:",
+ o:["Workers gain expertise through specialization in a narrow portion of the task","Managers have fewer subordinates and can supervise more closely","All organizational tasks are performed by the same trained individuals","Workers are motivated by the variety of tasks they are required to perform"],
+ a:0},
+
+{type:"theory",t:"Classical Theory",
+ q:"Coordination is defined as the orderly arrangement of group effort to provide unity of action toward a common purpose. According to classical theory, coordination is BEST achieved through:",
+ o:["Strict adherence to the formal chain of command and written memos","Direct horizontal relationships and personal communication","Standardized operating procedures applied uniformly across all units","Weekly cross-departmental committee meetings and formal reports"],
+ a:1},
+
+/* ─── PLANNING & MBO ─── */
+{type:"theory",t:"Planning & MBO",
+ q:"The Protective Purpose of planning is MOST directly aimed at:",
+ o:["Increasing the probability of achieving organizational success","Reducing uncertainty and minimizing risk to the organization","Aligning individual objectives with the organizational hierarchy","Providing a basis for measuring and controlling performance"],
+ a:1},
+
+{type:"theory",t:"Planning & MBO",
+ q:"Suboptimization in a hierarchy of objectives occurs when:",
+ o:["The organization fails to set measurable objectives at all levels","A unit pursues its own objectives in ways that conflict with broader organizational goals","Top management imposes objectives on lower levels without participation","The planning horizon is too short to achieve strategic objectives"],
+ a:1},
+
+{type:"theory",t:"Planning & MBO",
+ q:"In the MBO process, the THREE essential components are:",
+ o:["Goal setting, progress monitoring, and budget allocation","Assigning specialized objectives, conducting periodic reviews, and providing rewards","Eliciting objectives, documenting them, and validating with stakeholders","Strategic planning, tactical planning, and operational planning"],
+ a:1},
+
+{type:"theory",t:"Planning & MBO",
+ q:"Which of the following is the MOST critical factor for a successful MBO program?",
+ o:["Self-evaluation mechanisms that empower individual employees","Short, measurable objectives limited to a single quarter","Top management commitment to the MBO philosophy and process","Reducing the number of objectives to avoid role overload"],
+ a:2},
+
+{type:"theory",t:"Planning & MBO",
+ q:"An objective that states 'We should improve customer satisfaction' is MOST problematic because it:",
+ o:["Does not specify which customer segment is targeted","Is not time-bound, measurable, or specific enough to verify achievement","Is too ambitious and cannot be achieved within a fiscal year","Does not align with the organization's functional structure"],
+ a:1},
+
+
+/* ══════════════════════════════════
+   PART 2 — DIAGRAM QUESTIONS
+══════════════════════════════════ */
+
+/* ─── DIAGRAM 1: Use Case — Library Management System ─── */
+{type:"diagram",t:"Use Case",
+ diag:{
+   name:"Use Case — Library Management System",
+   desc:"The Library Management System includes the following actors: <strong>Member</strong>, <strong>Librarian</strong>, and <strong>External Payment Gateway</strong>. The system supports these use cases: Search Book, Borrow Book, Return Book, Pay Fine, Renew Membership, Manage Catalog, and Generate Reports. 'Borrow Book' <<includes>> 'Check Availability'. 'Pay Fine' is triggered as an <<extend>> of 'Return Book' when the book is overdue. 'Generate Reports' is only accessible to the Librarian."
+ },
+ q:"Which relationship CORRECTLY describes the connection between 'Return Book' and 'Pay Fine'?",
+ o:["<<include>> — 'Return Book' always calls 'Pay Fine' as part of its flow","<<extend>> — 'Pay Fine' optionally adds behavior to 'Return Book' when a fine condition is met","Generalization — 'Pay Fine' is a specialized version of 'Return Book'","Association — Both 'Return Book' and 'Pay Fine' are initiated by the same actor"],
+ a:1},
+
+{type:"diagram",t:"Use Case",
+ diag:{
+   name:"Use Case — Library Management System",
+   desc:"The Library Management System includes the following actors: <strong>Member</strong>, <strong>Librarian</strong>, and <strong>External Payment Gateway</strong>. The system supports these use cases: Search Book, Borrow Book, Return Book, Pay Fine, Renew Membership, Manage Catalog, and Generate Reports. 'Borrow Book' <<includes>> 'Check Availability'. 'Pay Fine' is triggered as an <<extend>> of 'Return Book' when the book is overdue. 'Generate Reports' is only accessible to the Librarian."
+ },
+ q:"If 'Renew Membership' requires verifying the member's payment status via the External Payment Gateway, this interaction is BEST modeled as:",
+ o:["An <<include>> from 'Renew Membership' to a new use case 'Verify Payment'","An <<extend>> from 'Verify Payment' to 'Renew Membership'","A generalization relationship between Member and Payment Gateway","A direct association between Librarian and Payment Gateway"],
+ a:0},
+
+{type:"diagram",t:"Use Case",
+ diag:{
+   name:"Use Case — Library Management System",
+   desc:"The Library Management System includes the following actors: <strong>Member</strong>, <strong>Librarian</strong>, and <strong>External Payment Gateway</strong>. The system supports these use cases: Search Book, Borrow Book, Return Book, Pay Fine, Renew Membership, Manage Catalog, and Generate Reports. 'Borrow Book' <<includes>> 'Check Availability'. 'Pay Fine' is triggered as an <<extend>> of 'Return Book' when the book is overdue. 'Generate Reports' is only accessible to the Librarian."
+ },
+ q:"'Manage Catalog' should be accessible ONLY to the Librarian and NOT to the Member. In UML, this is enforced by:",
+ o:["Drawing an <<extend>> relationship from Member to Manage Catalog","Placing 'Manage Catalog' outside the system boundary","Connecting 'Manage Catalog' only to the Librarian actor with no association to Member","Adding a note constraint '{{not Member}}' on the use case"],
+ a:2},
+
+{type:"diagram",t:"Use Case",
+ diag:{
+   name:"Use Case — Library Management System",
+   desc:"The Library Management System includes the following actors: <strong>Member</strong>, <strong>Librarian</strong>, and <strong>External Payment Gateway</strong>. The system supports these use cases: Search Book, Borrow Book, Return Book, Pay Fine, Renew Membership, Manage Catalog, and Generate Reports. 'Borrow Book' <<includes>> 'Check Availability'. 'Pay Fine' is triggered as an <<extend>> of 'Return Book' when the book is overdue. 'Generate Reports' is only accessible to the Librarian."
+ },
+ q:"A student argues that 'Check Availability' should be a separate use case accessible directly by the Member. Which response BEST addresses this?",
+ o:["Agreed — 'Check Availability' is an independent goal a member may pursue without borrowing","Incorrect — since 'Check Availability' has no independent value outside 'Borrow Book', it is properly modeled as an <<include>>","Incorrect — 'Check Availability' should be modeled as an <<extend>> triggered only when books are unavailable","Agreed — all use cases that involve data retrieval must be independently accessible to actors"],
+ a:1},
+
+/* ─── DIAGRAM 2: Class Diagram — University Enrollment ─── */
+{type:"diagram",t:"Class Diagram",
+ diag:{
+   name:"Class Diagram — University Enrollment",
+   desc:"The diagram shows: <strong>Student</strong> (name, ID, GPA; register(), drop()) and <strong>Course</strong> (code, title, credits; enroll(), getEnrolled()). A Student can register in <strong>0 to 5</strong> courses. A Course must have between <strong>10 and 60</strong> students enrolled. <strong>Professor</strong> (name, rank; teach(), grade()) teaches between <strong>1 and 3</strong> courses. Both <strong>FullTimeStudent</strong> and <strong>PartTimeStudent</strong> inherit from Student, each overriding a <strong>calculateFees()</strong> method."
+ },
+ q:"The multiplicity '0..5' on the Course end of the Student–Course association means:",
+ o:["A course may have zero to five students enrolled in it","A student may be enrolled in zero to five courses simultaneously","A student must complete at least five courses to graduate","A course section can be taught by zero to five professors"],
+ a:1},
+
+{type:"diagram",t:"Class Diagram",
+ diag:{
+   name:"Class Diagram — University Enrollment",
+   desc:"The diagram shows: <strong>Student</strong> (name, ID, GPA; register(), drop()) and <strong>Course</strong> (code, title, credits; enroll(), getEnrolled()). A Student can register in <strong>0 to 5</strong> courses. A Course must have between <strong>10 and 60</strong> students enrolled. <strong>Professor</strong> (name, rank; teach(), grade()) teaches between <strong>1 and 3</strong> courses. Both <strong>FullTimeStudent</strong> and <strong>PartTimeStudent</strong> inherit from Student, each overriding a <strong>calculateFees()</strong> method."
+ },
+ q:"FullTimeStudent and PartTimeStudent each override calculateFees(). This BEST demonstrates which OOP principle?",
+ o:["Encapsulation — internal fee data is hidden from external classes","Polymorphism — the same method name produces different behavior based on object type","Aggregation — FullTimeStudent and PartTimeStudent share a common Student object","Genericity — the Student class is parameterized with a type variable"],
+ a:1},
+
+{type:"diagram",t:"Class Diagram",
+ diag:{
+   name:"Class Diagram — University Enrollment",
+   desc:"The diagram shows: <strong>Student</strong> (name, ID, GPA; register(), drop()) and <strong>Course</strong> (code, title, credits; enroll(), getEnrolled()). A Student can register in <strong>0 to 5</strong> courses. A Course must have between <strong>10 and 60</strong> students enrolled. <strong>Professor</strong> (name, rank; teach(), grade()) teaches between <strong>1 and 3</strong> courses. Both <strong>FullTimeStudent</strong> and <strong>PartTimeStudent</strong> inherit from Student, each overriding a <strong>calculateFees()</strong> method."
+ },
+ q:"Which Java field declaration CORRECTLY implements the Professor–Course relationship (Professor teaches 1..3 courses)?",
+ o:["private Course course;","private Course[] courses = new Course[3];","private List<Course> courses;","private Set<Professor> professors;"],
+ a:2},
+
+{type:"diagram",t:"Class Diagram",
+ diag:{
+   name:"Class Diagram — University Enrollment",
+   desc:"The diagram shows: <strong>Student</strong> (name, ID, GPA; register(), drop()) and <strong>Course</strong> (code, title, credits; enroll(), getEnrolled()). A Student can register in <strong>0 to 5</strong> courses. A Course must have between <strong>10 and 60</strong> students enrolled. <strong>Professor</strong> (name, rank; teach(), grade()) teaches between <strong>1 and 3</strong> courses. Both <strong>FullTimeStudent</strong> and <strong>PartTimeStudent</strong> inherit from Student, each overriding a <strong>calculateFees()</strong> method."
+ },
+ q:"A new requirement states: 'The grade a Student receives in a Course must be stored.' Where is this attribute BEST placed?",
+ o:["In the Student class as a list of grades","In the Course class as a grade registry map","In an association class on the Student–Course relationship","In the Professor class since professors assign grades"],
+ a:2},
+
+/* ─── DIAGRAM 3: State Diagram — Book Loan Lifecycle ─── */
+{type:"diagram",t:"State Diagram",
+ diag:{
+   name:"State Diagram — Book Loan Lifecycle",
+   desc:"The state diagram models a library book's loan lifecycle. States: <strong>Available</strong>, <strong>On Loan</strong>, <strong>Overdue</strong>, <strong>Reserved</strong>, <strong>Lost</strong>. Transitions: Available → On Loan (borrow); On Loan → Available (return on time); On Loan → Overdue (due date passed); Overdue → Available (return + pay fine); Overdue → Lost (not returned within 60 days); Available → Reserved (member reserves); Reserved → On Loan (member collects within 48 hrs); Reserved → Available (reservation expires)."
+ },
+ q:"A book transitions from 'On Loan' to 'Overdue'. This transition is triggered by:",
+ o:["A member explicitly requesting an extension on the loan","The system detecting that the due date has passed without return","A librarian manually updating the book status in the catalog","Another member placing a reservation on the same book"],
+ a:1},
+
+{type:"diagram",t:"State Diagram",
+ diag:{
+   name:"State Diagram — Book Loan Lifecycle",
+   desc:"The state diagram models a library book's loan lifecycle. States: <strong>Available</strong>, <strong>On Loan</strong>, <strong>Overdue</strong>, <strong>Reserved</strong>, <strong>Lost</strong>. Transitions: Available → On Loan (borrow); On Loan → Available (return on time); On Loan → Overdue (due date passed); Overdue → Available (return + pay fine); Overdue → Lost (not returned within 60 days); Available → Reserved (member reserves); Reserved → On Loan (member collects within 48 hrs); Reserved → Available (reservation expires)."
+ },
+ q:"Which of the following transitions does NOT exist in this state diagram?",
+ o:["Reserved → On Loan","On Loan → Overdue","Lost → Available","Overdue → Available"],
+ a:2},
+
+{type:"diagram",t:"State Diagram",
+ diag:{
+   name:"State Diagram — Book Loan Lifecycle",
+   desc:"The state diagram models a library book's loan lifecycle. States: <strong>Available</strong>, <strong>On Loan</strong>, <strong>Overdue</strong>, <strong>Reserved</strong>, <strong>Lost</strong>. Transitions: Available → On Loan (borrow); On Loan → Available (return on time); On Loan → Overdue (due date passed); Overdue → Available (return + pay fine); Overdue → Lost (not returned within 60 days); Available → Reserved (member reserves); Reserved → On Loan (member collects within 48 hrs); Reserved → Available (reservation expires)."
+ },
+ q:"A member reserves a book but fails to collect it within 48 hours. According to the diagram, the book transitions to:",
+ o:["On Loan — it is automatically issued to the next member","Lost — uncollected reservations are treated as losses","Overdue — the reservation is treated as a late return","Available — the reservation expires and the book becomes available again"],
+ a:3},
+
+{type:"diagram",t:"State Diagram",
+ diag:{
+   name:"State Diagram — Book Loan Lifecycle",
+   desc:"The state diagram models a library book's loan lifecycle. States: <strong>Available</strong>, <strong>On Loan</strong>, <strong>Overdue</strong>, <strong>Reserved</strong>, <strong>Lost</strong>. Transitions: Available → On Loan (borrow); On Loan → Available (return on time); On Loan → Overdue (due date passed); Overdue → Available (return + pay fine); Overdue → Lost (not returned within 60 days); Available → Reserved (member reserves); Reserved → On Loan (member collects within 48 hrs); Reserved → Available (reservation expires)."
+ },
+ q:"The 'Lost' state is BEST described as which type of UML state?",
+ o:["Initial state — the book begins its lifecycle here before any use","Transitional state — the book passes through it briefly before returning to Available","Final/absorbing state — no outgoing transitions exist from it in this model","Concurrent state — it runs in parallel with the On Loan state"],
+ a:2},
+
+/* ─── DIAGRAM 4: Use Case — Hospital Management System ─── */
+{type:"diagram",t:"Use Case",
+ diag:{
+   name:"Use Case — Hospital Management System",
+   desc:"The Hospital Management System has actors: <strong>Patient</strong>, <strong>Doctor</strong>, <strong>Nurse</strong>, <strong>Receptionist</strong>, and <strong>Insurance System</strong> (external). Use cases include: Schedule Appointment, Register Patient, Conduct Examination, Prescribe Medication, Submit Insurance Claim, Generate Bill, and Discharge Patient. 'Submit Insurance Claim' <<includes>> 'Verify Coverage'. 'Conduct Examination' <<extends>> 'Order Lab Tests' when the doctor needs additional diagnostics."
+ },
+ q:"Which actor would MOST LIKELY initiate the 'Generate Bill' use case?",
+ o:["Patient — the patient requests an itemized bill upon discharge","Doctor — the doctor finalizes treatment and triggers billing","Receptionist — the receptionist processes billing upon patient discharge","Insurance System — the external system generates the bill after claim submission"],
+ a:2},
+
+{type:"diagram",t:"Use Case",
+ diag:{
+   name:"Use Case — Hospital Management System",
+   desc:"The Hospital Management System has actors: <strong>Patient</strong>, <strong>Doctor</strong>, <strong>Nurse</strong>, <strong>Receptionist</strong>, and <strong>Insurance System</strong> (external). Use cases include: Schedule Appointment, Register Patient, Conduct Examination, Prescribe Medication, Submit Insurance Claim, Generate Bill, and Discharge Patient. 'Submit Insurance Claim' <<includes>> 'Verify Coverage'. 'Conduct Examination' <<extends>> 'Order Lab Tests' when the doctor needs additional diagnostics."
+ },
+ q:"'Order Lab Tests' is modeled as an <<extend>> of 'Conduct Examination' rather than <<include>> because:",
+ o:["Lab tests are always required and thus mandatory in every examination","Lab tests are ordered only under specific diagnostic conditions, making the behavior optional","The Doctor actor cannot access 'Order Lab Tests' without first completing 'Conduct Examination'","<<extend>> relationships always follow <<include>> relationships in execution order"],
+ a:1},
+
+{type:"diagram",t:"Use Case",
+ diag:{
+   name:"Use Case — Hospital Management System",
+   desc:"The Hospital Management System has actors: <strong>Patient</strong>, <strong>Doctor</strong>, <strong>Nurse</strong>, <strong>Receptionist</strong>, and <strong>Insurance System</strong> (external). Use cases include: Schedule Appointment, Register Patient, Conduct Examination, Prescribe Medication, Submit Insurance Claim, Generate Bill, and Discharge Patient. 'Submit Insurance Claim' <<includes>> 'Verify Coverage'. 'Conduct Examination' <<extends>> 'Order Lab Tests' when the doctor needs additional diagnostics."
+ },
+ q:"The Insurance System is modeled as an external actor rather than a use case. This is because:",
+ o:["Insurance systems are too complex to model as use cases","An external actor interacts WITH the system from outside its boundary; it is not a function the system performs","The Insurance System has no user interface and therefore cannot be a use case","External systems are always represented as actors in UML use case diagrams by convention"],
+ a:1},
+
+{type:"diagram",t:"Use Case",
+ diag:{
+   name:"Use Case — Hospital Management System",
+   desc:"The Hospital Management System has actors: <strong>Patient</strong>, <strong>Doctor</strong>, <strong>Nurse</strong>, <strong>Receptionist</strong>, and <strong>Insurance System</strong> (external). Use cases include: Schedule Appointment, Register Patient, Conduct Examination, Prescribe Medication, Submit Insurance Claim, Generate Bill, and Discharge Patient. 'Submit Insurance Claim' <<includes>> 'Verify Coverage'. 'Conduct Examination' <<extends>> 'Order Lab Tests' when the doctor needs additional diagnostics."
+ },
+ q:"A student places 'Verify Coverage' as a direct use case accessible to the Patient. The instructor marks this incorrect. The BEST reason is:",
+ o:["'Verify Coverage' is only called internally as part of 'Submit Insurance Claim' and has no independent actor-initiated goal","Patients are not authorized to access any use cases related to billing","'Verify Coverage' should be an attribute of the Insurance System class, not a use case","'Verify Coverage' violates EEOC privacy requirements and cannot be exposed to patients"],
+ a:0},
+
+/* ─── DIAGRAM 5: Class Diagram — Banking System ─── */
+{type:"diagram",t:"Class Diagram",
+ diag:{
+   name:"Class Diagram — Banking System (with Inheritance)",
+   desc:"<strong>Account</strong> (abstract; accountNo, balance; deposit(), withdraw(), getBalance()) is the parent class. <strong>SavingsAccount</strong> (interestRate; calculateInterest()) and <strong>CheckingAccount</strong> (overdraftLimit; processCheck()) inherit from Account. <strong>Customer</strong> (name, ID; openAccount(), closeAccount()) is associated with Account with multiplicity <strong>1 Customer → 1..* Accounts</strong>. <strong>Bank</strong> (name, code; addCustomer(), getAccounts()) has a <strong>composition</strong> relationship with Customer (1 Bank ◆→ 0..* Customers)."
+ },
+ q:"Account is declared abstract. Which of the following is a direct consequence?",
+ o:["Account objects cannot hold a balance value","You cannot write Account acc = new Account() anywhere in the code","SavingsAccount cannot inherit the deposit() method from Account","The getBalance() method must be re-declared in every subclass"],
+ a:1},
+
+{type:"diagram",t:"Class Diagram",
+ diag:{
+   name:"Class Diagram — Banking System (with Inheritance)",
+   desc:"<strong>Account</strong> (abstract; accountNo, balance; deposit(), withdraw(), getBalance()) is the parent class. <strong>SavingsAccount</strong> (interestRate; calculateInterest()) and <strong>CheckingAccount</strong> (overdraftLimit; processCheck()) inherit from Account. <strong>Customer</strong> (name, ID; openAccount(), closeAccount()) is associated with Account with multiplicity <strong>1 Customer → 1..* Accounts</strong>. <strong>Bank</strong> (name, code; addCustomer(), getAccounts()) has a <strong>composition</strong> relationship with Customer (1 Bank ◆→ 0..* Customers)."
+ },
+ q:"The Bank–Customer relationship is Composition rather than Aggregation. What does this imply?",
+ o:["A Customer can exist independently and be shared across multiple Banks","If the Bank is destroyed, its Customers are also destroyed — they cannot exist independently","A Customer must have at least one Account to be part of the Bank","The Bank and Customer classes share the same interface and lifecycle"],
+ a:1},
+
+{type:"diagram",t:"Class Diagram",
+ diag:{
+   name:"Class Diagram — Banking System (with Inheritance)",
+   desc:"<strong>Account</strong> (abstract; accountNo, balance; deposit(), withdraw(), getBalance()) is the parent class. <strong>SavingsAccount</strong> (interestRate; calculateInterest()) and <strong>CheckingAccount</strong> (overdraftLimit; processCheck()) inherit from Account. <strong>Customer</strong> (name, ID; openAccount(), closeAccount()) is associated with Account with multiplicity <strong>1 Customer → 1..* Accounts</strong>. <strong>Bank</strong> (name, code; addCustomer(), getAccounts()) has a <strong>composition</strong> relationship with Customer (1 Bank ◆→ 0..* Customers)."
+ },
+ q:"Which Java declaration in Customer CORRECTLY represents the Customer–Account association (1 customer, 1 or more accounts)?",
+ o:["private Account account;","private Account[] accounts = new Account[1];","private List<Account> accounts;","private Optional<Account> account;"],
+ a:2},
+
+{type:"diagram",t:"Class Diagram",
+ diag:{
+   name:"Class Diagram — Banking System (with Inheritance)",
+   desc:"<strong>Account</strong> (abstract; accountNo, balance; deposit(), withdraw(), getBalance()) is the parent class. <strong>SavingsAccount</strong> (interestRate; calculateInterest()) and <strong>CheckingAccount</strong> (overdraftLimit; processCheck()) inherit from Account. <strong>Customer</strong> (name, ID; openAccount(), closeAccount()) is associated with Account with multiplicity <strong>1 Customer → 1..* Accounts</strong>. <strong>Bank</strong> (name, code; addCustomer(), getAccounts()) has a <strong>composition</strong> relationship with Customer (1 Bank ◆→ 0..* Customers)."
+ },
+ q:"A developer writes: Account acc = new SavingsAccount(); This statement is valid because:",
+ o:["Account is abstract and therefore accepts any object as its value","SavingsAccount IS-A Account — a subclass object can be assigned to a superclass reference (polymorphism)","Account and SavingsAccount have the same interface so Java treats them as identical types","new SavingsAccount() automatically calls Account's constructor and returns an Account instance"],
+ a:1},
+
+/* ─── DIAGRAM 6: State Diagram — Online Order Lifecycle ─── */
+{type:"diagram",t:"State Diagram",
+ diag:{
+   name:"State Diagram — Online Order Lifecycle",
+   desc:"States: <strong>Cart</strong>, <strong>Pending Payment</strong>, <strong>Confirmed</strong>, <strong>Processing</strong>, <strong>Shipped</strong>, <strong>Delivered</strong>, <strong>Cancelled</strong>, <strong>Returned</strong>. Key transitions: Cart → Pending Payment (checkout); Pending Payment → Confirmed (payment success); Pending Payment → Cancelled (payment failed / timeout); Confirmed → Processing (warehouse picks order); Processing → Shipped (courier collects); Shipped → Delivered (customer receives); Delivered → Returned (return request within 14 days); Confirmed → Cancelled (customer cancels before processing)."
+ },
+ q:"A customer successfully checks out but the payment gateway times out. According to the diagram, the order transitions to:",
+ o:["Confirmed — a timeout is treated as a successful payment pending verification","Processing — the warehouse begins preparing the order optimistically","Cancelled — a payment failure or timeout causes the order to be cancelled","Returned — the order is immediately placed in the return queue"],
+ a:2},
+
+{type:"diagram",t:"State Diagram",
+ diag:{
+   name:"State Diagram — Online Order Lifecycle",
+   desc:"States: <strong>Cart</strong>, <strong>Pending Payment</strong>, <strong>Confirmed</strong>, <strong>Processing</strong>, <strong>Shipped</strong>, <strong>Delivered</strong>, <strong>Cancelled</strong>, <strong>Returned</strong>. Key transitions: Cart → Pending Payment (checkout); Pending Payment → Confirmed (payment success); Pending Payment → Cancelled (payment failed / timeout); Confirmed → Processing (warehouse picks order); Processing → Shipped (courier collects); Shipped → Delivered (customer receives); Delivered → Returned (return request within 14 days); Confirmed → Cancelled (customer cancels before processing)."
+ },
+ q:"A customer wishes to cancel their order AFTER it has been marked as 'Shipped'. According to the diagram:",
+ o:["Cancellation is allowed — Shipped → Cancelled is a valid transition","Cancellation is NOT possible from the Shipped state — only Delivered → Returned applies","The customer must contact support to manually force a Shipped → Cancelled transition","The order automatically returns to Confirmed for re-cancellation processing"],
+ a:1},
+
+{type:"diagram",t:"State Diagram",
+ diag:{
+   name:"State Diagram — Online Order Lifecycle",
+   desc:"States: <strong>Cart</strong>, <strong>Pending Payment</strong>, <strong>Confirmed</strong>, <strong>Processing</strong>, <strong>Shipped</strong>, <strong>Delivered</strong>, <strong>Cancelled</strong>, <strong>Returned</strong>. Key transitions: Cart → Pending Payment (checkout); Pending Payment → Confirmed (payment success); Pending Payment → Cancelled (payment failed / timeout); Confirmed → Processing (warehouse picks order); Processing → Shipped (courier collects); Shipped → Delivered (customer receives); Delivered → Returned (return request within 14 days); Confirmed → Cancelled (customer cancels before processing)."
+ },
+ q:"'Cancelled' and 'Returned' are BEST classified as which type of states in this model?",
+ o:["Initial states — every order begins in one of these states","Intermediate states — orders pass through them briefly before resuming normal flow","Terminal/final states — no outgoing transitions exist from these states in this model","Guard states — they hold the order until a condition is satisfied"],
+ a:2},
+
+{type:"diagram",t:"State Diagram",
+ diag:{
+   name:"State Diagram — Online Order Lifecycle",
+   desc:"States: <strong>Cart</strong>, <strong>Pending Payment</strong>, <strong>Confirmed</strong>, <strong>Processing</strong>, <strong>Shipped</strong>, <strong>Delivered</strong>, <strong>Cancelled</strong>, <strong>Returned</strong>. Key transitions: Cart → Pending Payment (checkout); Pending Payment → Confirmed (payment success); Pending Payment → Cancelled (payment failed / timeout); Confirmed → Processing (warehouse picks order); Processing → Shipped (courier collects); Shipped → Delivered (customer receives); Delivered → Returned (return request within 14 days); Confirmed → Cancelled (customer cancels before processing)."
+ },
+ q:"Adding a new state 'Refunded' reachable from both 'Cancelled' and 'Returned' would BEST represent:",
+ o:["A concurrent state running in parallel with the main order lifecycle","A new final state after the financial settlement of cancelled or returned orders","An initial state for failed transactions that must be re-processed","A guard condition preventing further transitions without manager approval"],
+ a:1},
+
+/* ─── DIAGRAM 7: Class Diagram — Movie Database ─── */
+{type:"diagram",t:"Class Diagram",
+ diag:{
+   name:"Class Diagram — Movie Database (Association Class)",
+   desc:"<strong>Movie</strong> (title, year, genre; getDetails(), rate()) and <strong>Actor</strong> (name, nationality; getFilmography()) are connected by an association <strong>Appearance</strong> (role, salary, screenTime) — this is an <strong>association class</strong>. <strong>Director</strong> (name, style; direct()) is associated with Movie: one Director directs <strong>1..*</strong> Movies; a Movie has <strong>exactly 1</strong> Director. <strong>Studio</strong> (name, country) has a <strong>composition</strong> with Movie (1 Studio produces <strong>1..*</strong> Movies)."
+ },
+ q:"The 'Appearance' association class is used instead of placing role/salary attributes in Movie or Actor because:",
+ o:["Association classes are required whenever two classes are connected in UML","The attributes (role, salary, screenTime) describe the specific participation of an Actor in a Movie, not either class alone","Movie and Actor are abstract classes and cannot hold attributes directly","Salary data must always be stored in a separate class for legal compliance"],
+ a:1},
+
+{type:"diagram",t:"Class Diagram",
+ diag:{
+   name:"Class Diagram — Movie Database (Association Class)",
+   desc:"<strong>Movie</strong> (title, year, genre; getDetails(), rate()) and <strong>Actor</strong> (name, nationality; getFilmography()) are connected by an association <strong>Appearance</strong> (role, salary, screenTime) — this is an <strong>association class</strong>. <strong>Director</strong> (name, style; direct()) is associated with Movie: one Director directs <strong>1..*</strong> Movies; a Movie has <strong>exactly 1</strong> Director. <strong>Studio</strong> (name, country) has a <strong>composition</strong> with Movie (1 Studio produces <strong>1..*</strong> Movies)."
+ },
+ q:"The multiplicity between Director and Movie states one Director directs 1..* Movies, and a Movie has exactly 1 Director. Which of the following is TRUE?",
+ o:["A Director may exist without directing any movies","A Movie may be co-directed by two Directors simultaneously","A Director must direct at least one movie; every movie must have exactly one director","A Movie without a Director can still be stored in the database"],
+ a:2},
+
+{type:"diagram",t:"Class Diagram",
+ diag:{
+   name:"Class Diagram — Movie Database (Association Class)",
+   desc:"<strong>Movie</strong> (title, year, genre; getDetails(), rate()) and <strong>Actor</strong> (name, nationality; getFilmography()) are connected by an association <strong>Appearance</strong> (role, salary, screenTime) — this is an <strong>association class</strong>. <strong>Director</strong> (name, style; direct()) is associated with Movie: one Director directs <strong>1..*</strong> Movies; a Movie has <strong>exactly 1</strong> Director. <strong>Studio</strong> (name, country) has a <strong>composition</strong> with Movie (1 Studio produces <strong>1..*</strong> Movies)."
+ },
+ q:"If the Studio is deleted from the database, what happens to its Movies according to the composition relationship?",
+ o:["Movies are re-assigned to a default Studio automatically","Movies remain in the database independently — composition does not affect child lifecycle","Movies are also deleted — composition implies the part (Movie) cannot exist without the whole (Studio)","Movies transition to an 'Archived' state until a new Studio is assigned"],
+ a:2},
+
+{type:"diagram",t:"Class Diagram",
+ diag:{
+   name:"Class Diagram — Movie Database (Association Class)",
+   desc:"<strong>Movie</strong> (title, year, genre; getDetails(), rate()) and <strong>Actor</strong> (name, nationality; getFilmography()) are connected by an association <strong>Appearance</strong> (role, salary, screenTime) — this is an <strong>association class</strong>. <strong>Director</strong> (name, style; direct()) is associated with Movie: one Director directs <strong>1..*</strong> Movies; a Movie has <strong>exactly 1</strong> Director. <strong>Studio</strong> (name, country) has a <strong>composition</strong> with Movie (1 Studio produces <strong>1..*</strong> Movies)."
+ },
+ q:"In a relational database implementation of this diagram, the Appearance association class would be mapped to:",
+ o:["An additional column in the Movie table","An additional column in the Actor table","A separate join table with foreign keys to both Movie and Actor, plus the role/salary/screenTime columns","A view that joins the Movie and Actor tables on shared attributes"],
+ a:2},
+
+/* ─── DIAGRAM 8: Use Case — ATM System ─── */
+{type:"diagram",t:"Use Case",
+ diag:{
+   name:"Use Case — ATM System",
+   desc:"Actors: <strong>Card Holder</strong>, <strong>Bank System</strong> (external), <strong>Maintenance Engineer</strong>. Use cases: Authenticate User, Withdraw Cash, Check Balance, Deposit Cash, Transfer Funds, Print Receipt, Refill Cash, Perform Diagnostics. 'Withdraw Cash' and 'Transfer Funds' both <<include>> 'Authenticate User'. 'Print Receipt' <<extends>> 'Withdraw Cash' when the card holder requests a receipt. 'Refill Cash' and 'Perform Diagnostics' are exclusive to the Maintenance Engineer."
+ },
+ q:"Both 'Withdraw Cash' and 'Transfer Funds' <<include>> 'Authenticate User'. This design decision BEST reflects:",
+ o:["Optionality — authentication is skipped for trusted users","Mandatory reuse — authentication is always required for both operations, so it is factored out","Extensibility — authentication can optionally enhance security for financial transactions","Generalization — both use cases share a common parent use case"],
+ a:1},
+
+{type:"diagram",t:"Use Case",
+ diag:{
+   name:"Use Case — ATM System",
+   desc:"Actors: <strong>Card Holder</strong>, <strong>Bank System</strong> (external), <strong>Maintenance Engineer</strong>. Use cases: Authenticate User, Withdraw Cash, Check Balance, Deposit Cash, Transfer Funds, Print Receipt, Refill Cash, Perform Diagnostics. 'Withdraw Cash' and 'Transfer Funds' both <<include>> 'Authenticate User'. 'Print Receipt' <<extends>> 'Withdraw Cash' when the card holder requests a receipt. 'Refill Cash' and 'Perform Diagnostics' are exclusive to the Maintenance Engineer."
+ },
+ q:"'Print Receipt' is modeled as an <<extend>> of 'Withdraw Cash'. If it were changed to <<include>>, the behavioral implication would be:",
+ o:["Receipt printing would become optional and triggered by a condition","Receipt printing would be skipped for maintenance engineers","Receipt printing would become mandatory for every withdrawal, regardless of cardholder preference","The Card Holder actor would no longer be associated with 'Withdraw Cash'"],
+ a:2},
+
+{type:"diagram",t:"Use Case",
+ diag:{
+   name:"Use Case — ATM System",
+   desc:"Actors: <strong>Card Holder</strong>, <strong>Bank System</strong> (external), <strong>Maintenance Engineer</strong>. Use cases: Authenticate User, Withdraw Cash, Check Balance, Deposit Cash, Transfer Funds, Print Receipt, Refill Cash, Perform Diagnostics. 'Withdraw Cash' and 'Transfer Funds' both <<include>> 'Authenticate User'. 'Print Receipt' <<extends>> 'Withdraw Cash' when the card holder requests a receipt. 'Refill Cash' and 'Perform Diagnostics' are exclusive to the Maintenance Engineer."
+ },
+ q:"The Bank System is modeled as an actor rather than a use case. A student argues it should be a use case called 'Contact Bank'. The instructor disagrees because:",
+ o:["Use cases can only be initiated by human actors — automated systems cannot be use cases","The Bank System is external to the ATM system boundary; it acts upon the system, not the reverse","'Contact Bank' is too vague to be a use case and should be a component","All external systems must be modeled as actors regardless of their role"],
+ a:1},
+
+{type:"diagram",t:"Use Case",
+ diag:{
+   name:"Use Case — ATM System",
+   desc:"Actors: <strong>Card Holder</strong>, <strong>Bank System</strong> (external), <strong>Maintenance Engineer</strong>. Use cases: Authenticate User, Withdraw Cash, Check Balance, Deposit Cash, Transfer Funds, Print Receipt, Refill Cash, Perform Diagnostics. 'Withdraw Cash' and 'Transfer Funds' both <<include>> 'Authenticate User'. 'Print Receipt' <<extends>> 'Withdraw Cash' when the card holder requests a receipt. 'Refill Cash' and 'Perform Diagnostics' are exclusive to the Maintenance Engineer."
+ },
+ q:"If a new requirement is added — 'Notify Fraud Alert when 3 failed PIN attempts occur' — this is BEST modeled as:",
+ o:["A new use case 'Notify Fraud Alert' with an <<extend>> from 'Authenticate User', triggered by the failure condition","A new <<include>> from 'Authenticate User' to 'Notify Fraud Alert' executed on every authentication","A new actor 'Fraud System' replacing the Bank System actor","An attribute added to the Card Holder class to track failed attempts"],
+ a:0},
+
+/* ─── DIAGRAM 9: State Diagram — User Account Lifecycle ─── */
+{type:"diagram",t:"State Diagram",
+ diag:{
+   name:"State Diagram — User Account Lifecycle",
+   desc:"States: <strong>Unregistered</strong>, <strong>Pending Verification</strong>, <strong>Active</strong>, <strong>Suspended</strong>, <strong>Deactivated</strong>, <strong>Deleted</strong>. Transitions: Unregistered → Pending Verification (submit registration); Pending Verification → Active (email verified); Pending Verification → Unregistered (verification timeout); Active → Suspended (policy violation detected); Active → Deactivated (user requests deactivation); Suspended → Active (admin lifts suspension); Suspended → Deleted (repeated violations); Deactivated → Active (user reactivates within 90 days); Deactivated → Deleted (90-day window expires)."
+ },
+ q:"A user submits their registration but never verifies their email. After the timeout, their account transitions to:",
+ o:["Active — the system activates the account after a grace period","Suspended — unverified accounts are suspended pending manual review","Deleted — unverified registrations are permanently purged","Unregistered — the verification timeout returns the user to the pre-registration state"],
+ a:3},
+
+{type:"diagram",t:"State Diagram",
+ diag:{
+   name:"State Diagram — User Account Lifecycle",
+   desc:"States: <strong>Unregistered</strong>, <strong>Pending Verification</strong>, <strong>Active</strong>, <strong>Suspended</strong>, <strong>Deactivated</strong>, <strong>Deleted</strong>. Transitions: Unregistered → Pending Verification (submit registration); Pending Verification → Active (email verified); Pending Verification → Unregistered (verification timeout); Active → Suspended (policy violation detected); Active → Deactivated (user requests deactivation); Suspended → Active (admin lifts suspension); Suspended → Deleted (repeated violations); Deactivated → Active (user reactivates within 90 days); Deactivated → Deleted (90-day window expires)."
+ },
+ q:"Which of the following transitions is IMPOSSIBLE according to the diagram?",
+ o:["Suspended → Active","Deactivated → Active","Suspended → Deactivated","Deactivated → Deleted"],
+ a:2},
+
+{type:"diagram",t:"State Diagram",
+ diag:{
+   name:"State Diagram — User Account Lifecycle",
+   desc:"States: <strong>Unregistered</strong>, <strong>Pending Verification</strong>, <strong>Active</strong>, <strong>Suspended</strong>, <strong>Deactivated</strong>, <strong>Deleted</strong>. Transitions: Unregistered → Pending Verification (submit registration); Pending Verification → Active (email verified); Pending Verification → Unregistered (verification timeout); Active → Suspended (policy violation detected); Active → Deactivated (user requests deactivation); Suspended → Active (admin lifts suspension); Suspended → Deleted (repeated violations); Deactivated → Active (user reactivates within 90 days); Deactivated → Deleted (90-day window expires)."
+ },
+ q:"'Deleted' is a terminal state. In implementation, this means:",
+ o:["Users in the Deleted state can still log in with read-only access","No system event can transition an account OUT of the Deleted state — it is permanent","Deleted accounts are archived for 7 years before permanent removal","Admin users can restore Deleted accounts through the Suspended state"],
+ a:1},
+
+{type:"diagram",t:"State Diagram",
+ diag:{
+   name:"State Diagram — User Account Lifecycle",
+   desc:"States: <strong>Unregistered</strong>, <strong>Pending Verification</strong>, <strong>Active</strong>, <strong>Suspended</strong>, <strong>Deactivated</strong>, <strong>Deleted</strong>. Transitions: Unregistered → Pending Verification (submit registration); Pending Verification → Active (email verified); Pending Verification → Unregistered (verification timeout); Active → Suspended (policy violation detected); Active → Deactivated (user requests deactivation); Suspended → Active (admin lifts suspension); Suspended → Deleted (repeated violations); Deactivated → Active (user reactivates within 90 days); Deactivated → Deleted (90-day window expires)."
+ },
+ q:"A user deactivates their account on Day 1 and tries to reactivate on Day 95. According to the diagram, the system should:",
+ o:["Reactivate the account — deactivation is always reversible by the user","Move the account to Suspended state pending admin approval","Reject reactivation because the 90-day window has expired and the account was deleted","Move the account back to Pending Verification for re-registration"],
+ a:2},
+
+/* ─── DIAGRAM 10: Class Diagram — E-Commerce System ─── */
+{type:"diagram",t:"Class Diagram",
+ diag:{
+   name:"Class Diagram — E-Commerce System (Composition)",
+   desc:"<strong>Order</strong> (orderID, date, status; placeOrder(), cancelOrder(), getTotal()) is composed of <strong>OrderItem</strong> (quantity, unitPrice; getSubtotal()) — composition with multiplicity <strong>1 Order ◆→ 1..* OrderItems</strong>. <strong>Product</strong> (SKU, name, stock; updateStock()) is associated with OrderItem (each OrderItem references exactly <strong>1 Product</strong>). <strong>Customer</strong> (name, email; login(), placeOrder()) has an association with Order: <strong>1 Customer → 0..* Orders</strong>. <strong>ShippingAddress</strong> is composed within Order: <strong>1 Order ◆→ 1 ShippingAddress</strong>."
+ },
+ q:"OrderItem is in a Composition relationship with Order. If the Order is deleted, the OrderItems are ALSO deleted because:",
+ o:["OrderItem is an abstract class and cannot exist without a concrete parent","Composition implies the part (OrderItem) has no independent existence outside the whole (Order)","The foreign key constraint in the database cascades deletes automatically","OrderItem inherits the lifecycle of Order through the inheritance hierarchy"],
+ a:1},
+
+{type:"diagram",t:"Class Diagram",
+ diag:{
+   name:"Class Diagram — E-Commerce System (Composition)",
+   desc:"<strong>Order</strong> (orderID, date, status; placeOrder(), cancelOrder(), getTotal()) is composed of <strong>OrderItem</strong> (quantity, unitPrice; getSubtotal()) — composition with multiplicity <strong>1 Order ◆→ 1..* OrderItems</strong>. <strong>Product</strong> (SKU, name, stock; updateStock()) is associated with OrderItem (each OrderItem references exactly <strong>1 Product</strong>). <strong>Customer</strong> (name, email; login(), placeOrder()) has an association with Order: <strong>1 Customer → 0..* Orders</strong>. <strong>ShippingAddress</strong> is composed within Order: <strong>1 Order ◆→ 1 ShippingAddress</strong>."
+ },
+ q:"The relationship between OrderItem and Product is Association rather than Composition because:",
+ o:["Product has more attributes than OrderItem and therefore cannot be a part","A Product exists independently — many OrderItems can reference the same Product across different orders","OrderItem cannot call methods on Product without an explicit dependency arrow","Products are external entities and cannot participate in composition relationships"],
+ a:1},
+
+{type:"diagram",t:"Class Diagram",
+ diag:{
+   name:"Class Diagram — E-Commerce System (Composition)",
+   desc:"<strong>Order</strong> (orderID, date, status; placeOrder(), cancelOrder(), getTotal()) is composed of <strong>OrderItem</strong> (quantity, unitPrice; getSubtotal()) — composition with multiplicity <strong>1 Order ◆→ 1..* OrderItems</strong>. <strong>Product</strong> (SKU, name, stock; updateStock()) is associated with OrderItem (each OrderItem references exactly <strong>1 Product</strong>). <strong>Customer</strong> (name, email; login(), placeOrder()) has an association with Order: <strong>1 Customer → 0..* Orders</strong>. <strong>ShippingAddress</strong> is composed within Order: <strong>1 Order ◆→ 1 ShippingAddress</strong>."
+ },
+ q:"A new business rule states: 'An order must have at least one item and cannot be placed empty.' In the diagram, this constraint is ALREADY enforced by:",
+ o:["The cancelOrder() method which validates item count before cancellation","The multiplicity '1..*' on the OrderItem end of the Order–OrderItem composition","The association between Customer and Order which restricts empty order creation","The status attribute in Order which blocks empty orders at the application layer"],
+ a:1},
+
+{type:"diagram",t:"Class Diagram",
+ diag:{
+   name:"Class Diagram — E-Commerce System (Composition)",
+   desc:"<strong>Order</strong> (orderID, date, status; placeOrder(), cancelOrder(), getTotal()) is composed of <strong>OrderItem</strong> (quantity, unitPrice; getSubtotal()) — composition with multiplicity <strong>1 Order ◆→ 1..* OrderItems</strong>. <strong>Product</strong> (SKU, name, stock; updateStock()) is associated with OrderItem (each OrderItem references exactly <strong>1 Product</strong>). <strong>Customer</strong> (name, email; login(), placeOrder()) has an association with Order: <strong>1 Customer → 0..* Orders</strong>. <strong>ShippingAddress</strong> is composed within Order: <strong>1 Order ◆→ 1 ShippingAddress</strong>."
+ },
+ q:"A developer proposes adding a 'Coupon' class that can be applied to an Order, but a Coupon can exist in the system even without being applied to any order. Which relationship should connect Coupon and Order?",
+ o:["Composition — 1 Order ◆→ 0..1 Coupon, since the coupon is part of the order","Aggregation or Association — Coupon exists independently of any specific Order","Inheritance — Coupon is a specialized type of Order","Dependency — Order depends on Coupon only when a discount is applicable"],
+ a:1},
+
+];/* end BANK */
+
+/* ═══════════════════════════════════════════
+   BUILD 10 EXAMS
+   Each exam = Part1 (theory shuffle) + Part2 (all 40 diagram Qs)
+═══════════════════════════════════════════ */
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+const theoryIdx = BANK.map((q,i)=>q.type==="theory"?i:-1).filter(i=>i>=0);
+const diagramIdx = BANK.map((q,i)=>q.type==="diagram"?i:-1).filter(i=>i>=0);
+
+const EXAM_DEFS=[
+  {title:"Exam 1 — Full Coverage",sub:"All topics: Theory + 10 Diagram Systems"},
+  {title:"Exam 2 — Decision Making Focus",sub:"Decision theory heavy + Diagram systems"},
+  {title:"Exam 3 — Organizing & Structure",sub:"Organizing, HRM, Classical Theory + Diagrams"},
+  {title:"Exam 4 — HRM & Planning",sub:"HRM, MBO, Planning + Diagram-based MCQs"},
+  {title:"Exam 5 — Diagrams Intensive",sub:"All diagram types: UC, Class, State"},
+  {title:"Exam 6 — Use Cases & Behavior",sub:"Use Case modeling + State diagrams"},
+  {title:"Exam 7 — Class Diagrams & OOP",sub:"Class diagrams, OOP, model-to-code"},
+  {title:"Exam 8 — Mixed Hard",sub:"Tricky wording, close options, all topics"},
+  {title:"Exam 9 — Exam Style (Past Paper)",sub:"Realistic exam format simulation"},
+  {title:"Exam 10 — Final Comprehensive",sub:"Maximum difficulty — all chapters"},
+];
+
+const EXAMS = EXAM_DEFS.map(def=>{
+  const th = shuffle(theoryIdx);
+  const di = shuffle(diagramIdx);
+  // ~25 theory + all 40 diagram = 65 total per exam
+  const qs = [...th.slice(0,25), ...di];
+  return {title:def.title, sub:def.sub, questions:qs};
+});
+
+/* state */
+let S={exam:null,q:0,ans:[],scores:Array(10).fill(null),review:false};
+
+/* render grid */
+function renderGrid(){
+  document.getElementById('examGrid').innerHTML=EXAMS.map((e,i)=>{
+    const sc=S.scores[i];
+    const total=S.exam!==null?EXAMS[i].questions.length:65;
+    const pct=sc!==null?Math.round(sc/EXAMS[i].questions.length*100):null;
+    return`<div class="eb${sc!==null?' done':''}${S.exam===i?' active':''}" onclick="startExam(${i})">
+      <div class="en">${i+1}</div>
+      <div class="et">${e.title.replace(/Exam \d+ — /,'')}</div>
+      <div class="ebadge">${sc!==null?sc+'/'+EXAMS[i].questions.length+' · '+pct+'%':''}</div>
+    </div>`;
+  }).join('');
+}
+
+/* start */
+function startExam(i){
+  S.exam=i;S.q=0;S.ans=Array(EXAMS[i].questions.length).fill(null);S.review=false;
+  const total=EXAMS[i].questions.length;
+  document.getElementById('examTitle').textContent=EXAMS[i].title;
+  document.getElementById('examSub').textContent=EXAMS[i].sub+' · '+total+' questions';
+  document.getElementById('sTotal').textContent=total;
+  document.getElementById('examWrap').style.display='block';
+  document.getElementById('navRow').style.display='flex';
+  document.getElementById('examWrap').scrollIntoView({behavior:'smooth',block:'start'});
+  renderGrid();renderQ();
+}
+
+/* topic colours */
+const TC={'Decision Making':'#8e2020','Organizing':'#155a8a','HRM':'#1a5c36',
+          'Classical Theory':'#5c3a00','Planning & MBO':'#2d5c1e',
+          'Use Case':'#7d3c98','Class Diagram':'#b8770a','State Diagram':'#0a6b6b'};
+
+/* detect part boundary */
+function isFirstDiagram(qIdxInExam){
+  const exam=EXAMS[S.exam];
+  for(let i=0;i<qIdxInExam;i++){
+    if(BANK[exam.questions[i]].type==='diagram') return false;
+  }
+  return BANK[exam.questions[qIdxInExam]].type==='diagram';
+}
+function isNewDiagram(qIdxInExam){
+  const exam=EXAMS[S.exam];
+  const cur=BANK[exam.questions[qIdxInExam]];
+  if(cur.type!=='diagram') return false;
+  if(qIdxInExam===0) return true;
+  const prev=BANK[exam.questions[qIdxInExam-1]];
+  if(prev.type!=='diagram') return true;
+  return cur.diag.name !== prev.diag.name;
+}
+
+/* render question */
+function renderQ(){
+  const exam=EXAMS[S.exam];
+  const qi=exam.questions[S.q];
+  const q=BANK[qi];
+  const ua=S.ans[S.q];
+  const done=ua!==null;
+  const score=S.ans.filter((a,i)=>a!==null&&BANK[exam.questions[i]].a===a).length;
+  const total=exam.questions.length;
+  const col=TC[q.t]||'#1a6fa8';
+  const labs=['A','B','C','D'];
+
+  document.getElementById('sQ').textContent=S.q+1;
+  document.getElementById('sScore').textContent=score;
+  document.getElementById('progBar').style.width=`${(S.q/total)*100}%`;
+  document.getElementById('btnBack').style.visibility=S.q>0?'visible':'hidden';
+  document.getElementById('btnNext').textContent=S.q===total-1?'See Results →':'Next →';
+
+  let html='';
+
+  /* part header injection */
+  if(S.q===0){
+    html+=`<div class="part-hdr"><span class="part-num">PART 1</span>Theory Questions — Decision Making · Organizing · HRM · Classical Theory · Planning &amp; MBO</div>`;
+  }
+  if(isFirstDiagram(S.q)){
+    html+=`<div class="part-hdr"><span class="part-num">PART 2</span>Diagram-Based Questions — Use Cases · Class Diagrams · State Diagrams</div>`;
+  }
+
+  /* diagram context block */
+  if(q.type==='diagram' && isNewDiagram(S.q)){
+    html+=`<div class="diag-block">
+      <div class="diag-label">Diagram Context</div>
+      <div class="diag-title">${q.diag.name}</div>
+      <div class="diag-desc">${q.diag.desc}</div>
+    </div>`;
+  }
+
+  const opts=q.o.map((opt,i)=>{
+    let cls='opt';
+    if(done){if(i===q.a)cls+=' correct';else if(i===ua)cls+=' wrong';}
+    return`<button class="${cls}" onclick="pick(${i})" ${done?'disabled':''}><span class="olabel">${labs[i]}</span><span>${opt}</span></button>`;
+  }).join('');
+
+  html+=`<div class="qcard">
+    <div class="qnum">Question ${S.q+1} of ${total}</div>
+    <div class="qtag" style="background:${col}18;color:${col};">${q.t}</div>
+    <div class="qtext">${q.q}</div>
+    <div class="opts">${opts}</div>
+  </div>`;
+
+  document.getElementById('qArea').innerHTML=html;
+}
+
+function pick(i){
+  if(S.ans[S.q]!==null)return;
+  S.ans[S.q]=i;renderQ();
+}
+function goNext(){
+  if(S.review)return;
+  const total=EXAMS[S.exam].questions.length;
+  if(S.q===total-1){showResults();return;}
+  S.q++;renderQ();
+}
+function goBack(){if(S.q>0){S.q--;renderQ();}}
+
+/* results */
+function showResults(){
+  const exam=EXAMS[S.exam];
+  const total=exam.questions.length;
+  const correct=S.ans.filter((a,i)=>a!==null&&BANK[exam.questions[i]].a===a).length;
+  const attempted=S.ans.filter(a=>a!==null).length;
+  const wrong=attempted-correct;
+  const pct=Math.round(correct/total*100);
+  S.scores[S.exam]=correct;
+  const emoji=pct>=90?'🏆':pct>=75?'🌟':pct>=60?'📘':'📖';
+  const msg=pct>=90?'Outstanding mastery!':pct>=75?'Strong performance!':pct>=60?'Good — review weak areas.':'Study carefully and retry.';
+  const labs=['A','B','C','D'];
+
+  const reviewHTML=exam.questions.map((qi,i)=>{
+    const q=BANK[qi];const ua=S.ans[i];const ok=ua===q.a;
+    const col=TC[q.t]||'#1a6fa8';
+    return`<div class="ritem ${ok?'rc':'rw'}">
+      <div style="font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:4px;">Q${i+1} · <span style="color:${col}">${q.t}</span>${q.type==='diagram'?` · <em style="color:var(--text3);font-style:normal;">${q.diag.name}</em>`:''}</div>
+      <div class="rq">${q.q}</div>
+      ${ua!==null&&!ok?`<div class="ra wt">✗ Your answer: ${labs[ua]}. ${q.o[ua]}</div>`:''}
+      <div class="ra ct">✓ Correct: ${labs[q.a]}. ${q.o[q.a]}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('qArea').innerHTML=`
+    <div class="result-wrap">
+      <div class="res-emoji">${emoji}</div>
+      <div class="res-title">Exam Complete!</div>
+      <div class="res-score">${correct}/${total}</div>
+      <div class="res-pct">${pct}% &nbsp;·&nbsp; ${msg}</div>
+      <div class="res-grid">
+        <div class="rs g"><div class="rs-val">${correct}</div><div class="rs-lab">Correct</div></div>
+        <div class="rs r"><div class="rs-val">${wrong}</div><div class="rs-lab">Wrong</div></div>
+        <div class="rs y"><div class="rs-val">${total-attempted}</div><div class="rs-lab">Skipped</div></div>
+      </div>
+      <div class="res-btns">
+        <button class="nbtn nbtn-s" onclick="retake()">↺ Retake</button>
+        <button class="nbtn nbtn-p" onclick="nextExam()">Next Exam →</button>
+      </div>
+      <div class="rev-title">Full Answer Review</div>
+      ${reviewHTML}
+    </div>`;
+  document.getElementById('navRow').style.display='none';
+  document.getElementById('progBar').style.width='100%';
+  document.getElementById('sQ').textContent=total;
+  document.getElementById('sScore').textContent=correct;
+  S.review=true;renderGrid();
+  document.getElementById('examWrap').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function retake(){startExam(S.exam);document.getElementById('navRow').style.display='flex';}
+function nextExam(){startExam((S.exam+1)%10);document.getElementById('navRow').style.display='flex';}
+
+renderGrid();
+</script>
+</body>
+</html>
